@@ -962,8 +962,12 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .mc:after{content:'';position:absolute;left:5px;top:1.5px;width:4px;height:8px;border:solid transparent;border-width:0 2px 2px 0;transform:rotate(45deg);transition:border-color .2s}
 .mc:before{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid #2fae7f;opacity:0;pointer-events:none}
 .dl-g-tk.wk .dl-g-n,.sb-today-row.wk .sb-today-name{color:var(--text3)}
+.sb-today-row,.dl-g-tk{flex-wrap:wrap}
+.sb-today-row .sb-today-name,.dl-g-tk .dl-g-n{min-width:150px}
+.sb-today-row .dsg,.dl-g-tk .dsg{margin-left:auto}
 .mc.sm{width:16px;height:16px}.mc.sm:after{left:4px;top:1px}
 .mc.adv{border-color:#2fae7f}.mc.adv:after{border-color:#2fae7f}
+.mc.wt{border-color:#4d9be6}.mc.wt:after{border-color:#4d9be6}
 .mc.fin{background:#2fae7f;border-color:#2fae7f}.mc.fin:after{border-color:#fff}
 .mc.fx-adv,.mc.fx-fin{animation:mcpop .5s}
 .mc.fx-adv:before,.mc.fx-fin:before{animation:mcrip .7s ease-out}
@@ -976,7 +980,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .dsg-b{display:inline-flex;gap:3px}
 .dsg-b i{width:11px;height:4px;border-radius:2px;background:var(--bg5,#ffffff20);display:block;transition:background .35s}
 .dsg.sm .dsg-b i{width:5px}
-.dsg-b i.o{background:#2fae7f}.dsg-b i.h{background:var(--accent)}.dsg-b i.m{background:#e5645f55}
+.dsg-b i.o{background:#2fae7f}.dsg-b i.w{background:#4d9be6}.dsg-w{font-size:11.5px;color:#6fb0ee;white-space:nowrap}.dsg-b i.h{background:var(--accent)}.dsg-b i.m{background:#e5645f55}
 .dsg-b i.td{animation:segpop .55s}
 .dsg-n{font-size:11.5px;font-weight:500;color:var(--text3);min-width:24px;animation:nbump .45s}
 @keyframes segpop{0%{transform:scaleY(1)}40%{transform:scaleY(2.8) scaleX(1.25)}100%{transform:scaleY(1)}}
@@ -3263,7 +3267,7 @@ function computeNextOccurrence(fromDateStr,rec){
 // y se apaga para el día de hoy en cuanto registras ✓ o ✕ de actividad.
 function stepActedToday(s,dateKey){ return !!(s.actLog&&s.actLog[dateKey]); }
 // Una tarea cuenta como atendida hoy si está terminada, o si dura varios días y hoy ya se marcó avance
-function subHandled(x,day){return !!x.done||(!!x.startDate&&!!x.dueDate&&x.startDate<x.dueDate&&(x.actLog||{})[day]==='yes');}
+function subHandled(x,day){if(x.done)return true;const v=(x.actLog||{})[day];return !!x.startDate&&!!x.dueDate&&x.startDate<x.dueDate&&(v==='yes'||v==='wait');}
 function stepHasPendingWork(s,dateKey){
   const subs=s.subtasks||[];
   if(subs.length>0) return subs.some(t=>!subHandled(t,dateKey)); // hay tareas internas sin atender
@@ -8423,7 +8427,7 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
           e('div',{className:'pv-l pv-ls',title:sub.name+' · doble clic para renombrar',onDoubleClick:()=>startEdit({sid:st.id,id:sub.id})},
             (!st.done&&sub.startDate&&sub.dueDate&&sub.startDate<sub.dueDate)
               ?e(MultiCheck,{x:sub,day:today,done:!!sub.done,
-                onAdv:()=>{const log={...(sub.actLog||{})};if(log[today]==='yes')delete log[today];else log[today]='yes';updSub(st.id,sub.id,{actLog:log});},
+                onAdv:v=>{const log={...(sub.actLog||{})};if(log[today]===v)delete log[today];else log[today]=v;updSub(st.id,sub.id,{actLog:log});},
                 onFin:()=>updSub(st.id,sub.id,{done:true,actLog:{...(sub.actLog||{}),[today]:'yes'}}),
                 onReopen:()=>updSub(st.id,sub.id,{done:false})})
               :e(PopCheck,{small:true,done:!!(sub.done||st.done),onToggle:()=>updSub(st.id,sub.id,{done:!sub.done})}),
@@ -14124,7 +14128,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
             e('div',{key:i.k,className:'dl-g-tk'+(i.done?' dn':i.handled?' wk':'')},
               (i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate)
                 ?e(MultiCheck,{x:i.x,day,done:!!i.done,
-                  onAdv:()=>onSubAct(i.t.id,i.st.id,i.x.id,day,'yes'),
+                  onAdv:v=>onSubAct(i.t.id,i.st.id,i.x.id,day,v),
                   onFin:()=>{if((i.x.actLog||{})[day]!=='yes')onSubAct(i.t.id,i.st.id,i.x.id,day,'yes');if(!i.done)onToggleSub(i.t.id,i.st.id,i.x.id);},
                   onReopen:()=>onToggleSub(i.t.id,i.st.id,i.x.id)})
                 :e(PopCheck,{done:!!i.done,onToggle:()=>toggle(i)}),
@@ -14835,11 +14839,11 @@ function PopCheck({done,onToggle,small,title}){
   return e('button',{className:'mc'+(small?' sm':'')+(done?' fin':'')+(fx?' fx-fin':''),title:title||(done?'Reabrir':'Marcar como hecho'),
     onClick:ev=>{ev.stopPropagation();if(!done){setFx(true);setTimeout(()=>setFx(false),750);}onToggle();}});
 }
-// ── Tareas de varios días: un solo check. Toque = avancé hoy · doble toque o mantener = terminar ──
+// ── Tareas de varios días: un solo check. Toques: avancé hoy → esperando respuesta → vacío · mantener = terminar ──
 function MultiCheck({x,day,done,onAdv,onFin,onReopen}){
   const[fx,setFx]=useState(''),[hold,setHold]=useState(false);
-  const tm=useRef(null),ct=useRef(null),held=useRef(false);
-  const yes=(x.actLog||{})[day]==='yes';
+  const tm=useRef(null),held=useRef(false);
+  const cur=(x.actLog||{})[day],yes=cur==='yes',wait=cur==='wait';
   const burst=k=>{setFx(k);setTimeout(()=>setFx(''),750);};
   const down=()=>{
     if(done)return;
@@ -14852,14 +14856,12 @@ function MultiCheck({x,day,done,onAdv,onFin,onReopen}){
     if(held.current){held.current=false;return;}
     playUI('click');
     if(done){onReopen();return;}
-    if(ct.current){clearTimeout(ct.current);ct.current=null;burst('fin');onFin();return;}
-    if(!yes)burst('adv');
-    onAdv();
-    ct.current=setTimeout(()=>{ct.current=null;},320);
+    if(!yes&&!wait)burst('adv');
+    onAdv(yes||wait?'wait':'yes'); // cada registro es un interruptor: repetir 'wait' lo borra
   };
-  return e('button',{className:'mc'+(done?' fin':yes?' adv':'')+(fx?' fx-'+fx:'')+(hold?' go':''),
+  return e('button',{className:'mc'+(done?' fin':yes?' adv':wait?' wt':'')+(fx?' fx-'+fx:'')+(hold?' go':''),
     onPointerDown:down,onPointerUp:up,onPointerLeave:up,onClick:click,
-    title:done?'Reabrir':(yes?'Hoy ya avanzaste · doble toque o mantén presionado para terminar':'Toca: avancé hoy · doble toque o mantén: terminar')},
+    title:done?'Reabrir':(yes?'Avanzaste hoy · toca: esperando respuesta · mantén: terminar':wait?'Esperando respuesta · toca: quitar · mantén: terminar':'Toca: avancé hoy · mantén presionado: terminar')},
     e('svg',{className:'mc-hd',viewBox:'0 0 28 28'},e('circle',{cx:14,cy:14,r:12.5})));
 }
 // Barrita de días (verde = trabajado, ámbar = hoy) y «2/4»
@@ -14871,10 +14873,17 @@ function DaySeg({x,day}){
   const log=x.actLog||{};let ok=0;const cells=[];
   for(let i=0;i<n;i++){
     const d=new Date(t0+i*DAY),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    const y=log[k]==='yes';if(y)ok++;
-    cells.push(e('i',{key:k,className:y?'o'+(k===day?' td':''):(k===day?'h':(k<day?'m':'')),title:d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})+(y?' · trabajado':'')}));
+    const y=log[k]==='yes',w=log[k]==='wait';if(y)ok++;
+    cells.push(e('i',{key:k,className:y?'o'+(k===day?' td':''):w?'w'+(k===day?' td':''):(k===day?'h':(k<day?'m':'')),title:d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})+(y?' · trabajado':w?' · esperando respuesta':'')}));
   }
-  return e('span',{className:'dsg'+(n>10?' sm':'')},e('span',{className:'dsg-b'},cells),e('span',{key:ok,className:'dsg-n'},ok+'/'+n));
+  // espera en curso: racha de días «esperando» hasta hoy (o hasta ayer, si hoy aún no marcas)
+  const prevK=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  let since=null,c=log[day]?day:prevK(day);
+  while(!x.done&&log[c]==='wait'){since=c;c=prevK(c);}
+  const ago=since?Math.round((new Date(day+'T00:00:00')-new Date(since+'T00:00:00'))/DAY):0;
+  return e('span',{className:'dsg'+(n>10?' sm':'')},
+    since&&e('span',{className:'dsg-w'},ago===0?'esperando respuesta':'esperando hace '+ago+(ago===1?' día':' días')),
+    e('span',{className:'dsg-b'},cells),e('span',{key:ok,className:'dsg-n'},ok+'/'+n));
 }
 
 function SobrioTodayPanel({tasks,day,onUpdateTaskSteps,onOpen,onUpdateTask}){
@@ -14914,7 +14923,7 @@ function SobrioTodayPanel({tasks,day,onUpdateTaskSteps,onOpen,onUpdateTask}){
       items.map(i=>e('div',{key:i.x.id,className:'sb-today-row'+(!i.x.done&&subHandled(i.x,day)?' wk':'')},
         multi(i.x)
           ?e(MultiCheck,{x:i.x,day,done:!!i.x.done,
-            onAdv:()=>setAct(i,'yes'),
+            onAdv:v=>setAct(i,v),
             onFin:()=>{
               const dy=day;
               onUpdateTaskSteps(i.t.id,(i.t.steps||[]).map(s=>s.id===i.s.id?{...s,subtasks:(s.subtasks||[]).map(x=>x.id===i.x.id?{...x,done:true,actLog:{...(x.actLog||{}),[dy]:'yes'}}:x)}:s));
