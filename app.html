@@ -110,10 +110,17 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .gsb-proj:hover{background:var(--bg2)}
 .gsb-proj.active{background:var(--bg3)}
 .gsb-proj-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.gsb-proj-name{font-size:12px;color:var(--text1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.gsb-proj-name{font-size:12px;color:var(--text1);line-height:1.35;min-width:0;overflow-wrap:anywhere;flex:1}
 .gsb-proj.active .gsb-proj-name{color:var(--text0);font-weight:500}
 .gsb-proj-alert{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;box-shadow:0 0 0 2px var(--bg1)}
-.shell2.gsb-collapsed .gsb-projlist{display:none}
+.shell2.gsb-collapsed .gsb-projlist,.shell2.gsb-collapsed .gsb-areas{display:none}
+.gsb-areas{display:flex;flex-wrap:wrap;gap:2px;padding:2px 10px 8px;flex-shrink:0}
+.gsb-area{font:inherit;font-size:11.5px;padding:3px 8px;border:0;border-radius:99px;background:transparent;color:var(--text3);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.gsb-area:hover{background:var(--bg2);color:var(--text1)}
+.gsb-area.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.gsb-area b{font-weight:600;font-size:10px;color:var(--red)}
+.gsb-ctx-area{font-size:11px;padding:6px 9px;border-radius:6px;cursor:pointer;color:var(--text2)}
+.gsb-ctx-area:hover{background:var(--bg3)}
 .gsb-bottom{padding:8px;border-top:1px solid var(--border);flex-shrink:0}
 
 .cmdk-overlay{display:none;position:fixed;inset:0;background:rgba(8,8,10,.55);backdrop-filter:blur(2px);z-index:400;align-items:flex-start;justify-content:center;padding-top:14vh}
@@ -2762,7 +2769,9 @@ function DayProgressBar(){
   );
 }
 const COLORS=['#7c6af7','#2fb87a','#4a9de0','#d4943a','#e05555','#b06ef5','#3abdc4','#d47a3a'];
-const CATS=['Profesional','Música','Creativo','Estudio','Personal','Administración'];
+const CATS=['Profesional','Personal','Musical'];
+// Área de una cuenta. Las categorías antiguas se leen como una de las tres áreas, sin reescribir los datos guardados.
+function areaOf(p){const c=p&&p.category;return c==='Personal'?'Personal':(c==='Musical'||c==='Música'||c==='Creativo')?'Musical':'Profesional';}
 // ── SVG ICON SET ──
 // Each icon is a tiny inline SVG path (viewBox 0 0 24 24, stroke-based)
 const PROJ_ICONS = {
@@ -3662,8 +3671,10 @@ const TASK_STATUS_LABEL={pending:'Pendiente',inprog:'En curso',done:'Hecho'};
 // rápidos, visible en cualquier vista (Inicio, Analíticas, Proyecto).
 // Colapsable a un riel de íconos; el estado se guarda entre sesiones.
 // ═══════════════════════════════════════════
-const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,tasks,notes,reminders,view,setView,selProj,onOpenProject,onNewProject,onArchiveProject,onShowArchived,onReorderProjects,collapsed,onToggleCollapse,onOpenCmdk,onOpenSettings}){
+const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,tasks,notes,reminders,view,setView,selProj,onOpenProject,onNewProject,onArchiveProject,onShowArchived,onReorderProjects,onSetArea,collapsed,onToggleCollapse,onOpenCmdk,onOpenSettings}){
   const todayK=dayKey();
+  const[area,setArea]=useState(()=>{try{const v=localStorage.getItem('chr4_sbarea');return CATS.includes(v)?v:'Todo';}catch{return 'Todo';}});
+  useEffect(()=>{try{localStorage.setItem('chr4_sbarea',area);}catch{};},[area]);
   const activeProjects=projects.filter(p=>p.status!=='archived');
   const[ctxMenu,setCtxMenu]=useState(null); // {x,y,proj}
   const[sortByAlert,setSortByAlert]=useState(()=>{try{const v=localStorage.getItem('chr4_sbsort');return v===null?true:v==='alert';}catch{return true;}});
@@ -3766,8 +3777,16 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
         e('svg',{width:11,height:11,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2.4,strokeLinecap:'round'},e('path',{d:'M12 5v14M5 12h14'}))
       )
     ),
+    activeProjects.length>0&&e('div',{className:'gsb-areas'},
+      ['Todo'].concat(CATS).map(a=>{
+        const n=a==='Todo'||a===area?0:activeProjects.reduce((s,p)=>s+(areaOf(p)===a?todayPending(p):0),0);
+        return e('button',{key:a,className:'gsb-area'+(area===a?' on':''),onClick:()=>{playUI('click');setArea(a);}},
+          a,n>0&&e('b',{title:n+(n===1?' pendiente hoy':' pendientes hoy')},n));
+      })
+    ),
     e('div',{className:'gsb-projlist'},
       activeProjects.length===0&&!collapsed&&e('div',{className:'empty',style:{padding:'4px 10px'}},'Sin proyectos aún.'),
+      activeProjects.length>0&&area!=='Todo'&&!activeProjects.some(p=>areaOf(p)===area)&&e('div',{className:'empty',style:{padding:'4px 10px'}},'Sin cuentas en '+area+'.'),
       (sortByAlert
         ? activeProjects.slice().sort((a,b)=>{
             // Rango combinado: alerta activa primero, luego prioridad declarada
@@ -3781,7 +3800,7 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
             return rankA-rankB;
           })
         : activeProjects
-      ).map(p=>e('div',{
+      ).filter(p=>area==='Todo'||areaOf(p)===area).map(p=>e('div',{
         key:p.id,
         className:'gsb-proj'+(view==='dashboard'&&selProj===p.id?' active':'')+(dragProjId.current===p.id?' dragging':'')+(dragOverProj&&dragOverProj.id===p.id?(dragOverProj.pos==='above'?' drag-over-above':' drag-over-below'):''),
         draggable:true,
@@ -3804,6 +3823,8 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
       onClick:ev=>ev.stopPropagation(),
       style:{position:'fixed',top:ctxMenu.y,left:ctxMenu.x,background:'var(--bg2)',border:'1px solid var(--border2)',borderRadius:'var(--r-md)',padding:4,zIndex:200,boxShadow:'0 8px 24px #0007',minWidth:150}
     },
+      CATS.filter(a=>a!==areaOf(ctxMenu.proj)).map(a=>e('div',{key:a,className:'gsb-ctx-area',
+        onClick:()=>{playUI('click');onSetArea&&onSetArea(ctxMenu.proj.id,a);setCtxMenu(null);}},'Mover a '+a)),
       e('div',{
         onClick:()=>{playUI('click');onArchiveProject&&onArchiveProject(ctxMenu.proj.id);setCtxMenu(null);},
         style:{display:'flex',alignItems:'center',gap:7,fontSize:11,padding:'6px 9px',borderRadius:6,cursor:'pointer',color:'var(--text2)'}
@@ -3960,6 +3981,7 @@ function App(){
   const onOpenProjectCb=useCallback(pid=>{setSelProj(pid);setView('dashboard');},[]);
   const onNewProjectCb=useCallback(()=>setShowNewProj(true),[]);
   const onArchiveProjectCb=useCallback(pid=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,status:'archived'}:p));forceSync();},[]);
+  const onSetAreaCb=useCallback((pid,category)=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,category}:p));forceSync();},[]);
   // Arrastrar y soltar en la sidebar reordena el arreglo "projects" de
   // verdad (no solo la vista) — así el orden que elijas queda guardado y
   // sincronizado, igual que cualquier otro cambio.
@@ -5166,6 +5188,7 @@ function App(){
         projects,habits,systems,tasks,notes,reminders,view,setView,selProj,
         onOpenProject:onOpenProjectCb,
         onNewProject:onNewProjectCb,
+        onSetArea:onSetAreaCb,
         onArchiveProject:onArchiveProjectCb,
         onReorderProjects:onReorderProjectsCb,
         onShowArchived:onShowArchivedCb,
@@ -5590,7 +5613,7 @@ function App(){
             (()=>{
               const active=projects.filter(p=>p.status!=='archived');
               const groups={};
-              active.forEach(p=>{const g=p.category||'Personal';if(!groups[g])groups[g]=[];groups[g].push(p);});
+              active.forEach(p=>{const g=areaOf(p);if(!groups[g])groups[g]=[];groups[g].push(p);});
               const PRI_RANK={urgent:0,important:1,low:3};
               const hasAlertFn=p=>{
                 const hd=habits.some(h=>h.projectId===p.id&&habitOccursOn(h,dateFromDayKey(todayKey_))&&!(h.log||[]).includes(todayKey_)&&!(h.skipLog||[]).includes(todayKey_));
@@ -5608,7 +5631,7 @@ function App(){
                   return (alertA+ra)-(alertB+rb);
                 });
               });
-              const ORDER=['Profesional','Música','Creativo','Estudio','Personal','Administración'];
+              const ORDER=CATS;
               const sorted=Object.keys(groups).sort((a,b)=>{const ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib);});
               return sorted.flatMap(grp=>[
                 e('div',{className:'proj-group',key:'g_'+grp},
@@ -6920,7 +6943,7 @@ function ProjModal({project,onClose,onSave,onDelete,sysTemplates}){
   const[name,setName]=useState(project?.name||'');
   const[desc,setDesc]=useState(project?.description||'');
   const[client,setClient]=useState(project?.client||'');
-  const[cat,setCat]=useState(project?.category||'Profesional');
+  const[cat,setCat]=useState(()=>{if(project&&project.category)return areaOf(project);let v=null;try{v=localStorage.getItem('chr4_sbarea');}catch{}return CATS.includes(v)?v:'Profesional';});
   const[color,setColor]=useState(project?.color||COLORS[0]);
   const[limit,setLimit]=useState(project?.dailyLimit||180);
   const[icon,setIcon]=useState(project?.icon||DEFAULT_ICON);
@@ -6937,7 +6960,7 @@ function ProjModal({project,onClose,onSave,onDelete,sysTemplates}){
         e('div',{className:'fg'},e('label',{className:'flabel'},'Nombre'),e('input',{className:'finput',value:name,onChange:ev=>setName(ev.target.value),placeholder:'ej. Cliente X',autoFocus:true})),
         e('div',{className:'fg'},e('label',{className:'flabel'},'Cliente / Marca (opcional)'),e('input',{className:'finput',value:client,onChange:ev=>setClient(ev.target.value),placeholder:'ej. Orizon Media'})),
         e('div',{className:'fg'},e('label',{className:'flabel'},'Descripción (opcional)'),e('textarea',{className:'finput ftextarea',value:desc,onChange:ev=>setDesc(ev.target.value),placeholder:'De qué se trata este proyecto...'})),
-        e('div',{className:'fg'},e('label',{className:'flabel'},'Categoría'),e('select',{className:'fselect',value:cat,onChange:ev=>setCat(ev.target.value)},CATS.map(c=>e('option',{key:c,value:c},c)))),
+        e('div',{className:'fg'},e('label',{className:'flabel'},'Área'),e('select',{className:'fselect',value:cat,onChange:ev=>setCat(ev.target.value)},CATS.map(c=>e('option',{key:c,value:c},c)))),
         e('div',{className:'fg'},e('label',{className:'flabel'},'Color'),e('div',{className:'swatch-row'},COLORS.map(c=>e('div',{key:c,className:`swatch${color===c?' on':''}`,style:{background:c},onClick:()=>setColor(c)})))),
         e('div',{className:'fg'},
           e('label',{className:'flabel'},'Ícono'),
@@ -7313,7 +7336,7 @@ function HistModal({project,ctxs,sessions,habits,onAddHabit,onUpdateHabit,onDele
           ),
           e('div',{style:{flex:1,minWidth:0}},
             e('div',{className:'modal-title'},project.name),
-            project.category&&e('div',{className:'modal-sub'},project.category)
+            project.category&&e('div',{className:'modal-sub'},areaOf(project))
           ),
           e('button',{className:'modal-x',onClick:onClose},'✕')
         ),
@@ -10196,7 +10219,7 @@ function AnalyticsView({projects,sessions,tasks}){
   const maxP=projTotals[0]?.total||1;
   const dayTotals=allDays.map(d=>({day:d,total:sessions.filter(s=>s.day===d&&s.endAt).reduce((a,s)=>a+s.duration,0)}));
   const maxD=Math.max(1,...dayTotals.map(d=>d.total));
-  const catMap={};sessions.filter(s=>s.endAt).forEach(s=>{const p=projects.find(pp=>pp.id===s.projectId);const cat=p?.category||'Otro';catMap[cat]=(catMap[cat]||0)+s.duration;});
+  const catMap={};sessions.filter(s=>s.endAt).forEach(s=>{const p=projects.find(pp=>pp.id===s.projectId);const cat=p?areaOf(p):'Otro';catMap[cat]=(catMap[cat]||0)+s.duration;});
   const catArr=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
   const maxC=catArr[0]?.[1]||1;
   const total=sessions.filter(s=>s.endAt).reduce((a,s)=>a+s.duration,0);
@@ -10289,7 +10312,7 @@ function FocusPanel({intenciones,setIntenciones,projects,selectedDay,onStartProj
                     e(ProjIconSVG,{iconKey:proj?.icon||DEFAULT_ICON,size:12,color:proj?.color||'var(--text3)'})
                   ),
                   e('span',{className:'focus-card-proj'},proj?.name||'Proyecto'),
-                  proj?.category&&e('span',{style:{fontSize:9,color:'var(--text4)',padding:'1px 5px',background:'var(--bg4)',borderRadius:8}},proj.category)
+                  proj?.category&&e('span',{style:{fontSize:9,color:'var(--text4)',padding:'1px 5px',background:'var(--bg4)',borderRadius:8}},areaOf(proj))
                 ),
                 e('div',{className:'focus-card-intent'},item.text),
                 e('div',{className:'focus-card-actions'},
@@ -10384,7 +10407,7 @@ function CierreDia({projects,intenciones,setIntenciones,sessions,ctxs,onClose,sh
             e('div',{className:'cierre-proj-hdr'},
               e('div',{className:'cierre-proj-dot',style:{background:proj.color}}),
               e('span',{className:'cierre-proj-name'},proj.name),
-              e('span',{style:{fontSize:9,color:'var(--text4)',padding:'1px 5px',background:'var(--bg3)',borderRadius:8}},proj.category),
+              e('span',{style:{fontSize:9,color:'var(--text4)',padding:'1px 5px',background:'var(--bg3)',borderRadius:8}},areaOf(proj)),
               todaySecs>0&&e('span',{className:'cierre-proj-time'},fmtS(todaySecs)+' hoy'),
               e('button',{className:'cierre-skip',onClick:()=>setIntent(proj.id,'skip',!st.skip)},
                 st.skip?'+ incluir':'× omitir')
