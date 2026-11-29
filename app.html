@@ -14845,10 +14845,15 @@ function MultiCheck({x,day,done,onAdv,onFin,onReopen}){
   const tm=useRef(null),held=useRef(false);
   const cur=(x.actLog||{})[day],yes=cur==='yes',wait=cur==='wait';
   const burst=k=>{setFx(k);setTimeout(()=>setFx(''),750);};
+  // Un clic corto nunca muestra la carga: la ruedita aparece solo tras ~1 s apretado y ahí empieza a llenarse.
+  // Si sueltas mientras carga, no cambia nada.
   const down=()=>{
     if(done)return;
-    held.current=false;setHold(true);
-    tm.current=setTimeout(()=>{held.current=true;setHold(false);burst('fin');playUI('click');onFin();},650);
+    held.current=false;clearTimeout(tm.current);
+    tm.current=setTimeout(()=>{
+      held.current=true;setHold(true);
+      tm.current=setTimeout(()=>{setHold(false);burst('fin');playUI('click');onFin();},650);
+    },900);
   };
   const up=()=>{clearTimeout(tm.current);setHold(false);};
   const click=ev=>{
