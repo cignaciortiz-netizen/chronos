@@ -3269,6 +3269,11 @@ function stepHasPendingWork(s,dateKey){
   if(subs.length>0) return subs.some(t=>!subHandled(t,dateKey)); // hay tareas internas sin atender
   return !s.done; // sin desglose interno: se guía por el estado de la fase misma
 }
+// ¿En este cambio se terminó alguna tarea o se marcó avance de hoy?
+function subsWorkedNow(prev,next,day){
+  const old={};(prev||[]).forEach(s=>(s.subtasks||[]).forEach(x=>{old[x.id]=x;}));
+  return (next||[]).some(s=>(s.subtasks||[]).some(x=>{const o=old[x.id];return !!o&&((x.done&&!o.done)||((x.actLog||{})[day]==='yes'&&(o.actLog||{})[day]!=='yes'));}));
+}
 function stepNeedsAction(s,dateKey,taskActedToday){
   if(s.done||!s.dueDate)return false;
   const start=s.startDate||s.dueDate;
@@ -5267,7 +5272,12 @@ function App(){
               forceSync();
             },
             onToggleSub:(taskId,stepId,subId)=>{
-              setTasks(ts=>ts.map(t=>t.id!==taskId?t:{...t,steps:(t.steps||[]).map(st=>st.id!==stepId?st:{...st,subtasks:(st.subtasks||[]).map(x=>x.id===subId?{...x,done:!x.done}:x)})}));
+              setTasks(ts=>ts.map(t=>{
+                if(t.id!==taskId)return t;
+                const steps=(t.steps||[]).map(st=>st.id!==stepId?st:{...st,subtasks:(st.subtasks||[]).map(x=>x.id===subId?{...x,done:!x.done}:x)});
+                const d=dayKey();
+                return subsWorkedNow(t.steps,steps,d)?{...t,steps,actLog:{...(t.actLog||{}),[d]:'yes'}}:{...t,steps};
+              }));
               forceSync();
             },
             onSetSubTime:(taskId,stepId,subId,time,day,block)=>{
@@ -8411,7 +8421,12 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
         const late=rr&&st.dueDate&&keyAt(z)>st.dueDate;
         rows.push(e('div',{key:sub.id,className:'pv-r pv-sub',onContextMenu:ev=>{ev.preventDefault();setCtx({x:ev.clientX,y:ev.clientY,sid:st.id,id:sub.id});}},
           e('div',{className:'pv-l pv-ls',title:sub.name+' · doble clic para renombrar',onDoubleClick:()=>startEdit({sid:st.id,id:sub.id})},
-            e('span',{className:'pv-ck'+(sub.done||st.done?' d':''),onClick:ev=>{ev.stopPropagation();updSub(st.id,sub.id,{done:!sub.done});}}),
+            (!st.done&&sub.startDate&&sub.dueDate&&sub.startDate<sub.dueDate)
+              ?e(MultiCheck,{x:sub,day:today,done:!!sub.done,
+                onAdv:()=>{const log={...(sub.actLog||{})};if(log[today]==='yes')delete log[today];else log[today]='yes';updSub(st.id,sub.id,{actLog:log});},
+                onFin:()=>updSub(st.id,sub.id,{done:true,actLog:{...(sub.actLog||{}),[today]:'yes'}}),
+                onReopen:()=>updSub(st.id,sub.id,{done:false})})
+              :e(PopCheck,{small:true,done:!!(sub.done||st.done),onToggle:()=>updSub(st.id,sub.id,{done:!sub.done})}),
             nameBox(edit&&edit.sid===st.id&&edit.id===sub.id,sub.name,'pv-nm'+(sub.done||st.done?' dn':'')),
             !(edit&&edit.sid===st.id&&edit.id===sub.id)&&e('button',{className:'pv-pen',title:'Renombrar',onClick:ev=>{ev.stopPropagation();startEdit({sid:st.id,id:sub.id});}},'✎')
           ),
@@ -14876,7 +14891,10 @@ function SobrioTodayPanel({tasks,day,onUpdateTaskSteps,onOpen,onUpdateTask}){
   }));
   items.sort((a,b)=>(Number(!!a.x.done)-Number(!!b.x.done))||(a.x.dueDate<b.x.dueDate?-1:a.x.dueDate>b.x.dueDate?1:0));
   const pend=items.filter(i=>!subHandled(i.x,day)).length;
-  const toggle=i=>onUpdateTaskSteps(i.t.id,(i.t.steps||[]).map(s=>s.id===i.s.id?{...s,subtasks:(s.subtasks||[]).map(x=>x.id===i.x.id?{...x,done:!x.done}:x)}:s));
+  const toggle=i=>{
+    onUpdateTaskSteps(i.t.id,(i.t.steps||[]).map(s=>s.id===i.s.id?{...s,subtasks:(s.subtasks||[]).map(x=>x.id===i.x.id?{...x,done:!x.done}:x)}:s));
+    if(!i.x.done&&onUpdateTask)onUpdateTask(i.t.id,{actLog:{...(i.t.actLog||{}),[dayKey()]:'yes'}});
+  };
   // ✓ «avancé hoy en este proyecto» / ✕ «no avancé» (el mismo registro del modal de fases); clic de nuevo = deshacer
   const multi=x=>!!x.startDate&&x.startDate<x.dueDate; // tarea que abarca más de un día
   const setAct=(i,val,dd)=>{
@@ -18357,6 +18375,7 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
   const[showRec,setShowRec]=useState(false);
   const stepsRef=useRef(steps);
   useEffect(()=>{stepsRef.current=steps;},[steps]);
+  useEffect(()=>{const ts=task.steps||[];if(ts!==stepsRef.current){stepsRef.current=ts;setSteps(ts);}},[task.steps]);
   const rowRefs=useRef({});
   const[dragFill,setDragFill]=useState(null); // {startIndex,startDate,endIndex,tipDate,tipX,tipY}
   const[tabOrder,setTabOrder]=useState(()=>getViewTabOrder()); // orden de los botones de vista, aplica a nivel de plataforma
@@ -18554,7 +18573,11 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
   }
   const DAY_W=64;
 
-  function commit(next){ setSteps(next); stepsRef.current=next; onSave(next); }
+  function commit(next){
+    const worked=subsWorkedNow(stepsRef.current,next,dayKey());
+    setSteps(next); stepsRef.current=next; onSave(next);
+    if(worked&&onUpdateTask&&(task.actLog||{})[dayKey()]!=='yes')onUpdateTask({actLog:{...(task.actLog||{}),[dayKey()]:'yes'}});
+  }
   function addStep(){
     if(!newName.trim())return;
     // Fecha automática pero editable: si no se especificó, se sugiere en base a la fase anterior.
