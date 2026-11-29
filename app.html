@@ -961,6 +961,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .mc{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--text3);background:transparent;flex-shrink:0;cursor:pointer;padding:0;position:relative;transition:background .25s,border-color .25s}
 .mc:after{content:'';position:absolute;left:5px;top:1.5px;width:4px;height:8px;border:solid transparent;border-width:0 2px 2px 0;transform:rotate(45deg);transition:border-color .2s}
 .mc:before{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid #2fae7f;opacity:0;pointer-events:none}
+.dl-g-tk.wk .dl-g-n,.sb-today-row.wk .sb-today-name{color:var(--text3)}
 .mc.sm{width:16px;height:16px}.mc.sm:after{left:4px;top:1px}
 .mc.adv{border-color:#2fae7f}.mc.adv:after{border-color:#2fae7f}
 .mc.fin{background:#2fae7f;border-color:#2fae7f}.mc.fin:after{border-color:#fff}
@@ -3261,9 +3262,11 @@ function computeNextOccurrence(fromDateStr,rec){
 // fase arranca (fecha inicio) mientras tenga tareas internas sin completar,
 // y se apaga para el día de hoy en cuanto registras ✓ o ✕ de actividad.
 function stepActedToday(s,dateKey){ return !!(s.actLog&&s.actLog[dateKey]); }
-function stepHasPendingWork(s){
+// Una tarea cuenta como atendida hoy si está terminada, o si dura varios días y hoy ya se marcó avance
+function subHandled(x,day){return !!x.done||(!!x.startDate&&!!x.dueDate&&x.startDate<x.dueDate&&(x.actLog||{})[day]==='yes');}
+function stepHasPendingWork(s,dateKey){
   const subs=s.subtasks||[];
-  if(subs.length>0) return subs.some(t=>!t.done); // hay tareas internas sin marcar
+  if(subs.length>0) return subs.some(t=>!subHandled(t,dateKey)); // hay tareas internas sin atender
   return !s.done; // sin desglose interno: se guía por el estado de la fase misma
 }
 function stepNeedsAction(s,dateKey,taskActedToday){
@@ -3272,7 +3275,7 @@ function stepNeedsAction(s,dateKey,taskActedToday){
   if(dateKey<start)return false; // la fase todavía no empieza
   if(taskActedToday)return false; // ya registraste avance/no-avance hoy a nivel de proyecto
   if(stepActedToday(s,dateKey))return false; // compat con registros antiguos por fase
-  return stepHasPendingWork(s);
+  return stepHasPendingWork(s,dateKey);
 }
 // Sugiere una fecha de término automática para una fase nueva: continúa donde
 // terminó la fase anterior (+3 días de duración por defecto). Siempre editable a mano.
@@ -3700,7 +3703,7 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
       if(t.projectId!==p.id||t.status==='done')return;
       (t.steps||[]).forEach(st=>{
         if(st.done)return;
-        (st.subtasks||[]).forEach(x=>{if(!x.done&&(x.dueDate===todayK||(x.startDate&&x.startDate<=todayK&&todayK<x.dueDate)))n++;});
+        (st.subtasks||[]).forEach(x=>{if(!subHandled(x,todayK)&&(x.dueDate===todayK||(x.startDate&&x.startDate<=todayK&&todayK<x.dueDate)))n++;});
       });
     });
     return n;
@@ -13463,7 +13466,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
         const ranged=!!x.startDate&&x.startDate<=day&&day<x.dueDate;
         if(x.dueDate!==day&&!late&&!ranged)return;
         if(late&&x.dueDate<minKey&&!showOld){oldHidden++;return;}
-        items.push({k:'s'+x.id,type:'sub',t,st,x,proj,name:x.name,meta:t.name+((x.startDate&&x.startDate<x.dueDate&&x.startDate<=day&&day<=x.dueDate)?' · día '+(Math.round((new Date(day+'T00:00:00')-new Date(x.startDate+'T00:00:00'))/864e5)+1)+' de '+(Math.round((new Date(x.dueDate+'T00:00:00')-new Date(x.startDate+'T00:00:00'))/864e5)+1):''),time:late?null:(x.time||null),done:!!x.done,late});
+        items.push({k:'s'+x.id,type:'sub',handled:subHandled(x,day),t,st,x,proj,name:x.name,meta:t.name+((x.startDate&&x.startDate<x.dueDate&&x.startDate<=day&&day<=x.dueDate)?' · día '+(Math.round((new Date(day+'T00:00:00')-new Date(x.startDate+'T00:00:00'))/864e5)+1)+' de '+(Math.round((new Date(x.dueDate+'T00:00:00')-new Date(x.startDate+'T00:00:00'))/864e5)+1):''),time:late?null:(x.time||null),done:!!x.done,late});
       });
     });
   });
@@ -13992,7 +13995,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
   const trayEnd=()=>{trayDrag.current=null;gGhostOff();};
   const trayNodes=[];
   gAccounts.forEach(a=>{
-    const pend=a.list.filter(i=>!i.done&&!assigned.has(i.k)&&!(i.type==='hab'&&i.h&&i.h.fixed)); // la rutina fija ya está en la grilla
+    const pend=a.list.filter(i=>!i.done&&!i.handled&&!assigned.has(i.k)&&!(i.type==='hab'&&i.h&&i.h.fixed)); // la rutina fija ya está en la grilla
     if(!pend.length)return;
     const groups=new Map();pend.forEach(i=>{const g=grpKeyOf(i);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(i);});
     const nameHit=!tq||String(a.proj.name).toLowerCase().includes(tq);
@@ -14030,7 +14033,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
   const bIts=selKeyG?bItems(selKeyG):[];
   const bSpec=!!bk&&Array.isArray(bk.k);
   const bOthers=bSpec&&bAcc?bAcc.list.filter(i=>!i.done&&!bk.k.includes(i.k)&&!assigned.has(i.k)):[];
-  const bPend=bIts.filter(i=>!i.done).length;
+  const bPend=bIts.filter(i=>!i.done&&!i.handled).length;
   const setBk=ks=>onSetDayBlock(day,selKeyG,{...bk,k:ks});
   const loteSel=bk&&bk.lote?(lotes||[]).find(x=>x.id===bk.lote):null;
   // Modo guiado: un solo cliente a la vez, con su tiempo y un botón grande
@@ -14099,11 +14102,11 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
   const gPanel=e('div',{className:'dl-g-panel'},
     bk&&bk.lote?lotePanel:bk
       ?e(React.Fragment,null,
-          e('div',{className:'dl-g-ph'},e('span',{className:'dl-hring'},e(DonutRing,{pct:bIts.length?bIts.filter(x=>x.done).length/bIts.length*100:0,size:56,stroke:6,color:'var(--accent2)'})),e('span',{className:'dl-g-pn'},bAcc?bAcc.proj.name:'Cuenta'),e('span',{className:'dl-g-pm'},fmtMin(bk.s)+' – '+fmtMin(bk.e)+' · '+bPend+' pendientes'),
+          e('div',{className:'dl-g-ph'},e('span',{className:'dl-hring'},e(DonutRing,{pct:bIts.length?bIts.filter(x=>x.done||x.handled).length/bIts.length*100:0,size:56,stroke:6,color:'var(--accent2)'})),e('span',{className:'dl-g-pn'},bAcc?bAcc.proj.name:'Cuenta'),e('span',{className:'dl-g-pm'},fmtMin(bk.s)+' – '+fmtMin(bk.e)+' · '+bPend+' pendientes'),
             e('button',{className:'dl-g-btn ghost',style:{marginLeft:'auto'},onClick:()=>{playUI('click');setGridSel(null);}},'← Bandeja')),
           bIts.length===0&&e('div',{className:'dl-hint'},bSpec?'Este bloque no tiene tareas. Agrega algunas abajo.':'Esta cuenta no tiene nada para este día.'),
           bIts.slice().sort((a,b)=>(Number(a.done)-Number(b.done))||(Number(!!b.late)-Number(!!a.late))).map(i=>
-            e('div',{key:i.k,className:'dl-g-tk'+(i.done?' dn':'')},
+            e('div',{key:i.k,className:'dl-g-tk'+(i.done?' dn':i.handled?' wk':'')},
               (i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate)
                 ?e(MultiCheck,{x:i.x,day,done:!!i.done,
                   onAdv:()=>onSubAct(i.t.id,i.st.id,i.x.id,day,'yes'),
@@ -14114,7 +14117,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
               e('span',{className:'dl-g-n',title:i.name},i.name),
               e('span',{className:'dl-g-m'},i.type==='sub'?i.meta:(i.type==='rem'?'Recordatorio':'Hábito')+(i.late?' · atrasado':'')),
               i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate&&e(DaySeg,{x:i.x,day}),
-              !i.done&&i.type!=='hab'&&e('button',{className:'dl-g-mj',onClick:()=>{playUI('click');postponeItems([i]);},title:'Pasar a mañana'},'Mañana'),
+              !i.done&&!i.handled&&i.type!=='hab'&&e('button',{className:'dl-g-mj',onClick:()=>{playUI('click');postponeItems([i]);},title:'Pasar a mañana'},'Mañana'),
               bSpec&&e('button',{className:'dl-g-mj',onClick:()=>{playUI('click');setBk(bk.k.filter(x=>x!==i.k));},title:'Quitar de este bloque (la tarea sigue pendiente)'},'✕')
             )),
           !bSpec&&bAcc&&bAcc.list.some(i=>!i.done)&&e('button',{className:'dl-g-btn',style:{marginTop:8},onClick:()=>{playUI('click');setBk(bAcc.list.filter(i=>!i.done).map(i=>i.k));}},'Elegir qué tareas van en este bloque'),
@@ -14126,7 +14129,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
             e('span',{className:'dl-g-m'},i.type==='sub'?i.meta:(i.type==='rem'?'Recordatorio':'Hábito'))
           )),
           e('div',{className:'dl-g-acts'},
-            bPend>0&&e('button',{className:'dl-g-btn',onClick:()=>{playUI('click');postponeItems(bIts.filter(i=>!i.done&&i.type!=='hab'));}},'Posponer lo pendiente a mañana'),
+            bPend>0&&e('button',{className:'dl-g-btn',onClick:()=>{playUI('click');postponeItems(bIts.filter(i=>!i.done&&!i.handled&&i.type!=='hab'));}},'Posponer lo pendiente a mañana'),
             e('button',{className:'dl-g-btn ghost',onClick:()=>{playUI('click');onSetDayBlock(day,selKeyG,null);setGridSel(null);}},'Quitar el bloque')
           )
         )
@@ -14872,7 +14875,7 @@ function SobrioTodayPanel({tasks,day,onUpdateTaskSteps,onOpen,onUpdateTask}){
     });
   }));
   items.sort((a,b)=>(Number(!!a.x.done)-Number(!!b.x.done))||(a.x.dueDate<b.x.dueDate?-1:a.x.dueDate>b.x.dueDate?1:0));
-  const pend=items.filter(i=>!i.x.done).length;
+  const pend=items.filter(i=>!subHandled(i.x,day)).length;
   const toggle=i=>onUpdateTaskSteps(i.t.id,(i.t.steps||[]).map(s=>s.id===i.s.id?{...s,subtasks:(s.subtasks||[]).map(x=>x.id===i.x.id?{...x,done:!x.done}:x)}:s));
   // ✓ «avancé hoy en este proyecto» / ✕ «no avancé» (el mismo registro del modal de fases); clic de nuevo = deshacer
   const multi=x=>!!x.startDate&&x.startDate<x.dueDate; // tarea que abarca más de un día
@@ -14890,7 +14893,7 @@ function SobrioTodayPanel({tasks,day,onUpdateTaskSteps,onOpen,onUpdateTask}){
     ),
     e('div',{className:'dash-panel-body'},
       items.length===0&&e('div',{className:'empty'},'Nada agendado. Abre un proyecto y asigna un día a sus tareas.'),
-      items.map(i=>e('div',{key:i.x.id,className:'sb-today-row'},
+      items.map(i=>e('div',{key:i.x.id,className:'sb-today-row'+(!i.x.done&&subHandled(i.x,day)?' wk':'')},
         multi(i.x)
           ?e(MultiCheck,{x:i.x,day,done:!!i.x.done,
             onAdv:()=>setAct(i,'yes'),
