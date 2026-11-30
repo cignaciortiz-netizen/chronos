@@ -1044,6 +1044,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .sb-today-row,.dl-g-tk{flex-wrap:wrap}
 .sb-today-row .sb-today-name,.dl-g-tk .dl-g-n{min-width:150px}
 .sb-today-row .dsg,.dl-g-tk .dsg{margin-left:auto}
+.mc[data-multi]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mc.sm{width:16px;height:16px}.mc.sm:after{left:4px;top:1px}
 .mc.adv{border-color:#2fae7f}.mc.adv:after{border-color:#2fae7f}
 .mc.wt{border-color:#4d9be6}.mc.wt:after{border-color:#4d9be6}
@@ -15231,15 +15232,23 @@ function MultiCheck({x,day,done,onAdv,onFin,onReopen}){
   const burst=k=>{setFx(k);setTimeout(()=>setFx(''),750);};
   // Un clic corto nunca muestra la carga: la ruedita aparece solo tras ~1 s apretado y ahí empieza a llenarse.
   // Si sueltas mientras carga, no cambia nada.
-  const down=()=>{
-    if(done)return;
+  // El cursor o el dedo pueden correrse un poco mientras aprietas: se «captura» el puntero y solo cancela si se aleja de verdad.
+  const org=useRef(null);
+  const down=ev=>{
+    if(done||(ev.button!==undefined&&ev.button>0))return;
+    org.current={x:ev.clientX,y:ev.clientY};
+    try{ev.currentTarget.setPointerCapture(ev.pointerId);}catch(err){}
     held.current=false;clearTimeout(tm.current);
     tm.current=setTimeout(()=>{
       held.current=true;setHold(true);
       tm.current=setTimeout(()=>{setHold(false);burst('fin');playUI('click');onFin();},650);
     },900);
   };
-  const up=()=>{clearTimeout(tm.current);setHold(false);};
+  const up=()=>{org.current=null;clearTimeout(tm.current);setHold(false);};
+  const drift=ev=>{
+    const o=org.current;if(!o||Math.hypot(ev.clientX-o.x,ev.clientY-o.y)<=30)return;
+    up();held.current=true; // se alejó: no marca nada, tampoco como clic
+  };
   const click=ev=>{
     ev.stopPropagation();
     if(held.current){held.current=false;return;}
@@ -15249,7 +15258,8 @@ function MultiCheck({x,day,done,onAdv,onFin,onReopen}){
     onAdv(yes||wait?'wait':'yes'); // cada registro es un interruptor: repetir 'wait' lo borra
   };
   return e('button',{className:'mc'+(done?' fin':yes?' adv':wait?' wt':'')+(fx?' fx-'+fx:'')+(hold?' go':''),
-    onPointerDown:down,onPointerUp:up,onPointerLeave:up,onClick:click,
+    onPointerDown:down,onPointerMove:drift,onPointerUp:up,onPointerCancel:up,onClick:click,onContextMenu:ev=>ev.preventDefault(),
+    'data-multi':true,
     title:done?'Reabrir':(yes?'Avanzaste hoy · toca: esperando respuesta · mantén: terminar':wait?'Esperando respuesta · toca: quitar · mantén: terminar':'Toca: avancé hoy · mantén presionado: terminar')},
     e('svg',{className:'mc-hd',viewBox:'0 0 28 28'},e('circle',{cx:14,cy:14,r:12.5})));
 }
