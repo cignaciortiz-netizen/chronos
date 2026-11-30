@@ -526,6 +526,11 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .modal-lg{width:560px;max-height:90vh}
 .modal-head{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px}
 .modal-title{font-size:13px;font-weight:600;color:var(--text0);line-height:1.2}
+.modal-title.pj-title{font-size:18px;font-weight:500;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
+.pj-why{display:block;width:100%;max-width:68ch;margin-left:-6px;padding:3px 6px;border:0;border-radius:6px;background:transparent;color:var(--text2);font:inherit;font-size:13.5px;line-height:1.6;resize:none;overflow:hidden;scrollbar-gutter:auto;max-height:22vh;outline:none}
+.pj-why:hover{background:var(--bg2)}
+.pj-why:focus{background:var(--bg2);color:var(--text0);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+.pj-why::placeholder{color:var(--text4)}
 .modal-sub{font-size:10px;color:var(--text3);margin-top:2px}
 .modal-x{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:15px;padding:0;line-height:1;flex-shrink:0;margin-top:1px}
 .modal-x:hover{color:var(--text1)}
@@ -18492,6 +18497,18 @@ function ProjectDatesBar({task,steps,calcPlan,buildNext,commit,onUpdateTask}){
     cal,view
   );
 }
+// ── Por qué estoy haciendo este proyecto (`task.why`): se escribe directo bajo el título; se guarda al salir ──
+function ProjectWhy({value,onSave}){
+  const[text,setText]=useState(value||'');
+  const ref=useRef(null),cur=useRef(text),saved=useRef(value||''),save=useRef(onSave);
+  cur.current=text;save.current=onSave;
+  const flush=()=>{const v=cur.current.trim();if(v!==saved.current){saved.current=v;save.current(v);}};
+  useEffect(()=>{if((value||'')!==saved.current){saved.current=value||'';setText(value||'');}},[value]);
+  useEffect(()=>{const el=ref.current;if(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';el.style.overflowY=el.scrollHeight>el.offsetHeight+1?'auto':'hidden';}},[text]);
+  useEffect(()=>flush,[]); // si se cierra sin salir del campo, igual se guarda
+  return e('textarea',{ref,className:'pj-why',rows:1,value:text,placeholder:'¿Por qué estoy haciendo esto?',
+    'aria-label':'Por qué estoy haciendo este proyecto',onChange:ev=>setText(ev.target.value),onBlur:flush});
+}
 function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,pSystems}){
   const[steps,setSteps]=useState(task.steps||[]);
   const[editingTaskName,setEditingTaskName]=useState(false);
@@ -18936,20 +18953,20 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
         e('div',{style:{flex:1,minWidth:0}},
           editingTaskName
             ?e('input',{
-                className:'finput',style:{fontSize:15,fontWeight:600,padding:'4px 8px',width:280},
+                className:'finput',style:{fontSize:18,fontWeight:500,padding:'2px 8px',width:'100%',maxWidth:520},
                 value:taskNameVal,autoFocus:true,
                 onFocus:ev=>ev.target.select(),
                 onChange:ev=>setTaskNameVal(ev.target.value),
                 onBlur:commitTaskName,
                 onKeyDown:ev=>{if(ev.key==='Enter')commitTaskName();if(ev.key==='Escape'){setTaskNameVal(task.name);setEditingTaskName(false);}}
               })
-            :e('div',{
-                className:'modal-title',
+            :e('h3',{
+                className:'modal-title pj-title',
                 style:onUpdateTask?{cursor:'pointer'}:undefined,
                 title:onUpdateTask?'Click para renombrar':undefined,
                 onClick:()=>onUpdateTask&&setEditingTaskName(true)
               },task.name,onUpdateTask&&e('span',{style:{fontSize:11,color:'var(--text4)',marginLeft:6}},'✎')),
-          e('div',{className:'modal-sub'},'Fases de '+(noun||'este proyecto')+' · '+doneCount+'/'+total+' completadas')
+          onUpdateTask&&e(ProjectWhy,{key:task.id,value:task.why,onSave:why=>onUpdateTask({why})})
         ),
         onUpdateTask&&e('div',{className:'proj-act-row',style:{marginLeft:'auto',marginRight:14}},
           e('button',{
