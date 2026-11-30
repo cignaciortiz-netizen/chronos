@@ -1256,6 +1256,35 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .mm-add-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border3);color:var(--text0);font-size:12.5px;font-family:'Inter',sans-serif;padding:3px 0;margin-top:6px}
 .mm-add-input:focus{outline:none;border-color:var(--accent)}
 .rec-trigger-btn{display:flex;align-items:center;gap:6px;font-size:11px;padding:6px 11px;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;font-family:'Inter',sans-serif;transition:all .12s}
+.pd{position:relative;flex-shrink:0;padding:8px 18px 0}
+.pd-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pd-range{color:var(--text0)}
+.pd-left{font-size:11px;color:var(--text3)}.pd-left.past{color:var(--red)}
+.pd-link{border:0;background:none;color:var(--accent2);font:inherit;font-size:11.5px;cursor:pointer;padding:2px 4px;text-decoration:underline}
+.pd-cal{position:absolute;left:18px;top:100%;margin-top:6px;z-index:30;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px;box-shadow:0 12px 32px #0008;width:258px}
+.pd-tip{font-size:11.5px;color:var(--text3);margin-bottom:8px}
+.pd-mh{display:flex;align-items:center;justify-content:space-between}
+.pd-mh b{font-size:12.5px;font-weight:500;color:var(--text0)}
+.pd-mh button{border:0;background:none;color:var(--text2);font-size:18px;cursor:pointer;padding:0 8px}
+.pd-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;margin:6px 0 8px}
+.pd-h{text-align:center;font-size:10.5px;color:var(--text4);padding:2px 0}
+.pd-d{border:0;background:none;color:var(--text1);font:inherit;font-size:12px;height:28px;cursor:pointer;padding:0}
+.pd-d:hover{background:var(--bg3)}
+.pd-d.td{text-decoration:underline}
+.pd-d.in{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.pd-d.e{background:var(--accent);color:#1a0f02;border-radius:6px;font-weight:600}
+.pd-biz{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text2);cursor:pointer;margin-bottom:4px}
+.pd-prev{margin-top:8px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);padding:10px 14px}
+.pd-list{max-height:34vh;overflow:auto}
+.pd-ph{padding:5px 0}
+.pd-ph-t{display:flex;gap:10px;align-items:baseline;font-size:12px;color:var(--text1)}
+.pd-ph-t span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pd-ph-t s{color:var(--text4);font-size:11px;white-space:nowrap}
+.pd-ph-t em{font-style:normal;color:var(--accent2);white-space:nowrap}
+.pd-tr{height:5px;border-radius:3px;background:var(--bg4);position:relative;margin-top:4px}
+.pd-tr i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.pd-foot{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pd-msg{font-size:11.5px;color:var(--text3);flex:1}
 .rec-trigger-btn:hover{border-color:var(--border4);color:var(--text0)}
 .rec-trigger-btn.set{border-color:var(--accent);background:var(--accent-bg);color:var(--accent2)}
 .task-rec-badge{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;color:var(--text4);margin-top:2px}
@@ -8395,7 +8424,7 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
   const dlDays=projDeadline?Math.round((toTs(projDeadline)-toTs(today))/DAYMS):null;
 
   const todayLine=e('div',{className:'pv-td',style:{left:idx(today)*DW+DW/2}});
-  const dlLine=projDeadline?e('div',{className:'pv-dl',title:'Fecha límite del proyecto',style:{left:(idx(projDeadline)+1)*DW}}):null;
+  const dlLine=projDeadline?e('div',{className:'pv-dl',title:'Cierre del proyecto',style:{left:(idx(projDeadline)+1)*DW}}):null;
   const wkStripes=days.filter(d=>d.we).map(d=>e('div',{key:d.i,className:'pv-wk',style:{left:d.i*DW,width:DW}}));
 
   const head=e('div',{className:'pv-r',style:{height:34}},
@@ -8485,13 +8514,7 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
     e('div',{className:'cv-prog',title:uD+' de '+uT+' tareas hechas'},
       e('div',{className:'cv-prog-bar'},e('i',{style:{width:pct+'%'}})),
       e('span',{className:'cv-prog-n'},pct+'%'),
-      e('span',{className:'cv-prog-l'},'del proyecto'),
-      e('div',{className:'cv-dlwrap'+(projDeadline?' set':'')+(dlDays!=null&&dlDays<0?' past':'')},
-        e('span',{className:'cv-dl-l'},'Fecha límite'),
-        e(ChronosDatePicker,{value:projDeadline||'',onChange:v=>onSetDeadline&&onSetDeadline(v||null),style:{width:112}}),
-        projDeadline&&e('span',{className:'cv-dl-d'},dlDays<0?'venció hace '+(-dlDays)+(dlDays===-1?' día':' días'):dlDays===0?'es hoy':'faltan '+dlDays+(dlDays===1?' día':' días')),
-        projDeadline&&e('button',{className:'cv-dl-x',title:'Quitar la fecha límite',onClick:()=>onSetDeadline&&onSetDeadline(null)},'×')
-      )
+      e('span',{className:'cv-prog-l'},'del proyecto')
     ),
     e('div',{className:'pv-bar'},
       e('div',{className:'pv-hint'},'Shift + rueda para moverte · arrastra el rombo para cambiar la entrega de una fase · arrastra el borde de una tarea para alargarla · doble clic en un nombre para renombrar · clic derecho para eliminar'),
@@ -8712,13 +8735,7 @@ function ComboView({steps,commit,showDoneSteps,setShowDoneSteps,doneCount,total,
     e('div',{className:'cv-prog',title:unitsD+' de '+unitsT+' tareas hechas'},
       e('div',{className:'cv-prog-bar'},e('i',{style:{width:progPct+'%'}})),
       e('span',{className:'cv-prog-n'},progPct+'%'),
-      e('span',{className:'cv-prog-l'},'del proyecto'),
-      e('div',{className:'cv-dlwrap'+(projDeadline?' set':'')+(dlDays!=null&&dlDays<0?' past':'')},
-        e('span',{className:'cv-dl-l'},'Fecha límite'),
-        e(ChronosDatePicker,{value:projDeadline||'',onChange:v=>onSetDeadline&&onSetDeadline(v||null),style:{width:112}}),
-        projDeadline&&e('span',{className:'cv-dl-d',title:'Faltan para la fecha límite del proyecto'},dlDays<0?'venció hace '+(-dlDays)+(dlDays===-1?' día':' días'):dlDays===0?'es hoy':'faltan '+dlDays+(dlDays===1?' día':' días')),
-        projDeadline&&e('button',{className:'cv-dl-x',title:'Quitar la fecha límite',onClick:()=>onSetDeadline&&onSetDeadline(null)},'×')
-      )
+      e('span',{className:'cv-prog-l'},'del proyecto')
     ),
 
     // ── barra superior: avance, qué toca hoy, zoom ──
@@ -8729,8 +8746,8 @@ function ComboView({steps,commit,showDoneSteps,setShowDoneSteps,doneCount,total,
       todaySubs.length===0&&subsTotal>0&&e('span',{style:mutedTxt},'Nada agendado para hoy'),
       lateSubs.length>0&&e('span',{className:'cv-pill late',title:lateSubs.map(x=>x.name+' — '+x._phase).join('\n')},lateSubs.length+(lateSubs.length===1?' atrasada':' atrasadas')),
       unsched>0&&e('span',{style:mutedTxt,title:'Tareas sin día asignado: haz clic en un día de su fila'},unsched+' sin día'),
-      (overPhases>0||overSubs>0)&&e('span',{className:'cv-pill late',title:'Fases o tareas con fecha posterior a la fecha límite del proyecto ('+fmtDl(projDeadline)+')'},
-        'pasan del límite: '+(overPhases?overPhases+(overPhases===1?' fase':' fases'):'')+(overPhases&&overSubs?' · ':'')+(overSubs?overSubs+(overSubs===1?' tarea':' tareas'):'')),
+      (overPhases>0||overSubs>0)&&e('span',{className:'cv-pill late',title:'Fases o tareas con fecha posterior al cierre del proyecto ('+fmtDl(projDeadline)+')'},
+        'pasan del cierre: '+(overPhases?overPhases+(overPhases===1?' fase':' fases'):'')+(overPhases&&overSubs?' · ':'')+(overSubs?overSubs+(overSubs===1?' tarea':' tareas'):'')),
       e('div',{style:{flex:1}}),
       e('button',{className:'btn',style:{fontSize:10.5,padding:'4px 10px'},onClick:scrollToToday},'Hoy'),
       e('div',{style:{display:'flex',border:'1px solid var(--border2)',borderRadius:'var(--r-md)',overflow:'hidden'}},
@@ -8764,7 +8781,7 @@ function ComboView({steps,commit,showDoneSteps,setShowDoneSteps,doneCount,total,
         ),
         e('div',{style:{...gridStyle,height:HDR_H}},days.map((d,i)=>e('div',{key:d.key,
           className:'cv-cell'+(d.key===today?' td':(d.dow===0||d.dow===6)?' wk':'')+(projDeadline&&d.key===projDeadline?' dle':'')+(projDeadline&&d.key>projDeadline?' dlx':''),
-          title:projDeadline&&d.key===projDeadline?'Fecha límite del proyecto':undefined,
+          title:projDeadline&&d.key===projDeadline?'Cierre del proyecto':undefined,
           style:{flexDirection:'column',justifyContent:'flex-end',paddingBottom:5,overflow:'visible'}},
           (d.dom===1||i===0)&&e('span',{style:{position:'absolute',top:4,left:4,fontSize:9,fontWeight:700,letterSpacing:'.05em',textTransform:'uppercase',color:'var(--text3)',fontFamily:'Inter,sans-serif',whiteSpace:'nowrap',zIndex:1}},MONTHS_SHORT[d.mon]),
           W>=48&&e('span',{style:{fontSize:8.5,color:'var(--text4)',fontFamily:'Inter,sans-serif',lineHeight:1}},DOWS[d.dow]),
@@ -18395,6 +18412,86 @@ function getViewTabOrder(){
 function setViewTabOrder(order){
   try{localStorage.setItem(VIEWTAB_ORDER_KEY,JSON.stringify(order));}catch(err){}
 }
+// ── Fechas de un proyecto: un botón elige inicio y cierre (un solo calendario) y otro reacomoda fases y tareas,
+// siempre mostrando primero cómo quedarían. El cierre es el mismo campo `deadline` de antes; el inicio es `startDate`.
+function ProjectDatesBar({task,steps,calcPlan,buildNext,commit,onUpdateTask}){
+  const today=todayDateKey();
+  const start=task.startDate||'',end=task.deadline||'';
+  const[open,setOpen]=useState(false),[pick,setPick]=useState(null),[ym,setYm]=useState(''),[prev,setPrev]=useState(false),[undo,setUndo]=useState(null);
+  const biz=!!task.datesBizOnly;
+  const fmt=k=>Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase()+(k.slice(0,4)!==today.slice(0,4)?' '+k.slice(0,4):'');
+  const range=(a,b)=>!a&&!b?'sin fecha':(a&&b&&a!==b?fmt(a)+' – '+fmt(b):fmt(b||a));
+  const diff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);
+  const left=end?diff(today,end):null;
+  const plan=start&&end?calcPlan(start,biz):null;
+  const next=prev&&plan&&!plan.err?buildNext(plan):null;
+  const openCal=()=>{playUI('click');setPrev(false);setPick(null);setYm((start||end||today).slice(0,7));setOpen(v=>!v);};
+  const move=n=>{const d=new Date(ym+'-01T12:00:00');d.setMonth(d.getMonth()+n);setYm(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));};
+  const choose=k=>{
+    playUI('click');
+    if(!pick){setPick(k);return;}
+    const a=k<pick?k:pick,b=k<pick?pick:k;
+    onUpdateTask&&onUpdateTask({startDate:a,deadline:b});
+    setPick(null);setOpen(false);setUndo(null);
+  };
+  let cal=null;
+  if(open){
+    const y=Number(ym.slice(0,4)),m=Number(ym.slice(5,7));
+    const first=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate();
+    const cells=['L','M','M','J','V','S','D'].map((x,i)=>e('span',{key:'h'+i,className:'pd-h'},x));
+    for(let i=0;i<first;i++)cells.push(e('span',{key:'b'+i}));
+    for(let d=1;d<=n;d++){
+      const k=ym+'-'+String(d).padStart(2,'0');
+      const edge=pick?k===pick:(k===start||k===end),mid=!pick&&start&&end&&k>start&&k<end;
+      cells.push(e('button',{key:k,className:'pd-d'+(edge?' e':mid?' in':'')+(k===today?' td':''),onClick:()=>choose(k)},d));
+    }
+    cal=e('div',{className:'pd-cal'},
+      e('div',{className:'pd-tip'},pick?'Ahora toca el día de cierre':'Toca el día de inicio y luego el de cierre'),
+      e('div',{className:'pd-mh'},
+        e('button',{onClick:()=>move(-1),title:'Mes anterior'},'‹'),
+        e('b',null,MONTHS_SHORT[m-1]+' '+y),
+        e('button',{onClick:()=>move(1),title:'Mes siguiente'},'›')),
+      e('div',{className:'pd-grid'},cells),
+      e('label',{className:'pd-biz'},e('input',{type:'checkbox',checked:biz,onChange:ev=>onUpdateTask&&onUpdateTask({datesBizOnly:ev.target.checked})}),'Solo días de semana'),
+      (start||end)&&e('button',{className:'pd-link',onClick:()=>{playUI('click');onUpdateTask&&onUpdateTask({startDate:null,deadline:null});setPick(null);setOpen(false);}},'Quitar fechas')
+    );
+  }
+  let view=null;
+  if(prev){
+    const ERR={nophases:'No quedan fases pendientes para repartir.',noslots:'No hay días disponibles entre el inicio y el cierre.'};
+    if(!next)view=e('div',{className:'pd-prev'},e('div',{className:'pd-msg'},ERR[plan&&plan.err]||'No se puede calcular.'),e('button',{className:'btn',onClick:()=>setPrev(false)},'Cerrar'));
+    else{
+      const total=diff(start,end)+1;
+      view=e('div',{className:'pd-prev'},
+        e('div',{className:'pd-list'},next.filter(st=>!st.done).map(st=>{
+          const old=steps.find(x=>x.id===st.id)||{};
+          return e('div',{key:st.id,className:'pd-ph'},
+            e('div',{className:'pd-ph-t'},e('span',null,st.name),e('s',null,range(old.startDate,old.dueDate)),e('em',null,range(st.startDate,st.dueDate))),
+            e('div',{className:'pd-tr'},e('i',{style:{left:diff(start,st.startDate)/total*100+'%',width:(diff(st.startDate,st.dueDate)+1)/total*100+'%'}})));
+        })),
+        e('div',{className:'pd-foot'},
+          e('span',{className:'pd-msg'},'Así quedaría. Lo ya hecho no se mueve.'+(plan.short?' Hay menos días que fases: algunas comparten día.':'')),
+          e('button',{className:'btn',onClick:()=>{playUI('click');setPrev(false);}},'Cancelar'),
+          e('button',{className:'btn btn-primary',onClick:()=>{playUI('click');setUndo({before:steps,after:next});commit(next);setPrev(false);}},'Aplicar'))
+      );
+    }
+  }
+  return e('div',{className:'pd'},
+    e('div',{className:'pd-bar'},
+      e('button',{className:'rec-trigger-btn pd-range',onClick:openCal,title:'Elegir fecha de inicio y de cierre'},
+        e(DashIcon,{name:'calendarDay',size:12}),
+        start&&end?fmt(start)+' → '+fmt(end):end?'Elegir inicio · cierre '+fmt(end):'Elegir inicio y cierre'),
+      steps.length>0&&e('button',{className:'rec-trigger-btn',title:'Repartir fases y tareas pendientes entre el inicio y el cierre',
+        onClick:()=>{if(!start||!end){openCal();return;}playUI('click');setOpen(false);setPrev(v=>!v);}},
+        e(DashIcon,{name:'refresh',size:12}),'Reacomodar fases'),
+      left!=null&&e('span',{className:'pd-left'+(left<0?' past':'')},left<0?'venció hace '+(-left)+(left===-1?' día':' días'):left===0?'cierra hoy':'faltan '+left+(left===1?' día':' días')),
+      undo&&undo.after===steps&&e(React.Fragment,null,
+        e('span',{className:'pd-left'},'Fechas actualizadas'),
+        e('button',{className:'pd-link',onClick:()=>{playUI('click');commit(undo.before);setUndo(null);}},'Deshacer'))
+    ),
+    cal,view
+  );
+}
 function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,pSystems}){
   const[steps,setSteps]=useState(task.steps||[]);
   const[editingTaskName,setEditingTaskName]=useState(false);
@@ -18470,9 +18567,7 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
   const[showTplMgr,setShowTplMgr]=useState(false);
   const[showSaveTpl,setShowSaveTpl]=useState(false);
   const[pendingTpl,setPendingTpl]=useState(null); // plantilla esperando fecha de inicio
-  const[showRecalc,setShowRecalc]=useState(false); // recalcular fechas de todo el proyecto entre un inicio y la fecha límite
-  const[rcStart,setRcStart]=useState(null);
-  const[rcBiz,setRcBiz]=useState(null);
+
   function applyTemplate(tpl){
     if(!tpl)return;
     const hasDurations=(tpl.steps||[]).some(s=>Number.isFinite(s.durationDays)&&s.durationDays>0);
@@ -18521,10 +18616,10 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
     const T=todo.reduce((x,st)=>x+pendOf(st),0);
     return{N,P,T,slots,per,perDay:T/N,short:N<P,biz};
   }
-  function recalcToDeadline(start,biz){
-    const plan=calcDeadlinePlan(start,biz);
-    if(plan.err)return;
-    const next=steps.map(st=>{
+  function buildRecalc(plan){
+    const isW=k=>{const g=new Date(k+'T00:00:00').getDay();return g!==0&&g!==6;};
+    const lenOf=x=>{if(!x.startDate||!x.dueDate||x.startDate>=x.dueDate)return 1;let c=0;for(let k=x.startDate,n=0;k<=x.dueDate&&n<3000;k=addDaysToDateKey(k,1),n++){if(!plan.biz||isW(k))c++;}return Math.max(1,c);};
+    return steps.map(st=>{
       if(st.done)return st;
       const r=plan.per[st.id];if(!r)return st;
       const days=r.b-r.a+1;
@@ -18534,14 +18629,11 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
       const subtasks=subs.map(x=>{
         if(x.done)return x;
         const slot=Math.min(r.b,r.a+Math.floor(j*days/Math.max(1,pend)));j++;
-        const k=plan.slots[slot];
-        return{...x,dueDate:k,startDate:k};
+        const last=Math.min(r.b,slot+lenOf(x)-1);
+        return{...x,startDate:plan.slots[slot],dueDate:plan.slots[last]};
       });
       return{...st,startDate:plan.slots[r.a],dueDate:plan.slots[r.b],subtasks};
     });
-    commit(next);
-    onUpdateTask({datesBizOnly:biz});
-    setShowRecalc(false);
   }
   // Sugerencia de cierre real: entre las fases YA EJECUTADAS de este proyecto,
   // busca la marcada como evento de automatización (⚙) y toma su fecha de
@@ -18888,8 +18980,9 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
             return e('button',{key:k,className:'vtab vtab-icon'+(view===k?' active':''),onClick:()=>setView(k),title:def.title},def.icon);
           });
         })(),
-        steps.length>0&&e('button',{className:'rec-trigger-btn',title:'Repartir las fases y tareas entre una fecha de inicio y la fecha límite del proyecto',onClick:()=>{setRcStart(null);setRcBiz(null);setShowRecalc(true);}},e(DashIcon,{name:'refresh',size:12}))
       ),
+
+      e(ProjectDatesBar,{key:task.id,task,steps,calcPlan:calcDeadlinePlan,buildNext:buildRecalc,commit,onUpdateTask}),
 
       e('div',{className:'modal-body',style:{flex:1,minHeight:0}},
         view==='plan'&&e(PlanView,{steps,commit,updateStep,showDoneSteps,setShowDoneSteps,
@@ -19089,64 +19182,6 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
               const startFrom=(input&&input.value)||todayDateKey();
               doApplyTemplate(pendingTpl,startFrom,!!(bizInput&&bizInput.checked));
             }},'Aplicar y calcular fechas')
-          )
-        )
-      );
-    })(),
-    showRecalc&&(()=>{
-      const startVal=rcStart!=null?rcStart:todayDateKey();
-      const bizVal=rcBiz!=null?rcBiz:!!task.datesBizOnly;
-      const plan=calcDeadlinePlan(startVal,bizVal);
-      const fmtK=k=>Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase()+' '+k.slice(0,4);
-      const ERR={
-        order:'La fecha de inicio es posterior a la fecha límite del proyecto. Elige un inicio anterior.',
-        noslots:'No hay días disponibles entre el inicio y la fecha límite.',
-        nophases:'No quedan fases pendientes para repartir.',
-        nostart:'Elige una fecha de inicio.'
-      };
-      let perDayTxt='';
-      if(!plan.err){
-        const v=plan.perDay;
-        perDayTxt=v>=1?('≈ '+(Math.round(v*10)/10).toString().replace('.',',')+(Math.round(v*10)/10===1?' tarea por día':' tareas por día')):(plan.T>0?'≈ 1 tarea cada '+Math.max(2,Math.round(1/v))+' días':'sin tareas pendientes');
-      }
-      return e('div',{className:'overlay',onClick:ev=>{if(ev.target===ev.currentTarget)setShowRecalc(false);}},
-        e('div',{className:'modal',style:{width:420}},
-          e('div',{className:'modal-head'},e('div',{className:'modal-title'},'Recalcular fechas del proyecto'),e('button',{className:'modal-x',onClick:()=>setShowRecalc(false)},'✕')),
-          e('div',{className:'modal-body'},
-            !task.deadline
-              ?e('div',{className:'rc-warn'},
-                  e('div',{className:'rc-warn-t'},'No hay fecha límite definida'),
-                  e('div',{className:'rc-warn-s'},'Este proyecto no tiene deadline, así que no se pueden calcular las fechas. Defínelo aquí para continuar:'),
-                  e(ChronosDatePicker,{value:'',onChange:v=>{if(v&&onUpdateTask)onUpdateTask({deadline:v});},style:{width:140,marginTop:8}})
-                )
-              :e(React.Fragment,null,
-                  e('div',{style:{fontSize:11.5,color:'var(--text2)',lineHeight:1.6,marginBottom:10}},
-                    'Reparte las fases y tareas pendientes entre la fecha de inicio y la fecha límite, según cuántas tareas tiene cada fase. Las fases y tareas ya hechas no se tocan.'
-                  ),
-                  e('div',{className:'fg'},e('label',{className:'flabel'},'Fecha de inicio'),
-                    e('input',{className:'finput',type:'date',value:startVal,onChange:ev=>setRcStart(ev.target.value)})
-                  ),
-                  e('div',{style:{display:'flex',alignItems:'center',gap:8,fontSize:11.5,color:'var(--text2)',marginTop:8}},
-                    'Fecha límite',e('b',{style:{color:'var(--text0)',fontWeight:500}},fmtK(task.deadline)),
-                    e('span',{style:{color:'var(--text4)',fontSize:10.5}},'(se cambia junto a la barra de avance)')
-                  ),
-                  e('label',{style:{display:'flex',alignItems:'center',gap:7,fontSize:11.5,color:'var(--text2)',marginTop:8,cursor:'pointer'}},
-                    e('input',{type:'checkbox',checked:bizVal,onChange:ev=>setRcBiz(ev.target.checked)}),
-                    'Contar solo días de semana (excluir sábado y domingo)'
-                  ),
-                  plan.err
-                    ?e('div',{className:'rc-err'},ERR[plan.err]||'No se puede calcular.')
-                    :e('div',{className:'rc-sum'},
-                        e('div',null,'Del ',e('b',null,fmtK(startVal)),' al ',e('b',null,fmtK(task.deadline))),
-                        e('div',{className:'rc-sum-n'},plan.N+(bizVal?(plan.N===1?' día hábil':' días hábiles'):(plan.N===1?' día':' días'))+' · '+plan.P+(plan.P===1?' fase':' fases')+' · '+plan.T+(plan.T===1?' tarea':' tareas')),
-                        e('div',{className:'rc-sum-d'},perDayTxt),
-                        plan.short&&e('div',{className:'rc-sum-w'},'Hay menos días que fases: algunas fases compartirán día.')
-                      )
-                )
-          ),
-          e('div',{className:'modal-foot'},
-            e('button',{className:'btn',onClick:()=>setShowRecalc(false)},'Cancelar'),
-            e('button',{className:'btn btn-primary',disabled:!task.deadline||!!plan.err,onClick:()=>recalcToDeadline(startVal,bizVal)},'Recalcular fechas')
           )
         )
       );
