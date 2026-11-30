@@ -13714,7 +13714,7 @@ function WeekPlanner(props){
     const title=dateFromDayKey(sel.day).toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'});
     let body=null;
     if(b){
-      const others=Array.isArray(b.k)?dd.items.filter(i=>i.proj.id===b.pid&&!i.done&&!b.k.includes(i.k)&&!placedOn[sel.day].has(i.k)):[];
+      const others=Array.isArray(b.k)?dd.items.filter(i=>i.proj.id===b.pid&&!i.done&&!i.handled&&!b.k.includes(i.k)&&!placedOn[sel.day].has(i.k)):[];
       const keys=Array.isArray(b.k)?b.k:b.list.map(i=>i.k);
       const setK=k=>onSetDayBlock(sel.day,b.key,{...stored(sel.day,b.key),p:b.pid,k});
       body=e(React.Fragment,null,
@@ -14277,7 +14277,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
   const accMap=new Map();
   work.forEach(i=>{if(!i.proj)return;const k=i.proj.id;if(!accMap.has(k))accMap.set(k,{key:k,proj:i.proj,list:[]});accMap.get(k).list.push(i);});
   Object.keys(dayB).forEach(k=>{const pk=bProj(k);if(!accMap.has(pk)){const pr=projects.find(x=>x.id===pk);if(pr)accMap.set(pk,{key:pk,proj:pr,list:[]});}});
-  const gPend=a=>a.list.filter(i=>!i.done).length;
+  const gPend=a=>a.list.filter(i=>!i.done&&!i.handled).length;
   const gAccounts=[...accMap.values()].sort((a,b)=>gPend(b)-gPend(a)||String(a.proj.name).localeCompare(String(b.proj.name)));
   // Tareas de un bloque: las elegidas (b.k) o, si no eligió ninguna (bloque antiguo o cuenta entera), todas las de su cuenta
   const bItems=k=>{const bl=dayB[k];if(!bl)return[];const a=accMap.get(bProj(k));const list=a?a.list:[];return Array.isArray(bl.k)?list.filter(i=>bl.k.includes(i.k)):list;};
@@ -14432,7 +14432,9 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
   const bAcc=selKeyG?accMap.get(bProj(selKeyG)):null;
   const bIts=selKeyG?bItems(selKeyG):[];
   const bSpec=!!bk&&Array.isArray(bk.k);
-  const bOthers=bSpec&&bAcc?bAcc.list.filter(i=>!i.done&&!bk.k.includes(i.k)&&!assigned.has(i.k)):[];
+  const bFree=bSpec&&bAcc?bAcc.list.filter(i=>!i.done&&!bk.k.includes(i.k)&&!assigned.has(i.k)):[];
+  const bOthers=bFree.filter(i=>!i.handled); // avanzadas o esperando respuesta no se ofrecen como pendientes
+  const bSeen=bFree.length-bOthers.length;
   const bPend=bIts.filter(i=>!i.done&&!i.handled).length;
   const setBk=ks=>onSetDayBlock(day,selKeyG,{...bk,k:ks});
   const loteSel=bk&&bk.lote?(lotes||[]).find(x=>x.id===bk.lote):null;
@@ -14528,6 +14530,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
             e('span',{className:'dl-g-n',title:i.name},i.name),
             e('span',{className:'dl-g-m'},i.type==='sub'?i.meta:(i.type==='rem'?'Recordatorio':'Hábito'))
           )),
+          bSeen>0&&e('div',{className:'dl-hint'},bSeen+(bSeen===1?' más ya atendida ':' más ya atendidas ')+(isToday?'hoy':'ese día')),
           e('div',{className:'dl-g-acts'},
             bPend>0&&e('button',{className:'dl-g-btn',onClick:()=>{playUI('click');postponeItems(bIts.filter(i=>!i.done&&!i.handled&&i.type!=='hab'));}},'Posponer lo pendiente a mañana'),
             e('button',{className:'dl-g-btn ghost',onClick:()=>{playUI('click');onSetDayBlock(day,selKeyG,null);setGridSel(null);}},'Quitar el bloque')
