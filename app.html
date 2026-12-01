@@ -18693,6 +18693,40 @@ function setViewTabOrder(order){
 // ── Pegar una lista y crear fases y tareas de golpe ──
 // Línea con guion, punto, número o [ ] → tarea de la fase de arriba. Línea sin guion → fase nueva.
 // Si las dos primeras líneas no llevan guion, la primera se toma como título del proyecto (se puede cambiar).
+// Fechas escritas entre paréntesis en el nombre de una fase: «(hasta el viernes 4)», «(desde el lunes 7)», «(meta: 10-11 de diciembre)».
+// Si se entienden, pasan a las fechas de la fase y salen del nombre; si no (p. ej. «hasta mediados de marzo»), el nombre queda tal cual.
+function parsePhaseDates(raw){
+  const m=String(raw).match(/^(.*?)\s*[\(\[]\s*([^()\[\]]+?)\s*[\)\]]\s*$/);
+  if(!m||!m[1].trim())return{name:raw,start:null,due:null};
+  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let t=' '+norm(m[2])+' ';
+  const MES={enero:1,ene:1,febrero:2,feb:2,marzo:3,mar:3,abril:4,abr:4,mayo:5,may:5,junio:6,jun:6,julio:7,jul:7,agosto:8,ago:8,septiembre:9,setiembre:9,sept:9,sep:9,octubre:10,oct:10,noviembre:11,nov:11,diciembre:12,dic:12};
+  const DOW={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
+  const meses=Object.keys(MES).sort((a,b)=>b.length-a.length).join('|'),dias=Object.keys(DOW).join('|');
+  const today=todayDateKey(),ty=Number(today.slice(0,4)),tm=Number(today.slice(5,7));
+  const key=(y,mo,d)=>{const x=new Date(Date.UTC(y,mo-1,d,12));return x.getUTCMonth()!==mo-1?null:x.toISOString().slice(0,10);};
+  // mes sin año: el próximo que no quede muy atrás
+  const withMonth=(mo,d)=>{let k=key(ty,mo,d);if(k&&k<addDaysToDateKey(today,-40))k=key(ty+1,mo,d);return k;};
+  // día del mes + día de la semana, sin mes: el primero que coincida desde hoy
+  const withDow=(wd,d)=>{for(let i=0;i<14;i++){const y=ty+Math.floor((tm-1+i)/12),mo=(tm-1+i)%12+1,k=key(y,mo,d);if(k&&new Date(k+'T12:00:00Z').getUTCDay()===wd&&k>=addDaysToDateKey(today,-3))return k;}return null;};
+  let a=null,b=null,hit;
+  if(hit=t.match(new RegExp('(\\d{1,2})\\s*(?:-|a|al|–)\\s*(\\d{1,2})\\s*(?:de\\s+)?('+meses+')\\b'))){
+    a=withMonth(MES[hit[3]],Number(hit[1]));b=withMonth(MES[hit[3]],Number(hit[2]));
+  }else if(hit=t.match(new RegExp('\\b('+dias+')\\s+(\\d{1,2})(?:\\s+(?:de\\s+)?('+meses+')\\b)?'))){
+    a=hit[3]?withMonth(MES[hit[3]],Number(hit[2])):withDow(DOW[hit[1]],Number(hit[2]));
+  }else if(hit=t.match(new RegExp('(\\d{1,2})\\s+(?:de\\s+)?('+meses+')\\b'))){
+    a=withMonth(MES[hit[2]],Number(hit[1]));
+  }
+  if(!a)return{name:raw,start:null,due:null};
+  t=t.replace(hit[0],' ');
+  if(t.replace(/\b(desde|hasta|el|la|de|del|al|meta|para|antes|entrega|fecha|limite|lanzamiento)\b|[:,.;\s]/g,'')!=='')return{name:raw,start:null,due:null};
+  const from=/\bdesde\b/.test(norm(m[2]));
+  let start,due;
+  if(b){start=a<=b?a:b;due=a<=b?b:a;}
+  else if(from){start=a;due=a;}
+  else{start=a>today?today:a;due=a;}
+  return{name:m[1].trim(),start,due};
+}
 function parseBulkList(raw,first){
   const bul=/^\s*(?:[-–—•·▪◦●○✓✔]\s*|\*\s+|\d{1,3}[.)]\s+)(?:\[([ xX✓])\]\s*)?(.+)$/;
   const lines=String(raw||'').replace(/\r/g,'').split('\n').filter(l=>l.trim());
@@ -18710,7 +18744,8 @@ function parseBulkList(raw,first){
     }else{
       const nm=l.replace(/^\s*#{1,6}\s*/,'').replace(/\*\*|__/g,'').replace(/:\s*$/,'').trim();
       if(!nm)continue;
-      cur={name:nm,tasks:[]};phases.push(cur);
+      const pd=parsePhaseDates(nm);
+      cur={name:pd.name,tasks:[],start:pd.start,due:pd.due};phases.push(cur);
     }
   }
   return{title,phases,loose,firstIsTitle:!!title,canTitle:kind[0]==='p'};
@@ -18724,20 +18759,21 @@ function PasteListButton({steps,commit,task,onUpdateTask}){
   if(pr){
     const exist=new Map(steps.map(s=>[norm(s.name),s]));
     const dest=pr.loose.length?(steps.length?steps[steps.length-1]:null):null;
-    const add=(name,tasks,ex)=>{
+    const add=(name,tasks,ex,start,due)=>{
       const have=new Set(((ex&&ex.subtasks)||[]).map(x=>norm(x.name)));
       const fresh=[],seen=new Set();
       tasks.forEach(t=>{const k=norm(t.name);if(have.has(k)||seen.has(k))return;seen.add(k);fresh.push(t);});
-      plan.push({name,ex,tasks:fresh,skipped:tasks.length-fresh.length});
+      plan.push({name,ex,tasks:fresh,skipped:tasks.length-fresh.length,start:ex&&ex.dueDate?null:(start||null),due:ex&&ex.dueDate?null:(due||null)});
     };
     if(pr.loose.length)add(dest?dest.name:'Tareas',pr.loose,dest);
     const byName=new Map();
     pr.phases.forEach(ph=>{
       const k=norm(ph.name),ex=exist.get(k)||null,prev=plan.find(x=>norm(x.name)===k);
       if(prev){const have=new Set([...prev.tasks,...((prev.ex&&prev.ex.subtasks)||[])].map(x=>norm(x.name)));ph.tasks.forEach(t=>{if(!have.has(norm(t.name))){have.add(norm(t.name));prev.tasks.push(t);}else prev.skipped++;});}
-      else add(ph.name,ph.tasks,ex);
+      else add(ph.name,ph.tasks,ex,ph.start,ph.due);
     });
   }
+  const fmtShort=k=>Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase();
   const nNew=plan.filter(x=>!x.ex).length,nTasks=plan.reduce((a,x)=>a+x.tasks.length,0);
   const can=pr&&(plan.length>0||(rename&&pr.title));
   function close(){setOpen(false);setRaw('');setFirst('auto');setRename(false);}
@@ -18747,8 +18783,8 @@ function PasteListButton({steps,commit,task,onUpdateTask}){
     let next=steps.slice();
     plan.forEach(pl=>{
       const subs=pl.tasks.map(t=>({id:uid(),name:t.name,done:!!t.done}));
-      if(pl.ex)next=next.map(s=>s.id===pl.ex.id?{...s,subtasks:[...(s.subtasks||[]),...subs]}:s);
-      else next.push({id:uid(),name:pl.name,subtasks:subs,durationDays:null,dueDate:null,done:false,startDate:null,automation:false,actLog:{}});
+      if(pl.ex)next=next.map(s=>s.id===pl.ex.id?{...s,subtasks:[...(s.subtasks||[]),...subs],...(pl.due?{startDate:pl.start,dueDate:pl.due}:{})}:s);
+      else next.push({id:uid(),name:pl.name,subtasks:subs,durationDays:null,dueDate:pl.due||null,done:false,startDate:pl.start||null,automation:false,actLog:{}});
     });
     if(plan.length)commit(next);
     if(rename&&pr.title&&onUpdateTask)onUpdateTask({name:pr.title});
@@ -18775,7 +18811,7 @@ function PasteListButton({steps,commit,task,onUpdateTask}){
         pr&&plan.length>0&&e('div',{className:'ps-preview'},
           plan.map((pl,i)=>e(React.Fragment,{key:i},
             e('div',{className:'ps-preview-phase'},e('span',{className:'ps-preview-phase-dot'}),pl.name,
-              e('span',{style:{fontWeight:400,color:'var(--text4)',marginLeft:4,fontSize:10.5}},pl.ex?'ya existe · se suman '+pl.tasks.length:'fase nueva')),
+              e('span',{style:{fontWeight:400,color:'var(--text4)',marginLeft:4,fontSize:10.5}},(pl.ex?'ya existe · se suman '+pl.tasks.length:'fase nueva')+(pl.due?' · '+fmtShort(pl.start)+(pl.start!==pl.due?' → '+fmtShort(pl.due):''):''))),
             pl.tasks.map((t,j)=>e('div',{key:j,className:'ps-preview-task'},t.name)),
             pl.skipped>0&&e('div',{className:'ps-preview-task',style:{color:'var(--text4)'}},pl.skipped+(pl.skipped===1?' repetida, no se agrega':' repetidas, no se agregan'))))),
         pr&&plan.length===0&&!pr.title&&e('div',{className:'ps-preview'},e('div',{className:'ps-preview-empty'},'No encontré nada que agregar.'))),
