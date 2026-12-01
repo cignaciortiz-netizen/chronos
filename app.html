@@ -1963,6 +1963,9 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .ps-preview-task::before{content:'·';color:var(--text4);flex-shrink:0}
 .ps-preview-empty{font-size:11px;color:var(--text4);text-align:center;padding:12px 0}
 .ps-footer{padding:12px 18px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ps-opt{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text2);cursor:default}
+.ps-opt button{font:inherit;font-size:11.5px;border:0;border-radius:99px;padding:3px 10px;background:var(--bg3);color:var(--text2);cursor:pointer}
+.ps-opt button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .ps-count{font-size:11px;color:var(--text4)}
 .ps-btns{display:flex;gap:7px}
 .ps-cancel{padding:6px 14px;border-radius:var(--r-sm);border:1px solid var(--border-neutral2);background:transparent;color:var(--text2);font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;transition:all .12s}
@@ -8635,30 +8638,7 @@ function ComboView({steps,commit,showDoneSteps,setShowDoneSteps,doneCount,total,
   const[stepRowCtx,setStepRowCtx]=useState(null);
   const[expandedRows,setExpandedRows]=useState(()=>new Set());
   const[newSubText,setNewSubText]=useState({}); // {stepId: string}
-  const[showPasteSteps,setShowPasteSteps]=useState(false);
-  const[pasteRaw,setPasteRaw]=useState('');
 
-  // ── parse checklist → fases con subtareas ──
-  function parsePasteSteps(raw){
-    const lines=raw.split('\n').map(l=>l.trimEnd()).filter(l=>l.trim());
-    const phases=[];let cur=null;
-    for(const line of lines){
-      const hm=line.match(/^#{1,4}\s+(.+)$/);
-      if(hm){cur={id:uid(),name:hm[1].replace(/:$/,'').trim(),subtasks:[],durationDays:null,dueDate:null,done:false,startDate:null};phases.push(cur);continue;}
-      const bm=line.match(/^[\-\*\•]\s+(?:\[[ xX]\]\s*)?(.+)$/);
-      const text=(bm?bm[1]:line).trim();
-      if(!text)continue;
-      if(!cur){cur={id:uid(),name:'General',subtasks:[],durationDays:null,dueDate:null,done:false,startDate:null};phases.push(cur);}
-      if(bm||!line.match(/^#{1,4}\s/)){
-        // si la línea es texto plano sin heading, va como subtarea
-        if(!bm&&line.match(/^[A-ZÁÉÍÓÚÑ#]/i)&&!cur.subtasks.length){
-          // podría ser una fase sin # — sólo si no hay subtareas aún y parece título
-        }
-        cur.subtasks.push({id:uid(),name:text,done:false});
-      }
-    }
-    return phases.filter(p=>p.name);
-  }
   function toggleExpand(id){setExpandedRows(s=>{const n=new Set(s);n.has(id)?n.delete(id):n.add(id);return n;});}
   function addSubtask(stepId){
     const txt=(newSubText[stepId]||'').trim();
@@ -8998,10 +8978,7 @@ function ComboView({steps,commit,showDoneSteps,setShowDoneSteps,doneCount,total,
             onKeyDown:ev=>{if(ev.key==='Enter')addStep();},
             style:{flex:1,minWidth:0,background:'transparent',border:'none',outline:'none',fontSize:12,fontFamily:'Inter,sans-serif',color:'var(--text3)',padding:0}}),
           e(ChronosDatePicker,{value:newDate,onChange:v=>setNewDate(v||''),style:{width:112,flexShrink:0}}),
-          e('button',{className:'btn btn-primary',style:{fontSize:10,padding:'4px 9px',whiteSpace:'nowrap',flexShrink:0},onClick:addStep},'+ Agregar'),
-          e('button',{title:'Pegar estructura desde checklist',onClick:()=>{setPasteRaw('');setShowPasteSteps(true);},
-            style:{width:26,height:26,flexShrink:0,background:'var(--bg3)',border:'1px solid var(--border-neutral2)',borderRadius:'var(--r-sm)',color:'var(--text3)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}},
-            e(DashIcon,{name:'pasteStruct',size:13}))
+          e('button',{className:'btn btn-primary',style:{fontSize:10,padding:'4px 9px',whiteSpace:'nowrap',flexShrink:0},onClick:addStep},'+ Agregar')
         ),
         dayCells(ROW_H+4,null,k=>setNewDate(k))
       ),
@@ -9079,62 +9056,7 @@ function ComboView({steps,commit,showDoneSteps,setShowDoneSteps,doneCount,total,
           onClick:()=>{updateStep(phaseAssigneeOpen,{assignee:null});setPhaseAssigneeOpen(null);},
           style:{marginTop:6,fontSize:10,padding:'3px 8px',border:'1px solid var(--border3)',borderRadius:5,background:'transparent',color:'var(--text3)',cursor:'pointer',fontFamily:'Inter,sans-serif',width:'100%'}
         },'Quitar')
-      ),
-
-    // ── Modal pegar estructura ──
-    showPasteSteps&&(()=>{
-      const preview=pasteRaw.trim()?parsePasteSteps(pasteRaw):[];
-      const totalSubs=preview.reduce((a,p)=>a+(p.subtasks||[]).length,0);
-      function doImport(){
-        if(!preview.length)return;
-        commit([...steps,...preview]);
-        setShowPasteSteps(false);
-        setPasteRaw('');
-      }
-      return e('div',{className:'ps-overlay',onClick:()=>setShowPasteSteps(false)},
-        e('div',{className:'ps-modal',onClick:ev=>ev.stopPropagation()},
-          e('div',{className:'ps-hdr'},
-            e('div',{className:'ps-hdr-icon'},e(DashIcon,{name:'pasteStruct',size:15})),
-            e('div',{style:{flex:1,minWidth:0}},
-              e('div',{className:'ps-title'},'Pegar estructura de fases'),
-              e('div',{className:'ps-subtitle'},'Headings → fases · guiones y texto → subtareas')
-            ),
-            e('button',{className:'ps-close',onClick:()=>setShowPasteSteps(false)},'✕')
-          ),
-          e('div',{className:'ps-body'},
-            e('textarea',{
-              className:'ps-textarea',
-              placeholder:'Pega el checklist aquí. Ejemplo:\n\n## Fase 1: Estrategia\n- Definir objetivos\n- Investigar mercado\n\n## Fase 2: Producción\n- Grabar contenido\n- Editar y publicar',
-              value:pasteRaw,
-              onChange:ev=>setPasteRaw(ev.target.value),
-              autoFocus:true,
-            }),
-            preview.length>0&&e('div',{className:'ps-preview'},
-              preview.map(ph=>e(React.Fragment,{key:ph.id},
-                e('div',{className:'ps-preview-phase'},
-                  e('span',{className:'ps-preview-phase-dot'}),
-                  ph.name,
-                  (ph.subtasks||[]).length>0&&e('span',{style:{fontWeight:400,color:'var(--text4)',marginLeft:4,fontSize:10}},`(${ph.subtasks.length} subtareas)`)
-                ),
-                (ph.subtasks||[]).map(t=>e('div',{key:t.id,className:'ps-preview-task'},t.name))
-              ))
-            ),
-            pasteRaw.trim().length>0&&preview.length===0&&e('div',{className:'ps-preview'},
-              e('div',{className:'ps-preview-empty'},'No se detectaron fases — asegurate de usar # para los títulos')
-            )
-          ),
-          e('div',{className:'ps-footer'},
-            preview.length>0
-              ?e('span',{className:'ps-count'},`${preview.length} fase${preview.length>1?'s':''}`+(totalSubs>0?` · ${totalSubs} subtarea${totalSubs!==1?'s':''}`:''))
-              :e('span',{className:'ps-count'},''),
-            e('div',{className:'ps-btns'},
-              e('button',{className:'ps-cancel',onClick:()=>setShowPasteSteps(false)},'Cancelar'),
-              e('button',{className:'ps-save',onClick:doImport,disabled:preview.length===0},'Importar fases')
-            )
-          )
-        )
-      );
-    })()
+      )
   );
 }
 
@@ -18768,6 +18690,105 @@ function setViewTabOrder(order){
 }
 // ── Fechas de un proyecto: un botón elige inicio y cierre (un solo calendario) y otro reacomoda fases y tareas,
 // siempre mostrando primero cómo quedarían. El cierre es el mismo campo `deadline` de antes; el inicio es `startDate`.
+// ── Pegar una lista y crear fases y tareas de golpe ──
+// Línea con guion, punto, número o [ ] → tarea de la fase de arriba. Línea sin guion → fase nueva.
+// Si las dos primeras líneas no llevan guion, la primera se toma como título del proyecto (se puede cambiar).
+function parseBulkList(raw,first){
+  const bul=/^\s*(?:[-–—•·▪◦●○✓✔]\s*|\*\s+|\d{1,3}[.)]\s+)(?:\[([ xX✓])\]\s*)?(.+)$/;
+  const lines=String(raw||'').replace(/\r/g,'').split('\n').filter(l=>l.trim());
+  const kind=lines.map(l=>bul.test(l)?'t':'p');
+  let title=null,start=0;
+  const asTitle=first==='title'||(first!=='phase'&&kind[0]==='p'&&kind[1]==='p');
+  if(asTitle&&kind[0]==='p'){title=lines[0].replace(/^#{1,6}\s*/,'').replace(/\*\*|__/g,'').replace(/:\s*$/,'').trim();start=1;}
+  const phases=[],loose=[];let cur=null;
+  for(let i=start;i<lines.length;i++){
+    const l=lines[i];
+    if(kind[i]==='t'){
+      const m=l.match(bul),nm=m[2].replace(/\*\*|__/g,'').trim();if(!nm)continue;
+      const t={name:nm,done:m[1]==='x'||m[1]==='X'||m[1]==='✓'};
+      (cur?cur.tasks:loose).push(t);
+    }else{
+      const nm=l.replace(/^\s*#{1,6}\s*/,'').replace(/\*\*|__/g,'').replace(/:\s*$/,'').trim();
+      if(!nm)continue;
+      cur={name:nm,tasks:[]};phases.push(cur);
+    }
+  }
+  return{title,phases,loose,firstIsTitle:!!title,canTitle:kind[0]==='p'};
+}
+function PasteListButton({steps,commit,task,onUpdateTask}){
+  const[open,setOpen]=useState(false),[raw,setRaw]=useState(''),[first,setFirst]=useState('auto'),[rename,setRename]=useState(false);
+  const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+  const pr=raw.trim()?parseBulkList(raw,first):null;
+  // qué pasaría: fase nueva o ya existente (se suman las tareas que no estén), y a dónde van las tareas sueltas
+  const plan=[];
+  if(pr){
+    const exist=new Map(steps.map(s=>[norm(s.name),s]));
+    const dest=pr.loose.length?(steps.length?steps[steps.length-1]:null):null;
+    const add=(name,tasks,ex)=>{
+      const have=new Set(((ex&&ex.subtasks)||[]).map(x=>norm(x.name)));
+      const fresh=[],seen=new Set();
+      tasks.forEach(t=>{const k=norm(t.name);if(have.has(k)||seen.has(k))return;seen.add(k);fresh.push(t);});
+      plan.push({name,ex,tasks:fresh,skipped:tasks.length-fresh.length});
+    };
+    if(pr.loose.length)add(dest?dest.name:'Tareas',pr.loose,dest);
+    const byName=new Map();
+    pr.phases.forEach(ph=>{
+      const k=norm(ph.name),ex=exist.get(k)||null,prev=plan.find(x=>norm(x.name)===k);
+      if(prev){const have=new Set([...prev.tasks,...((prev.ex&&prev.ex.subtasks)||[])].map(x=>norm(x.name)));ph.tasks.forEach(t=>{if(!have.has(norm(t.name))){have.add(norm(t.name));prev.tasks.push(t);}else prev.skipped++;});}
+      else add(ph.name,ph.tasks,ex);
+    });
+  }
+  const nNew=plan.filter(x=>!x.ex).length,nTasks=plan.reduce((a,x)=>a+x.tasks.length,0);
+  const can=pr&&(plan.length>0||(rename&&pr.title));
+  function close(){setOpen(false);setRaw('');setFirst('auto');setRename(false);}
+  function doImport(){
+    if(!can)return;
+    playUI('click');
+    let next=steps.slice();
+    plan.forEach(pl=>{
+      const subs=pl.tasks.map(t=>({id:uid(),name:t.name,done:!!t.done}));
+      if(pl.ex)next=next.map(s=>s.id===pl.ex.id?{...s,subtasks:[...(s.subtasks||[]),...subs]}:s);
+      else next.push({id:uid(),name:pl.name,subtasks:subs,durationDays:null,dueDate:null,done:false,startDate:null,automation:false,actLog:{}});
+    });
+    if(plan.length)commit(next);
+    if(rename&&pr.title&&onUpdateTask)onUpdateTask({name:pr.title});
+    close();
+  }
+  const modal=open&&e('div',{className:'ps-overlay',onClick:close},
+    e('div',{className:'ps-modal',onClick:ev=>ev.stopPropagation(),onKeyDown:ev=>{if(ev.key==='Escape')close();if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter')doImport();}},
+      e('div',{className:'ps-hdr'},
+        e('div',{className:'ps-hdr-icon'},e(DashIcon,{name:'pasteStruct',size:15})),
+        e('div',{style:{flex:1,minWidth:0}},
+          e('div',{className:'ps-title'},'Pegar fases y tareas'),
+          e('div',{className:'ps-subtitle'},'Sin guion → fase · con guion o punto → tarea')),
+        e('button',{className:'ps-close',onClick:close,'aria-label':'Cerrar'},'✕')),
+      e('div',{className:'ps-body'},
+        e('textarea',{className:'ps-textarea',autoFocus:true,value:raw,onChange:ev=>setRaw(ev.target.value),
+          placeholder:'Pega tu lista aquí. Por ejemplo:\n\nLanzamiento web\nDiseño\n- Definir estilo\n- Maquetar la portada\nContenido\n- Redactar los textos'}),
+        pr&&pr.canTitle&&e('div',{className:'ps-opt'},
+          e('span',null,'Primera línea:'),
+          e('button',{className:pr.firstIsTitle?'on':'',onClick:()=>setFirst('title')},'Título del proyecto'),
+          e('button',{className:!pr.firstIsTitle?'on':'',onClick:()=>setFirst('phase')},'Es una fase')),
+        pr&&pr.title&&e('label',{className:'ps-opt'},
+          e('input',{type:'checkbox',checked:rename,onChange:ev=>setRename(ev.target.checked)}),
+          e('span',null,'Usar «'+pr.title+'» como nombre del proyecto')),
+        pr&&plan.length>0&&e('div',{className:'ps-preview'},
+          plan.map((pl,i)=>e(React.Fragment,{key:i},
+            e('div',{className:'ps-preview-phase'},e('span',{className:'ps-preview-phase-dot'}),pl.name,
+              e('span',{style:{fontWeight:400,color:'var(--text4)',marginLeft:4,fontSize:10.5}},pl.ex?'ya existe · se suman '+pl.tasks.length:'fase nueva')),
+            pl.tasks.map((t,j)=>e('div',{key:j,className:'ps-preview-task'},t.name)),
+            pl.skipped>0&&e('div',{className:'ps-preview-task',style:{color:'var(--text4)'}},pl.skipped+(pl.skipped===1?' repetida, no se agrega':' repetidas, no se agregan'))))),
+        pr&&plan.length===0&&!pr.title&&e('div',{className:'ps-preview'},e('div',{className:'ps-preview-empty'},'No encontré nada que agregar.'))),
+      e('div',{className:'ps-footer'},
+        e('span',{className:'ps-count'},plan.length?(nNew?nNew+(nNew===1?' fase nueva':' fases nuevas')+' · ':'')+nTasks+(nTasks===1?' tarea':' tareas'):''),
+        e('div',{className:'ps-btns'},
+          e('button',{className:'ps-cancel',onClick:close},'Cancelar'),
+          e('button',{className:'ps-save',onClick:doImport,disabled:!can},'Agregar al proyecto')))));
+  return e(React.Fragment,null,
+    e('button',{className:'rec-trigger-btn',onClick:()=>{playUI('click');setOpen(true);},title:'Pegar una lista y crear fases y tareas de golpe'},
+      e(DashIcon,{name:'pasteStruct',size:12}),'Pegar lista'),
+    modal);
+}
 function ProjectDatesBar({task,steps,calcPlan,buildNext,commit,onUpdateTask}){
   const today=todayDateKey();
   const start=task.startDate||'',end=task.deadline||'';
@@ -18835,6 +18856,7 @@ function ProjectDatesBar({task,steps,calcPlan,buildNext,commit,onUpdateTask}){
       e('button',{className:'rec-trigger-btn pd-range',onClick:openCal,title:'Elegir fecha de inicio y de cierre'},
         e(DashIcon,{name:'calendarDay',size:12}),
         start&&end?fmt(start)+' → '+fmt(end):end?'Elegir inicio · cierre '+fmt(end):'Elegir inicio y cierre'),
+      commit&&e(PasteListButton,{steps,commit,task,onUpdateTask}),
       steps.length>0&&e('button',{className:'rec-trigger-btn',title:'Repartir fases y tareas pendientes entre el inicio y el cierre',
         onClick:()=>{if(!start||!end){openCal();return;}playUI('click');setOpen(false);setPrev(v=>!v);}},
         e(DashIcon,{name:'refresh',size:12}),'Reacomodar fases'),
