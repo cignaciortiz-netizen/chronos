@@ -939,8 +939,8 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .dl-ldone{align-self:flex-start;margin:4px 0 2px 57px;border:0;background:transparent;color:var(--text4);font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;padding:2px 0}
 .dl-ldone:hover{color:var(--text1)}
 .wkp{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;user-select:none;-webkit-user-select:none}
-.jg-wrap{display:grid;gap:18px 24px;padding:20px 26px 40px;align-items:start;align-content:start;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);grid-template-areas:"main side";height:100%;overflow:auto;box-sizing:border-box}
-@media(max-width:900px){.jg-wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}.jg-side{max-width:none!important}}
+.jg-wrap{display:grid;gap:18px 24px;padding:20px 26px 40px;align-items:start;align-content:start;grid-template-columns:minmax(0,660px) 340px;justify-content:center;grid-template-areas:"main side";height:100%;overflow:auto;box-sizing:border-box}
+@media(max-width:900px){.jg-wrap{grid-template-columns:minmax(0,660px);grid-template-areas:"main" "side"}.jg-side{max-width:none!important}}
 .jg-main{grid-area:main;min-width:0}
 .jg-hor{min-width:0}
 .jg-side{grid-area:side;min-width:0;max-width:440px;display:flex;flex-direction:column;gap:14px}
@@ -1046,6 +1046,26 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-add{border:1px solid var(--border);background:none;color:var(--text2);border-radius:99px;font-size:12px;padding:4px 12px;cursor:pointer}
 .jg-add:hover{color:var(--accent2);border-color:var(--accent-border)}
 .jg-hn{font-size:11.5px;color:var(--text3);margin:-4px 0 12px}
+.gsb-lv{margin:0 12px 6px;display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg2);cursor:pointer}
+.gsb-lv:hover{border-color:var(--accent-border)}
+.gsb-lvb{width:30px;height:30px;border:1.5px solid var(--accent);border-radius:8px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text0);flex:none}
+.gsb-lvt{flex:1;min-width:0;font-size:11px;color:var(--text3);display:flex;flex-direction:column}
+.gsb-lvx{height:4px;border-radius:99px;background:var(--bg4);overflow:hidden;margin:4px 0 3px}
+.gsb-lvx i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.shell2.gsb-collapsed .gsb-lv{padding:4px;justify-content:center;margin:0 8px 6px}
+.shell2.gsb-collapsed .gsb-lvt{display:none}
+.jg-vw{margin:14px 0 0}
+.jg-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.jg-cd{border:1px solid var(--border);border-radius:12px;background:var(--bg2);padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
+.jg-cd:hover{border-color:var(--accent-border)}
+.jg-cd.on{border-color:var(--accent2);background:var(--accent-bg)}
+.jg-cdi{position:relative;display:flex}
+.jg-cdb{position:absolute;top:-8px;right:-14px;min-width:17px;height:17px;border-radius:99px;background:var(--accent);color:#06141a;font-size:10.5px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}
+.jg-cdn{font-size:12.5px;color:var(--text1);line-height:1.3;overflow-wrap:anywhere}
+.jg-cdl{width:100%}
+.jg-pn{border:1px solid var(--accent-border);border-radius:12px;background:var(--bg2);margin-top:10px;overflow:hidden}
+.jg-pnf{padding:8px 14px;border-top:1px solid var(--border);font-size:11.5px;color:var(--accent2)}
+@media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-tl{position:relative;margin-left:44px;border-left:1px solid var(--border);cursor:cell;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .jg-hint{display:block;text-transform:none;letter-spacing:0;font-size:11px;font-weight:400;color:var(--text4);margin-top:2px}
 .jg-bk{cursor:grab}.jg-bk.mv{cursor:grabbing;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:4}
@@ -4016,7 +4036,7 @@ const TASK_STATUS_LABEL={pending:'Pendiente',inprog:'En curso',done:'Hecho'};
 // rápidos, visible en cualquier vista (Inicio, Analíticas, Proyecto).
 // Colapsable a un riel de íconos; el estado se guarda entre sesiones.
 // ═══════════════════════════════════════════
-const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,tasks,notes,reminders,view,setView,selProj,onOpenProject,onNewProject,onArchiveProject,onShowArchived,onReorderProjects,onSetArea,collapsed,onToggleCollapse,onOpenCmdk,onOpenSettings}){
+const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,tasks,notes,reminders,view,setView,selProj,onOpenProject,onNewProject,onArchiveProject,onShowArchived,onReorderProjects,onSetArea,collapsed,onToggleCollapse,onOpenCmdk,onOpenSettings,juego}){
   const todayK=dayKey();
   const[area,setArea]=useState(()=>{try{const v=localStorage.getItem('chr4_sbarea');return CATS.includes(v)?v:'Todo';}catch{return 'Todo';}});
   useEffect(()=>{try{localStorage.setItem('chr4_sbarea',area);}catch{};},[area]);
@@ -4092,6 +4112,10 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
       e('span',null,'Buscar o ir a…'),
       e('kbd',null,'⌘K')
     ),
+    (()=>{const jt=Object.values((juego&&juego.led)||{}).reduce((a,en)=>a+(en.xp||0),0),jl=jgLv(jt,jgCn);
+      return e('div',{className:'gsb-lv',onClick:()=>{playUI('click');setView('juego');},title:'Nivel '+jl.l+' · '+jl.rem+' / '+jl.need+' XP'},
+        e('span',{className:'gsb-lvb'},jl.l),
+        e('span',{className:'gsb-lvt'},e('span',null,'Nivel '+jl.l),e('span',{className:'gsb-lvx'},e('i',{style:{width:(jl.rem?Math.max(3,jl.rem/jl.need*100):0)+'%'}})),e('span',null,jl.rem+' / '+jl.need+' XP')));})(),
     e('nav',{className:'gsb-nav'},
       e('div',{className:'gsb-item'+(view==='home'?' active':''),onClick:()=>{playUI('click');setView('home');}},
         e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'})),
@@ -5612,7 +5636,8 @@ function App(){
         onShowArchived:onShowArchivedCb,
         collapsed:sidebarCollapsed,onToggleCollapse:toggleSidebar,
         onOpenCmdk:onOpenCmdkCb,
-        onOpenSettings:onOpenSettingsCb
+        onOpenSettings:onOpenSettingsCb,
+        juego
       }),
     e('div',{className:'gsb-bd',onClick:toggleSidebar}),
     e('div',{className:'app'},
@@ -14000,6 +14025,8 @@ function JuegoView(props){
   const{projects,tasks,sessions,habits,juego,setJuego,onSubAct,onToggleSub,onToggleHabitLog,onStartProj,onStartHabit,onSetArea,dayBlocks,onSetDayBlock}=props;
   const[allSk,setAllSk]=useState(false);
   const[side,setSide]=useState('hor');
+  const[vw,setVw]=useState(()=>load('chr4_jg_view','lista'));const[oc,setOc]=useState(null);
+  const setVwP=v=>{setVw(v);try{localStorage.setItem('chr4_jg_view',JSON.stringify(v));}catch(_){}};
   const today=dayKey();
   const J=juego&&juego.led?juego:{led:{},skillOf:{}};
   const[open,setOpen]=useState({});
@@ -14129,6 +14156,20 @@ function JuegoView(props){
         e('span',{className:'jg-cn'},(tot-pend)+' / '+tot),
         e('span',{className:'jg-chev'},open[pr.id]?'▾':'▸')),
       open[pr.id]&&[...gm.values()].sort((a,b)=>(a.hab?1:0)-(b.hab?1:0)).map(g=>e('div',{key:g.k},e('div',{className:'jg-gh'},g.hab?'Hábitos de hoy':g.t.name+' · '+g.st.name),g.l.map(row))));
+  };
+  const cardsBlock=withI=>{
+    const sel=withI.find(x=>x.id===oc);
+    const groups=pr=>{const gm=new Map();(byProj.get(pr.id)||[]).forEach(i=>{const k=i.type==='hab'?'hab':i.t.id+'|'+i.st.id;if(!gm.has(k))gm.set(k,{k,t:i.t,st:i.st,l:[],hab:i.type==='hab'});gm.get(k).l.push(i);});return[...gm.values()].sort((a,b)=>(a.hab?1:0)-(b.hab?1:0));};
+    const pendI=sel?(byProj.get(sel.id)||[]).filter(i=>!i.ok):[];
+    return e(React.Fragment,null,
+      e('div',{className:'jg-cg'},withI.map(pr=>{const tot=byProj.get(pr.id).length,pend=pendOf(pr);
+        return e('div',{key:pr.id,className:'jg-cd'+(oc===pr.id?' on':''),onClick:()=>setOc(q=>q===pr.id?null:pr.id),title:pr.name+' · '+(tot-pend)+' de '+tot},
+          e('span',{className:'jg-cdi'},e(ProjIconSVG,{iconKey:pr.icon||DEFAULT_ICON,size:24,color:pr.color}),pend>0&&e('b',{className:'jg-cdb'},pend)),
+          e('span',{className:'jg-cdn'},pr.name),
+          e('span',{className:'jg-bar jg-cdl'},e('i',{style:{width:Math.round((tot-pend)/tot*100)+'%'}})));})),
+      sel&&e('div',{className:'jg-pn'},
+        groups(sel).map(g=>e('div',{key:g.k},e('div',{className:'jg-gh'},g.hab?'Hábitos de hoy':g.t.name+' · '+g.st.name),g.l.map(row))),
+        pendI.length>1&&e('div',{className:'jg-pnf'},'Si cumples las '+pendI.length+': +'+pendI.reduce((a,i)=>a+i.xp,0)+' XP')));
   };
   // métricas
   const wkStart=wkAdd(today,1-wkDow(today)),lastStart=wkAdd(wkStart,-7),lastSame=wkAdd(lastStart,wkDow(today)-1);
@@ -14335,26 +14376,18 @@ function JuegoView(props){
         l.map(x=>e('div',{key:x.k,className:'jg-hrow'},e('span',{className:'n'},nameOf(x.k),e('small',null,' · '+x.sk)),e('span',{style:{color:'var(--accent2)'}},'+'+x.xp))));})));
   return e('div',{className:'jg-wrap'},
     e('div',{className:'jg-main'},
-      e('div',{className:'jg-hero'},
-        e('div',{className:'jg-badge'},e('small',null,'NIVEL'),e('b',null,ch.l)),
-        e('div',{style:{flex:1,minWidth:0}},
-          e('div',{className:'jg-hl'},e('span',null,'Siguiente nivel'),e('span',null,ch.rem+' / '+ch.need+' XP')),
-          e('div',{className:'jg-xb'},e('i',{style:{width:(ch.rem?Math.max(3,ch.rem/ch.need*100):0)+'%'}})),
-          e('div',{className:'jg-chips'},e('span',{style:{borderColor:'transparent',paddingLeft:0}},'hoy '+doneToday+' cumplidas'))),
-        e('button',{className:'jg-gear'+(cfg?' on':''),onClick:()=>setCfg(!cfg)},'Configurar')),
-      cfgUI,
       e('div',{className:'jg-tabs'},
         e('button',{className:'jg-tab'+(tab==='hoy'?' on':''),onClick:()=>setTab('hoy')},'Hoy'),
         e('button',{className:'jg-tab'+(tab==='metas'?' on':''),onClick:()=>setTab('metas')},'Visión y metas'),
-        e('button',{className:'jg-tab'+(tab==='hist'?' on':''),onClick:()=>setTab('hist')},'Historial')),
+        e('button',{className:'jg-tab'+(tab==='hist'?' on':''),onClick:()=>setTab('hist')},'Historial'),
+        e('button',{className:'jg-gear'+(cfg?' on':''),onClick:()=>setCfg(!cfg)},'Configurar')),
+      cfgUI,
       tab==='metas'&&metasUI,
       tab==='hist'&&histUI,
-      tab==='hoy'&&(next?e('div',{className:'jg-nx'},
-        e('span',{className:'jg-k'},'Siguiente'),
-        e('span',{className:'jg-nn'},next.name,e('small',null,next.proj.name+' · '+(next.type==='hab'?'Hábito':next.t.name)+' · '+ant(next))),
-        (next.type==='hab'?onStartHabit&&e('button',{className:'jg-rb',title:'Enfocar este hábito',onClick:()=>onStartHabit(next.h.id,next.proj.id)},'▶'):onStartProj&&e('button',{className:'jg-rb',title:'Enfocar',onClick:()=>onStartProj(next.proj.id)},'▶')),
-        e('button',{className:'jg-rb',title:'Hecha',onClick:()=>act(next)},'✓'))
-      :e('div',{className:'jg-none'},items.length?'Todo lo de hoy está cumplido.':'No hay tareas ni hábitos para hoy. Ponles fecha a las tareas de tus fases y aparecen aquí.')),
+      tab==='hoy'&&e('div',{className:'jg-seg jg-vw'},
+        e('button',{className:vw!=='tarjetas'?'on':'',onClick:()=>setVwP('lista')},'Lista'),
+        e('button',{className:vw==='tarjetas'?'on':'',onClick:()=>setVwP('tarjetas')},'Tarjetas')),
+      tab==='hoy'&&!items.length&&e('div',{className:'jg-none'},'No hay tareas ni hábitos para hoy. Ponles fecha a las tareas de tus fases y aparecen aquí.'),
       tab==='hoy'&&AREAS.map(a=>{
         const accs=live.filter(x=>areaOf(x)===a);
         const withI=accs.filter(x=>byProj.has(x.id)).sort((x,y)=>pendOf(y)-pendOf(x));
@@ -14364,7 +14397,7 @@ function JuegoView(props){
           e('div',{className:'jg-ah'},e('b',null,a),e('span',null,withI.length?(pend?pend+' pendientes':'al día'):'')),
           J.vision&&J.vision[a]&&e('div',{className:'jg-vis'},J.vision[a]),
           !accs.length&&e('div',{className:'jg-empty'},'Ninguna cuenta en esta área. Asígnala en Configurar.'),
-          withI.map(acc),
+          vw==='tarjetas'?cardsBlock(withI):withI.map(acc),
           empty.length>0&&e('div',{className:'jg-empty'},'Sin tareas hoy: '+empty.map(x=>x.name).join(', ')));
       })),
     e('div',{className:'jg-side'},
