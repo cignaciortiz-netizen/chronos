@@ -5794,7 +5794,7 @@ function App(){
           )
         :view==='juego'
         ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},
-            e(JuegoView,{projects,tasks,sessions,juego,setJuego,onSubAct:dayActions.onSubAct,onToggleSub:dayActions.onToggleSub,
+            e(JuegoView,{projects,tasks,sessions,habits,juego,setJuego,onSubAct:dayActions.onSubAct,onToggleSub:dayActions.onToggleSub,onToggleHabitLog:dayActions.onToggleHabitLog,
               onStartProj:pid=>setStartFlow({projId:pid,mode:'ask'}),onSetArea:onSetAreaCb}))
                 :view==='gantt'
         ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden'}},
@@ -13706,7 +13706,7 @@ function JgRadar({skills}){
     skills.map((x,i)=>{const[px,py]=pt(i,1.17),a=Math.cos(ang(i));return e('text',{key:'t'+i,x:px,y:py+3,textAnchor:Math.abs(a)<.25?'middle':a>0?'start':'end',fontSize:10,fill:'var(--text2)'},x.n+' '+Math.floor(x.v));}));
 }
 function JuegoView(props){
-  const{projects,tasks,sessions,juego,setJuego,onSubAct,onToggleSub,onStartProj,onSetArea}=props;
+  const{projects,tasks,sessions,habits,juego,setJuego,onSubAct,onToggleSub,onToggleHabitLog,onStartProj,onSetArea}=props;
   const today=dayKey();
   const J=juego&&juego.led?juego:{led:{},skillOf:{}};
   const[open,setOpen]=useState({});
@@ -13736,6 +13736,12 @@ function JuegoView(props){
         if(!acted)return;
         want[x.id+'@'+today]={d:today,xp:multi?25:10,sk:jgSkill(ar,pr,t.name+' '+st.name+' '+x.name,J.skillOf),ar};
       }));
+    });
+    (habits||[]).forEach(h=>{
+      if(!(h.log||[]).includes(today))return;
+      const pr=pj(h.projectId);if(!pr)return;
+      const ar=areaOf(pr);
+      want['b'+h.id+'@'+today]={d:today,xp:8,sk:jgSkill(ar,pr,h.name,J.skillOf),ar};
     });
     (sessions||[]).forEach(x=>{
       if(!x.endAt||x.day!==today||!(x.pomos>0)||x.habitId)return;
@@ -13775,7 +13781,7 @@ function JuegoView(props){
       else{jgBeep(660,.1);setTimeout(()=>jgBeep(880,.13),90);}
       setToast({a:fel,b:msg});clearTimeout(toastT.current);toastT.current=setTimeout(()=>setToast(null),fel?4200:2800);
     }
-  },[tasks,projects,sessions,today,J.skillOf]);
+  },[tasks,projects,sessions,habits,today,J.skillOf]);
   const wk=wkData(today,{projects,tasks,habits:[],reminders:[],lotes:[],dayBlocks:{}},false);
   const items=wk.items.filter(i=>i.type==='sub').map(i=>{
     const ar=areaOf(i.proj);
@@ -13783,11 +13789,18 @@ function JuegoView(props){
     const ok=i.multi?!!(i.x.done||(i.x.actLog||{})[today]==='yes'):!!i.x.done;
     return{...i,ar,sk,ok,xp:i.multi?25:10};
   });
+  (habits||[]).forEach(h=>{
+    const pr=pj(h.projectId);if(!pr||!habitOccursOn(h,dateFromDayKey(today)))return;
+    const ar=areaOf(pr),log=h.log||[];
+    let st=0,d=log.includes(today)?today:wkAdd(today,-1);while(log.includes(d)){st++;d=wkAdd(d,-1);}
+    items.push({k:'b'+h.id,type:'hab',h,proj:pr,name:h.name,ar,sk:jgSkill(ar,pr,h.name,J.skillOf),ok:log.includes(today),xp:8,multi:false,due:today,streak:st});
+  });
   const pending=items.filter(i=>!i.ok);
   const score=i=>{const sInfo=skInfo(i.sk);return i.xp/Math.max(1,sInfo.need-sInfo.rem)+(i.multi?.15:0)+(i.due<=today?.3:0);};
   const next=[...pending].sort((a,b)=>score(b)-score(a))[0];
   const ant=i=>{const sInfo=skInfo(i.sk);return i.xp>=sInfo.need-sInfo.rem?'sube '+i.sk+' de nivel':'+'+i.xp+' XP · '+i.sk;};
   function act(i){
+    if(i.type==='hab'){onToggleHabitLog(i.h.id,today);return;}
     const x=i.x,had=(x.actLog||{})[today]==='yes';
     if(!i.ok){
       if(!had)onSubAct(i.t.id,i.st.id,x.id,today,'yes');
@@ -13807,13 +13820,13 @@ function JuegoView(props){
   const row=i=>e('div',{key:i.k,className:'jg-li'+(i.ok?' ok':'')+(next&&next.k===i.k?' nx':'')},
     e('button',{className:'jg-ck'+(i.ok?' on':''),title:i.multi?'Marcar el avance de hoy':'Marcar como hecha',onClick:()=>act(i)},i.ok?'✓':''),
     e('span',{className:'jg-tx'},i.name,
-      e('span',{className:'jg-sub'},(i.multi?'Constancia · ':'')+i.sk+(!i.ok&&i.due<today?' · venció '+wkShort(i.due):!i.ok&&i.due===today?' · vence hoy':''))),
-    i.multi&&!i.x.done&&e('button',{className:'jg-fin',title:'Dar por terminada la tarea completa',onClick:()=>finish(i)},'Terminar'),
-    !i.ok&&onStartProj&&e('button',{className:'jg-pf',title:'Enfocar con '+i.proj.name,onClick:()=>onStartProj(i.proj.id)},'▶'),
+      e('span',{className:'jg-sub'},(i.type==='hab'?'Hábito · ':i.multi?'Constancia · ':'')+i.sk+(i.type==='hab'&&i.streak>1?' · racha de '+i.streak+' días':'')+(!i.ok&&i.due<today?' · venció '+wkShort(i.due):!i.ok&&i.type!=='hab'&&i.due===today?' · vence hoy':''))),
+    i.type!=='hab'&&i.multi&&!i.x.done&&e('button',{className:'jg-fin',title:'Dar por terminada la tarea completa',onClick:()=>finish(i)},'Terminar'),
+    !i.ok&&i.type!=='hab'&&onStartProj&&e('button',{className:'jg-pf',title:'Enfocar con '+i.proj.name,onClick:()=>onStartProj(i.proj.id)},'▶'),
     e('small',{className:'jg-xp'},'+'+i.xp));
   const acc=pr=>{
     const list=byProj.get(pr.id),pend=pendOf(pr),tot=list.length;
-    const gm=new Map();list.forEach(i=>{const k=i.t.id+'|'+i.st.id;if(!gm.has(k))gm.set(k,{k,t:i.t,st:i.st,l:[]});gm.get(k).l.push(i);});
+    const gm=new Map();list.forEach(i=>{const k=i.type==='hab'?'hab':i.t.id+'|'+i.st.id;if(!gm.has(k))gm.set(k,{k,t:i.t,st:i.st,l:[],hab:i.type==='hab'});gm.get(k).l.push(i);});
     return e('div',{key:pr.id,className:'jg-acc'},
       e('div',{className:'jg-ar',onClick:()=>setOpen(q=>({...q,[pr.id]:!q[pr.id]}))},
         e('span',{style:{display:'flex'}},e(ProjIconSVG,{iconKey:pr.icon||DEFAULT_ICON,size:15,color:pr.color})),
@@ -13821,7 +13834,7 @@ function JuegoView(props){
         e('span',{className:'jg-bar'},e('i',{style:{width:Math.round((tot-pend)/tot*100)+'%'}})),
         e('span',{className:'jg-cn'},(tot-pend)+' / '+tot),
         e('span',{className:'jg-chev'},open[pr.id]?'▾':'▸')),
-      open[pr.id]&&[...gm.values()].map(g=>e('div',{key:g.k},e('div',{className:'jg-gh'},g.t.name+' · '+g.st.name),g.l.map(row))));
+      open[pr.id]&&[...gm.values()].sort((a,b)=>(a.hab?1:0)-(b.hab?1:0)).map(g=>e('div',{key:g.k},e('div',{className:'jg-gh'},g.hab?'Hábitos de hoy':g.t.name+' · '+g.st.name),g.l.map(row))));
   };
   // métricas
   const wkStart=wkAdd(today,1-wkDow(today)),lastStart=wkAdd(wkStart,-7),lastSame=wkAdd(lastStart,wkDow(today)-1);
@@ -13940,10 +13953,10 @@ function JuegoView(props){
       tab==='metas'&&metasUI,
       tab==='hoy'&&(next?e('div',{className:'jg-nx'},
         e('span',{className:'jg-k'},'Siguiente'),
-        e('span',{className:'jg-nn'},next.name,e('small',null,next.proj.name+' · '+next.t.name+' · '+ant(next))),
-        onStartProj&&e('button',{className:'jg-rb',title:'Enfocar',onClick:()=>onStartProj(next.proj.id)},'▶'),
+        e('span',{className:'jg-nn'},next.name,e('small',null,next.proj.name+' · '+(next.type==='hab'?'Hábito':next.t.name)+' · '+ant(next))),
+        next.type!=='hab'&&onStartProj&&e('button',{className:'jg-rb',title:'Enfocar',onClick:()=>onStartProj(next.proj.id)},'▶'),
         e('button',{className:'jg-rb',title:'Hecha',onClick:()=>act(next)},'✓'))
-      :e('div',{className:'jg-none'},items.length?'Todo lo de hoy está cumplido.':'No hay tareas de fases con fecha de hoy. Ponles fecha en la vista de fases y aparecen aquí.')),
+      :e('div',{className:'jg-none'},items.length?'Todo lo de hoy está cumplido.':'No hay tareas ni hábitos para hoy. Ponles fecha a las tareas de tus fases y aparecen aquí.')),
       tab==='hoy'&&AREAS.map(a=>{
         const accs=live.filter(x=>areaOf(x)===a);
         const withI=accs.filter(x=>byProj.has(x.id)).sort((x,y)=>pendOf(y)-pendOf(x));
