@@ -999,7 +999,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-cr:first-of-type{border-top:0}
 .jg-cr span.n{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
 .jg-sel{background:var(--bg3);border:1px solid var(--border);color:var(--text1);border-radius:6px;font-size:12px;padding:3px 6px}
-.jg-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--accent);color:#1a1408;border-radius:99px;padding:8px 20px;font-size:13.5px;font-weight:500;z-index:300;box-shadow:0 6px 24px #0008}
+.jg-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--accent);color:#1a1408;border-radius:18px;text-align:center;padding:9px 22px;font-size:13.5px;font-weight:500;z-index:300;box-shadow:0 6px 24px #0008}
 .wk-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 16px 8px;flex-shrink:0}
 .wk-title{font-size:16px;font-weight:500;color:var(--text0);margin-right:10px;display:flex;align-items:baseline;gap:8px}
 .wk-title span{font-size:11.5px;font-weight:400;color:var(--text3)}
@@ -13696,7 +13696,7 @@ function JuegoView(props){
   const J=juego&&juego.led?juego:{led:{},skillOf:{}};
   const[open,setOpen]=useState({});
   const[cfg,setCfg]=useState(false);
-  const[toast,setToast]=useState('');
+  const[toast,setToast]=useState(null);
   const toastT=useRef(null),seen=useRef(false);
   const live=projects.filter(x=>x.status!=='archived');
   const pj=id=>live.find(x=>x.id===id);
@@ -13720,6 +13720,12 @@ function JuegoView(props){
         want[x.id+'@'+today]={d:today,xp:multi?25:10,sk:jgSkill(ar,pr,t.name+' '+st.name+' '+x.name,J.skillOf),ar};
       }));
     });
+    (sessions||[]).forEach(x=>{
+      if(!x.endAt||x.day!==today||!(x.pomos>0)||x.habitId)return;
+      const pr=pj(x.projectId);if(!pr)return;
+      const ar=areaOf(pr);
+      want['p'+x.id]={d:today,xp:5*x.pomos,sk:jgSkill(ar,pr,'',J.skillOf),ar,pm:1}; // pomodoros completados: +5 XP cada uno
+    });
     const nl={};let changed=false;const gained=[];
     Object.keys(J.led).forEach(k=>{
       const en=J.led[k];
@@ -13732,16 +13738,27 @@ function JuegoView(props){
     if(!changed)return;
     setJuego({...J,led:nl});
     if(!first&&gained.length){
-      const g=gained[0],sx=gained.filter(q=>q.sk===g.sk).reduce((a,q)=>a+q.xp,0),gt=gained.reduce((a,q)=>a+q.xp,0);
+      const g=gained.find(q=>!q.pm)||gained[0],sx=gained.filter(q=>q.sk===g.sk).reduce((a,q)=>a+q.xp,0),gt=gained.reduce((a,q)=>a+q.xp,0);
       const b=jgLv(skXp[g.sk]||0,jgSn).l,a2=jgLv((skXp[g.sk]||0)+sx,jgSn).l;
       const cb=jgLv(total,jgCn).l,ca=jgLv(total+gt,jgCn).l;
-      let msg='+'+gt+' XP · '+g.sk;
+      const nDone=Object.keys(nl).filter(k=>nl[k].d===today&&!nl[k].pm).length,nTot=Math.max(items.length,nDone);
+      const gTask=gained.filter(q=>!q.pm).length,half=Math.ceil(nTot/2);
+      let big=0,fel='';
+      if(gTask){
+        if(nTot>0&&nDone>=nTot){big=3;fel='Todo el día cumplido. Cerraste bien.';}
+        else if(nTot>=4&&nDone>=half&&nDone-gTask<half){big=2;fel='Mitad del día cumplida.';}
+        else if(nDone>=3&&nDone-gTask<3){big=2;fel='Ya llevas 3. El día va bien.';}
+        else if(nDone-gTask===0){big=1;fel='Primera de hoy. Buen comienzo.';}
+      }
+      let msg=g.pm?'Pomodoro completado · +'+gt+' XP · '+g.sk:'+'+gt+' XP · '+g.sk;
       if(ca>cb){msg='Subiste al nivel '+ca;[392,523,659,880].forEach((f,i)=>setTimeout(()=>jgBeep(f,.22),i*110));}
       else if(a2>b){msg=g.sk+' subió al nivel '+a2;[523,659,784].forEach((f,i)=>setTimeout(()=>jgBeep(f,.2),i*110));}
+      else if(big===3){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>jgBeep(f,.25),i*120));}
+      else if(big){[660,880,990].forEach((f,i)=>setTimeout(()=>jgBeep(f,.16),i*100));}
       else{jgBeep(660,.1);setTimeout(()=>jgBeep(880,.13),90);}
-      setToast(msg);clearTimeout(toastT.current);toastT.current=setTimeout(()=>setToast(''),2800);
+      setToast({a:fel,b:msg});clearTimeout(toastT.current);toastT.current=setTimeout(()=>setToast(null),fel?4200:2800);
     }
-  },[tasks,projects,today,J.skillOf]);
+  },[tasks,projects,sessions,today,J.skillOf]);
   const wk=wkData(today,{projects,tasks,habits:[],reminders:[],lotes:[],dayBlocks:{}},false);
   const items=wk.items.filter(i=>i.type==='sub').map(i=>{
     const ar=areaOf(i.proj);
@@ -13855,7 +13872,7 @@ function JuegoView(props){
         e('div',{className:'jg-up'},cmp(xM,xMp,'el mes pasado')),
         e('div',{className:'jg-m'},e('span',null,'Días con avance esta semana'),e('b',null,daysAct)),
         e('div',{className:'jg-days'},last7.map(x=>e('div',{key:x.d,title:x.d+' · '+x.v+' XP'},e('i',{style:{height:Math.max(2,Math.round(x.v/mx7*34))+'px'}}),e('span',null,['D','L','M','M','J','V','S'][new Date(x.d+'T12:00:00').getDay()])))))),
-    toast&&e('div',{className:'jg-toast'},toast));
+    toast&&e('div',{className:'jg-toast'},toast.a&&e('div',{style:{fontSize:15,marginBottom:2}},toast.a),e('div',{style:{fontSize:toast.a?12:13.5,opacity:toast.a?.8:1}},toast.b)));
 }
 function WeekPlanner(props){
   const{projects,tasks,habits,reminders,lotes,dayBlocks,onSetDayBlock,onSubAct,onToggleSub,onToggleReminder,onToggleHabitLog,onOpenProject}=props;
