@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Chronos — Personal OS</title>
+<title>Cron OS</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -2559,6 +2559,19 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .gantt-toggle-btn{padding:3px 10px;border-radius:5px;border:none;background:transparent;color:var(--text3);font-size:11px;cursor:pointer}
 .gantt-toggle-btn.active{background:var(--bg0);color:var(--text0);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 
+/* ═════ TEMA CRON OS — grafito y cian ═════ */
+:root.cronos body{background:radial-gradient(1100px 480px at 92% -10%,#3fd8ee14,transparent 62%),radial-gradient(800px 360px at -4% 110%,#3fd8ee0a,transparent 60%),var(--bg0);background-attachment:fixed}
+:root.cronos html,:root.cronos #root,:root.cronos .shell2,:root.cronos .app,:root.cronos .topbar{background:transparent}
+:root.cronos .topbar{border-bottom-color:#ffffff0a}
+:root.cronos .gsb{background:#0d0f12cc;border-right:1px solid #ffffff0b}
+:root.cronos .gsb-item.active{background:var(--accent-bg);color:var(--accent2);box-shadow:inset 2px 0 0 var(--accent)}
+:root.cronos .gsb-search{background:#ffffff06;border-color:#ffffff10}
+:root.cronos ::selection{background:#3fd8ee33}
+/* logo Cron OS */
+.gsb-mark.os{background:#0b1114;border:1.5px solid var(--accent);box-shadow:0 0 14px var(--accent-bg);color:var(--accent)}
+.gsb-wsname{display:flex;align-items:baseline;gap:0}
+.gsb-os{color:var(--accent);font-weight:700;font-size:11.5px;letter-spacing:.16em;margin-left:5px}
+
 /* ═════ TEMA AURORA — toda la plataforma ═════ */
 :root.aurora body{background:radial-gradient(1000px 460px at 88% -6%,#3b2d6266,transparent 60%),radial-gradient(820px 380px at -2% 108%,#f0b86524,transparent 62%),var(--bg0);background-attachment:fixed}
 :root.aurora html,:root.aurora #root,:root.aurora .shell2,:root.aurora .app,:root.aurora .topbar{background:transparent}
@@ -3303,6 +3316,13 @@ const INIT_SOUND_CFG={
 
 // ── THEMES ──
 const THEMES=[
+  {id:'cronos',base:'sobrio',label:'Cron OS',desc:'Negro grafito con toques cian. Sobrio, elegante y de alto contraste.',vars:{
+    '--bg0':'#0b0c0e','--bg1':'#0f1114','--bg2':'#14171b','--bg3':'#1a1d22','--bg4':'#21252b','--bg5':'#2a2f36',
+    '--border':'#ffffff0c','--border2':'#ffffff14','--border3':'#ffffff22','--border-neutral2':'#ffffff0e','--border-neutral3':'#ffffff18',
+    '--text0':'#e8eaec','--text1':'#bcc2c8','--text2':'#8b939b','--text3':'#646c75','--text4':'#454c54',
+    '--accent':'#3fd8ee','--accent2':'#7ce9f8','--accentd':'#1b8fa3','--accent-bg':'#3fd8ee14','--accent-border':'#3fd8ee40',
+    '--r-sm':'8px','--r-md':'11px','--r-lg':'15px','--r-xl':'20px',
+  }},
   {id:'aurora',base:'sobrio',label:'Aurora',desc:'Azul noche con resplandor suave, tarjetas de cristal, esquinas redondas y ámbar como acento.',vars:{
     '--bg0':'#0b0d15','--bg1':'#11131d','--bg2':'#161927','--bg3':'#1c2030','--bg4':'#252a3d','--bg5':'#2e3449',
     '--border':'#ffffff12','--border2':'#ffffff1c','--border3':'#ffffff2a','--border-neutral2':'#ffffff10','--border-neutral3':'#ffffff1a',
@@ -3937,13 +3957,13 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
   function projAlert(p){return todayPending(p)>0;}
   return e('aside',{className:'gsb'},
     e('div',{className:'gsb-top'},
-      e('div',{className:'gsb-mark'},
-        e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'#1a0a02',strokeWidth:2.5,strokeLinecap:'round',strokeLinejoin:'round'},
-          e('circle',{cx:12,cy:12,r:9}),
-          e('path',{d:'M12 7v5l3 3'})
+      e('div',{className:'gsb-mark os'},
+        e('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},
+          e('path',{d:'M12 2.6l8.2 4.7v9.4L12 21.4l-8.2-4.7V7.3z'}),
+          e('path',{d:'M12 8v4.2l2.8 1.7'})
         )
       ),
-      e('div',{className:'gsb-wswrap'},e('div',{className:'gsb-wsname'},'Chronos')),
+      e('div',{className:'gsb-wswrap'},e('div',{className:'gsb-wsname'},'Cron',e('span',{className:'gsb-os'},'OS'))),
       e('button',{className:'gsb-collapse-btn',onClick:onToggleCollapse,title:collapsed?'Expandir panel':'Colapsar panel'},
         e('svg',{width:13,height:13,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round'},e('path',{d:'M9 4v16M4 4h16v16H4z'}))
       )
@@ -4146,7 +4166,7 @@ function App(){
   const[ctxs,setCtxs]=useState(()=>load('chr4_ctxs',INIT_CTXS));
   const[pomoCfg,setPomoCfg]=useState(()=>load('chr4_pomo',{work:25,brk:5,mode:'25/5'}));
   const[soundCfg,setSoundCfg]=useState(()=>load('chr4_sound',INIT_SOUND_CFG));
-  const[themeCfg,setThemeCfg]=useState(()=>{const c=load('chr4_theme',{themeId:'aurora',blockOpacity:0.45,blockStyle:'stripe',realStyle:'solid'});try{if(!localStorage.getItem('chr4_theme_aurora_v1')){localStorage.setItem('chr4_theme_aurora_v1','1');return{...c,themeId:'aurora'};}}catch(err){}return c;});
+  const[themeCfg,setThemeCfg]=useState(()=>{const c=load('chr4_theme',{themeId:'aurora',blockOpacity:0.45,blockStyle:'stripe',realStyle:'solid'});try{if(!localStorage.getItem('chr4_theme_aurora_v1')){localStorage.setItem('chr4_theme_aurora_v1','1');return{...c,themeId:'aurora'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_cronos_v1')){localStorage.setItem('chr4_theme_cronos_v1','1');return{...c,themeId:'cronos'};}}catch(err){}return c;});
   const[tlZoom,setTlZoom]=useState(0.5);
   const[selectedDay,setSelectedDay]=useState(()=>dayKey());
 
@@ -5123,6 +5143,7 @@ function App(){
     Object.entries(t.vars).forEach(([k,v])=>root.style.setProperty(k,v));
     root.dataset.theme=t.base||t.id; // Aurora hereda las reglas del tema sobrio
     root.classList.toggle('aurora',t.id==='aurora');
+    root.classList.toggle('cronos',t.id==='cronos');
   },[themeCfg.themeId]);
 
   // ── TIMER TICK — wall-clock based, zero drift ──
@@ -7045,13 +7066,13 @@ function ThemeCfgModal({cfg,onChange,onClose,tlZoom,setTlZoom}){
 
   function preview(id){
     const t=THEMES.find(x=>x.id===id)||THEMES[0];
-    Object.entries(t.vars).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));document.documentElement.dataset.theme=t.id;
+    Object.entries(t.vars).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));document.documentElement.dataset.theme=t.base||t.id;document.documentElement.classList.toggle('aurora',t.id==='aurora');document.documentElement.classList.toggle('cronos',t.id==='cronos');
     setTid(id);
   }
 
   function handleClose(){
     const t=THEMES.find(x=>x.id===cfg.themeId)||THEMES[0];
-    Object.entries(t.vars).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));document.documentElement.dataset.theme=t.id;
+    Object.entries(t.vars).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));document.documentElement.dataset.theme=t.base||t.id;document.documentElement.classList.toggle('aurora',t.id==='aurora');document.documentElement.classList.toggle('cronos',t.id==='cronos');
     onClose();
   }
 
