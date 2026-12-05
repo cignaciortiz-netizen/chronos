@@ -5824,7 +5824,7 @@ function App(){
         :view==='juego'
         ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},
             e(JuegoView,{projects,tasks,sessions,habits,juego,setJuego,onSubAct:dayActions.onSubAct,onToggleSub:dayActions.onToggleSub,onToggleHabitLog:dayActions.onToggleHabitLog,
-              onStartProj:pid=>setStartFlow({projId:pid,mode:'ask'}),onSetArea:onSetAreaCb}))
+              onStartProj:pid=>setStartFlow({projId:pid,mode:'ask'}),onStartHabit:(hid,pid)=>{const h=habits.find(x=>x.id===hid);setStartFlow({projId:pid,mode:'pomo',habitId:hid,taskName:h?h.name:null});},onSetArea:onSetAreaCb}))
                 :view==='gantt'
         ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden'}},
             e(GlobalGanttView,{
@@ -13742,7 +13742,7 @@ function JgRadar({skills}){
     skills.map((x,i)=>{const[px,py]=pt(i,1.17),a=Math.cos(ang(i));return e('text',{key:'t'+i,x:px,y:py+3,textAnchor:Math.abs(a)<.25?'middle':a>0?'start':'end',fontSize:10,fill:'var(--text2)'},x.n+' '+Math.floor(x.v));}));
 }
 function JuegoView(props){
-  const{projects,tasks,sessions,habits,juego,setJuego,onSubAct,onToggleSub,onToggleHabitLog,onStartProj,onSetArea}=props;
+  const{projects,tasks,sessions,habits,juego,setJuego,onSubAct,onToggleSub,onToggleHabitLog,onStartProj,onStartHabit,onSetArea}=props;
   const today=dayKey();
   const J=juego&&juego.led?juego:{led:{},skillOf:{}};
   const[open,setOpen]=useState({});
@@ -13781,7 +13781,7 @@ function JuegoView(props){
       want['b'+h.id+'@'+today]={d:today,xp:8,sk:jgSkill(ar,pr,h.name,J.skillOf),ar};
     });
     (sessions||[]).forEach(x=>{
-      if(!x.endAt||x.day!==today||!(x.pomos>0)||x.habitId)return;
+      if(!x.endAt||x.day!==today||!(x.pomos>0))return;
       const pr=pj(x.projectId);if(!pr)return;
       const ar=areaOf(pr);
       want['p'+x.id]={d:today,xp:5*x.pomos,sk:jgSkill(ar,pr,'',J.skillOf),ar,pm:1}; // pomodoros completados: +5 XP cada uno
@@ -13859,7 +13859,7 @@ function JuegoView(props){
     e('span',{className:'jg-tx'},i.name,
       e('span',{className:'jg-sub'},(i.type==='hab'?'Hábito · ':i.multi?'Constancia · ':'')+i.sk+(i.type==='hab'&&i.streak>1?' · racha de '+i.streak+' días':'')+(!i.ok&&i.due<today?' · venció '+wkShort(i.due):!i.ok&&i.type!=='hab'&&i.due===today?' · vence hoy':''))),
     i.type!=='hab'&&i.multi&&!i.x.done&&e('button',{className:'jg-fin',title:'Dar por terminada la tarea completa',onClick:()=>finish(i)},'Terminar'),
-    !i.ok&&i.type!=='hab'&&onStartProj&&e('button',{className:'jg-pf',title:'Enfocar con '+i.proj.name,onClick:()=>onStartProj(i.proj.id)},'▶'),
+    !i.ok&&(i.type==='hab'?onStartHabit&&e('button',{className:'jg-pf',title:'Enfocar este hábito 25 min',onClick:()=>onStartHabit(i.h.id,i.proj.id)},'▶'):onStartProj&&e('button',{className:'jg-pf',title:'Enfocar con '+i.proj.name,onClick:()=>onStartProj(i.proj.id)},'▶')),
     e('small',{className:'jg-xp'},'+'+i.xp));
   const acc=pr=>{
     const list=byProj.get(pr.id),pend=pendOf(pr),tot=list.length;
@@ -14035,7 +14035,7 @@ function JuegoView(props){
       (h.log||[]).forEach(d=>{if(d<today)put('b'+h.id+'@'+d,{d,xp:8,sk:jgSkill(ar,pr,h.name,J.skillOf),ar,im:1});});
     });
     (sessions||[]).forEach(x=>{
-      if(!x.endAt||!(x.pomos>0)||x.habitId||!x.day||x.day>=today)return;
+      if(!x.endAt||!(x.pomos>0)||!x.day||x.day>=today)return;
       const pr=pj(x.projectId);if(!pr)return;const ar=areaOf(pr);
       put('p'+x.id,{d:x.day,xp:5*x.pomos,sk:jgSkill(ar,pr,'',J.skillOf),ar,pm:1,im:1});
     });
@@ -14095,7 +14095,7 @@ function JuegoView(props){
       tab==='hoy'&&(next?e('div',{className:'jg-nx'},
         e('span',{className:'jg-k'},'Siguiente'),
         e('span',{className:'jg-nn'},next.name,e('small',null,next.proj.name+' · '+(next.type==='hab'?'Hábito':next.t.name)+' · '+ant(next))),
-        next.type!=='hab'&&onStartProj&&e('button',{className:'jg-rb',title:'Enfocar',onClick:()=>onStartProj(next.proj.id)},'▶'),
+        (next.type==='hab'?onStartHabit&&e('button',{className:'jg-rb',title:'Enfocar este hábito',onClick:()=>onStartHabit(next.h.id,next.proj.id)},'▶'):onStartProj&&e('button',{className:'jg-rb',title:'Enfocar',onClick:()=>onStartProj(next.proj.id)},'▶')),
         e('button',{className:'jg-rb',title:'Hecha',onClick:()=>act(next)},'✓'))
       :e('div',{className:'jg-none'},items.length?'Todo lo de hoy está cumplido.':'No hay tareas ni hábitos para hoy. Ponles fecha a las tareas de tus fases y aparecen aquí.')),
       tab==='hoy'&&AREAS.map(a=>{
