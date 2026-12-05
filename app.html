@@ -2567,6 +2567,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 :root.cronos .gsb-item.active{background:var(--accent-bg);color:var(--accent2);box-shadow:inset 2px 0 0 var(--accent)}
 :root.cronos .gsb-search{background:#ffffff06;border-color:#ffffff10}
 :root.cronos ::selection{background:#3fd8ee33}
+:root.cronos{--icon-tone:#cffafe}
 /* logo Cron OS */
 .gsb-mark.os{background:#0b1114;border:1.5px solid var(--accent);box-shadow:0 0 14px var(--accent-bg);color:var(--accent)}
 .gsb-wsname{display:flex;align-items:baseline;gap:0}
@@ -3041,6 +3042,27 @@ const PROJ_ICONS = {
   globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>',
 };
 
+Object.assign(PROJ_ICONS, {
+  // ── dibujados a mano para Cron OS (trazo propio, no de una librería) ──
+  h_lobo: '<path d="M4.6 3.2l4.3 4c1-.4 5.2-.4 6.2 0l4.3-4 .6 8.2c0 4.7-3.3 9.2-8 10.4-4.7-1.2-8-5.7-8-10.4z"/><path d="M8.4 11.6l2.2.9M15.6 11.6l-2.2.9"/><path d="M10.4 16l3.2 0-1.6 1.9z"/>',
+  h_pesa: '<path d="M6.5 6v12M17.5 6v12M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  h_horizonte: '<path d="M2.5 16.5h19M5.5 20.5h13"/><path d="M6.4 16.5a5.6 5.6 0 0111.2 0"/><path d="M12 5v2.6M4.9 8.9l1.8 1.7M19.1 8.9l-1.8 1.7"/>',
+  h_ruta: '<path d="M8.2 3L3 21M15.8 3L21 21"/><path d="M12 4.5v3M12 10.5v3M12 16.5v3.5"/>',
+  h_pantalla: '<rect x="3" y="4.5" width="18" height="12.5" rx="2.2"/><path d="M8 21h8M12 17v4"/><path d="M10 8.6v4.8l4.2-2.4z"/>',
+  h_onda: '<path d="M3 12h1.6M7.3 7.5v9M11 3.8v16.4M14.7 8.2v7.6M18.4 10.4v3.2M20.6 12H22"/>',
+  h_persona: '<circle cx="12" cy="8" r="3.7"/><path d="M4.6 21c.8-4.2 3.5-6.4 7.4-6.4s6.6 2.2 7.4 6.4"/>',
+  h_pizarra: '<rect x="3.5" y="4" width="17" height="11" rx="1.4"/><path d="M12 15v4.2M8.4 21l3.6-1.8 3.6 1.8"/><path d="M7.6 11.4l2.8-2.8 2.2 1.6 3.4-3.4"/>',
+  h_corbata: '<path d="M9.4 3h5.2l-1.2 3h-2.8z"/><path d="M10.6 6l-2 12.2 3.4 2.8 3.4-2.8-2-12.2"/>',
+  h_avanta: '<path d="M12 3l7.6 17.2L12 16.2 4.4 20.2z"/><path d="M12 3v13.2"/>',
+  h_brujula: '<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+  h_ancla: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8.4 11.4h7.2M5 13.5a7 7 0 0014 0M5 13.5l-1.6 1.6M19 13.5l1.6 1.6"/>',
+  h_hoja: '<path d="M5 19.4C5 10.6 10 5.2 20 4.2c0 10-5.2 15.2-14.6 15.2"/><path d="M5.2 19c3-5.2 6.2-8.2 10.2-9.8"/>',
+  h_monte: '<path d="M2.5 20l7-12.4 4.2 7.2 2.8-4 5 9.2z"/><path d="M9.5 7.6l1.7 3"/>',
+  h_llave: '<circle cx="8" cy="15.5" r="4"/><path d="M11 12.4L20.4 3M16.4 7l3 3M14 9.4l2 2"/>',
+  h_copa: '<path d="M5.5 8h12v5a6 6 0 01-12 0z"/><path d="M17.5 9.4h1.8a2.2 2.2 0 010 4.4h-1.8M8 21h7"/>',
+  h_llama: '<path d="M12 3c1 4.2 5.2 5.6 5.2 10.2a5.2 5.2 0 01-10.4 0c0-2.1 1-3.4 2.1-4.2 0 2 1 2.6 1.6 2.6C10.9 9.4 10.4 6.2 12 3z"/>',
+  h_nodo: '<path d="M12 3l7.4 4.2v8.6L12 20 4.6 15.8V7.2z"/><path d="M8.6 9.2L12 11.2l3.4-2M12 11.2v4.6"/>',
+});
 const ICON_GROUPS = [
   { label: 'Trabajo', keys: ['briefcase','chart','target','lightning','users','dollar'] },
   { label: 'Creativo', keys: ['pen','brush','camera','layers','star','rocket'] },
@@ -3048,6 +3070,7 @@ const ICON_GROUPS = [
   { label: 'Estudio', keys: ['book','terminal','cpu','code','globe'] },
   { label: 'Personal', keys: ['heart','sun','home','map','calendar'] },
   { label: 'Gestión', keys: ['folder','clipboard','settings'] },
+  { label: 'A mano', keys: ['h_lobo','h_pesa','h_horizonte','h_ruta','h_pantalla','h_onda','h_persona','h_pizarra','h_corbata','h_avanta','h_brujula','h_ancla','h_hoja','h_monte','h_llave','h_copa','h_llama','h_nodo'] },
 ];
 
 const DEFAULT_ICON = 'briefcase';
@@ -3062,7 +3085,7 @@ function ProjIconSVG({iconKey, size=14, color='currentColor', style={}}){
     strokeWidth: 2,
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
-    style: {display:'block',flexShrink:0,...style},
+    style: {display:'block',flexShrink:0,stroke:'var(--icon-tone,'+color+')',...style},
     dangerouslySetInnerHTML: {__html: path}
   });
 }
@@ -4161,6 +4184,25 @@ function App(){
   useEffect(()=>save('chr4_lotes',lotes),[lotes]);
   const[juego,setJuego]=useState(()=>load('chr4_juego',{led:{},skillOf:{}})); // pestaña Juego: XP ganada por día y habilidad elegida por cuenta
   useEffect(()=>save('chr4_juego',juego),[juego]);
+  // Cada cuenta con su propio icono dibujado a mano: solo se asigna a las que no tienen icono propio (o repiten uno, una única vez)
+  useEffect(()=>{
+    if(!projects.length)return;
+    const BY=[[/wolf|lobo/i,'h_lobo'],[/gim|gym|fitness/i,'h_pesa'],[/orizon|horizon/i,'h_horizonte'],[/asfal|asphalt/i,'h_ruta'],[/agencia/i,'h_pantalla'],[/trax|track/i,'h_onda'],[/^\s*personal\s*$/i,'h_persona'],[/mdm/i,'h_pizarra'],[/^\s*profesional\s*$/i,'h_corbata'],[/avanta/i,'h_avanta']];
+    const POOL=['h_brujula','h_ancla','h_hoja','h_monte','h_llave','h_copa','h_llama','h_nodo'];
+    const live=projects.filter(x=>x.status!=='archived');
+    const cnt={};live.forEach(x=>{if(x.icon)cnt[x.icon]=(cnt[x.icon]||0)+1;});
+    let dupPass=false;try{dupPass=!localStorage.getItem('chr4_icons_v1');}catch(err){}
+    const need=x=>!x.icon||x.icon===DEFAULT_ICON&&cnt[DEFAULT_ICON]>1||(dupPass&&cnt[x.icon]>1&&!String(x.icon).startsWith('h_'));
+    if(!live.some(need)){if(dupPass){try{localStorage.setItem('chr4_icons_v1','1');}catch(err){}}return;}
+    const used=new Set(live.filter(x=>!need(x)).map(x=>x.icon));const asg={};
+    live.filter(need).forEach(x=>{
+      let k=(BY.find(b=>b[0].test(x.name))||[])[1];
+      if(!k||used.has(k))k=POOL.find(q=>!used.has(q))||POOL[0];
+      used.add(k);asg[x.id]=k;
+    });
+    setProjects(ps=>ps.map(x=>asg[x.id]?{...x,icon:asg[x.id]}:x));
+    try{localStorage.setItem('chr4_icons_v1','1');}catch(err){}
+  },[projects]);
   const[sessions,setSessions]=useState(()=>load('chr4_sess',INIT_SESSIONS));
   const[blocks,setBlocks]=useState(()=>load('chr4_blocks',INIT_BLOCKS));
   const[ctxs,setCtxs]=useState(()=>load('chr4_ctxs',INIT_CTXS));
@@ -13729,17 +13771,41 @@ function jgApply(setJuego,oldLed,newLed,extra){
   setJuego(prev=>{const l={...prev.led,...sets};dels.forEach(k=>{delete l[k];});return{...prev,...(extra||{}),led:l};});
 }
 function JgRadar({skills}){
-  const N=skills.length,R=78,C=130,mx=Math.max(3,Math.ceil(Math.max(...skills.map(x=>x.v))));
+  const N=skills.length,C=150,R=104,mx=Math.max(3,Math.ceil(Math.max(...skills.map(x=>x.v))));
   const ang=i=>-Math.PI/2+i*2*Math.PI/N;
-  const pt=(i,f)=>[C+Math.cos(ang(i))*R*f,C+Math.sin(ang(i))*R*f];
-  const ring=f=>skills.map((_,i)=>pt(i,f).join(',')).join(' ');
+  const pt=(i,f,r0)=>[C+Math.cos(ang(i))*(r0||R)*f,C+Math.sin(ang(i))*(r0||R)*f];
+  const steps=[];for(let l=1;l<=mx;l++)steps.push(l);
+  const ring=l=>skills.map((_,i)=>pt(i,l/mx).join(',')).join(' ');
   const poly=skills.map((x,i)=>pt(i,Math.min(1,x.v/mx)).join(',')).join(' ');
-  return e('svg',{viewBox:'-30 0 320 260',width:'100%',style:{display:'block'}},
-    [.25,.5,.75,1].map(f=>e('polygon',{key:f,points:ring(f),fill:'none',stroke:'var(--border)',strokeWidth:1})),
-    skills.map((x,i)=>{const[px,py]=pt(i,1);return e('line',{key:'l'+i,x1:C,y1:C,x2:px,y2:py,stroke:'var(--border)',strokeWidth:1});}),
-    e('polygon',{points:poly,fill:'var(--accent)',fillOpacity:.22,stroke:'var(--accent)',strokeWidth:1.6,strokeLinejoin:'round'}),
-    skills.map((x,i)=>{const[px,py]=pt(i,Math.min(1,x.v/mx));return e('circle',{key:'c'+i,cx:px,cy:py,r:2.6,fill:'var(--accent)'});}),
-    skills.map((x,i)=>{const[px,py]=pt(i,1.17),a=Math.cos(ang(i));return e('text',{key:'t'+i,x:px,y:py+3,textAnchor:Math.abs(a)<.25?'middle':a>0?'start':'end',fontSize:10,fill:'var(--text2)'},x.n+' '+Math.floor(x.v));}));
+  const wedge=(a0,a1,fill)=>{const p0=[C+Math.cos(a0)*R,C+Math.sin(a0)*R],p1=[C+Math.cos(a1)*R,C+Math.sin(a1)*R];return e('path',{d:'M'+C+','+C+' L'+p0.join(',')+' A'+R+','+R+' 0 0 1 '+p1.join(',')+' Z',fill,stroke:'none'});};
+  // sectores suaves por área para que se lean los tres grupos
+  const sect=[];let i0=0;
+  skills.forEach((x,i)=>{if(i===N-1||skills[i+1].ar!==x.ar){sect.push({ar:x.ar,a:i0,z:i});i0=i+1;}});
+  const tint={Musical:'#3fd8ee0b',Profesional:'#3fd8ee05',Personal:'#3fd8ee0f'};
+  return e('svg',{viewBox:'0 0 300 300',width:'100%',style:{display:'block',margin:'0 auto'}},
+    sect.map(g=>e('g',{key:g.ar},wedge(ang(g.a)-Math.PI/N,ang(g.z)+Math.PI/N,tint[g.ar]||'none'))),
+    steps.map(l=>e('polygon',{key:'r'+l,points:ring(l),fill:'none',stroke:l===mx?'var(--border3)':'var(--border2)',strokeWidth:1})),
+    skills.map((x,i)=>{const[px,py]=pt(i,1);return e('line',{key:'l'+i,x1:C,y1:C,x2:px,y2:py,stroke:'var(--border2)',strokeWidth:1});}),
+    steps.map(l=>e('text',{key:'n'+l,x:C+3,y:C-R*l/mx+3,fontSize:8,fill:'var(--text4)'},l)),
+    e('polygon',{points:poly,fill:'var(--accent)',fillOpacity:.2,stroke:'var(--accent)',strokeWidth:1.8,strokeLinejoin:'round'}),
+    skills.map((x,i)=>{const[px,py]=pt(i,Math.min(1,x.v/mx));return e('circle',{key:'c'+i,cx:px,cy:py,r:3,fill:'var(--bg1)',stroke:'var(--accent)',strokeWidth:1.6});}),
+    skills.map((x,i)=>{
+      const[px,py]=pt(i,1,R+13),co=Math.cos(ang(i)),si=Math.sin(ang(i));
+      const anchor=Math.abs(co)<.3?'middle':co>0?'start':'end';
+      return e('text',{key:'t'+i,x:px,y:py+(si>.4?7:si<-.4?-1:3),textAnchor:anchor,fontSize:10,letterSpacing:.6,fill:'var(--text2)'},x.n.slice(0,3).toUpperCase(),e('tspan',{fill:'var(--accent2)',fontWeight:600,dx:4},Math.floor(x.v)));
+    }));
+}
+function JgSkillList({skills}){
+  const AR=['Musical','Profesional','Personal'];
+  return e('div',{style:{marginTop:12}},AR.map(a=>{
+    const l=skills.filter(x=>x.ar===a);if(!l.length)return null;
+    return e('div',{key:a,style:{marginBottom:8}},
+      e('div',{className:'jg-gh',style:{padding:'0 0 3px'}},a),
+      l.map(x=>e('div',{key:x.n,style:{display:'flex',alignItems:'center',gap:8,fontSize:12,color:'var(--text2)',padding:'2px 0'}},
+        e('span',{style:{width:84,flex:'none',color:'var(--text1)'}},x.n),
+        e('span',{style:{flex:1,height:4,borderRadius:99,background:'var(--bg4)',overflow:'hidden'}},e('i',{style:{display:'block',height:'100%',width:Math.round((x.v-Math.floor(x.v))*100)+'%',background:'var(--accent)'}})),
+        e('span',{style:{width:34,textAlign:'right',flex:'none',color:'var(--accent2)',fontVariantNumeric:'tabular-nums'}},'Nv '+Math.floor(x.v)))));
+  }));
 }
 function JuegoView(props){
   const{projects,tasks,sessions,habits,juego,setJuego,onSubAct,onToggleSub,onToggleHabitLog,onStartProj,onStartHabit,onSetArea}=props;
@@ -13886,7 +13952,7 @@ function JuegoView(props){
   const mx7=Math.max(20,...last7.map(x=>x.v));
   const daysAct=new Set(ents.filter(en=>en.d>=wkStart&&en.d<=today).map(en=>en.d)).size;
   const doneToday=ents.filter(en=>en.d===today).length;
-  const skills=[];AREAS.forEach(a=>JG_SK[a].forEach(n=>{const inf=skInfo(n);skills.push({n,v:inf.l+inf.rem/inf.need});}));
+  const skills=[];AREAS.forEach(a=>JG_SK[a].forEach(n=>{const inf=skInfo(n);skills.push({n,ar:a,v:inf.l+inf.rem/inf.need});}));
   const cfgUI=cfg&&e('div',{className:'jg-cfg'},
     e('div',{className:'jg-ct'},'Cuentas · área y habilidad'),
     live.map(pr=>{
@@ -14111,7 +14177,7 @@ function JuegoView(props){
           empty.length>0&&e('div',{className:'jg-empty'},'Sin tareas hoy: '+empty.map(x=>x.name).join(', ')));
       })),
     e('div',{className:'jg-side'},
-      e('div',{className:'jg-card'},e('div',{className:'jg-ct'},'Habilidades'),e(JgRadar,{skills})),
+      e('div',{className:'jg-card'},e('div',{className:'jg-ct'},'Habilidades'),e(JgRadar,{skills}),e(JgSkillList,{skills})),
       e('div',{className:'jg-card'},e('div',{className:'jg-ct'},'Concentración'),
         e('div',{className:'jg-m'},e('span',null,'Hoy'),e('b',null,sT?jgFmt(sT):'0 min')),
         e('div',{className:'jg-m'},e('span',null,'Esta semana'),e('b',null,sW?jgFmt(sW):'0 min')),
