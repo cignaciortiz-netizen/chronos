@@ -13692,6 +13692,13 @@ function jgSkill(area,pj,text,over){
 }
 function jgBeep(f,d){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=window._jgac||(window._jgac=new A()),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.stop(c.currentTime+d);}catch(err){}}
 function jgFmt(sec){const m=Math.round(sec/60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');}
+// Aplica solo la diferencia del libro de XP sobre el estado más reciente (dos efectos en el mismo ciclo no se pisan)
+function jgApply(setJuego,oldLed,newLed,extra){
+  const sets={},dels=[];
+  Object.keys(newLed).forEach(k=>{if(newLed[k]!==oldLed[k])sets[k]=newLed[k];});
+  Object.keys(oldLed).forEach(k=>{if(!(k in newLed))dels.push(k);});
+  setJuego(prev=>{const l={...prev.led,...sets};dels.forEach(k=>{delete l[k];});return{...prev,...(extra||{}),led:l};});
+}
 function JgRadar({skills}){
   const N=skills.length,R=78,C=130,mx=Math.max(3,Math.ceil(Math.max(...skills.map(x=>x.v))));
   const ang=i=>-Math.PI/2+i*2*Math.PI/N;
@@ -13759,7 +13766,7 @@ function JuegoView(props){
     });
     Object.keys(want).forEach(k=>{if(!nl[k]){nl[k]=want[k];changed=true;gained.push(want[k]);}});
     if(!changed)return;
-    setJuego({...J,led:nl});
+    jgApply(setJuego,J.led,nl);
     if(!first&&gained.length){
       const g=gained.find(q=>!q.pm)||gained[0],sx=gained.filter(q=>q.sk===g.sk).reduce((a,q)=>a+q.xp,0),gt=gained.reduce((a,q)=>a+q.xp,0);
       const b=jgLv(skXp[g.sk]||0,jgSn).l,a2=jgLv((skXp[g.sk]||0)+sx,jgSn).l;
@@ -13877,7 +13884,7 @@ function JuegoView(props){
   const patchMeta=(id,patch)=>saveJ({metas:metas.map(m=>m.id===id?{...m,...patch}:m)});
   function toggleHito(m,h){
     const nowDone=!h.done,sk=mSk(m),ar=m.area;
-    const hitos=(m.hitos||[]).map(x=>x.id===h.id?{...x,done:nowDone}:x);
+    const hitos=(m.hitos||[]).map(x=>x.id===h.id?{...x,done:nowDone,auto:false}:x);
     const led={...J.led};let gt=0;
     if(nowDone){led['h'+h.id]={d:today,xp:40,sk,ar,mt:1};gt+=40;}else delete led['h'+h.id];
     const all=hitos.length>0&&hitos.every(x=>x.done);
@@ -13902,6 +13909,32 @@ function JuegoView(props){
     setJuego({...J,led,metas:metas.map(x=>x.id===m.id?{...x,done:false,hitos:[...(x.hitos||[]),{id:mkId(),name,done:false}]}:x)});
     setNh({...nh,[m.id]:''});
   }
+  const stepDone=st=>!!st&&(st.done||((st.subtasks||[]).length>0&&st.subtasks.every(x=>x.done)));
+  const findStep=l=>{const t=tasks.find(x=>x.id===l.tid);const st=t&&(t.steps||[]).find(x=>x.id===l.sid);return st?{t,st}:null;};
+  // Un hito ligado a una fase se cumple solo cuando la fase queda completa (y se desmarca si la fase se reabre)
+  useEffect(()=>{
+    let led=null,gt=0,sk0=null,lab='Hito cumplido: tu fase quedó completa';
+    const nm2=metas.map(m=>{
+      const hitos=(m.hitos||[]).map(h=>{
+        if(!h.link)return h;
+        const f=findStep(h.link);if(!f)return h;
+        const dn=stepDone(f.st);
+        if(dn&&!h.done){led=led||{...J.led};led['h'+h.id]={d:today,xp:40,sk:mSk(m),ar:m.area,mt:1};gt+=40;sk0=mSk(m);return{...h,done:true,auto:true};}
+        if(!dn&&h.done&&h.auto){led=led||{...J.led};delete led['h'+h.id];return{...h,done:false,auto:false};}
+        return h;
+      });
+      if(!hitos.some((h,i)=>h!==(m.hitos||[])[i]))return m;
+      const all=hitos.length>0&&hitos.every(x=>x.done);
+      led=led||{...J.led};
+      if(all&&!led['m'+m.id]){led['m'+m.id]={d:today,xp:100,sk:mSk(m),ar:m.area,mt:1};gt+=100;sk0=mSk(m);lab='Meta lograda: '+m.name;}
+      if(!all)delete led['m'+m.id];
+      return{...m,hitos,done:all};
+    });
+    if(!led)return;
+    jgApply(setJuego,J.led,led,{metas:nm2});
+    if(gt>0&&sk0)gainFx(gt,sk0,lab);
+  },[tasks,J.metas]);
+  const phaseGroups=[];live.forEach(pr=>{const l=[];tasks.filter(t=>t.projectId===pr.id).forEach(t=>(t.steps||[]).forEach(st=>l.push({v:t.id+'|'+st.id,txt:t.name+' · '+st.name,dn:stepDone(st)})));if(l.length)phaseGroups.push({pr,l});});
   const metaCard=m=>{
     const hs=m.hitos||[],dn=hs.filter(x=>x.done).length;
     return e('div',{key:m.id,className:'jg-meta'},
@@ -13920,8 +13953,14 @@ function JuegoView(props){
         e('span',{style:{marginLeft:'auto'}},hs.length?dn+' de '+hs.length+' hitos':'Sin hitos todavía')),
       hs.length>0&&e('div',{className:'jg-bar',style:{width:'100%',margin:'8px 0 4px'}},e('i',{style:{width:Math.round(dn/hs.length*100)+'%'}})),
       hs.map(h=>e('div',{key:h.id,className:'jg-hi'+(h.done?' ok':'')},
-        e('button',{className:'jg-ck'+(h.done?' on':''),title:h.done?'Desmarcar':'Hito cumplido (+40 XP)',onClick:()=>toggleHito(m,h)},h.done?'✓':''),
-        e('span',{className:'t',style:{flex:1,minWidth:0,overflowWrap:'anywhere'}},h.name),
+        e('button',{className:'jg-ck'+(h.done?' on':''),title:h.done?'Desmarcar':'Hito cumplido (+40 XP)',onClick:()=>toggleHito(m,{...h,auto:false})},h.done?'✓':''),
+        e('div',{style:{flex:1,minWidth:0}},
+          e('span',{className:'t',style:{overflowWrap:'anywhere'}},h.name),
+          h.link&&(()=>{const f=findStep(h.link);if(!f)return e('span',{className:'jg-sub'},'La fase ligada ya no existe');const sb=f.st.subtasks||[];return e('span',{className:'jg-sub'},'Fase: '+f.t.name+' · '+f.st.name+(sb.length?' · '+sb.filter(x=>x.done).length+'/'+sb.length+' tareas':''));})()),
+        e('select',{className:'jg-sel',style:{maxWidth:150},title:'Ligar este hito a una fase: se cumple solo cuando la fase queda completa',value:h.link?h.link.tid+'|'+h.link.sid:'',
+          onChange:ev=>{const v=ev.target.value;const link=v?{tid:v.split('|')[0],sid:v.split('|')[1]}:null;saveJ({metas:metas.map(x=>x.id===m.id?{...x,hitos:(x.hitos||[]).map(y=>y.id===h.id?{...y,link,auto:false}:y)}:x)});}},
+          e('option',{value:''},h.link?'Quitar ligadura':'Ligar a fase'),
+          phaseGroups.map(g=>e('optgroup',{key:g.pr.id,label:g.pr.name},g.l.filter(o=>!o.dn||(h.link&&h.link.tid+'|'+h.link.sid===o.v)).map(o=>e('option',{key:o.v,value:o.v},o.txt))))),
         e('button',{className:'jg-x',title:'Quitar hito',onClick:()=>{const led={...J.led};delete led['h'+h.id];const hitos=hs.filter(x=>x.id!==h.id);const all=hitos.length>0&&hitos.every(x=>x.done);if(!all)delete led['m'+m.id];saveJ({led,metas:metas.map(x=>x.id===m.id?{...x,hitos,done:all}:x)});}},'✕'))),
       e('div',{style:{display:'flex',gap:6,marginTop:6}},
         e('input',{className:'jg-in',style:{flex:1,minWidth:0},placeholder:'Añadir un hito (un paso concreto)…',value:nh[m.id]||'',onChange:ev=>setNh({...nh,[m.id]:ev.target.value}),onKeyDown:ev=>{if(ev.key==='Enter')addHito(m);}}),
