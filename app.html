@@ -1015,6 +1015,14 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-x:hover{color:#e6675f}
 .jg-hi{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border);font-size:13.5px;color:var(--text1)}
 .jg-hi.ok span.t{opacity:.55;text-decoration:line-through}
+.jg-hist{display:flex;gap:3px;align-items:flex-end;height:92px;margin-top:6px}
+.jg-hist>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer;align-items:center;font-size:9px;color:var(--text4);gap:3px}
+.jg-hist i{display:block;width:100%;background:var(--accent);opacity:.5;border-radius:3px 3px 0 0;min-height:2px}
+.jg-hist>div:hover i,.jg-hist>div.sel i{opacity:1}
+.jg-hist>div.sel{color:var(--accent2)}
+.jg-hrow{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text1)}
+.jg-hrow span.n{flex:1;min-width:0;overflow-wrap:anywhere}
+.jg-hrow small{color:var(--text3);font-size:11px}
 .wk-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 16px 8px;flex-shrink:0}
 .wk-title{font-size:16px;font-weight:500;color:var(--text0);margin-right:10px;display:flex;align-items:baseline;gap:8px}
 .wk-title span{font-size:11.5px;font-weight:400;color:var(--text3)}
@@ -13719,6 +13727,7 @@ function JuegoView(props){
   const[open,setOpen]=useState({});
   const[cfg,setCfg]=useState(false);
   const[tab,setTab]=useState('hoy');
+  const[selDay,setSelDay]=useState(dayKey());
   const[nm,setNm]=useState({}),[nh,setNh]=useState({});
   const[toast,setToast]=useState(null);
   const toastT=useRef(null),seen=useRef(false);
@@ -13976,6 +13985,76 @@ function JuegoView(props){
       e('div',{style:{display:'flex',gap:6,marginTop:8}},
         e('input',{className:'jg-in',style:{flex:1,minWidth:0},placeholder:'Nueva meta de '+a+' (qué quiero lograr)…',value:nm[a]||'',onChange:ev=>setNm({...nm,[a]:ev.target.value}),onKeyDown:ev=>{if(ev.key==='Enter')addMeta(a);}}),
         e('button',{className:'jg-fin',onClick:()=>addMeta(a)},'Crear meta')))));
+  // ── historial ──
+  const DOWN=['dom','lun','mar','mié','jue','vie','sáb'];
+  const fmtDay=d=>DOWN[new Date(d+'T12:00:00').getDay()]+' '+Number(d.slice(8))+' '+MONTHS_SHORT[Number(d.slice(5,7))-1].toLowerCase();
+  const subName={};tasks.forEach(t=>(t.steps||[]).forEach(st=>(st.subtasks||[]).forEach(x=>{subName[x.id]=x.name;})));
+  const hitoName={};(J.metas||[]).forEach(m=>{hitoName['m'+m.id]='Meta lograda · '+m.name;(m.hitos||[]).forEach(h=>{hitoName['h'+h.id]='Hito · '+h.name;});});
+  const nameOf=key=>{
+    if(hitoName[key])return hitoName[key];
+    if(!key.includes('@')){const x=(sessions||[]).find(q=>'p'+q.id===key);return x?'Enfoque · '+x.pomos+(x.pomos===1?' pomodoro':' pomodoros'):'Pomodoros';}
+    const id0=key.split('@')[0];
+    const h=(habits||[]).find(q=>'b'+q.id===id0);if(h)return 'Hábito · '+h.name;
+    return subName[id0]||'Tarea que ya no existe';
+  };
+  function importHist(){
+    const led={...J.led};let n=0,xt=0;
+    const put=(k,en)=>{if(led[k])return;led[k]=en;n++;xt+=en.xp;};
+    tasks.forEach(t=>{
+      const pr=pj(t.projectId);if(!pr)return;const ar=areaOf(pr);
+      (t.steps||[]).forEach(st=>(st.subtasks||[]).forEach(x=>{
+        const multi=!!x.startDate&&!!x.dueDate&&x.startDate<x.dueDate,days=new Set();
+        Object.keys(x.actLog||{}).forEach(d=>{if(x.actLog[d]==='yes'&&d<today)days.add(d);});
+        if(x.done&&!multi&&x.dueDate&&x.dueDate<today&&!days.size)days.add(x.dueDate);
+        days.forEach(d=>put(x.id+'@'+d,{d,xp:multi?25:10,sk:jgSkill(ar,pr,t.name+' '+st.name+' '+x.name,J.skillOf),ar,im:1}));
+      }));
+    });
+    (habits||[]).forEach(h=>{
+      const pr=pj(h.projectId);if(!pr)return;const ar=areaOf(pr);
+      (h.log||[]).forEach(d=>{if(d<today)put('b'+h.id+'@'+d,{d,xp:8,sk:jgSkill(ar,pr,h.name,J.skillOf),ar,im:1});});
+    });
+    (sessions||[]).forEach(x=>{
+      if(!x.endAt||!(x.pomos>0)||x.habitId||!x.day||x.day>=today)return;
+      const pr=pj(x.projectId);if(!pr)return;const ar=areaOf(pr);
+      put('p'+x.id,{d:x.day,xp:5*x.pomos,sk:jgSkill(ar,pr,'',J.skillOf),ar,pm:1,im:1});
+    });
+    if(!n){setToast({a:'Nada que traer',b:'No encontré registros de días anteriores'});clearTimeout(toastT.current);toastT.current=setTimeout(()=>setToast(null),3000);return;}
+    if(!window.confirm('Voy a sumar '+n+' registros de días anteriores ('+xt+' XP en total) a tus niveles. Puedes quitarlos después con «Quitar historial importado». ¿Continuar?'))return;
+    jgApply(setJuego,J.led,led);
+    setToast({a:'Historial importado',b:n+' registros · '+xt+' XP'});clearTimeout(toastT.current);toastT.current=setTimeout(()=>setToast(null),3500);
+  }
+  function clearHist(){
+    const n=Object.values(J.led).filter(en=>en.im).length;if(!n)return;
+    if(!window.confirm('Voy a quitar los '+n+' registros importados. Lo que ganaste desde hoy no se toca. ¿Continuar?'))return;
+    const led={};Object.keys(J.led).forEach(k=>{if(!J.led[k].im)led[k]=J.led[k];});
+    jgApply(setJuego,J.led,led);
+  }
+  const nImp=Object.values(J.led).filter(en=>en.im).length;
+  const hDays=[];for(let n=29;n>=0;n--){const d=wkAdd(today,-n);hDays.push({d,v:xpIn(d,d)});}
+  const hMx=Math.max(20,...hDays.map(x=>x.v));
+  const hWeeks=[];for(let n=7;n>=0;n--){const a=wkAdd(wkStart,-7*n);hWeeks.push({a,v:xpIn(a,wkAdd(a,6))});}
+  const wMx=Math.max(20,...hWeeks.map(x=>x.v));
+  const dayEnts=Object.keys(J.led).filter(k=>J.led[k].d===selDay).map(k=>({k,...J.led[k]}));
+  const histUI=e('div',null,
+    e('div',{className:'jg-none'},'Lo que cumplas desde hoy queda anotado día a día. Si quieres, puedes sumar también lo que ya hiciste antes en Cronos (tareas marcadas con avance, hábitos y pomodoros).'),
+    e('div',{style:{display:'flex',gap:8,marginTop:10,alignItems:'center',flexWrap:'wrap'}},
+      e('button',{className:'jg-fin',style:{fontSize:12,padding:'4px 12px'},onClick:importHist},'Traer mi historial anterior'),
+      nImp>0&&e('button',{className:'jg-fin',style:{fontSize:12,padding:'4px 12px'},onClick:clearHist},'Quitar historial importado'),
+      nImp>0&&e('span',{className:'jg-empty'},nImp+' registros importados')),
+    e('div',{className:'jg-area'},
+      e('div',{className:'jg-ah'},e('b',null,'Últimos 30 días'),e('span',null,'toca un día para ver su detalle')),
+      e('div',{className:'jg-hist'},hDays.map((x,i)=>e('div',{key:x.d,className:x.d===selDay?'sel':'',title:fmtDay(x.d)+' · '+x.v+' XP',onClick:()=>setSelDay(x.d)},
+        e('i',{style:{height:Math.max(2,Math.round(x.v/hMx*66))+'px'}}),e('span',null,(i%5===0||x.d===today)?Number(x.d.slice(8)):'\u00a0'))))),
+    e('div',{className:'jg-area'},
+      e('div',{className:'jg-ah'},e('b',null,'Por semana'),e('span',null,'XP de cada semana')),
+      e('div',{className:'jg-hist'},hWeeks.map((x,i)=>e('div',{key:x.a,className:x.a===wkStart?'sel':'',title:'Semana del '+fmtDay(x.a)+' · '+x.v+' XP',style:{cursor:'default'}},
+        e('span',{style:{color:'var(--text2)'}},x.v||''),e('i',{style:{height:Math.max(2,Math.round(x.v/wMx*56))+'px'}}),e('span',null,Number(x.a.slice(8))+'/'+Number(x.a.slice(5,7))))))),
+    e('div',{className:'jg-area'},
+      e('div',{className:'jg-ah'},e('b',null,fmtDay(selDay)),e('span',null,xpIn(selDay,selDay)+' XP')),
+      dayEnts.length===0&&e('div',{className:'jg-empty'},'Sin registros este día.'),
+      AREAS.map(a=>{const l=dayEnts.filter(x=>x.ar===a);if(!l.length)return null;return e('div',{key:a,style:{marginBottom:8}},
+        e('div',{className:'jg-gh',style:{paddingLeft:0}},a),
+        l.map(x=>e('div',{key:x.k,className:'jg-hrow'},e('span',{className:'n'},nameOf(x.k),e('small',null,' · '+x.sk)),e('span',{style:{color:'var(--accent2)'}},'+'+x.xp))));})));
   return e('div',{className:'jg-wrap'},
     e('div',{className:'jg-main'},
       e('div',{className:'jg-hero'},
@@ -13988,8 +14067,10 @@ function JuegoView(props){
       cfgUI,
       e('div',{className:'jg-tabs'},
         e('button',{className:'jg-tab'+(tab==='hoy'?' on':''),onClick:()=>setTab('hoy')},'Hoy'),
-        e('button',{className:'jg-tab'+(tab==='metas'?' on':''),onClick:()=>setTab('metas')},'Visión y metas')),
+        e('button',{className:'jg-tab'+(tab==='metas'?' on':''),onClick:()=>setTab('metas')},'Visión y metas'),
+        e('button',{className:'jg-tab'+(tab==='hist'?' on':''),onClick:()=>setTab('hist')},'Historial')),
       tab==='metas'&&metasUI,
+      tab==='hist'&&histUI,
       tab==='hoy'&&(next?e('div',{className:'jg-nx'},
         e('span',{className:'jg-k'},'Siguiente'),
         e('span',{className:'jg-nn'},next.name,e('small',null,next.proj.name+' · '+(next.type==='hab'?'Hábito':next.t.name)+' · '+ant(next))),
