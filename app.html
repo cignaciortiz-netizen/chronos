@@ -939,13 +939,11 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .dl-ldone{align-self:flex-start;margin:4px 0 2px 57px;border:0;background:transparent;color:var(--text4);font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;padding:2px 0}
 .dl-ldone:hover{color:var(--text1)}
 .wkp{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;user-select:none;-webkit-user-select:none}
-.jg-wrap{display:grid;gap:18px 24px;padding:20px 26px 40px;align-items:start;align-content:start;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main side" "hor side";height:100%;overflow:auto;box-sizing:border-box}
-@media(min-width:1280px){.jg-wrap{grid-template-columns:minmax(380px,1fr) minmax(400px,1.05fr) 310px;grid-template-areas:"main hor side"}}
-.jg-wrap.jg-nohor{grid-template-columns:minmax(0,760px) 300px;grid-template-areas:"main side"}
-@media(max-width:900px){.jg-wrap,.jg-wrap.jg-nohor{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "hor" "side"}}
+.jg-wrap{display:grid;gap:18px 24px;padding:20px 26px 40px;align-items:start;align-content:start;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);grid-template-areas:"main side";height:100%;overflow:auto;box-sizing:border-box}
+@media(max-width:900px){.jg-wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}.jg-side{max-width:none!important}}
 .jg-main{grid-area:main;min-width:0}
-.jg-hor{grid-area:hor;min-width:0}
-.jg-side{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:14px}
+.jg-hor{min-width:0}
+.jg-side{grid-area:side;min-width:0;max-width:440px;display:flex;flex-direction:column;gap:14px}
 .jg-side svg{max-width:270px}
 .jg-hero{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg2)}
 .jg-badge{width:52px;height:52px;border:1.5px solid var(--accent);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;background:var(--accent-bg)}
@@ -1039,6 +1037,10 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-ar3 b{color:var(--text1);font-weight:500}
 .jg-more{margin-top:8px;background:none;border:0;color:var(--text3);font-size:11.5px;cursor:pointer;padding:2px 0}
 .jg-more:hover{color:var(--accent2)}
+.jg-seg{display:flex;gap:2px;background:var(--bg3);border-radius:9px;padding:2px;align-self:flex-start}
+.jg-seg button{border:0;background:none;color:var(--text3);font-size:12.5px;padding:5px 16px;border-radius:7px;cursor:pointer}
+.jg-seg button.on{background:var(--bg4);color:var(--text0)}
+.jg-bk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;align-content:center}
 .jg-hh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .jg-hh .jg-ct{margin:0;flex:1}
 .jg-add{border:1px solid var(--border);background:none;color:var(--text2);border-radius:99px;font-size:12px;padding:4px 12px;cursor:pointer}
@@ -13891,20 +13893,18 @@ function JgSkillList({skills,all}){
   const top=skills.filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
   return e('div',{style:{marginTop:10}},top.length?top.map(row):e('div',{className:'jg-empty'},'Aún sin avance. Marca tu primera tarea.'));
 }
-const JG_H0=6,JG_H1=22,JG_HP=44;
-function JgHorario({day,blocks,onSet,live,items,act}){
+const JG_H0=6,JG_H1=22,JG_HP=28;
+function JgHorario({day,blocks,onSet,live,items}){
   const[draft,setDraft]=useState(null);
   const grid=useRef(null);
   const keyOf=i=>i.type==='hab'?'h'+i.h.id:i.k;
   const list=Object.keys(blocks||{}).map(id=>({id,...blocks[id]})).filter(b=>typeof b.s==='number'&&typeof b.e==='number'&&b.e>b.s).sort((x,y)=>x.s-y.s);
   const inBlk=new Set();list.forEach(b=>(b.k||[]).forEach(k=>inBlk.add(k)));
-  const pend=items.filter(i=>!i.ok);
-  const unsched=pend.filter(i=>!inBlk.has(keyOf(i)));
+  const unsched=items.filter(i=>!i.ok&&!inBlk.has(keyOf(i)));
   const laneEnd=[];list.forEach(b=>{let l=laneEnd.findIndex(x=>x<=b.s);if(l<0){l=laneEnd.length;laneEnd.push(0);}laneEnd[l]=b.e;b.lane=l;});
   const nl=Math.max(1,laneEnd.length);
   const nd=nowSCL(),nowM=nd.getHours()*60+nd.getMinutes();
   const accs=live.slice().sort((x,y)=>x.name.localeCompare(y.name,'es'));
-  const itemsOf=pid=>items.filter(i=>i.proj.id===pid);
   const keysFor=pid=>unsched.filter(i=>i.proj.id===pid).map(keyOf);
   const openNew=s0=>{
     const cnt=new Map();unsched.forEach(i=>cnt.set(i.proj.id,(cnt.get(i.proj.id)||0)+1));
@@ -13926,42 +13926,29 @@ function JgHorario({day,blocks,onSet,live,items,act}){
     setDraft(null);
   };
   const form=draft&&e('div',{className:'jg-bf'},
+    e('select',{className:'jg-sel',value:draft.p,onChange:ev=>{const pid=ev.target.value;setDraft(d=>({...d,p:pid,k:d.id?d.k:keysFor(pid)}));}},
+      !draft.p&&e('option',{value:''},'Elegir cuenta'),accs.map(a=>e('option',{key:a.id,value:a.id},a.name))),
     e('div',{className:'jg-bfr'},
-      e('select',{className:'jg-sel',value:draft.p,onChange:ev=>{const pid=ev.target.value;setDraft(d=>({...d,p:pid,k:keysFor(pid)}));}},
-        !draft.p&&e('option',{value:''},'Elegir cuenta'),accs.map(a=>e('option',{key:a.id,value:a.id},a.name))),
       e('select',{className:'jg-sel',value:draft.s,onChange:ev=>{const v=+ev.target.value;setDraft(d=>({...d,s:v,e:Math.max(d.e,v+15)}));}},opts.slice(0,-1).map(m=>e('option',{key:m,value:m},wkHm(m)))),
       e('span',null,'a'),
       e('select',{className:'jg-sel',value:draft.e,onChange:ev=>{const v=+ev.target.value;setDraft(d=>({...d,e:v}));}},opts.filter(m=>m>draft.s).map(m=>e('option',{key:m,value:m},wkHm(m)))),
       e('span',{style:{color:'var(--text3)'}},wkDur(Math.max(0,draft.e-draft.s)))),
-    draft.p&&(()=>{
-      const l=itemsOf(draft.p).filter(i=>!i.ok||draft.k.includes(keyOf(i)));
-      return l.length?e('div',null,e('div',{style:{fontSize:11,color:'var(--text3)',marginBottom:4}},'Qué harás en este bloque'),
-        l.map(i=>{const k=keyOf(i);return e('label',{key:k,className:'jg-bfl'},
-          e('input',{type:'checkbox',checked:draft.k.includes(k),onChange:ev=>{const on=ev.target.checked;setDraft(d=>({...d,k:on?[...d.k,k]:d.k.filter(x=>x!==k)}));}}),
-          e('span',null,i.name));}))
-      :e('div',{className:'jg-empty'},'Esta cuenta no tiene tareas ni hábitos para hoy; el bloque queda reservado igual.');
-    })(),
     e('div',{className:'jg-bfr'},
       e('button',{className:'jg-btn pri',onClick:save},draft.id?'Guardar':'Agendar'),
       e('button',{className:'jg-btn',onClick:()=>setDraft(null)},'Cancelar'),
-      draft.id&&e('button',{className:'jg-btn dng',style:{marginLeft:'auto'},onClick:()=>{onSet(day,draft.id,null);setDraft(null);}},'Quitar bloque')));
-  const hours=[];for(let h=JG_H0;h<=JG_H1;h++)hours.push(e('div',{key:h,className:'jg-hr',style:{top:(h-JG_H0)*JG_HP}},e('span',null,String(h).padStart(2,'0')+':00')));
+      draft.id&&e('button',{className:'jg-btn dng',style:{marginLeft:'auto'},onClick:()=>{onSet(day,draft.id,null);setDraft(null);}},'Quitar')));
+  const hours=[];for(let h=JG_H0;h<=JG_H1;h++)hours.push(e('div',{key:h,className:'jg-hr',style:{top:(h-JG_H0)*JG_HP}},(h%2===0||h===JG_H1)&&e('span',null,String(h).padStart(2,'0')+':00')));
   const bks=list.map(b=>{
     const s0=Math.max(b.s,JG_H0*60),e0=Math.min(b.e,JG_H1*60);if(e0<=s0)return null;
-    const top=(s0-JG_H0*60)/60*JG_HP,h=(e0-s0)/60*JG_HP-2;
+    const top=(s0-JG_H0*60)/60*JG_HP,h=Math.max(18,(e0-s0)/60*JG_HP-2);
     const pr=live.find(x=>x.id===b.p),col=hex(pr&&pr.color);
-    const its=(b.k||[]).map(k=>items.find(i=>keyOf(i)===k)).filter(Boolean);
-    return e('div',{key:b.id,className:'jg-bk'+(draft&&draft.id===b.id?' sel':''),
+    return e('div',{key:b.id,className:'jg-bk'+(draft&&draft.id===b.id?' sel':''),title:(pr?pr.name:'Bloque')+' · '+wkHm(b.s)+'–'+wkHm(b.e),
       style:{top,height:h,left:(b.lane/nl*100)+'%',width:'calc('+(100/nl)+'% - 4px)',borderLeftColor:col||undefined,background:col?col+'1c':undefined},
       onClick:ev=>{ev.stopPropagation();setDraft({id:b.id,s:b.s,e:b.e,p:b.p||'',k:(b.k||[]).slice()});}},
-      e('b',null,pr?pr.name:'Bloque'),e('small',null,wkHm(b.s)+'–'+wkHm(b.e)),
-      h>=58?its.map(i=>e('div',{key:keyOf(i),className:'jg-bt'+(i.ok?' ok':'')},
-        e('i',{className:i.ok?'on':'',title:i.ok?'Desmarcar':'Marcar como hecha',onClick:ev=>{ev.stopPropagation();act(i);}}),e('span',null,i.name)))
-      :(its.length>0&&e('small',null,its.length+(its.length===1?' tarea':' tareas'))));
+      e('b',null,pr?pr.name:'Bloque'),e('small',null,wkHm(b.s)+'–'+wkHm(b.e)));
   });
   return e('div',{className:'jg-hor'},e('div',{className:'jg-card'},
     e('div',{className:'jg-hh'},e('div',{className:'jg-ct'},'Horario de hoy'),e('button',{className:'jg-add',onClick:()=>openNew(nextSlot)},'+ Bloque')),
-    e('div',{className:'jg-hn'},!items.length?'No hay nada para hoy.':unsched.length?unsched.length+(unsched.length===1?' pendiente sin horario · toca un hueco para agendar':' pendientes sin horario · toca un hueco para agendar'):'Todo lo pendiente tiene horario.'),
     form,
     e('div',{className:'jg-tl',ref:grid,style:{height:(JG_H1-JG_H0)*JG_HP},onClick:onGrid},
       hours,bks,
@@ -13970,6 +13957,7 @@ function JgHorario({day,blocks,onSet,live,items,act}){
 function JuegoView(props){
   const{projects,tasks,sessions,habits,juego,setJuego,onSubAct,onToggleSub,onToggleHabitLog,onStartProj,onStartHabit,onSetArea,dayBlocks,onSetDayBlock}=props;
   const[allSk,setAllSk]=useState(false);
+  const[side,setSide]=useState('hor');
   const today=dayKey();
   const J=juego&&juego.led?juego:{led:{},skillOf:{}};
   const[open,setOpen]=useState({});
@@ -14303,7 +14291,7 @@ function JuegoView(props){
       AREAS.map(a=>{const l=dayEnts.filter(x=>x.ar===a);if(!l.length)return null;return e('div',{key:a,style:{marginBottom:8}},
         e('div',{className:'jg-gh',style:{paddingLeft:0}},a),
         l.map(x=>e('div',{key:x.k,className:'jg-hrow'},e('span',{className:'n'},nameOf(x.k),e('small',null,' · '+x.sk)),e('span',{style:{color:'var(--accent2)'}},'+'+x.xp))));})));
-  return e('div',{className:'jg-wrap'+(tab==='hoy'?'':' jg-nohor')},
+  return e('div',{className:'jg-wrap'},
     e('div',{className:'jg-main'},
       e('div',{className:'jg-hero'},
         e('div',{className:'jg-badge'},e('small',null,'NIVEL'),e('b',null,ch.l)),
@@ -14337,21 +14325,25 @@ function JuegoView(props){
           withI.map(acc),
           empty.length>0&&e('div',{className:'jg-empty'},'Sin tareas hoy: '+empty.map(x=>x.name).join(', ')));
       })),
-    tab==='hoy'&&e(JgHorario,{day:today,blocks:(dayBlocks&&dayBlocks[today])||{},onSet:onSetDayBlock||(()=>{}),live,items,act}),
     e('div',{className:'jg-side'},
-      e('div',{className:'jg-card'},e('div',{className:'jg-ct'},'Habilidades'),
-        e(JgRadar,{skills}),
-        e('div',{className:'jg-ar3'},AREAS.map(a=>e('span',{key:a},a+' ',e('b',null,aLv(a))))),
-        e(JgSkillList,{skills,all:allSk}),
-        e('button',{className:'jg-more',onClick:()=>setAllSk(!allSk)},allSk?'Ver menos':'Ver las '+skills.length)),
-      e('div',{className:'jg-card'},e('div',{className:'jg-ct'},'Ritmo'),
-        e('div',{className:'jg-m'},e('span',null,'Concentración hoy'),e('b',null,sT?jgFmt(sT):'0 min')),
-        e('div',{className:'jg-m'},e('span',null,'Concentración semana'),e('b',null,sW?jgFmt(sW):'0 min')),
-        cmp(sW,sWp,'')&&e('div',{className:'jg-up'},cmp(sW,sWp,'la semana pasada')),
-        e('div',{className:'jg-m'},e('span',null,'XP esta semana'),e('b',null,xW)),
-        cmp(xW,xWp,'')&&e('div',{className:'jg-up'},cmp(xW,xWp,'la semana pasada')),
-        e('div',{className:'jg-m'},e('span',null,'XP este mes'),e('b',null,xM)),
-        e('div',{className:'jg-days'},last7.map(x=>e('div',{key:x.d,title:x.d+' · '+x.v+' XP'},e('i',{style:{height:Math.max(2,Math.round(x.v/mx7*34))+'px'}}),e('span',null,['D','L','M','M','J','V','S'][new Date(x.d+'T12:00:00').getDay()])))))),
+      tab==='hoy'&&e('div',{className:'jg-seg'},
+        e('button',{className:side==='hor'?'on':'',onClick:()=>setSide('hor')},'Horario'),
+        e('button',{className:side==='prog'?'on':'',onClick:()=>setSide('prog')},'Progreso')),
+      (tab==='hoy'&&side==='hor')?e(JgHorario,{day:today,blocks:(dayBlocks&&dayBlocks[today])||{},onSet:onSetDayBlock||(()=>{}),live,items})
+      :e(React.Fragment,null,
+        e('div',{className:'jg-card'},e('div',{className:'jg-ct'},'Habilidades'),
+          e(JgRadar,{skills}),
+          e('div',{className:'jg-ar3'},AREAS.map(a=>e('span',{key:a},a+' ',e('b',null,aLv(a))))),
+          e(JgSkillList,{skills,all:allSk}),
+          e('button',{className:'jg-more',onClick:()=>setAllSk(!allSk)},allSk?'Ver menos':'Ver las '+skills.length)),
+        e('div',{className:'jg-card'},e('div',{className:'jg-ct'},'Ritmo'),
+          e('div',{className:'jg-m'},e('span',null,'Concentración hoy'),e('b',null,sT?jgFmt(sT):'0 min')),
+          e('div',{className:'jg-m'},e('span',null,'Concentración semana'),e('b',null,sW?jgFmt(sW):'0 min')),
+          cmp(sW,sWp,'')&&e('div',{className:'jg-up'},cmp(sW,sWp,'la semana pasada')),
+          e('div',{className:'jg-m'},e('span',null,'XP esta semana'),e('b',null,xW)),
+          cmp(xW,xWp,'')&&e('div',{className:'jg-up'},cmp(xW,xWp,'la semana pasada')),
+          e('div',{className:'jg-m'},e('span',null,'XP este mes'),e('b',null,xM)),
+          e('div',{className:'jg-days'},last7.map(x=>e('div',{key:x.d,title:x.d+' · '+x.v+' XP'},e('i',{style:{height:Math.max(2,Math.round(x.v/mx7*34))+'px'}}),e('span',null,['D','L','M','M','J','V','S'][new Date(x.d+'T12:00:00').getDay()]))))))),
     toast&&e('div',{className:'jg-toast'},toast.a&&e('div',{style:{fontSize:15,marginBottom:2}},toast.a),e('div',{style:{fontSize:toast.a?12:13.5,opacity:toast.a?.8:1}},toast.b)));
 }
 function WeekPlanner(props){
