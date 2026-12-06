@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2026-12-06 · Tablas editables en el panel de meta (como Notion)
+- Proyectos y Hábitos se crean con una fila editable dentro de la tabla («Nuevo» o «+ Nuevo …» al pie): escribes el nombre, eliges entrega/estado/cuenta (proyecto) o repetición/cuenta (hábito); Enter o salir de la fila crea, Esc cancela sin cerrar el panel.
+- Filas existentes editables en su sitio: entrega (fecha), estado (Pendiente/En curso/Hecho) y cuenta. Nuevos props: `onPatchTask`, `onCreateTask(…,status)`. El formulario completo de hábito sigue en el menú ▾ de Hábitos.
+- Probado con datos inventados: crear proyecto con Enter, cambiar estado y fecha, crear hábito al salir de la fila, Esc; sin errores. No probado: cambiar la cuenta de un proyecto desde la tabla.
+
 ## 2026-12-06 · Menú del panel de meta estilo Notion
 - Barra superior: «»» cerrar, «⤢» abrir en Metas, «···» (Editar meta, Proyecto nuevo, Hábito nuevo, Cerrar). Cada sección (Proyectos, Hábitos) tiene botón «Nuevo ▾»; la flecha lista lo existente para vincular.
 - Arreglado: el panel podía desbordar a la derecha (inputs de la tabla sin `min-width:0`); ahora `overflow-x:hidden` y celdas con `min-width:0`.
