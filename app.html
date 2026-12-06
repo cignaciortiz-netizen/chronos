@@ -15649,11 +15649,11 @@ function HomePanel(P){
           e('div',{style:{display:'flex',alignItems:'center',gap:14}},
             e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
+      e(HomeMetas,{juego,tasks,onOpen:onOpenMetas,only:'metas'}),
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
-        sorted.length>8&&e('button',{className:'hp-more',onClick:()=>setAll(v=>!v)},all?'Ver menos':'Ver las '+sorted.length)),
-      e(HomeMetas,{juego,tasks,onOpen:onOpenMetas,only:'metas'})),
+        sorted.length>8&&e('button',{className:'hp-more',onClick:()=>setAll(v=>!v)},all?'Ver menos':'Ver las '+sorted.length))),
     e('div',{className:'hp-col'},
       e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems})));
 }
