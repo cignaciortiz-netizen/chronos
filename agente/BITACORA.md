@@ -2,6 +2,10 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2026-12-06 · Página de cada meta en Inicio (HomeMetaView)
+- Tocar una meta anual en Inicio abre su página (reemplaza las tarjetas Metas y Proyectos activos): cifra y barra, proyectos ligados con sus próximas tareas marcables, hábitos ligados con check del día, y selectores «+ Vincular proyecto/hábito» (escriben `metaId`). «‹ Metas» vuelve.
+- Probado con datos inventados: abrir, vincular (3 proyectos), volver; sin errores. No probado: vincular hábito, pantalla angosta.
+
 ## 2026-12-06 · Metas ligadas a proyectos y hábitos
 - Cada proyecto (`tasks[].metaId`) y hábito (`habits[].metaId`) puede responder a UNA meta anual (ref `Área:id`). Selector en la barra de fechas del proyecto y en el formulario del hábito.
 - Cada meta anual tiene `kind`: `med` (a mano), `proy` (cuenta proyectos terminados ligados) o `hab` (cuenta registros de hábitos ligados entre `from` y `to`). Valor efectivo con `metEffCur`; lista de opciones global `META_OPTS` (se actualiza en App).
