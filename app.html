@@ -15712,8 +15712,8 @@ function HomeAreas({juego,tasks,projects,onOpenProject,onOpen,part}){
   const pj={};(projects||[]).forEach(p=>{if(p.status!=='archived')pj[p.id]=p;});
   (tasks||[]).forEach(t=>{if(seen[t.id]||!live(t)||!pj[t.projectId])return;seen[t.id]=1;by[areaOf(pj[t.projectId])].push(t);});
   const pctH=m=>{const hs=m.hitos||[];return hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*100):0;};
-  const phase=t=>{const act=(t.steps||[]).filter(s=>!s.done);if(!act.length)return '';const pend=act.reduce((n,s)=>n+(s.subtasks||[]).filter(x=>!x.done).length,0);
-    return act[0].name+(act.length>1?' +'+(act.length-1):'')+(pend?' · '+pend+(pend===1?' tarea':' tareas'):'');};
+  const phase=t=>{let best=null;(t.steps||[]).forEach(st=>{if(st.done)return;(st.subtasks||[]).forEach(x=>{if(x.done)return;if(!best||(x.dueDate&&(!best.dueDate||x.dueDate<best.dueDate)))best=x;});});
+    return best?best.name:'';};
   const metric=(a,m)=>{const st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
     if(isNaN(tg)||(!m.name&&isNaN(cu)))return null;
     const s0=isNaN(st)?0:st,c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
@@ -15727,7 +15727,7 @@ function HomeAreas({juego,tasks,projects,onOpenProject,onOpen,part}){
     e('div',{className:'hp-ar'},AR.map(x=>{const a=x[0],l=by[a],all=open[a],list=all?l:l.slice(0,4);
       const mets=metList((J.metr||{})[a]).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a);
       return e('div',{key:a,className:'hp-acol'},
-        e('div',{className:'hp-ah'},e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]})),e('span',null,x[1]),part==='proyectos'&&e('em',null,l.length)),
+        part!=='proyectos'&&e('div',{className:'hp-ah'},e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]})),e('span',null,x[1]),part==='proyectos'&&e('em',null,l.length)),
         part!=='proyectos'&&(mets.length>0||hm.length>0)&&e('div',{className:'hp-am',onClick:onOpen},mets,hm.map(m=>e('div',{key:m.id,className:'hm-mi'},
           e('div',{className:'hm-mt'},e('b',null,pctH(m)+'%')),e('div',{className:'hm-mn'},m.name),e('div',{className:'hm-mb'},e('i',{style:{width:pctH(m)+'%'}}))))),
         part!=='metas'&&(l.length?list.map(t=>{const c=pj[t.projectId]||{},pc=taskCompletionPct(t)||0,ph=phase(t);
