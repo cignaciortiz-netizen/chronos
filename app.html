@@ -1113,6 +1113,14 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-mqc b{font-size:12.5px;font-weight:500;color:var(--text1);overflow-wrap:anywhere}
 .jg-mqc.now{border-color:var(--accent2)}
 .jg-mqc.hit b{color:var(--accent2)}
+.jg-mb1{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--border)}
+.jg-mch+.jg-mb1{border-top:0;padding-top:0}
+.jg-mx{width:26px;height:30px;color:var(--text3);font-size:16px;border-radius:6px;flex:none}
+.jg-mx:hover{background:var(--bg3);color:var(--text1)}
+.jg-madd{margin-left:auto;font-size:12px;color:var(--text3);padding:3px 8px;border-radius:6px}
+.jg-madd:hover{background:var(--bg3);color:var(--text1)}
+.jg-mempty{border:1px dashed var(--border2);border-radius:8px;padding:12px;color:var(--text3);font-size:12.5px}
+.jg-mempty:hover{color:var(--text1);border-color:var(--text3)}
 .jg-mnote{font-size:12px;color:var(--text2)}
 .jg-wrap.solo{grid-template-columns:minmax(0,760px);grid-template-areas:"main"}
 .hp-g{margin-bottom:8px}
@@ -14031,6 +14039,7 @@ function JgSkillList({skills,all}){
 }
 const JG_H0=6,JG_H1=22,JG_HP=28;
 let JG_OPEN_TAB=null;
+function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
 function JgHorario({day,blocks,onSet,live,items}){
   const[draft,setDraft]=useState(null);
@@ -14434,28 +14443,39 @@ function JuegoView(props){
         hs.some(x=>!x.h.q)&&e('div',{style:{marginTop:8}},e('div',{className:'jg-gh',style:{paddingLeft:0}},'Sin trimestre'),e('div',{className:'jg-mp'},hs.filter(x=>!x.h.q).map(cell))));
     }));
   const metr=J.metr||{};
-  const patchMetr=(a,patch)=>saveJ({metr:{...metr,[a]:{...(metr[a]||{}),...patch}}});
+  const mList=a=>metList(metr[a]);
+  const setMList=(a,l)=>saveJ({metr:{...metr,[a]:l}});
+  const patchM=(a,id,patch)=>setMList(a,mList(a).map(x=>x.id===id?{...x,...patch}:x));
+  const addM=a=>setMList(a,[...mList(a),{id:mkId(),name:'',start:'',cur:'',target:''}]);
+  const delM=(a,m)=>{if(window.confirm('¿Quitar la meta «'+(m.name||'sin nombre')+'»?'))setMList(a,mList(a).filter(x=>x.id!==m.id));};
   const MIC={Musical:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',Profesional:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',Personal:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z'};
   const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
   const dMs=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
-  const metUI=e('div',{className:'jg-met'},AREAS.map(a=>{
-    const m=metr[a]||{},st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
+  const metBlock=(a,m)=>{
+    const st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
     const ok=!isNaN(st)&&!isNaN(tg)&&tg!==st,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
     const fr=Math.min(1,Math.max(0,(dMs(today)-dMs(from))/Math.max(1,dMs(to)-dMs(from))));
     const exp=ok?st+(tg-st)*fr:null,cur=isNaN(cu)?st:cu;
     const pg=ok?Math.min(100,Math.max(0,(cur-st)/(tg-st)*100)):0;
     const up=ok&&tg>st,good=ok&&!isNaN(cu)&&(up?cu>=exp:cu<=exp);
     const qv=q=>st+(tg-st)*q/4,qNow=Math.min(4,Math.max(1,Math.ceil(fr*4)||1));
-    const inp=(k,l)=>e('label',{className:'jg-mf'},e('span',null,l),e('input',{className:'jg-in',type:'number',step:'any',value:m[k]==null?'':m[k],onChange:ev=>patchMetr(a,{[k]:ev.target.value})}));
-    return e('div',{key:a,className:'jg-mc'},
-      e('div',{className:'jg-mch'},e('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MIC[a]})),e('b',null,a),
-        ok&&!isNaN(cu)&&e('span',{className:'jg-mst'+(good?' ok':'')},good?'Al día':'Por debajo del ritmo')),
-      e('input',{className:'jg-in',style:{width:'100%'},placeholder:'Qué quiero medir este año',value:m.name||'',onChange:ev=>patchMetr(a,{name:ev.target.value})}),
+    const inp=(k,l)=>e('label',{className:'jg-mf'},e('span',null,l),e('input',{className:'jg-in',type:'number',step:'any',value:m[k]==null?'':m[k],onChange:ev=>patchM(a,m.id,{[k]:ev.target.value})}));
+    return e('div',{key:m.id,className:'jg-mb1'},
+      e('div',{className:'row',style:{display:'flex',gap:8,alignItems:'center'}},
+        e('input',{className:'jg-in',style:{flex:1,minWidth:0},placeholder:'Qué quiero medir este año',value:m.name||'',onChange:ev=>patchM(a,m.id,{name:ev.target.value})}),
+        e('button',{className:'jg-mx',title:'Quitar esta meta',onClick:()=>delM(a,m)},'×')),
       e('div',{className:'jg-mfs'},inp('start','Inicio'),inp('cur','Hoy'),inp('target','Meta')),
       ok&&e('div',{className:'jg-mbar'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:Math.min(100,Math.max(0,fr*100))+'%'},title:'Dónde deberías ir hoy'})),
       ok&&e('div',{className:'jg-mq4'},[1,2,3,4].map(q=>{const v=qv(q),hit=!isNaN(cu)&&(up?cu>=v:cu<=v);
         return e('div',{key:q,className:'jg-mqc'+(q===qNow?' now':'')+(hit?' hit':'')},e('small',null,'T'+q),e('b',null,(hit?'✓ ':'')+nf(v)));})),
-      ok&&e('div',{className:'jg-mnote'},'Hoy deberías ir en '+nf(exp)+' · '+(tg>st?'+':'')+nf((tg-st)/12)+' por mes'));
+      ok&&e('div',{className:'jg-mnote'},(!isNaN(cu)?(good?'Al día · ':'Por debajo del ritmo · '):'')+'Hoy deberías ir en '+nf(exp)+' · '+(tg>st?'+':'')+nf((tg-st)/12)+' por mes'));
+  };
+  const metUI=e('div',{className:'jg-met'},AREAS.map(a=>{const l=mList(a);
+    return e('div',{key:a,className:'jg-mc'},
+      e('div',{className:'jg-mch'},e('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MIC[a]})),e('b',null,a),
+        e('button',{className:'jg-madd',onClick:()=>addM(a)},'+ Meta')),
+      l.length===0&&e('button',{className:'jg-mempty',onClick:()=>addM(a)},'Agregar meta'),
+      l.map(m=>metBlock(a,m)));
   }));
   const metasUI=e('div',null,
     metUI,
@@ -15636,14 +15656,14 @@ function HomeMetas({juego,tasks,onOpen,only}){
   const mr=J.metr||{},MI={Musical:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',Profesional:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',Personal:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z'};
   const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
   const dm=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
-  const metRows=['Musical','Profesional','Personal'].map(a=>{const m=mr[a]||{},st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
+  const metRows=['Musical','Profesional','Personal'].flatMap(a=>metList(mr[a]).map(m=>{const st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
     if(isNaN(tg)||(!m.name&&isNaN(cu)))return null;
     const s0=isNaN(st)?0:st,c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
     const fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),pg=tg===s0?0:Math.min(100,Math.max(0,(c0-s0)/(tg-s0)*100));
-    return e('div',{key:a,className:'hm-mi',title:a+(m.name?' · '+m.name:'')},
+    return e('div',{key:a+m.id,className:'hm-mi',title:a+(m.name?' · '+m.name:'')},
       e('div',{className:'hm-mt'},e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]})),e('b',null,nf(c0)),e('span',null,'/ '+nf(tg))),
       e('div',{className:'hm-mn'},m.name||a),
-      e('div',{className:'hm-mb'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:(fr*100)+'%'}})));}).filter(Boolean);
+      e('div',{className:'hm-mb'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:(fr*100)+'%'}})));})).filter(Boolean);
   const cardM=
     e('div',{className:'hm-card go',onClick:onOpen},
       e('div',{className:'hm-ct'},'Metas',e('button',{onClick:ev=>{ev.stopPropagation();onOpen();}},'Ver todas ›')),
