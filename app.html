@@ -1066,6 +1066,14 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-pn{border:1px solid var(--accent-border);border-radius:12px;background:var(--bg2);margin-top:10px;overflow:hidden}
 .jg-pnf{padding:8px 14px;border-top:1px solid var(--border);font-size:11.5px;color:var(--accent2)}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
+.jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
+.jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.jg-mph{font-size:11px;color:var(--text3);text-align:center;letter-spacing:.08em}
+.jg-mq{border:1px solid var(--border);border-radius:10px;background:var(--bg2);padding:8px 10px;font-size:12.5px;color:var(--text1);overflow-wrap:anywhere;line-height:1.35}
+.jg-mq.ok{border-color:var(--accent-border);background:var(--accent-bg)}
+.jg-mq small{display:block;font-size:11px;color:var(--text3);margin-top:3px}
+.jg-mq.no{border-style:dashed;color:var(--text4);background:none}
+@media(max-width:700px){.jg-mp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hm-cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 @media(max-width:1180px){.hm-cols{grid-template-columns:minmax(0,1fr)}}
 .hm-side{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -14042,6 +14050,7 @@ function JuegoView(props){
   const{projects,tasks,sessions,habits,juego,setJuego,onSubAct,onToggleSub,onToggleHabitLog,onStartProj,onStartHabit,onSetArea,dayBlocks,onSetDayBlock}=props;
   const[allSk,setAllSk]=useState(false);
   const[side,setSide]=useState('hor');
+  const[mv,setMv]=useState('lista');
   const[vw,setVw]=useState(()=>load('chr4_jg_view','lista'));const[oc,setOc]=useState(null);
   const setVwP=v=>{setVw(v);try{localStorage.setItem('chr4_jg_view',JSON.stringify(v));}catch(_){}};
   const today=dayKey();
@@ -14155,10 +14164,12 @@ function JuegoView(props){
   }
   const byProj=new Map();items.forEach(i=>{if(!byProj.has(i.proj.id))byProj.set(i.proj.id,[]);byProj.get(i.proj.id).push(i);});
   const pendOf=pr=>(byProj.get(pr.id)||[]).filter(i=>!i.ok).length;
+  const metaOfSub=i=>{if(i.type==='hab'||!i.t||!i.st)return null;for(const m of (J.metas||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
   const row=i=>e('div',{key:i.k,className:'jg-li'+(i.ok?' ok':'')+(next&&next.k===i.k?' nx':'')},
     e('button',{className:'jg-ck'+(i.ok?' on':''),title:i.multi?'Marcar el avance de hoy':'Marcar como hecha',onClick:()=>act(i)},i.ok?'✓':''),
     e('span',{className:'jg-tx'},i.name,
       e('span',{className:'jg-sub'},(i.type==='hab'?'Hábito · ':i.multi?'Constancia · ':'')+i.sk+(i.type==='hab'&&i.streak>1?' · racha de '+i.streak+' días':'')+(!i.ok&&i.due<today?' · venció '+wkShort(i.due):!i.ok&&i.type!=='hab'&&i.due===today?' · vence hoy':''))),
+    metaOfSub(i)&&e('span',{className:'jg-mt',title:'Meta a la que apunta esta tarea'},metaOfSub(i)),
     i.type!=='hab'&&i.multi&&!i.x.done&&e('button',{className:'jg-fin',title:'Dar por terminada la tarea completa',onClick:()=>finish(i)},'Terminar'),
     !i.ok&&(i.type==='hab'?onStartHabit&&e('button',{className:'jg-pf',title:'Enfocar este hábito 25 min',onClick:()=>onStartHabit(i.h.id,i.proj.id)},'▶'):onStartProj&&e('button',{className:'jg-pf',title:'Enfocar con '+i.proj.name,onClick:()=>onStartProj(i.proj.id)},'▶')),
     e('small',{className:'jg-xp'},'+'+i.xp));
@@ -14306,12 +14317,14 @@ function JuegoView(props){
           onChange:ev=>{const v=ev.target.value;const link=v?{tid:v.split('|')[0],sid:v.split('|')[1]}:null;saveJ({metas:metas.map(x=>x.id===m.id?{...x,hitos:(x.hitos||[]).map(y=>y.id===h.id?{...y,link,auto:false}:y)}:x)});}},
           e('option',{value:''},h.link?'Quitar ligadura':'Ligar a fase'),
           phaseGroups.map(g=>e('optgroup',{key:g.pr.id,label:g.pr.name},g.l.filter(o=>!o.dn||(h.link&&h.link.tid+'|'+h.link.sid===o.v)).map(o=>e('option',{key:o.v,value:o.v},o.txt))))),
+        e('select',{className:'jg-sel',style:{maxWidth:64},title:'Trimestre de 2027 en que quieres lograrlo',value:h.q||'',onChange:ev=>{const v=ev.target.value?Number(ev.target.value):0;saveJ({metas:metas.map(x=>x.id===m.id?{...x,hitos:(x.hitos||[]).map(y=>y.id===h.id?{...y,q:v}:y)}:x)});}},
+          e('option',{value:''},'T ?'),[1,2,3,4].map(q=>e('option',{key:q,value:q},'T'+q))),
         e('button',{className:'jg-x',title:'Quitar hito',onClick:()=>{const led={...J.led};delete led['h'+h.id];const hitos=hs.filter(x=>x.id!==h.id);const all=hitos.length>0&&hitos.every(x=>x.done);if(!all)delete led['m'+m.id];saveJ({led,metas:metas.map(x=>x.id===m.id?{...x,hitos,done:all}:x)});}},'✕'))),
       e('div',{style:{display:'flex',gap:6,marginTop:6}},
         e('input',{className:'jg-in',style:{flex:1,minWidth:0},placeholder:'Añadir un hito (un paso concreto)…',value:nh[m.id]||'',onChange:ev=>setNh({...nh,[m.id]:ev.target.value}),onKeyDown:ev=>{if(ev.key==='Enter')addHito(m);}}),
         e('button',{className:'jg-fin',onClick:()=>addHito(m)},'Añadir')));
   };
-  const metasUI=e('div',null,
+  const metasList=e('div',null,
     e('div',{className:'jg-none'},'Una visión dice cómo se ve el área cuando está lograda. Las metas son pasos medibles con fecha; cada hito da +40 XP y la meta completa +100 XP a la habilidad que elijas.'),
     AREAS.map(a=>e('div',{key:a,className:'jg-area'},
       e('div',{className:'jg-ah'},e('b',null,a),e('span',null,'nivel '+aLv(a))),
@@ -14321,6 +14334,22 @@ function JuegoView(props){
       e('div',{style:{display:'flex',gap:6,marginTop:8}},
         e('input',{className:'jg-in',style:{flex:1,minWidth:0},placeholder:'Nueva meta de '+a+' (qué quiero lograr)…',value:nm[a]||'',onChange:ev=>setNm({...nm,[a]:ev.target.value}),onKeyDown:ev=>{if(ev.key==='Enter')addMeta(a);}}),
         e('button',{className:'jg-fin',onClick:()=>addMeta(a)},'Crear meta')))));
+  const mapUI=e('div',null,
+    AREAS.map(a=>{
+      const ms=metas.filter(m=>m.area===a),hs=[];ms.forEach(m=>(m.hitos||[]).forEach(h=>hs.push({h,m})));
+      const cell=({h,m})=>{const f=h.link&&findStep(h.link),pr=f&&pj(f.t.projectId);
+        return e('div',{key:h.id,className:'jg-mq'+(h.done?' ok':'')},(h.done?'✓ ':'')+h.name,e('small',null,m.name+' · '+(pr?pr.name:'sin proyecto')));};
+      return e('div',{key:a,className:'jg-area'},
+        e('div',{className:'jg-ah'},e('b',null,a),e('span',null,(J.vision||{})[a]||'')),
+        e('div',{className:'jg-mp'},[1,2,3,4].map(q=>e('div',{key:'h'+q,className:'jg-mph'},'T'+q)),
+          [1,2,3,4].map(q=>{const l=hs.filter(x=>x.h.q===q);return e('div',{key:q,style:{display:'flex',flexDirection:'column',gap:6}},l.length?l.map(cell):e('div',{className:'jg-mq no'},'por definir'));})),
+        hs.some(x=>!x.h.q)&&e('div',{style:{marginTop:8}},e('div',{className:'jg-gh',style:{paddingLeft:0}},'Sin trimestre'),e('div',{className:'jg-mp'},hs.filter(x=>!x.h.q).map(cell))));
+    }));
+  const metasUI=e('div',null,
+    e('div',{className:'jg-seg',style:{marginTop:12}},
+      e('button',{className:mv!=='mapa'?'on':'',onClick:()=>setMv('lista')},'Metas'),
+      e('button',{className:mv==='mapa'?'on':'',onClick:()=>setMv('mapa')},'Mapa 2027')),
+    mv==='mapa'?mapUI:metasList);
   // ── historial ──
   const DOWN=['dom','lun','mar','mié','jue','vie','sáb'];
   const fmtDay=d=>DOWN[new Date(d+'T12:00:00').getDay()]+' '+Number(d.slice(8))+' '+MONTHS_SHORT[Number(d.slice(5,7))-1].toLowerCase();
