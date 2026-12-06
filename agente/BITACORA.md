@@ -63,3 +63,10 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Prioridades de hoy en celular
 - En ≤640px la tarea ya no se aplasta letra por letra: nombre arriba, puntos de días y nombre del proyecto en las líneas de abajo (también en las listas del horario).
+
+## Panel de meta: fluidez estilo Notion
+- No tengo acceso al código de Notion (es privado); se replicaron sus comportamientos visibles.
+- Crear varios seguidos: Enter en la fila nueva guarda y deja otra fila lista (Esc termina).
+- Panel entra deslizando (respeta "reducir movimiento"), la pantalla de atrás no se mueve mientras está abierto.
+- Estados con color (pendiente gris, en curso azul, hecho verde); filas resaltan al pasar el cursor.
+- Celular: botones más grandes y campos a 16px para que el teléfono no haga zoom al escribir.

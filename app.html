@@ -1194,7 +1194,15 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hp-ap .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .hp-ap svg{flex:none}
 .hp-am .hm-mi:hover .hm-mn{color:var(--accent2)}
-.pk-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:flex;justify-content:flex-end}
+.pk-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:flex;justify-content:flex-end;animation:pkFade .18s ease-out}
+.pk{animation:pkIn .22s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@keyframes pkFade{from{opacity:0}to{opacity:1}}@keyframes pkIn{from{transform:translateX(32px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pk-ov,.pk{animation:none}}
+.pk-tr:not(.pk-th):not(.pk-draft){transition:background .12s}.pk-tr:not(.pk-th):not(.pk-draft):hover{background:var(--bg2);border-radius:6px}
+.pk-sel.st-inprog{background:#3b82f622;color:#7db3ff}.pk-sel.st-done{background:#2fb87a22;color:#5fd6a0}.pk-sel.st-pending{background:var(--bg3)}
+.pk-sel option{background:var(--bg2);color:var(--text0)}
+.pk-ib,.pk-n1,.pk-n2,.pk-addrow{-webkit-tap-highlight-color:transparent}
+.pk-ib:active,.pk-n1:active,.pk-n2:active{transform:scale(.96)}
 .pk{width:min(720px,100vw);height:100%;background:var(--bg1);border-left:1px solid var(--border);overflow-y:auto;padding:20px 28px 48px;display:flex;flex-direction:column;gap:26px;box-sizing:border-box}
 .pk{overflow-x:hidden}
 .pk>*{min-width:0}
@@ -1253,6 +1261,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .pk-pr .pk-dt,.pk-pr .pk-sel{font-size:12px}
 .pk-ta{grid-template-columns:26px minmax(0,1fr) auto}.pk-ta span:nth-child(4){display:none}
 .pk-hn{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 20px}
+.pk-ib{padding:10px 14px}.pk-n1,.pk-n2{padding-top:9px;padding-bottom:9px}.pk-addrow,.pk-dd button{padding-top:12px;padding-bottom:12px}.pk-in,.pk-sel,.pk-dt{font-size:16px}.pk-pr .pk-sel{font-size:14px}.pk-pr .pk-dt{font-size:12.5px;padding:3px 0}.hg-x,.hab-card .habit-check{min-width:28px;min-height:28px}
 .pk-dd{max-width:calc(100vw - 40px)}
 .pk-tl{overflow-x:auto}.pk-tl .dash-panel{min-width:560px}
 .hab-card .habit-preview-row{gap:7px;padding:8px 2px}}
@@ -15849,7 +15858,7 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,part
 function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}){
   const[moreT,setMoreT]=useState(false);
   const[np,setNp]=useState(null),[nh,setNh]=useState(null),[hf,setHf]=useState(null),[menu,setMenu]=useState(null);
-  useEffect(()=>{const k=ev=>{if(ev.key==='Escape')onBack();};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);},[]);
+  useEffect(()=>{const k=ev=>{if(ev.key==='Escape')onBack();};window.addEventListener('keydown',k);const ob=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{window.removeEventListener('keydown',k);document.body.style.overflow=ob;};},[]);
   const ar=refK.split(':')[0],mid=refK.slice(ar.length+1);
   const m=metList(((juego||{}).metr||{})[ar]).find(x=>x.id===mid);
   const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
@@ -15875,11 +15884,11 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
   const accs=(projects||[]).filter(p=>p.status!=='archived').sort((a,b)=>(areaOf(a)===ar?0:1)-(areaOf(b)===ar?0:1));
   const openNP=()=>{setMenu(null);setNp({name:'',cuenta:(accs[0]||{}).id||'',deadline:'',status:'pending'});};
   const openNH=()=>{setMenu(null);setNh({name:'',cuenta:(accs[0]||{}).id||'',rec:'daily'});};
-  const mkProj=()=>{if(!np)return;const nm=(np.name||'').trim();if(nm&&np.cuenta)onCreateTask(np.cuenta,nm,np.deadline||null,refK,np.status);setNp(null);};
+  const mkProj=keep=>{if(!np)return;const nm=(np.name||'').trim();if(nm&&np.cuenta)onCreateTask(np.cuenta,nm,np.deadline||null,refK,np.status);setNp(keep===true&&nm?{...np,name:'',deadline:''}:null);};
   const RECS={daily:{type:'daily',interval:1},weekdays:{type:'weekly',interval:1,days:['mon','tue','wed','thu','fri'],monthMode:'same',monthDay:1},weekly:{type:'weekly',interval:1,days:[weekdayKeyOf(dayKey())],monthMode:'same',monthDay:1}};
-  const mkHab=()=>{if(!nh)return;const nm=(nh.name||'').trim();if(nm&&nh.cuenta)onCreateHabit({id:uid(),projectId:nh.cuenta,name:nm,time:'09:00',fixed:false,durMin:30,recurrence:RECS[nh.rec]||RECS.daily,reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null,metaId:refK});setNh(null);};
+  const mkHab=keep=>{if(!nh)return;const nm=(nh.name||'').trim();if(nm&&nh.cuenta)onCreateHabit({id:uid(),projectId:nh.cuenta,name:nm,time:'09:00',fixed:false,durMin:30,recurrence:RECS[nh.rec]||RECS.daily,reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null,metaId:refK});setNh(keep===true&&nm?{...nh,name:''}:null);};
   const rowBlur=fn=>ev=>{const el=ev.currentTarget;setTimeout(()=>{if(el.isConnected&&!el.contains(document.activeElement))fn();},160);};
-  const rowKeys=(fn,cancel)=>ev=>{if(ev.key==='Enter'){ev.preventDefault();fn();}else if(ev.key==='Escape'){ev.nativeEvent.stopPropagation();cancel();}};
+  const rowKeys=(fn,cancel)=>ev=>{if(ev.key==='Enter'){ev.preventDefault();fn(true);}else if(ev.key==='Escape'){ev.nativeEvent.stopPropagation();cancel();}};
   const accSel=(v,on)=>e('select',{className:'pk-sel',value:v,onChange:ev=>on(ev.target.value)},accs.map(x=>e('option',{key:x.id,value:x.id},x.name)));
   const secHead=(title,kind)=>{const list=kind==='p'?free:hfree;
     return e('div',{className:'pk-sh'},e('div',{className:'pk-h'},title),
@@ -15926,13 +15935,13 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
           return e('div',{key:t.id,className:'pk-tr pk-pr'+(dn?' dn':'')},
             e('span',{className:'pk-nm pk-go',onClick:()=>{onBack();onOpenProject&&onOpenProject(t.projectId);}},e(ProjIconSVG,{iconKey:c.icon||DEFAULT_ICON,size:14,color:c.color}),t.name),
             e('input',{className:'pk-dt',type:'date',value:t.deadline||'',title:'Fecha de entrega',onChange:ev=>onPatchTask(t.id,{deadline:ev.target.value||null})}),
-            e('select',{className:'pk-sel pk-pill',value:t.status||'pending',onChange:ev=>onPatchTask(t.id,{status:ev.target.value})},Object.keys(ST).map(k=>e('option',{key:k,value:k},ST[k]))),
+            e('select',{className:'pk-sel pk-pill st-'+(t.status||'pending'),value:t.status||'pending',onChange:ev=>onPatchTask(t.id,{status:ev.target.value})},Object.keys(ST).map(k=>e('option',{key:k,value:k},ST[k]))),
             accSel(t.projectId,v=>onPatchTask(t.id,{projectId:v})),
             e('button',{className:'hg-x',title:'Quitar de esta meta',onClick:()=>onLinkTask(t.id,null)},'×'));}),
         np&&e('div',{className:'pk-tr pk-pr pk-draft',onBlur:rowBlur(mkProj)},
           e('input',{className:'pk-in',autoFocus:true,placeholder:'Nuevo proyecto',value:np.name,onChange:ev=>setNp({...np,name:ev.target.value}),onKeyDown:rowKeys(mkProj,()=>setNp(null))}),
           e('input',{className:'pk-dt',type:'date',value:np.deadline||'',title:'Fecha de entrega',onChange:ev=>setNp({...np,deadline:ev.target.value}),onKeyDown:rowKeys(mkProj,()=>setNp(null))}),
-          e('select',{className:'pk-sel pk-pill',value:np.status,onChange:ev=>setNp({...np,status:ev.target.value})},['pending','inprog'].map(k=>e('option',{key:k,value:k},ST[k]))),
+          e('select',{className:'pk-sel pk-pill st-'+np.status,value:np.status,onChange:ev=>setNp({...np,status:ev.target.value})},['pending','inprog'].map(k=>e('option',{key:k,value:k},ST[k]))),
           accSel(np.cuenta,v=>setNp({...np,cuenta:v})),
           e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNp(null)},'×')),
         !np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Nuevo proyecto')),
