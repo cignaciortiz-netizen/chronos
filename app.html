@@ -1221,7 +1221,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .pk-kr{grid-template-columns:minmax(0,1.6fr) .6fr .7fr .6fr 1fr}
 .pk-pr{grid-template-columns:minmax(0,1.6fr) 1.1fr .8fr minmax(0,.9fr) 20px}
 .pk-ta{grid-template-columns:26px minmax(0,1.7fr) .6fr minmax(0,1fr)}
-.pk-hb{grid-template-columns:26px minmax(0,1.6fr) 1.1fr minmax(0,1fr) 20px}.pk-tr.dn .pk-nm{opacity:.5;text-decoration:line-through}
+.hab-card{margin-top:6px}.pk-hn{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 20px}.pk-hb{grid-template-columns:26px minmax(0,1.6fr) 1.1fr minmax(0,1fr) 20px}.pk-tr.dn .pk-nm{opacity:.5;text-decoration:line-through}
 .pk-nm{color:var(--text0);display:flex;align-items:center;gap:8px}.pk-go{cursor:pointer}.pk-go:hover{color:var(--accent2)}
 .pk-pill{display:inline-block;background:var(--bg3);border-radius:6px;padding:2px 9px;font-size:12px;color:var(--text1)}
 .pk-prog{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text1)}
@@ -1232,6 +1232,13 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .pk-sel.pk-pill{background:var(--bg3);padding:3px 8px}
 .pk-dt{background:transparent;border:0;color:var(--text1);font:inherit;font-size:13px;padding:3px 4px;border-radius:6px;min-width:0;width:100%;cursor:pointer;color-scheme:dark}.pk-dt:hover{background:var(--bg3)}
 .pk-addrow{border:0;border-top:1px solid var(--border);background:none;color:var(--text3);text-align:left;padding:10px 4px;font-size:13px;cursor:pointer}.pk-addrow:hover{color:var(--text0);background:var(--bg2)}
+.pk-tl{margin-top:14px}
+.pk-tl .dash-panel{margin:0}
+.pk-tl .dash-panel-title{display:none}
+.pk-tl .pl-row{height:auto;min-height:34px;padding:4px 0}
+.pk-tl .pl-nm{width:200px;align-items:flex-start}
+.pk-tl .pl-nmt{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.pk-tl .pl-tr{align-self:stretch}
 .pk-draft{background:var(--bg2);border-radius:6px}
 .pk-draft .pk-in{background:transparent;border-color:transparent;font-size:13.5px;color:var(--text0)}.pk-draft .pk-in:focus{outline:0;border-color:var(--accent2)}
 .pk-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pk-acts .hg-add{margin-top:0;cursor:pointer}
@@ -5902,7 +5909,7 @@ function App(){
             onCreateTask:(pid,name,deadline,metaId,status)=>{setTasks(ts=>[...ts,{id:uid(),projectId:pid,name,status:status||'pending',priority:'mid',createdAt:Date.now(),steps:[],recurrence:null,dueDate:null,sysTemplateId:null,datesBizOnly:false,deadline:deadline||null,metaId:metaId||null}]);forceSync();},
             onSetCur:(a,id,v)=>setJuego(P=>({...P,metr:{...(P.metr||{}),[a]:metList((P.metr||{})[a]).map(x=>x.id===id?{...x,cur:v}:x)}})),
             onLinkTask:(id,mid)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,metaId:mid||null}:t));forceSync();},
-            onLinkHabit:(id,mid)=>{setHabits(hs=>hs.map(h=>h.id===id?{...h,metaId:mid||null}:h));forceSync();},
+            onLinkHabit:(id,mid)=>{setHabits(hs=>hs.map(h=>h.id===id?{...h,metaId:mid||null}:h));forceSync();},onPlayHabit:hid=>{const h=habits.find(x=>x.id===hid);if(h)setStartFlow({projId:h.projectId,mode:'pomo',habitId:hid,taskName:h.name});},
             ...dayActions,
             lotes,
             onSaveLote:l=>{setLotes(ls=>ls.some(x=>x.id===l.id)?ls.map(x=>x.id===l.id?l:x):[...ls,l]);forceSync();},
@@ -15827,7 +15834,7 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,part
           :e('div',{className:'hp-ap',style:{cursor:'default',color:'var(--text4)'}},'—')),
         part!=='metas'&&l.length>4&&e('button',{className:'hp-more',onClick:()=>setOpen(q=>({...q,[a]:!q[a]}))},all?'Ver menos':'Ver las '+l.length));})));
 }
-function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask}){
+function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}){
   const[moreT,setMoreT]=useState(false);
   const[np,setNp]=useState(null),[nh,setNh]=useState(null),[hf,setHf]=useState(null),[menu,setMenu]=useState(null);
   useEffect(()=>{const k=ev=>{if(ev.key==='Escape')onBack();};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);},[]);
@@ -15916,7 +15923,11 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
           e('select',{className:'pk-sel pk-pill',value:np.status,onChange:ev=>setNp({...np,status:ev.target.value})},['pending','inprog'].map(k=>e('option',{key:k,value:k},ST[k]))),
           accSel(np.cuenta,v=>setNp({...np,cuenta:v})),
           e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNp(null)},'×')),
-        !np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Nuevo proyecto'))),
+        !np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Nuevo proyecto')),
+      mine.some(t=>t.status!=='done')&&e('div',{className:'pk-tl'},e(ProjectsTimeline,{tasks:mine,
+        onOpen:t=>{onBack();onOpenProject&&onOpenProject(t.projectId);},
+        onCycleTaskStatus:id=>{const t=mine.find(x=>x.id===id);onPatchTask(id,{status:({pending:'inprog',inprog:'done',done:'pending'})[(t&&t.status)||'pending']||'inprog'});},
+        onDeleteTask:id=>onLinkTask(id,null),delTitle:'Quitar de esta meta'}))),
     e('div',null,e('div',{className:'pk-h'},'Tareas'),
       e('div',{className:'pk-tb'},
         subs.length>0&&e('div',{className:'pk-tr pk-th pk-ta'},e('span',null),e('span',null,'Tarea'),e('span',null,'Fecha'),e('span',null,'Proyecto')),
@@ -15924,28 +15935,35 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
           e(PopCheck,{done:false,onToggle:()=>{playUI('click');onToggleSub(o.t.id,o.sp.id,o.x.id);}}),
           e('span',{className:'pk-nm'},o.x.name),e('span',null,fd(o.x.dueDate)||'—'),e('span',null,o.t.name))),
         subs.length>8&&e('button',{className:'hp-more',onClick:()=>setMoreT(v=>!v)},moreT?'Ver menos':'Ver las '+subs.length))),
-    e('div',null,secHead('Hábitos','h'),
-      e('div',{className:'pk-tb'},
-        (hmine.length>0||nh)&&e('div',{className:'pk-tr pk-th pk-hb'},e('span',null),e('span',null,'Hábito'),e('span',null,'Repetición'),e('span',null,'Cuenta'),e('span',null)),
-        hmine.map(h=>{const it=habIt[h.id];
-          const dn=it?!!it.done:(h.log||[]).includes(day);
-          return e('div',{key:h.id,className:'pk-tr pk-hb'+(dn?' dn':'')},
-            e(PopCheck,{done:dn,onToggle:()=>{playUI('click');onToggleHabitLog(h.id,day);}}),
-            e('span',{className:'pk-nm'},h.name),
-            e('span',null,recurrenceLabel(h.recurrence)),
-            e('span',null,(pj[h.projectId]||{}).name||''),
+    e('div',null,
+      e('div',{className:'pk-sh'},e('div',{className:'pk-h'},'Hábitos'),
+        e('span',{style:{display:'inline-flex',alignItems:'center',gap:2,position:'relative'}},
+          e('button',{className:'ghost-btn',title:'Nuevo hábito',onClick:openNH},'\uFF0B'),
+          e('button',{className:'ghost-btn',title:'Vincular uno que ya existe',onClick:ev=>{ev.stopPropagation();setMenu(menu==='h'?null:'h');}},e(DashIcon,{name:'sort',size:12})),
+          menu==='h'&&e('div',{className:'pk-dd',style:{right:0,top:30,maxHeight:300,overflowY:'auto'},onClick:ev=>ev.stopPropagation()},
+            e('button',{onClick:()=>{setMenu(null);setHf((accs[0]||{}).id||null);}},'Formulario completo…'),
+            hfree.length===0?e('span',{className:'pk-ddn'},'No hay más para vincular'):e(React.Fragment,null,e('span',{className:'pk-ddn'},'Vincular existente'),
+              hfree.map(x=>e('button',{key:x.id,onClick:()=>{setMenu(null);onLinkHabit(x.id,refK);}},x.name+(x.metaId?'  (cambiar de meta)':'')))))) ),
+      e('div',{className:'hab-card'},
+        hmine.length===0&&!nh&&e('div',{className:'empty'},'Sin hábitos vinculados.'),
+        hmine.map(h=>{const log=h.log||[];const doneSel=log.includes(day);
+          const dueSel=habitOccursOn(h,dateFromDayKey(day))&&!doneSel;
+          const l5=[4,3,2,1,0].map(i=>{const d=new Date(dateFromDayKey(day).getTime()-i*86400000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');});
+          return e('div',{key:h.id,className:'habit-preview-row'},
+            e('div',{className:'habit-preview-icon',style:{background:(h.color||'#2fb87a')+'22'}},e(ProjIconSVG,{iconKey:h.icon||'target',size:12,color:h.color||'var(--accent2)'})),
+            e('div',{style:{flex:1,minWidth:0}},e('div',{className:'habit-preview-name'},h.name)),
+            e('div',{className:'habit-preview-dots'},l5.map(dk=>e('span',{key:dk,className:'habit-dot'+(log.includes(dk)?' on':'')}))),
+            onPlayHabit&&e('button',{className:'habit-play-btn',onClick:ev=>{ev.stopPropagation();playUI('click');onPlayHabit(h.id);},title:'Iniciar Pomodoro'},e(PlayIcon,null)),
+            e(HabitCheck,{done:doneSel,due:dueSel,onClick:()=>{playUI('click');onToggleHabitLog(h.id,day);},title:doneSel?'Hecho':'Marcar como hecho'}),
             e('button',{className:'hg-x',title:'Quitar de esta meta',onClick:()=>onLinkHabit(h.id,null)},'×'));}),
-        nh&&e('div',{className:'pk-tr pk-hb pk-draft',onBlur:rowBlur(mkHab)},
-          e('span',{className:'hg-dot'}),
-          e('input',{className:'pk-in',autoFocus:true,placeholder:'Nuevo hábito',value:nh.name,onChange:ev=>setNh({...nh,name:ev.target.value}),onKeyDown:rowKeys(mkHab,()=>setNh(null))}),
-          e('select',{className:'pk-sel',value:nh.rec,onChange:ev=>setNh({...nh,rec:ev.target.value})},e('option',{value:'daily'},'Cada día'),e('option',{value:'weekdays'},'Lunes a viernes'),e('option',{value:'weekly'},'Cada semana')),
+        nh&&e('div',{className:'pk-tr pk-hn pk-draft',onBlur:rowBlur(mkHab)},
+          e('input',{className:'pk-in',autoFocus:true,placeholder:'Nuevo hábito (Enter)',value:nh.name,onChange:ev=>setNh({...nh,name:ev.target.value}),onKeyDown:rowKeys(mkHab,()=>setNh(null))}),
           accSel(nh.cuenta,v=>setNh({...nh,cuenta:v})),
-          e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNh(null)},'×')),
-        !nh&&e('button',{className:'pk-addrow',onClick:openNH},'+ Nuevo hábito'))))
+          e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNh(null)},'×')))))
   ,hf&&pj[hf]&&e(HabitFormModal,{habit:null,project:pj[hf],defaultMetaId:refK,onSave:h=>{onCreateHabit(h);setHf(null);},onDelete:()=>setHf(null),onClose:()=>setHf(null)}));
 }
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}=P;
   const[selMeta,setSelMeta]=useState(null);
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});
   const today=dayKey(),isToday=day===today;
@@ -15994,7 +16012,7 @@ function HomePanel(P){
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,part:'metas'}),
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,part:'proyectos'}),
-      selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:()=>setSelMeta(null),onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask}),
+      selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:()=>setSelMeta(null),onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}),
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
@@ -16012,7 +16030,7 @@ function HomeResumen(props){
     onOpenProject,onStartProj,onUpdateSystem,onToggleHabitLog,
     blocks,onEditBlock,onNewBlock,onNewProject,onSetPriority,
     onArchiveProject,onUnarchiveProject,showArchived,setShowArchived,
-    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask
+    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit
   }=props;
 
   const[deepDay,setDeepDay]=useState(false);
@@ -16231,7 +16249,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 
@@ -16723,7 +16741,7 @@ function SobrioTodayPanel({tasks,day,onUpdateTaskSteps,onOpen,onUpdateTask}){
 // Una barra por proyecto activo de ESTA cuenta, con su avance dentro de la barra. Eje con fechas: el día del mes de
 // cada lunes, el mes arriba, una marca por día, "hoy" con su fecha y las fechas de inicio y fin junto a cada barra.
 // Sin conteos, sin leyendas y sin marcas de fecha límite. Clic en una barra abre las fases del proyecto.
-function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTaskStatus,onDeleteTask,onSetPriority,onAdd,addTitle}){
+function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTaskStatus,onDeleteTask,onSetPriority,onAdd,addTitle,delTitle}){
   const DAY=86400000;
   const toTs=k=>new Date(k+'T00:00:00').getTime();
   const todayK=dayKey(),T=toTs(todayK);
@@ -16763,13 +16781,13 @@ function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTask
   // junto al nombre: bandera de prioridad, pomodoro y terminado; la X queda a la derecha de la fila
   const plInl=t=>e('span',{className:'pl-inl',onClick:ev=>ev.stopPropagation()},
     onSetPriority&&e(TaskFlag,{t,onSetPriority}),
-    activeTaskId===t.id
+    onPlay&&(activeTaskId===t.id
       ?e('button',{className:'task-play-btn stop',onClick:()=>{playUI('click');onFinish&&onFinish();},title:'Finalizar sesión'},e(StopIcon,null))
-      :e('button',{className:'task-play-btn',onClick:()=>{playUI('click');onPlay&&onPlay(t.id);},title:'Iniciar Pomodoro'},e(PlayIcon,null)),
-    e('div',{className:'task-check'+(t.status==='inprog'?' inprog':''),onClick:()=>{playUI('click');onCycleTaskStatus&&onCycleTaskStatus(t.id);},title:'Marcar como hecho'})
+      :e('button',{className:'task-play-btn',onClick:()=>{playUI('click');onPlay&&onPlay(t.id);},title:'Iniciar Pomodoro'},e(PlayIcon,null))),
+    onCycleTaskStatus&&e('div',{className:'task-check'+(t.status==='inprog'?' inprog':''),onClick:()=>{playUI('click');onCycleTaskStatus&&onCycleTaskStatus(t.id);},title:'Marcar como hecho'})
   );
   const plActs=t=>e('span',{className:'pl-acts',onClick:ev=>ev.stopPropagation()},
-    e('button',{className:'rem-del',onClick:()=>{playUI('click');onDeleteTask&&onDeleteTask(t.id);},title:'Eliminar'},'✕')
+    onDeleteTask&&e('button',{className:'rem-del',onClick:()=>{playUI('click');onDeleteTask(t.id);},title:delTitle||'Eliminar'},'✕')
   );
   return e('div',{className:'dash-panel pl-panel'},
     e('div',{className:'dash-panel-hdr'},

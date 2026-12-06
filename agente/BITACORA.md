@@ -50,3 +50,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-04 · puesta en marcha
 - Primera versión de las instrucciones del clon.
+
+## Panel de meta: proyectos con línea de tiempo y hábitos simples
+- Los proyectos vinculados se ven con la misma línea de tiempo que "Proyectos" de la cuenta (nombre completo, check para ciclar estado, × para quitar de la meta).
+- Los hábitos vinculados se ven como la tarjeta de Hábitos de la cuenta: nombre, puntos de los últimos 5 días, play (Pomodoro) y check. Sin encabezados de tabla. "＋" crea un hábito en una línea; el ícono de la derecha vincula uno existente o abre el formulario completo.
