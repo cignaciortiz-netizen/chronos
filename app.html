@@ -1192,6 +1192,8 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hp-ap{font-size:12.5px;color:var(--text1);padding:4px 0;cursor:pointer;display:flex;align-items:center;gap:8px}
 .hp-ap .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .hp-ap svg{flex:none}
+.hp-mdot{width:6px;height:6px;border-radius:50%;background:var(--accent2);flex:none}
+.pd-meta{background:var(--bg3);color:var(--text1);border:1px solid var(--border2);border-radius:8px;padding:5px 8px;font-size:12px;max-width:100%}
 .hp-ap:hover{color:var(--accent2)}
 @media(max-width:700px){.hp-ar{grid-template-columns:1fr;gap:18px}.hp-acol,.hp-acol:first-child,.hp-acol:last-child{padding:0}.hp-acol+.hp-acol{border-left:0;border-top:1px solid var(--border);padding-top:16px}}
 .hm-pl{font-size:12px;color:var(--text2);margin-top:6px;overflow-wrap:anywhere}
@@ -4423,7 +4425,8 @@ function App(){
   // Lotes: grupos de hábitos que se hacen de corrido en un tramo fijo ({id,name,habitIds,s (min desde 0:00),dur (min),days (1=lun…7=dom)})
   const[lotes,setLotes]=useState(()=>load('chr4_lotes',[]));
   useEffect(()=>save('chr4_lotes',lotes),[lotes]);
-  const[juego,setJuego]=useState(()=>load('chr4_juego',{led:{},skillOf:{}})); // pestaña Juego: XP ganada por día y habilidad elegida por cuenta
+  const[juego,setJuego]=useState(()=>load('chr4_juego',{led:{},skillOf:{}}));
+  META_OPTS=metaOptions(juego); // pestaña Juego: XP ganada por día y habilidad elegida por cuenta
   useEffect(()=>save('chr4_juego',juego),[juego]);
   // Cada cuenta con su propio icono dibujado a mano: solo se asigna a las que no tienen icono propio (o repiten uno, una única vez)
   useEffect(()=>{
@@ -7982,6 +7985,7 @@ function HabitFormModal({habit,project,onSave,onDelete,onClose}){
   const[fixed,setFixed]=useState(!!(habit&&habit.fixed)); // bloque fijo: aparece anclado (con candado) en «Tu día»
   const[durMin,setDurMin]=useState((habit&&habit.durMin)||30);
   const[reminder,setReminder]=useState(habit?habit.reminder!==false:true);
+  const[metaId,setMetaId]=useState(habit?.metaId||'');
   const log=habit?.log||[];
 
   const isValid=!!name.trim()&&!!recurrence&&recurrence.type!=='none';
@@ -7997,6 +8001,7 @@ function HabitFormModal({habit,project,onSave,onDelete,onClose}){
       fixed,
       durMin,
       reminder,
+      metaId:metaId||null,
       log,
       color,
       icon,
@@ -8064,6 +8069,8 @@ function HabitFormModal({habit,project,onSave,onDelete,onClose}){
           e('select',{className:'finput',value:durMin,onChange:ev=>setDurMin(Number(ev.target.value))},
             [15,30,45,60,90,120,180].map(m=>e('option',{key:m,value:m},m<60?m+' min':(m/60)+' h')))
         ),
+        META_OPTS.length>0&&e('div',{className:'fg'},e('div',{className:'flabel'},'Meta a la que responde'),
+          e('select',{className:'finput',value:metaId,onChange:ev=>setMetaId(ev.target.value)},e('option',{value:''},'Ninguna'),META_OPTS.map(o=>e('option',{key:o.ref,value:o.ref},o.name)))),
         e('div',{className:'toggle-row'},
           e('span',{className:'toggle-lbl'},'Notificarme en Recordatorios'),
           e('div',{className:'toggle'+(reminder?' on':''),onClick:()=>setReminder(v=>!v)})
@@ -14054,6 +14061,13 @@ function JgSkillList({skills,all}){
 }
 const JG_H0=6,JG_H1=22,JG_HP=28;
 let JG_OPEN_TAB=null;
+// Metas del año como destino de proyectos y hábitos: ref = Área:id; kind = med (a mano) | proy (cuenta proyectos terminados) | hab (cuenta veces del hábito)
+let META_OPTS=[];
+function metaOptions(juego){const out=[],mr=(juego&&juego.metr)||{};['Musical','Profesional','Personal'].forEach(a=>metList(mr[a]).forEach(m=>{if(m.name)out.push({ref:a+':'+m.id,area:a,name:m.name});}));return out;}
+function metEffCur(a,m,tasks,habits){const ref=a+':'+m.id;
+  if(m.kind==='proy')return (tasks||[]).filter(t=>t.metaId===ref&&t.status==='done').length;
+  if(m.kind==='hab'){const from=m.from||'2027-01-01',to=m.to||'2027-12-31';let n=0;(habits||[]).forEach(h=>{if(h.metaId===ref)(h.log||[]).forEach(d=>{if(d>=from&&d<=to)n++;});});return n;}
+  return parseFloat(m.cur);}
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
 function JgHorario({day,blocks,onSet,live,items}){
@@ -14467,7 +14481,8 @@ function JuegoView(props){
   const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
   const dMs=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
   const metBlock=(a,m)=>{
-    const st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
+    const st=parseFloat(m.start),tg=parseFloat(m.target),cu=metEffCur(a,m,tasks,habits),refK=a+':'+m.id,auto=m.kind==='proy'||m.kind==='hab';
+    const lp=(tasks||[]).filter(t=>t.metaId===refK).map(t=>t.name),lh=(habits||[]).filter(h=>h.metaId===refK).map(h=>h.name);
     const ok=!isNaN(st)&&!isNaN(tg)&&tg!==st,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
     const fr=Math.min(1,Math.max(0,(dMs(today)-dMs(from))/Math.max(1,dMs(to)-dMs(from))));
     const exp=ok?st+(tg-st)*fr:null,cur=isNaN(cu)?st:cu;
@@ -14479,7 +14494,10 @@ function JuegoView(props){
       e('div',{className:'row',style:{display:'flex',gap:8,alignItems:'center'}},
         e('input',{className:'jg-in',style:{flex:1,minWidth:0},placeholder:'Qué quiero medir este año',value:m.name||'',onChange:ev=>patchM(a,m.id,{name:ev.target.value})}),
         e('button',{className:'jg-mx',title:'Quitar esta meta',onClick:()=>delM(a,m)},'×')),
-      e('div',{className:'jg-mfs'},inp('start','Inicio'),inp('cur','Hoy'),inp('target','Meta')),
+      e('select',{className:'jg-in',style:{marginTop:6},value:m.kind||'med',onChange:ev=>patchM(a,m.id,{kind:ev.target.value})},
+        e('option',{value:'med'},'Avanza: lo anoto yo'),e('option',{value:'proy'},'Avanza: al terminar proyectos'),e('option',{value:'hab'},'Avanza: cada vez que cumplo el hábito')),
+      e('div',{className:'jg-mfs'},inp('start','Inicio'),auto?e('div',{className:'jg-mf'},e('span',null,'Hoy'),e('b',{style:{fontSize:16,color:'var(--text0)'}},nf(isNaN(cu)?0:cu))):inp('cur','Hoy'),inp('target','Meta')),
+      lp.length+lh.length>0&&e('div',{className:'jg-mnote'},[lp.length?'Proyectos: '+lp.join(' · '):'',lh.length?'Hábitos: '+lh.join(' · '):''].filter(Boolean).join('  ·  ')),
       ok&&e('div',{className:'jg-mbar'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:Math.min(100,Math.max(0,fr*100))+'%'},title:'Dónde deberías ir hoy'})),
       ok&&e('div',{className:'jg-mq4'},[1,2,3,4].map(q=>{const v=qv(q),hit=!isNaN(cu)&&(up?cu>=v:cu<=v);
         return e('div',{key:q,className:'jg-mqc'+(q===qNow?' now':'')+(hit?' hit':'')},e('small',null,'T'+q),e('b',null,(hit?'✓ ':'')+nf(v)));})),
@@ -14492,8 +14510,10 @@ function JuegoView(props){
       l.length===0&&e('button',{className:'jg-mempty',onClick:()=>addM(a)},'Agregar meta'),
       l.map(m=>metBlock(a,m)));
   }));
+  const sinP=(tasks||[]).filter(t=>t.status!=='done'&&!t.metaId&&(t.steps||[]).some(x=>!x.done)),sinH=(habits||[]).filter(h=>!h.metaId);
+  const sinMeta=(sinP.length+sinH.length>0)&&e('div',{className:'jg-mnote',style:{marginTop:10}},'Sin meta: '+[sinP.length?sinP.length+(sinP.length===1?' proyecto':' proyectos'):'',sinH.length?sinH.length+(sinH.length===1?' hábito':' hábitos'):''].filter(Boolean).join(' y ')+'. Se ligan desde el proyecto o el hábito.');
   const metasUI=e('div',null,
-    metUI,
+    metUI,sinMeta,
     e('div',{className:'jg-seg',style:{marginTop:12}},
       e('button',{className:mv!=='mapa'?'on':'',onClick:()=>setMv('lista')},'Metas'),
       e('button',{className:mv==='mapa'?'on':'',onClick:()=>setMv('mapa')},'Mapa 2027')),
@@ -15699,7 +15719,7 @@ function HomeMetas({juego,tasks,onOpen,only}){
         e('div',{className:'hm-bar'},e('i',{style:{width:Math.round(free.n/wkMax*100)+'%',background:'var(--text4)'}}))));
   return only==='metas'?cardM:only==='week'?cardW:e('div',{className:'hm-side'},cardM,cardW);
 }
-function HomeAreas({juego,tasks,projects,onOpenProject,onOpen,part}){
+function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,part}){
   const[open,setOpen]=useState({});
   const J=juego||{},today=dayKey();
   const AR=[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']];
@@ -15714,7 +15734,7 @@ function HomeAreas({juego,tasks,projects,onOpenProject,onOpen,part}){
   const pctH=m=>{const hs=m.hitos||[];return hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*100):0;};
   const phase=t=>{let best=null;(t.steps||[]).forEach(st=>{if(st.done)return;(st.subtasks||[]).forEach(x=>{if(x.done)return;if(!best||(x.dueDate&&(!best.dueDate||x.dueDate<best.dueDate)))best=x;});});
     return best?best.name:'';};
-  const metric=(a,m)=>{const st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
+  const metric=(a,m)=>{const st=parseFloat(m.start),tg=parseFloat(m.target),cu=metEffCur(a,m,tasks,habits);
     if(isNaN(tg)||(!m.name&&isNaN(cu)))return null;
     const s0=isNaN(st)?0:st,c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
     const fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),pg=tg===s0?0:Math.min(100,Math.max(0,(c0-s0)/(tg-s0)*100));
@@ -15734,6 +15754,7 @@ function HomeAreas({juego,tasks,projects,onOpenProject,onOpen,part}){
           return e('div',{key:t.id,className:'hp-ap',title:(c.name||'')+' · '+pc+'%',onClick:()=>onOpenProject&&onOpenProject(t.projectId)},
             e(ProjIconSVG,{iconKey:c.icon||DEFAULT_ICON,size:13,color:c.color}),
             e('span',{className:'nm'},t.name,ph&&e('small',null,ph)),
+            t.metaId&&e('i',{className:'hp-mdot',title:'Responde a una meta'}),
             e('svg',{width:16,height:16,viewBox:'0 0 16 16',style:{display:'block'}},
               e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:'var(--bg4)',strokeWidth:2.5}),
               e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:c.color||'var(--accent2)',strokeWidth:2.5,strokeLinecap:'round',strokeDasharray:37.7,strokeDashoffset:37.7*(1-pc/100),transform:'rotate(-90 8 8)'})));})
@@ -15747,7 +15768,7 @@ function HomePanel(P){
   const live=projects.filter(x=>x.status!=='archived');
   const items=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
   const ok=i=>i.done||i.handled;
-  const metaOf=i=>{if(i.type!=='sub')return null;for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
+  const metaOf=i=>{if(i.type!=='sub')return null;{const mo=META_OPTS.find(o=>o.ref===i.t.metaId);if(mo)return mo.name;}for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
   const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
   const pomos=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.pomos||0),0);
   const dn=items.filter(ok).length,tot=items.length;
@@ -15787,8 +15808,8 @@ function HomePanel(P){
           e('div',{style:{display:'flex',alignItems:'center',gap:14}},
             e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
-      e(HomeAreas,{juego,tasks,projects,onOpenProject,onOpen:onOpenMetas,part:'metas'}),
-      e(HomeAreas,{juego,tasks,projects,onOpenProject,onOpen:onOpenMetas,part:'proyectos'}),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,part:'metas'}),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,part:'proyectos'}),
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
@@ -20144,6 +20165,8 @@ function ProjectDatesBar({task,steps,calcPlan,buildNext,commit,onUpdateTask}){
       e('button',{className:'rec-trigger-btn pd-range',onClick:openCal,title:'Elegir fecha de inicio y de cierre'},
         e(DashIcon,{name:'calendarDay',size:12}),
         start&&end?fmt(start)+' → '+fmt(end):end?'Elegir inicio · cierre '+fmt(end):'Elegir inicio y cierre'),
+      onUpdateTask&&META_OPTS.length>0&&e('select',{className:'pd-meta',value:task.metaId||'',title:'¿A qué meta responde este proyecto?',onChange:ev=>onUpdateTask({metaId:ev.target.value||null})},
+        e('option',{value:''},'¿A qué meta responde?'),META_OPTS.map(o=>e('option',{key:o.ref,value:o.ref},o.name))),
       commit&&e(PasteListButton,{steps,commit,task,onUpdateTask}),
       steps.length>0&&e('button',{className:'rec-trigger-btn',title:'Repartir fases y tareas pendientes entre el inicio y el cierre',
         onClick:()=>{if(!start||!end){openCal();return;}playUI('click');setOpen(false);setPrev(v=>!v);}},

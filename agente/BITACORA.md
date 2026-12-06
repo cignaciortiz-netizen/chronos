@@ -2,6 +2,12 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2026-12-06 · Metas ligadas a proyectos y hábitos
+- Cada proyecto (`tasks[].metaId`) y hábito (`habits[].metaId`) puede responder a UNA meta anual (ref `Área:id`). Selector en la barra de fechas del proyecto y en el formulario del hábito.
+- Cada meta anual tiene `kind`: `med` (a mano), `proy` (cuenta proyectos terminados ligados) o `hab` (cuenta registros de hábitos ligados entre `from` y `to`). Valor efectivo con `metEffCur`; lista de opciones global `META_OPTS` (se actualiza en App).
+- Inicio: metas usan el valor efectivo; los proyectos ligados llevan un punto; la etiqueta de Prioridades muestra la meta. Metas: selector de tipo, valor automático, lista de lo ligado y línea «Sin meta».
+- Probado con datos inventados: selector guarda `metaId`, auto-conteo (1/3 proyectos, 3/100 hábitos), vistas Inicio y Metas, sin errores. No probado: selector de hábito en el formulario, pantalla angosta.
+
 ## 2026-12-06 · Vuelta al Inicio anterior
 - Se probaron dos diseños (metas y proyectos unidos; metas como tarjetas clicables con vista interna) y se descartaron. `app.html`/`index.html` volvieron al estado de `ddc1ef2`: metas anuales en 3 cuadrantes por área y proyectos activos debajo.
 
