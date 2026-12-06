@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Inicio con hilo meta → proyecto → tarea (datos inventados)</title>
+<style>
+:root{--bg0:#0b0c0e;--bg1:#111317;--bg2:#171a1f;--bg3:#1e2228;--line:#262b33;--accent:#5ad8f0;--t0:#f1f4f7;--t1:#c3cad3;--t2:#8a929d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg0);color:var(--t0);font:14px/1.35 system-ui,sans-serif;display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+aside{background:var(--bg1);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:14px}
+.logo{font-weight:700;letter-spacing:.5px}.logo b{color:var(--accent)}
+.xp{background:var(--bg2);border-radius:10px;padding:10px}
+.xp .n{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:4px;background:var(--bg3);border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+aside h4{font-size:11px;letter-spacing:1.5px;color:var(--t2);font-weight:600}
+aside ul{padding:0}aside li{list-style:none;padding:6px 8px;border-radius:8px;color:var(--t1)}aside li.on{background:var(--bg2);color:var(--t0)}
+main{padding:20px 24px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;max-width:1200px;width:100%;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--bg1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card>h3{font-size:14px;margin-bottom:12px}
+.strip{display:flex;align-items:center;gap:20px;padding:10px 16px}
+.strip .ring{width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--accent) 43%,var(--bg3) 0);display:grid;place-items:center}
+.strip .ring::after{content:"";width:24px;height:24px;border-radius:50%;background:var(--bg1)}
+.strip b{font-size:16px}.strip .sp{flex:1}
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.area{padding:0 14px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px}.area:first-child{padding-left:0;border:0}.area:last-child{padding-right:0}
+.ah{font-size:12px;letter-spacing:1px;color:var(--accent);font-weight:600}
+.meta{background:var(--bg2);border-radius:10px;padding:10px}
+.meta .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}.meta .t span{white-space:nowrap}
+.meta .t em{font-style:normal;color:var(--t2);font-weight:400}
+.proj{display:flex;gap:10px;align-items:flex-start;padding-left:10px;border-left:2px solid var(--line);margin-left:6px}
+.proj .ring{flex:none;width:20px;height:20px;border-radius:50%;margin-top:1px;background:conic-gradient(var(--accent) var(--p),var(--bg3) 0);display:grid;place-items:center}
+.proj .ring::after{content:"";width:13px;height:13px;border-radius:50%;background:var(--bg1)}
+.proj .n{font-weight:500}.proj .s{color:var(--t1);font-size:13px}
+.sin{border-top:1px dashed var(--line);padding-top:10px;color:var(--t2);font-size:12px;letter-spacing:1px}
+.sin .proj{margin-top:8px;border-left-color:var(--bg3)}
+.grp{margin-top:6px}.grp>div.h{display:flex;justify-content:space-between;font-weight:600;padding:6px 2px}
+.grp .h span{color:var(--t2);font-weight:400;font-size:13px}
+.task{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:10px;padding:11px 12px;margin-top:6px}
+.task .c{flex:none;width:18px;height:18px;border:1.5px solid var(--t2);border-radius:50%}
+.task .t{flex:1}
+.tag{font-size:12px;color:var(--accent);border:1px solid #2b5560;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.tag.n{color:var(--t2);border-color:var(--line)}
+.hor{display:flex;flex-direction:column;gap:0;font-size:12px;color:var(--t2)}
+.hor div{height:44px;border-top:1px solid var(--line);padding-top:3px}
+.note{position:fixed;right:12px;bottom:12px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--t1)}
+@media(max-width:900px){body{grid-template-columns:1fr}aside{display:none}main{grid-template-columns:1fr}.areas{grid-template-columns:1fr}.area{border:0;padding:0 0 14px}}
+</style></head><body>
+<aside>
+ <div class="logo">Cron <b>OS</b></div>
+ <div class="xp"><div class="n"><span>Nivel 12</span><span>2 340 XP</span></div><div class="bar"><i style="width:62%"></i></div></div>
+ <ul><li class="on">Inicio</li><li>Metas</li></ul>
+ <h4>CUENTAS</h4>
+ <ul><li>Banda Norte</li><li>Estudio Lumen</li><li>Tienda Brisa</li><li>Casa</li><li>Gimnasio</li></ul>
+</aside>
+<main>
+<div class="col">
+ <div class="card strip"><b>25 min</b><div class="sp"></div><div class="ring"></div><b>6 de 14</b></div>
+
+ <div class="card"><h3>Metas y proyectos</h3>
+ <div class="areas">
+  <div class="area"><div class="ah">MÚSICA</div>
+   <div class="meta"><div class="t">Lanzar 3 singles <span>1<em> / 3</em></span></div><div class="bar"><i style="width:33%"></i></div></div>
+   <div class="proj"><div class="ring" style="--p:70%"></div><div><div class="n">Single «Marea»</div><div class="s">Revisar mezcla final</div></div></div>
+   <div class="proj"><div class="ring" style="--p:20%"></div><div><div class="n">Single «Faro»</div><div class="s">Definir estructura</div></div></div>
+   <div class="meta"><div class="t">Sumar 200 oyentes <span>85<em> / 200</em></span></div><div class="bar"><i style="width:42%"></i></div></div>
+   <div class="proj"><div class="ring" style="--p:45%"></div><div><div class="n">Campaña de estrenos</div><div class="s">Programar 3 videos cortos</div></div></div>
+  </div>
+  <div class="area"><div class="ah">PROFESIONAL</div>
+   <div class="meta"><div class="t">Cerrar 12 clientes <span>5<em> / 12</em></span></div><div class="bar"><i style="width:42%"></i></div></div>
+   <div class="proj"><div class="ring" style="--p:60%"></div><div><div class="n">Curso de diseño</div><div class="s">Grabar módulo 3</div></div></div>
+   <div class="proj"><div class="ring" style="--p:30%"></div><div><div class="n">Campaña verano</div><div class="s">Elegir productos</div></div></div>
+   <div class="sin">SIN META
+    <div class="proj"><div class="ring" style="--p:10%"></div><div><div class="n">Orden de facturas</div><div class="s">Subir recibos</div></div></div>
+   </div>
+  </div>
+  <div class="area"><div class="ah">PERSONAL</div>
+   <div class="meta"><div class="t">Bajar grasa a 19% <span>23,5<em> / 19</em></span></div><div class="bar"><i style="width:55%"></i></div></div>
+   <div class="proj"><div class="ring" style="--p:50%"></div><div><div class="n">Rutina de gimnasio</div><div class="s">Medir peso y medidas</div></div></div>
+   <div class="sin">SIN META
+    <div class="proj"><div class="ring" style="--p:0%"></div><div><div class="n">Pago de cuenta</div><div class="s">Pagar cuota</div></div></div>
+   </div>
+  </div>
+ </div></div>
+
+ <div class="card"><h3>Prioridades de hoy</h3>
+  <div class="grp"><div class="h">Banda Norte <span>3 pendientes</span></div>
+   <div class="task"><div class="c"></div><div class="t">Definir estructura de la canción</div><div class="tag">Lanzar 3 singles</div></div>
+   <div class="task"><div class="c"></div><div class="t">Revisar mezcla final</div><div class="tag">Lanzar 3 singles</div></div>
+   <div class="task"><div class="c"></div><div class="t">Programar videos cortos</div><div class="tag">Sumar 200 oyentes</div></div>
+  </div>
+  <div class="grp"><div class="h">Casa <span>2 pendientes</span></div>
+   <div class="task"><div class="c"></div><div class="t">Pagar cuota</div><div class="tag n">Sin meta</div></div>
+   <div class="task"><div class="c"></div><div class="t">Limpiar baño</div><div class="tag n">Sin meta</div></div>
+  </div>
+  <div class="grp"><div class="h">Gimnasio <span>1 pendiente</span></div>
+   <div class="task"><div class="c"></div><div class="t">Medir peso y medidas</div><div class="tag">Bajar grasa a 19%</div></div>
+  </div>
+ </div>
+</div>
+<div class="card hor"><h3 style="color:var(--t0)">Horario</h3>
+ <div>06:00</div><div>08:00</div><div>10:00</div><div>12:00</div><div>14:00</div><div>16:00</div><div>18:00</div><div>20:00</div><div>22:00</div></div>
+</main>
+<div class="note">Maqueta con datos inventados · no es la app</div>
+</body></html>
