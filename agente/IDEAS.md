@@ -3,7 +3,8 @@
 Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 
 ## Calidad (se puede implementar)
-- [ ] Prueba automática mínima: cargar la copia simulada y recorrer Inicio, una cuenta, fases y Metas.
+- [~] Prueba automática mínima: `agente/prueba_humo.js` cubre Inicio (2026-12-06); faltan una cuenta, fases y Metas.
+- [ ] «0 de 14» de Cumplidas hoy en pantalla angosta baja a dos líneas.
 - [ ] Inicio sin errores ni huecos con datos vacíos (sin metas, sin proyectos, sin tareas).
 - [ ] Inicio y barra lateral en pantalla angosta (columna única, sin desbordes).
 - [ ] Revisar nombres largos en Inicio y Cuentas: que bajen de línea, nunca «…».
