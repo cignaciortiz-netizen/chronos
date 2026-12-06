@@ -1178,7 +1178,8 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hp-ah{display:flex;align-items:center;gap:8px;color:var(--text1);font-size:13px;margin-bottom:12px}
 .hp-ah svg{color:var(--accent2);flex:none}
 .hp-ah em{font-style:normal;margin-left:auto;color:var(--text3);font-size:12px}
-.hp-am{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;cursor:pointer}
+.hp-am{display:flex;flex-direction:column;gap:12px;cursor:pointer}
+.hp-am:empty{display:none}
 .hp-ap small{display:block;font-size:11.5px;color:var(--text3);margin-top:1px}
 .hp-ap{font-size:12.5px;color:var(--text1);padding:4px 0;cursor:pointer;display:flex;align-items:center;gap:8px}
 .hp-ap .nm{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -15690,7 +15691,7 @@ function HomeMetas({juego,tasks,onOpen,only}){
         e('div',{className:'hm-bar'},e('i',{style:{width:Math.round(free.n/wkMax*100)+'%',background:'var(--text4)'}}))));
   return only==='metas'?cardM:only==='week'?cardW:e('div',{className:'hm-side'},cardM,cardW);
 }
-function HomeAreas({juego,tasks,projects,onOpenProject,onOpen}){
+function HomeAreas({juego,tasks,projects,onOpenProject,onOpen,part}){
   const[open,setOpen]=useState({});
   const J=juego||{},today=dayKey();
   const AR=[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']];
@@ -15714,22 +15715,22 @@ function HomeAreas({juego,tasks,projects,onOpenProject,onOpen}){
       e('div',{className:'hm-mn'},m.name||a),
       e('div',{className:'hm-mb'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:(fr*100)+'%'}})));};
   return e('div',{className:'hm-card'},
-    e('div',{className:'hm-ct'},'Metas',e('button',{onClick:onOpen},'Ver todas ›')),
+    e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
     e('div',{className:'hp-ar'},AR.map(x=>{const a=x[0],l=by[a],all=open[a],list=all?l:l.slice(0,4);
       const mets=metList((J.metr||{})[a]).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a);
       return e('div',{key:a,className:'hp-acol'},
-        e('div',{className:'hp-ah'},e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]})),e('span',null,x[1]),e('em',null,l.length)),
-        (mets.length>0||hm.length>0)&&e('div',{className:'hp-am',onClick:onOpen},mets,hm.map(m=>e('div',{key:m.id,className:'hm-mi'},
+        e('div',{className:'hp-ah'},e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]})),e('span',null,x[1]),part==='proyectos'&&e('em',null,l.length)),
+        part!=='proyectos'&&(mets.length>0||hm.length>0)&&e('div',{className:'hp-am',onClick:onOpen},mets,hm.map(m=>e('div',{key:m.id,className:'hm-mi'},
           e('div',{className:'hm-mt'},e('b',null,pctH(m)+'%')),e('div',{className:'hm-mn'},m.name),e('div',{className:'hm-mb'},e('i',{style:{width:pctH(m)+'%'}}))))),
-        l.length?list.map(t=>{const c=pj[t.projectId]||{},pc=taskCompletionPct(t)||0,ph=phase(t);
+        part!=='metas'&&(l.length?list.map(t=>{const c=pj[t.projectId]||{},pc=taskCompletionPct(t)||0,ph=phase(t);
           return e('div',{key:t.id,className:'hp-ap',title:(c.name||'')+' · '+pc+'%',onClick:()=>onOpenProject&&onOpenProject(t.projectId)},
             e(ProjIconSVG,{iconKey:c.icon||DEFAULT_ICON,size:13,color:c.color}),
             e('span',{className:'nm'},t.name,ph&&e('small',null,ph)),
             e('svg',{width:16,height:16,viewBox:'0 0 16 16',style:{display:'block'}},
               e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:'var(--bg4)',strokeWidth:2.5}),
               e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:c.color||'var(--accent2)',strokeWidth:2.5,strokeLinecap:'round',strokeDasharray:37.7,strokeDashoffset:37.7*(1-pc/100),transform:'rotate(-90 8 8)'})));})
-          :e('div',{className:'hp-ap',style:{cursor:'default',color:'var(--text4)'}},'—'),
-        l.length>4&&e('button',{className:'hp-more',onClick:()=>setOpen(q=>({...q,[a]:!q[a]}))},all?'Ver menos':'Ver las '+l.length));})));
+          :e('div',{className:'hp-ap',style:{cursor:'default',color:'var(--text4)'}},'—')),
+        part!=='metas'&&l.length>4&&e('button',{className:'hp-more',onClick:()=>setOpen(q=>({...q,[a]:!q[a]}))},all?'Ver menos':'Ver las '+l.length));})));
 }
 function HomePanel(P){
   const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject}=P;
@@ -15778,7 +15779,8 @@ function HomePanel(P){
           e('div',{style:{display:'flex',alignItems:'center',gap:14}},
             e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
-      e(HomeAreas,{juego,tasks,projects,onOpenProject,onOpen:onOpenMetas}),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,onOpen:onOpenMetas,part:'metas'}),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,onOpen:onOpenMetas,part:'proyectos'}),
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
