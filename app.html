@@ -1243,7 +1243,18 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .pk-draft .pk-in{background:transparent;border-color:transparent;font-size:13.5px;color:var(--text0)}.pk-draft .pk-in:focus{outline:0;border-color:var(--accent2)}
 .pk-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pk-acts .hg-add{margin-top:0;cursor:pointer}
 .pk-in{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--text0);padding:4px 6px;font-size:13px}
-@media(max-width:640px){.pk{padding:16px}.pk-kr,.pk-pr{grid-template-columns:minmax(0,1fr) 1fr}.pk-kr span:nth-child(n+4),.pk-pr span:nth-child(n+4){display:none}.pk-ta{grid-template-columns:26px minmax(0,1fr) auto}.pk-ta span:nth-child(4){display:none}}
+@media(max-width:640px){.pk{padding:16px 14px 150px;gap:22px}.pk-title{font-size:22px}.pk-r{grid-template-columns:96px minmax(0,1fr)}
+.pk-th{display:none}
+.pk-kr:not(.pk-th){grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}.pk-kr>:first-child{grid-column:1/-1}.pk-kr>:last-child{grid-column:1/-1}
+.pk-kr:not(.pk-th)>:nth-child(2)::before{content:'Inicio ';color:var(--text3)}.pk-kr:not(.pk-th)>:nth-child(3)::before{content:'Hoy ';color:var(--text3)}.pk-kr:not(.pk-th)>:nth-child(4)::before{content:'Meta ';color:var(--text3)}
+.pk-pr{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:4px}.pk-pr>:nth-child(1){grid-column:1/3;grid-row:1}.pk-pr>:nth-child(5){grid-column:3;grid-row:1;justify-self:end}
+.pk-pr>:nth-child(2),.pk-pr>:nth-child(3),.pk-pr>:nth-child(4){grid-row:2}
+.pk-pr .pk-dt,.pk-pr .pk-sel{font-size:12px}
+.pk-ta{grid-template-columns:26px minmax(0,1fr) auto}.pk-ta span:nth-child(4){display:none}
+.pk-hn{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 20px}
+.pk-dd{max-width:calc(100vw - 40px)}
+.pk-tl{overflow-x:auto}.pk-tl .dash-panel{min-width:560px}
+.hab-card .habit-preview-row{gap:7px;padding:8px 2px}}
 .hg-det{display:flex;flex-direction:column;gap:14px}
 .hg-head{display:flex;flex-direction:column;gap:10px}
 .hg-hr{display:flex;justify-content:space-between}

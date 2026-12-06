@@ -57,3 +57,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Panel de meta: al tocar un proyecto abre ese proyecto
 - Antes llevaba a la lista de proyectos de la cuenta; ahora abre directo la ventana de fases/tareas del proyecto tocado (`window.__openTask` → `ProjectDashboard` abre `TaskStepsModal`).
+
+## Panel de meta en celular
+- En pantallas ≤640px: tablas sin encabezados, cada proyecto en 2 líneas (nombre y × arriba; fecha, estado y cuenta abajo), resultado clave en bloque compacto, línea de tiempo con scroll horizontal, y espacio extra al final para que el timer flotante no tape contenido.
