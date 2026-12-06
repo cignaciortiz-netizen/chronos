@@ -1094,6 +1094,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hp-tk.dn .hp-n{opacity:.5;text-decoration:line-through}
 .hp-tk.wk .hp-n{opacity:.7}
 .hp-n{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.hp-pj{font-size:11.5px;color:var(--text3);flex:none;max-width:160px;text-align:right;overflow-wrap:anywhere;line-height:1.35}
 .hm-chip{font-size:11px;border:1px solid var(--border2);border-radius:99px;padding:1px 9px;color:var(--text2);flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .hm-chip.dim{color:var(--text3);border-color:var(--border)}
 .hp-more{border:0;background:none;color:var(--text3);font-size:12px;cursor:pointer;padding:4px 2px;text-align:left}
@@ -15606,7 +15607,7 @@ function HomePanel(P){
       :e(PopCheck,{done:!!i.done,onToggle:()=>toggle(i)}),
       e('span',{className:'hp-n'},i.name),
       multi&&e(DaySeg,{x:i.x,day}),
-      e('span',{className:'hm-chip'+(mt?'':' dim')},mt||i.proj.name));};
+      i.type==='sub'&&e('span',{className:'hp-pj',title:mt?'Meta: '+mt:undefined},i.t.name));};
   const jgItems=items.map(i=>({k:i.k,type:i.type==='hab'?'hab':'sub',h:i.h,ok:ok(i),proj:i.proj}));
   return e('div',{className:'hp'},
     e('div',{className:'hp-col'},
