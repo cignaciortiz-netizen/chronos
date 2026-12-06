@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2026-12-06 · Crear desde el panel de la meta y desde la cuenta
+- Panel de meta: «+ Nuevo proyecto» (nombre, cuenta, fecha de entrega; «Crear» o «Crear y abrir la cuenta») y «+ Nuevo hábito» (elige cuenta y abre `HabitFormModal` con la meta preseleccionada, prop `defaultMetaId`). Los hábitos del panel se pueden marcar cualquier día.
+- `NewTaskModal` (añadir proyecto dentro de una cuenta) tiene selector «Meta a la que responde»; `onAddTask` recibe `metaId` como 6.º parámetro. Ojo: ahora también se le pasa `bizOnly` (antes se perdía).
+- Probado con datos inventados: crear proyecto y hábito desde el panel, marcar el hábito (+XP), sin errores. No probado: selector de meta en el modal de la cuenta.
+
 ## 2026-12-06 · Meta como panel lateral (estilo Notion)
 - `HomeMetaView` ahora es un panel que se abre a la derecha encima de Inicio (Esc o clic fuera cierran): propiedades (fecha límite, trimestre, faltan, estado, avance), Resultado clave (Inicio/Hoy/Meta/Avance; «Hoy» editable si la meta avanza a mano), tabla de Proyectos con «+ Vincular», tabla de Tareas pendientes de esos proyectos (marcables) y Hábitos.
 - Probado con datos inventados: abrir, vincular, editar «Hoy», Esc, vista de 420 px; sin errores. No probado: vincular hábito.
