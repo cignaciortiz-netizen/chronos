@@ -60,3 +60,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Panel de meta en celular
 - En pantallas ≤640px: tablas sin encabezados, cada proyecto en 2 líneas (nombre y × arriba; fecha, estado y cuenta abajo), resultado clave en bloque compacto, línea de tiempo con scroll horizontal, y espacio extra al final para que el timer flotante no tape contenido.
+
+## Prioridades de hoy en celular
+- En ≤640px la tarea ya no se aplasta letra por letra: nombre arriba, puntos de días y nombre del proyecto en las líneas de abajo (también en las listas del horario).
