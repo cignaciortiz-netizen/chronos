@@ -5930,7 +5930,7 @@ function App(){
             onCreateTask:(pid,name,deadline,metaId,status)=>{setTasks(ts=>[...ts,{id:uid(),projectId:pid,name,status:status||'pending',priority:'mid',createdAt:Date.now(),steps:[],recurrence:null,dueDate:null,sysTemplateId:null,datesBizOnly:false,deadline:deadline||null,metaId:metaId||null}]);forceSync();},
             onSetCur:(a,id,v)=>setJuego(P=>({...P,metr:{...(P.metr||{}),[a]:metList((P.metr||{})[a]).map(x=>x.id===id?{...x,cur:v}:x)}})),
             onLinkTask:(id,mid)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,metaId:mid||null}:t));forceSync();},
-            onLinkHabit:(id,mid)=>{setHabits(hs=>hs.map(h=>h.id===id?{...h,metaId:mid||null}:h));forceSync();},onPlayHabit:hid=>{const h=habits.find(x=>x.id===hid);if(h)setStartFlow({projId:h.projectId,mode:'pomo',habitId:hid,taskName:h.name});},
+            onLinkHabit:(id,mid)=>{setHabits(hs=>hs.map(h=>h.id===id?{...h,metaId:mid||null}:h));forceSync();},onPlayHabit:hid=>{const h=habits.find(x=>x.id===hid);if(h)setStartFlow({projId:h.projectId,mode:'pomo',habitId:hid,taskName:h.name});},onPlayTask:tid=>{const t=tasks.find(x=>x.id===tid);if(t)setStartFlow({projId:t.projectId,mode:'pomo',taskId:tid,taskName:t.name});},onFinishTask:handleStop,onUpdateTaskSteps:(id,steps)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,steps}:t));forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},templates,onAddTemplate:tpl=>{setTemplates(ts=>[...ts,tpl]);forceSync();},onUpdateTemplate:(id,patch)=>{setTemplates(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},onDeleteTemplate:id=>{setTemplates(ts=>ts.filter(t=>t.id!==id));forceSync();},
             ...dayActions,
             lotes,
             onSaveLote:l=>{setLotes(ls=>ls.some(x=>x.id===l.id)?ls.map(x=>x.id===l.id?l:x):[...ls,l]);forceSync();},
@@ -15855,10 +15855,13 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,part
           :e('div',{className:'hp-ap',style:{cursor:'default',color:'var(--text4)'}},'—')),
         part!=='metas'&&l.length>4&&e('button',{className:'hp-more',onClick:()=>setOpen(q=>({...q,[a]:!q[a]}))},all?'Ver menos':'Ver las '+l.length));})));
 }
-function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}){
+function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState}){
+  const[stepsFor,setStepsFor]=useState(null);
+  const openRef=useRef({});
   const[moreT,setMoreT]=useState(false);
   const[np,setNp]=useState(null),[nh,setNh]=useState(null),[hf,setHf]=useState(null),[menu,setMenu]=useState(null);
-  useEffect(()=>{const k=ev=>{if(ev.key==='Escape')onBack();};window.addEventListener('keydown',k);const ob=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{window.removeEventListener('keydown',k);document.body.style.overflow=ob;};},[]);
+  openRef.current={stepsFor,hf};
+  useEffect(()=>{const k=ev=>{if(ev.key==='Escape'&&!openRef.current.stepsFor&&!openRef.current.hf)onBack();};window.addEventListener('keydown',k);const ob=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{window.removeEventListener('keydown',k);document.body.style.overflow=ob;};},[]);
   const ar=refK.split(':')[0],mid=refK.slice(ar.length+1);
   const m=metList(((juego||{}).metr||{})[ar]).find(x=>x.id===mid);
   const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
@@ -15930,14 +15933,6 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
           e('span',{className:'pk-prog'},e('i',null,e('b',{style:{width:pg+'%'}})),Math.round(pg)+'%')))),
     e('div',null,secHead('Proyectos','p'),
       e('div',{className:'pk-tb'},
-        (mine.length>0||np)&&e('div',{className:'pk-tr pk-th pk-pr'},e('span',null,'Proyecto'),e('span',null,'Entrega'),e('span',null,'Estado'),e('span',null,'Cuenta'),e('span',null)),
-        mine.map(t=>{const c=pj[t.projectId]||{},dn=t.status==='done';
-          return e('div',{key:t.id,className:'pk-tr pk-pr'+(dn?' dn':'')},
-            e('span',{className:'pk-nm pk-go',onClick:()=>{onBack();onOpenProject&&onOpenProject(t.projectId);}},e(ProjIconSVG,{iconKey:c.icon||DEFAULT_ICON,size:14,color:c.color}),t.name),
-            e('input',{className:'pk-dt',type:'date',value:t.deadline||'',title:'Fecha de entrega',onChange:ev=>onPatchTask(t.id,{deadline:ev.target.value||null})}),
-            e('select',{className:'pk-sel pk-pill st-'+(t.status||'pending'),value:t.status||'pending',onChange:ev=>onPatchTask(t.id,{status:ev.target.value})},Object.keys(ST).map(k=>e('option',{key:k,value:k},ST[k]))),
-            accSel(t.projectId,v=>onPatchTask(t.id,{projectId:v})),
-            e('button',{className:'hg-x',title:'Quitar de esta meta',onClick:()=>onLinkTask(t.id,null)},'×'));}),
         np&&e('div',{className:'pk-tr pk-pr pk-draft',onBlur:rowBlur(mkProj)},
           e('input',{className:'pk-in',autoFocus:true,placeholder:'Nuevo proyecto',value:np.name,onChange:ev=>setNp({...np,name:ev.target.value}),onKeyDown:rowKeys(mkProj,()=>setNp(null))}),
           e('input',{className:'pk-dt',type:'date',value:np.deadline||'',title:'Fecha de entrega',onChange:ev=>setNp({...np,deadline:ev.target.value}),onKeyDown:rowKeys(mkProj,()=>setNp(null))}),
@@ -15945,9 +15940,12 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
           accSel(np.cuenta,v=>setNp({...np,cuenta:v})),
           e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNp(null)},'×')),
         !np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Nuevo proyecto')),
-      mine.some(t=>t.status!=='done')&&e('div',{className:'pk-tl'},e(ProjectsTimeline,{tasks:mine,
-        onOpen:t=>{onBack();window.__openTask=t.id;onOpenProject&&onOpenProject(t.projectId);},
+      mine.length>0&&e('div',{className:'pk-tl'},e(ProjectsTimeline,{tasks:mine,
+        onOpen:t=>setStepsFor(t),
+        activeTaskId:activeSess&&tState!=='idle'?activeSess.taskId:null,
+        onPlay:onPlayTask,onFinish:onFinishTask,
         onCycleTaskStatus:id=>{const t=mine.find(x=>x.id===id);onPatchTask(id,{status:({pending:'inprog',inprog:'done',done:'pending'})[(t&&t.status)||'pending']||'inprog'});},
+        onSetPriority:(id,pr)=>onUpdateTask&&onUpdateTask(id,{priority:pr}),
         onDeleteTask:id=>onLinkTask(id,null),delTitle:'Quitar de esta meta'}))),
     e('div',null,e('div',{className:'pk-h'},'Tareas'),
       e('div',{className:'pk-tb'},
@@ -15981,10 +15979,11 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
           e('input',{className:'pk-in',autoFocus:true,placeholder:'Nuevo hábito (Enter)',value:nh.name,onChange:ev=>setNh({...nh,name:ev.target.value}),onKeyDown:rowKeys(mkHab,()=>setNh(null))}),
           accSel(nh.cuenta,v=>setNh({...nh,cuenta:v})),
           e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNh(null)},'×')))))
-  ,hf&&pj[hf]&&e(HabitFormModal,{habit:null,project:pj[hf],defaultMetaId:refK,onSave:h=>{onCreateHabit(h);setHf(null);},onDelete:()=>setHf(null),onClose:()=>setHf(null)}));
+  ,e(React.Fragment,null,hf&&pj[hf]&&e(HabitFormModal,{habit:null,project:pj[hf],defaultMetaId:refK,onSave:h=>{onCreateHabit(h);setHf(null);},onDelete:()=>setHf(null),onClose:()=>setHf(null)}),
+    stepsFor&&onUpdateTaskSteps&&e(TaskStepsModal,{task:(tasks||[]).find(x=>x.id===stepsFor.id)||stepsFor,noun:'proyecto',pSystems:[],templates:templates||[],onAddTemplate,onUpdateTemplate,onDeleteTemplate,onClose:()=>setStepsFor(null),onSave:st=>onUpdateTaskSteps(stepsFor.id,st),onUpdateTask:patch=>onUpdateTask(stepsFor.id,patch)})));
 }
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState}=P;
   const[selMeta,setSelMeta]=useState(null);
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});
   const today=dayKey(),isToday=day===today;
@@ -16033,7 +16032,7 @@ function HomePanel(P){
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,part:'metas'}),
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,part:'proyectos'}),
-      selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:()=>setSelMeta(null),onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}),
+      selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:()=>setSelMeta(null),onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState}),
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
@@ -16051,7 +16050,7 @@ function HomeResumen(props){
     onOpenProject,onStartProj,onUpdateSystem,onToggleHabitLog,
     blocks,onEditBlock,onNewBlock,onNewProject,onSetPriority,
     onArchiveProject,onUnarchiveProject,showArchived,setShowArchived,
-    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit
+    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate
   }=props;
 
   const[deepDay,setDeepDay]=useState(false);
@@ -16270,7 +16269,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 

@@ -70,3 +70,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Panel entra deslizando (respeta "reducir movimiento"), la pantalla de atrás no se mueve mientras está abierto.
 - Estados con color (pendiente gris, en curso azul, hecho verde); filas resaltan al pasar el cursor.
 - Celular: botones más grandes y campos a 16px para que el teléfono no haga zoom al escribir.
+
+## Panel de meta como espejo de la cuenta
+- Proyectos del panel = la misma línea de tiempo de la cuenta, con play, check, prioridad y apertura del proyecto (fases/tareas) sin salir del panel. Se quitó la tabla propia. Hábitos = misma fila que la tarjeta de la cuenta. Todo edita los mismos datos, así que cambiar en un lado se ve en el otro.
+- Play cierra el panel para que el selector de Pomodoro quede a la vista. Esc cierra solo la ventana de arriba.
