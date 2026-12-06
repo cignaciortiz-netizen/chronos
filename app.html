@@ -1136,32 +1136,6 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 @media(max-width:1000px){.hp{grid-template-columns:minmax(0,1fr)}}
 .hp-col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .hp-r2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.hp-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:8px 16px}
-.hp-sf{display:flex;align-items:center;gap:12px;color:var(--text2);font-size:13px}
-.hp-sf b{font-size:18px;font-weight:500;color:var(--text0)}
-.hp-acol .hp-am{margin-bottom:10px}
-.hp-acol .hp-mg{margin:12px 0 6px}
-.hp-ap.in{margin-left:6px;padding-left:10px;border-left:2px solid var(--border)}
-.hp-sin{margin-top:14px;padding-top:10px;border-top:1px dashed var(--border);font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text3)}
-.hg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.hg-card{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
-.hg-card:hover{border-color:var(--accent-border)}
-.hg-a{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)}.hg-a svg{color:var(--accent2);flex:none}
-.hg-n{font-size:14px;color:var(--text0);overflow-wrap:anywhere;line-height:1.35;flex:1}.hg-n.big{font-size:20px}
-.hg-v{display:flex;align-items:baseline;gap:6px;color:var(--text3);font-size:12px}.hg-v b{font-size:22px;font-weight:500;color:var(--text0);font-variant-numeric:tabular-nums}
-.hg-det{display:flex;flex-direction:column;gap:14px}
-.hg-head{display:flex;flex-direction:column;gap:10px}
-.hg-hr{display:flex;justify-content:space-between}
-.hg-back{border:0;background:none;color:var(--text3);font-size:12.5px;cursor:pointer;padding:0}.hg-back:hover{color:var(--accent2)}
-.hg-p{margin-bottom:12px}
-.hg-ph{display:flex;align-items:center;gap:9px;cursor:pointer;color:var(--text0);font-size:13.5px;padding:4px 0}.hg-ph:hover{color:var(--accent2)}
-.hg-ph .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.hg-t{display:flex;align-items:center;gap:10px;padding:7px 10px;margin:4px 0 0 20px;border-radius:9px;background:var(--bg1);font-size:13px;color:var(--text1);overflow-wrap:anywhere}
-.hg-t.hg-h{margin-left:0}.hg-t.dn span{opacity:.5;text-decoration:line-through}
-.hg-dot{width:8px;height:8px;border-radius:50%;background:var(--bg4);flex:none;margin:0 5px}
-.hg-x{border:0;background:none;color:var(--text4);font-size:16px;cursor:pointer;padding:0 4px;line-height:1}.hg-x:hover{color:var(--text0)}
-.hg-add{margin-top:6px;background:var(--bg1);color:var(--text2);border:1px dashed var(--border2);border-radius:9px;padding:7px 10px;font-size:12.5px;max-width:100%}
-.hp-tk .hm-chip.mt{color:var(--accent2);border-color:var(--accent-border)}
 .hp-big{font-size:22px;color:var(--text0);line-height:1.15}
 .hp-sub{font-size:12px;color:var(--text3);margin-top:4px}
 .hp-tk{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;background:var(--bg1);margin-bottom:6px;font-size:13.5px;color:var(--text1)}
@@ -5859,7 +5833,7 @@ function App(){
               forceSync();
             },
             dayBlocks,
-            juego,setJuego,onOpenMetas:()=>{JG_OPEN_TAB='metas';setView('juego');},
+            juego,onOpenMetas:()=>{JG_OPEN_TAB='metas';setView('juego');},
             ...dayActions,
             lotes,
             onSaveLote:l=>{setLotes(ls=>ls.some(x=>x.id===l.id)?ls.map(x=>x.id===l.id?l:x):[...ls,l]);forceSync();},
@@ -15732,9 +15706,9 @@ function HomeAreas({juego,tasks,projects,onOpenProject,onOpen,part}){
   const MI={Musical:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',Profesional:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',Personal:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z'};
   const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
   const dm=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
-  const metas=(J.metas||[]).filter(m=>!m.done),seen={},lk={},by={Musical:[],Profesional:[],Personal:[]};
+  const metas=(J.metas||[]).filter(m=>!m.done),seen={},by={Musical:[],Profesional:[],Personal:[]};
   const live=t=>t&&t.status!=='done'&&(t.steps||[]).some(s=>!s.done);
-  metas.forEach(m=>(m.hitos||[]).forEach(h=>{if(!h.link||seen[h.link.tid]||!by[m.area])return;const t=(tasks||[]).find(x=>x.id===h.link.tid);if(live(t)){seen[t.id]=1;lk[t.id]=m;by[m.area].push(t);}}));
+  metas.forEach(m=>(m.hitos||[]).forEach(h=>{if(!h.link||seen[h.link.tid]||!by[m.area])return;const t=(tasks||[]).find(x=>x.id===h.link.tid);if(live(t)){seen[t.id]=1;by[m.area].push(t);}}));
   const pj={};(projects||[]).forEach(p=>{if(p.status!=='archived')pj[p.id]=p;});
   (tasks||[]).forEach(t=>{if(seen[t.id]||!live(t)||!pj[t.projectId])return;seen[t.id]=1;by[areaOf(pj[t.projectId])].push(t);});
   const pctH=m=>{const hs=m.hitos||[];return hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*100):0;};
@@ -15749,112 +15723,31 @@ function HomeAreas({juego,tasks,projects,onOpenProject,onOpen,part}){
       e('div',{className:'hm-mn'},m.name||a),
       e('div',{className:'hm-mb'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:(fr*100)+'%'}})));};
   return e('div',{className:'hm-card'},
-    e('div',{className:'hm-ct'},part==='ambos'?'Metas y proyectos':part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
+    e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
     e('div',{className:'hp-ar'},AR.map(x=>{const a=x[0],l=by[a],all=open[a],list=all?l:l.slice(0,4);
-      const metaItem=m=>e('div',{key:m.id,className:'hm-mi'},e('div',{className:'hm-mt'},e('b',null,pctH(m)+'%')),e('div',{className:'hm-mn'},m.name),e('div',{className:'hm-mb'},e('i',{style:{width:pctH(m)+'%'}})));
-      const mets=metList((J.metr||{})[a]).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a),hmLoose=hm.filter(m=>!list.some(t=>lk[t.id]===m)),anyLk=l.some(t=>lk[t.id]),uni=part==='ambos';
+      const mets=metList((J.metr||{})[a]).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a);
       return e('div',{key:a,className:'hp-acol'},
         part!=='proyectos'&&e('div',{className:'hp-ah'},e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]})),e('span',null,x[1]),part==='proyectos'&&e('em',null,l.length)),
-        part!=='proyectos'&&(mets.length>0||(uni?hmLoose:hm).length>0)&&e('div',{className:'hp-am',onClick:onOpen},mets,(uni?hmLoose:hm).map(metaItem)),
-        part!=='metas'&&(l.length?list.flatMap((t,ix)=>{const c=pj[t.projectId]||{},pc=taskCompletionPct(t)||0,ph=phase(t),kk=lk[t.id]?lk[t.id].id:'_',pk=ix?(lk[list[ix-1].id]?lk[list[ix-1].id].id:'_'):null;
-          const hd=uni&&kk!==pk?(lk[t.id]?e('div',{key:'h'+kk,className:'hp-am hp-mg',onClick:onOpen},metaItem(lk[t.id])):anyLk?e('div',{key:'h_',className:'hp-sin'},'Sin meta'):null):null;
-          return [hd,e('div',{key:t.id,className:'hp-ap'+(uni&&lk[t.id]?' in':''),title:(c.name||'')+' · '+pc+'%',onClick:()=>onOpenProject&&onOpenProject(t.projectId)},
+        part!=='proyectos'&&(mets.length>0||hm.length>0)&&e('div',{className:'hp-am',onClick:onOpen},mets,hm.map(m=>e('div',{key:m.id,className:'hm-mi'},
+          e('div',{className:'hm-mt'},e('b',null,pctH(m)+'%')),e('div',{className:'hm-mn'},m.name),e('div',{className:'hm-mb'},e('i',{style:{width:pctH(m)+'%'}}))))),
+        part!=='metas'&&(l.length?list.map(t=>{const c=pj[t.projectId]||{},pc=taskCompletionPct(t)||0,ph=phase(t);
+          return e('div',{key:t.id,className:'hp-ap',title:(c.name||'')+' · '+pc+'%',onClick:()=>onOpenProject&&onOpenProject(t.projectId)},
             e(ProjIconSVG,{iconKey:c.icon||DEFAULT_ICON,size:13,color:c.color}),
             e('span',{className:'nm'},t.name,ph&&e('small',null,ph)),
             e('svg',{width:16,height:16,viewBox:'0 0 16 16',style:{display:'block'}},
               e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:'var(--bg4)',strokeWidth:2.5}),
-              e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:c.color||'var(--accent2)',strokeWidth:2.5,strokeLinecap:'round',strokeDasharray:37.7,strokeDashoffset:37.7*(1-pc/100),transform:'rotate(-90 8 8)'})))];})
+              e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:c.color||'var(--accent2)',strokeWidth:2.5,strokeLinecap:'round',strokeDasharray:37.7,strokeDashoffset:37.7*(1-pc/100),transform:'rotate(-90 8 8)'})));})
           :e('div',{className:'hp-ap',style:{cursor:'default',color:'var(--text4)'}},'—')),
         part!=='metas'&&l.length>4&&e('button',{className:'hp-more',onClick:()=>setOpen(q=>({...q,[a]:!q[a]}))},all?'Ver menos':'Ver las '+l.length));})));
 }
-function HomeGoals({juego,setJuego,tasks,projects,habits,items,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,day}){
-  const[sel,setSel]=useState(null);
-  const J=juego||{},today=dayKey();
-  const AR=[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']];
-  const ARN={Musical:'Música',Profesional:'Profesional',Personal:'Personal'};
-  const MI={Musical:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',Profesional:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',Personal:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z'};
-  const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
-  const dm=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
-  const live=t=>t&&t.status!=='done'&&(t.steps||[]).some(s=>!s.done);
-  const pj={};(projects||[]).forEach(p=>{if(p.status!=='archived')pj[p.id]=p;});
-  const tById={};(tasks||[]).forEach(t=>{tById[t.id]=t;});
-  const goals=[];
-  AR.forEach(x=>{const a=x[0];metList((J.metr||{})[a]).forEach(m=>{const st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
-    if(isNaN(tg)||(!m.name&&isNaN(cu)))return;
-    const s0=isNaN(st)?0:st,c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
-    const fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),pg=tg===s0?0:Math.min(100,Math.max(0,(c0-s0)/(tg-s0)*100));
-    const l=m.links||{};
-    goals.push({key:'r:'+a+':'+m.id,kind:'r',area:a,m,name:m.name||ARN[a],val:nf(c0),of:'/ '+nf(tg),pg,fr,pids:(l.p||[]).slice(),hids:l.h||[],own:l.p||[]});});});
-  (J.metas||[]).filter(m=>!m.done).forEach(m=>{const hs=m.hitos||[],pc=hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*100):0,l=m.links||{},pids=[];
-    hs.forEach(h=>{if(h.link&&!pids.includes(h.link.tid))pids.push(h.link.tid);});(l.p||[]).forEach(id=>{if(!pids.includes(id))pids.push(id);});
-    goals.push({key:'h:'+m.id,kind:'h',area:m.area,m,name:m.name,val:pc+'%',of:'',pg:pc,fr:null,pids,hids:l.h||[],own:l.p||[]});});
-  const linked=new Set();goals.forEach(g=>g.pids.forEach(id=>linked.add(id)));
-  const unl=(tasks||[]).filter(t=>live(t)&&pj[t.projectId]&&!linked.has(t.id));
-  const sinG=unl.length?{key:'s',kind:'s',name:'Sin meta',val:String(unl.length),of:'',pg:0,fr:null,pids:unl.map(t=>t.id),hids:[],own:[]}:null;
-  const g=sel==='s'?sinG:goals.find(x=>x.key===sel);
-  const setLinks=(gl,fn)=>{const upd=x=>{const l=x.links||{};return{...x,links:fn({p:l.p||[],h:l.h||[]})};};
-    if(gl.kind==='r')setJuego(P=>({...P,metr:{...(P.metr||{}),[gl.area]:metList((P.metr||{})[gl.area]).map(x=>x.id===gl.m.id?upd(x):x)}}));
-    else setJuego(P=>({...P,metas:(P.metas||[]).map(x=>x.id===gl.m.id?upd(x):x)}));};
-  const ic=a=>a&&MI[a]&&e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]}));
-  const bar=gl=>e('div',{className:'hm-mb'},e('i',{style:{width:gl.pg+'%'}}),gl.fr!=null&&e('u',{style:{left:(gl.fr*100)+'%'}}));
-  if(!g){
-    return e('div',{className:'hm-card'},
-      e('div',{className:'hm-ct'},'Metas',e('button',{onClick:onOpenMetas},'Ver todas ›')),
-      goals.length===0&&!sinG?e('div',{className:'hp-ap',style:{cursor:'pointer'},onClick:onOpenMetas},'+ Crear la primera meta')
-      :e('div',{className:'hg-grid'},goals.concat(sinG?[sinG]:[]).map(gl=>e('div',{key:gl.key,className:'hg-card',onClick:()=>setSel(gl.key)},
-        e('div',{className:'hg-a'},ic(gl.area),e('span',null,gl.area?ARN[gl.area]:'')),
-        e('div',{className:'hg-n'},gl.name),
-        e('div',{className:'hg-v'},e('b',null,gl.val),gl.of&&e('span',null,gl.of)),
-        gl.kind!=='s'&&bar(gl)))));
-  }
-  const nextSubs=t=>{const l=[];(t.steps||[]).forEach(st=>{if(st.done)return;(st.subtasks||[]).forEach(x=>{if(!x.done)l.push({st,x});});});
-    l.sort((a,b)=>(a.x.dueDate||'9999')<(b.x.dueDate||'9999')?-1:1);return l.slice(0,3);};
-  const tl=g.pids.map(id=>tById[id]).filter(t=>live(t)&&pj[t.projectId]);
-  const addable=unl.filter(t=>!g.pids.includes(t.id)).concat((tasks||[]).filter(t=>live(t)&&pj[t.projectId]&&linked.has(t.id)&&!g.pids.includes(t.id)));
-  const hl=(habits||[]).filter(h=>g.hids.includes(h.id));
-  const habIt={};(items||[]).forEach(i=>{if(i.type==='hab')habIt[i.h.id]=i;});
-  const canEdit=g.kind!=='s';
-  const projBlock=t=>{const c=pj[t.projectId]||{},pc=taskCompletionPct(t)||0;
-    return e('div',{key:t.id,className:'hg-p'},
-      e('div',{className:'hg-ph',onClick:()=>onOpenProject&&onOpenProject(t.projectId)},
-        e(ProjIconSVG,{iconKey:c.icon||DEFAULT_ICON,size:14,color:c.color}),
-        e('span',{className:'nm'},t.name),
-        e('svg',{width:16,height:16,viewBox:'0 0 16 16',style:{display:'block',flex:'none'}},
-          e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:'var(--bg4)',strokeWidth:2.5}),
-          e('circle',{cx:8,cy:8,r:6,fill:'none',stroke:c.color||'var(--accent2)',strokeWidth:2.5,strokeLinecap:'round',strokeDasharray:37.7,strokeDashoffset:37.7*(1-pc/100),transform:'rotate(-90 8 8)'})),
-        canEdit&&g.own.includes(t.id)&&e('button',{className:'hg-x',title:'Quitar de la meta',onClick:ev=>{ev.stopPropagation();setLinks(g,l=>({...l,p:l.p.filter(i=>i!==t.id)}));}},'×')),
-      nextSubs(t).map(o=>e('div',{key:o.x.id,className:'hg-t'},e(PopCheck,{done:false,onToggle:()=>{playUI('click');onToggleSub(t.id,o.st.id,o.x.id);}}),e('span',null,o.x.name))));};
-  return e('div',{className:'hg-det'},
-    e('div',{className:'hm-card hg-head'},
-      e('div',{className:'hg-hr'},e('button',{className:'hg-back',onClick:()=>setSel(null)},'‹ Metas'),canEdit&&e('button',{className:'hg-back',onClick:onOpenMetas},'Editar ›')),
-      e('div',{className:'hg-a'},ic(g.area),e('span',null,g.area?ARN[g.area]:'')),
-      e('div',{className:'hg-n big'},g.name),
-      canEdit&&e('div',{className:'hg-v'},e('b',null,g.val),g.of&&e('span',null,g.of)),
-      canEdit&&bar(g)),
-    e('div',{className:'hm-card'},
-      e('div',{className:'hm-ct'},'Proyectos'),
-      tl.map(projBlock),
-      canEdit&&addable.length>0&&e('select',{className:'hg-add',value:'',onChange:ev=>{const id=ev.target.value;if(id)setLinks(g,l=>({...l,p:l.p.includes(id)?l.p:[...l.p,id]}));}},
-        e('option',{value:''},'+ Agregar proyecto'),addable.map(t=>e('option',{key:t.id,value:t.id},t.name)))),
-    canEdit&&e('div',{className:'hm-card'},
-      e('div',{className:'hm-ct'},'Hábitos'),
-      hl.map(h=>{const it=habIt[h.id];
-        return e('div',{key:h.id,className:'hg-t hg-h'+(it&&it.done?' dn':'')},
-          it?e(PopCheck,{done:!!it.done,onToggle:()=>{playUI('click');onToggleHabitLog(h.id,day);}}):e('span',{className:'hg-dot'}),
-          e('span',{style:{flex:1}},h.name),
-          e('button',{className:'hg-x',title:'Quitar de la meta',onClick:()=>setLinks(g,l=>({...l,h:l.h.filter(i=>i!==h.id)}))},'×'));}),
-      (habits||[]).filter(h=>!g.hids.includes(h.id)).length>0&&e('select',{className:'hg-add',value:'',onChange:ev=>{const id=ev.target.value;if(id)setLinks(g,l=>({...l,h:l.h.includes(id)?l.h:[...l.h,id]}));}},
-        e('option',{value:''},'+ Agregar hábito'),(habits||[]).filter(h=>!g.hids.includes(h.id)).map(h=>e('option',{key:h.id,value:h.id},h.name)))));
-}
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,setJuego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject}=P;
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});
   const today=dayKey(),isToday=day===today;
   const live=projects.filter(x=>x.status!=='archived');
   const items=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
   const ok=i=>i.done||i.handled;
-  const metaOf=i=>{if(i.type!=='sub')return null;for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;
-    const mr=(juego&&juego.metr)||{};for(const a of Object.keys(mr))for(const m of metList(mr[a]))if(m.links&&(m.links.p||[]).includes(i.t.id))return m.name||a;return null;};
+  const metaOf=i=>{if(i.type!=='sub')return null;for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
   const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
   const pomos=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.pomos||0),0);
   const dn=items.filter(ok).length,tot=items.length;
@@ -15883,14 +15776,19 @@ function HomePanel(P){
       :e(PopCheck,{done:!!i.done,onToggle:()=>toggle(i)}),
       e('span',{className:'hp-n'},i.name),
       multi&&e(DaySeg,{x:i.x,day}),
-      i.type==='sub'&&(mt?e('span',{className:'hm-chip mt',title:'Meta: '+mt},mt):e('span',{className:'hp-pj'},i.t.name)));};
+      i.type==='sub'&&e('span',{className:'hp-pj',title:mt?'Meta: '+mt:undefined},i.t.name));};
   const jgItems=items.map(i=>({k:i.k,type:i.type==='hab'?'hab':'sub',h:i.h,ok:ok(i),proj:i.proj}));
   return e('div',{className:'hp'},
     e('div',{className:'hp-col'},
-      e('div',{className:'hm-card hp-strip'},
-        focusNode||e('div',{className:'hp-sf'},e('span',null,'Foco de hoy'),e('b',null,secs?jgFmt(secs):'0 min')),
-        e('div',{className:'hp-sf'},e('span',null,isToday?'Cumplidas hoy':'Cumplidas'),e(DonutRing,{pct:tot?dn/tot*100:0,size:44,stroke:5,color:'var(--accent2)'}),e('b',null,dn+' de '+tot))),
-      e(HomeGoals,{juego,setJuego,tasks,projects,habits,items,day,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog}),
+      e('div',{className:'hp-r2'},
+        e('div',{className:'hm-card'},e('div',{className:'hm-ct'},'Foco de hoy'),
+          focusNode||e(React.Fragment,null,e('div',{className:'hp-big'},secs?jgFmt(secs):'0 min'),e('div',{className:'hp-sub'},pomos+(pomos===1?' pomodoro':' pomodoros')))),
+        e('div',{className:'hm-card'},e('div',{className:'hm-ct'},isToday?'Cumplidas hoy':'Cumplidas'),
+          e('div',{style:{display:'flex',alignItems:'center',gap:14}},
+            e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
+            e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,onOpen:onOpenMetas,part:'metas'}),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,onOpen:onOpenMetas,part:'proyectos'}),
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
@@ -15908,7 +15806,7 @@ function HomeResumen(props){
     onOpenProject,onStartProj,onUpdateSystem,onToggleHabitLog,
     blocks,onEditBlock,onNewBlock,onNewProject,onSetPriority,
     onArchiveProject,onUnarchiveProject,showArchived,setShowArchived,
-    fmtWhen,fmtS,fmt,pStats,juego,setJuego,onOpenMetas
+    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas
   }=props;
 
   const[deepDay,setDeepDay]=useState(false);
@@ -16127,7 +16025,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,setJuego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 

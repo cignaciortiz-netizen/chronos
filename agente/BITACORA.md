@@ -2,6 +2,9 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2026-12-06 · Vuelta al Inicio anterior
+- Se probaron dos diseños (metas y proyectos unidos; metas como tarjetas clicables con vista interna) y se descartaron. `app.html`/`index.html` volvieron al estado de `ddc1ef2`: metas anuales en 3 cuadrantes por área y proyectos activos debajo.
+
 ## 2026-12-06 · Metas como tarjetas clicables (HomeGoals)
 - Inicio muestra cada meta como tarjeta; al tocarla se abre su vista interna: meta arriba, debajo proyectos (con sus próximas tareas marcables) y hábitos. Tarjeta «Sin meta» agrupa proyectos sin ligar.
 - Vínculos guardados en `links:{p:[idProyecto],h:[idHábito]}` dentro de cada meta de `juego` (metr o metas); sincroniza con `juego`, sin clave nueva. Etiqueta de meta en Prioridades también usa estos vínculos.
