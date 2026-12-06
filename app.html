@@ -1129,6 +1129,12 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hm-bar{height:5px;border-radius:5px;background:var(--bg4);overflow:hidden}
 .hm-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
 .hm-nx{font-size:12px;color:var(--text2);margin-top:5px;overflow-wrap:anywhere}
+.hp-ar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hp-ar .hm-card{padding:12px 14px}
+.hp-ar .hm-ct{margin-bottom:8px}
+.hp-ap{font-size:12.5px;color:var(--text1);padding:3px 0;cursor:pointer;overflow-wrap:anywhere}
+.hp-ap:hover{color:var(--accent2)}
+@media(max-width:560px){.hp-ar{grid-template-columns:1fr}}
 .hm-pl{font-size:12px;color:var(--text2);margin-top:6px;overflow-wrap:anywhere}
 .hm-w{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text1);margin-bottom:5px}
 .jg-tl{position:relative;margin-left:44px;border-left:1px solid var(--border);cursor:cell;user-select:none;-webkit-user-select:none;touch-action:pan-y}
@@ -15602,6 +15608,16 @@ function HomeMetas({juego,tasks,onOpen,only}){
         e('div',{className:'hm-bar'},e('i',{style:{width:Math.round(free.n/wkMax*100)+'%',background:'var(--text4)'}}))));
   return only==='metas'?cardM:only==='week'?cardW:e('div',{className:'hm-side'},cardM,cardW);
 }
+function HomeAreas({juego,tasks,onOpenProject}){
+  const metas=((juego&&juego.metas)||[]).filter(m=>!m.done),seen={},by={Musical:[],Profesional:[],Personal:[]};
+  metas.forEach(m=>(m.hitos||[]).forEach(h=>{if(!h.link||seen[h.link.tid]||!by[m.area])return;const t=(tasks||[]).find(x=>x.id===h.link.tid);if(t&&t.status!=='done'){seen[t.id]=1;by[m.area].push(t);}}));
+  if(!metas.length)return null;
+  return e('div',{className:'hp-ar'},[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']].map(a=>
+    e('div',{key:a[0],className:'hm-card'},
+      e('div',{className:'hm-ct'},a[1],e('span',{style:{color:'var(--text3)'}},by[a[0]].length)),
+      by[a[0]].length?by[a[0]].map(t=>e('div',{key:t.id,className:'hp-ap',onClick:()=>onOpenProject&&onOpenProject(t.projectId)},t.name))
+        :e('div',{className:'hp-ap',style:{cursor:'default',color:'var(--text4)'}},'—'))));
+}
 function HomePanel(P){
   const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject}=P;
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});
@@ -15650,6 +15666,7 @@ function HomePanel(P){
             e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
       e(HomeMetas,{juego,tasks,onOpen:onOpenMetas,only:'metas'}),
+      e(HomeAreas,{juego,tasks,onOpenProject}),
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
