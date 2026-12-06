@@ -2,6 +2,10 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2026-12-06 · Meta como panel lateral (estilo Notion)
+- `HomeMetaView` ahora es un panel que se abre a la derecha encima de Inicio (Esc o clic fuera cierran): propiedades (fecha límite, trimestre, faltan, estado, avance), Resultado clave (Inicio/Hoy/Meta/Avance; «Hoy» editable si la meta avanza a mano), tabla de Proyectos con «+ Vincular», tabla de Tareas pendientes de esos proyectos (marcables) y Hábitos.
+- Probado con datos inventados: abrir, vincular, editar «Hoy», Esc, vista de 420 px; sin errores. No probado: vincular hábito.
+
 ## 2026-12-06 · Página de cada meta en Inicio (HomeMetaView)
 - Tocar una meta anual en Inicio abre su página (reemplaza las tarjetas Metas y Proyectos activos): cifra y barra, proyectos ligados con sus próximas tareas marcables, hábitos ligados con check del día, y selectores «+ Vincular proyecto/hábito» (escriben `metaId`). «‹ Metas» vuelve.
 - Probado con datos inventados: abrir, vincular (3 proyectos), volver; sin errores. No probado: vincular hábito, pantalla angosta.
