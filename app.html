@@ -100,6 +100,10 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .gsb-item.active{background:var(--accent-bg);color:var(--accent2)}
 .shell2.gsb-collapsed .gsb-item{justify-content:center;padding:8px}
 .shell2.gsb-collapsed .gsb-item span{display:none}
+.gsb-cu-add{margin-left:auto;width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:14px;line-height:1}
+.gsb-cu-add:hover{background:var(--bg3);color:var(--text1)}
+.gsb-cu-cv{font-size:10px;color:var(--text4);width:10px;text-align:center}
+.shell2.gsb-collapsed .gsb-cu-add,.shell2.gsb-collapsed .gsb-cu-cv{display:none}
 .gsb-groupline{display:flex;align-items:center;gap:8px;margin:14px 16px 4px}
 .gsb-groupline span{font-size:9.5px;letter-spacing:.4px;color:var(--text4);font-weight:600;white-space:nowrap}
 .gsb-groupline .add{margin-left:auto;width:15px;height:15px;border-radius:4px;color:var(--text4);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -1090,6 +1094,26 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-mq small{display:block;font-size:11px;color:var(--text3);margin-top:3px}
 .jg-mq.no{border-style:dashed;color:var(--text4);background:none}
 @media(max-width:700px){.jg-mp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jg-met{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.jg-mc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.jg-mch{display:flex;align-items:center;gap:9px;color:var(--text1)}
+.jg-mch svg{color:var(--accent2);flex:none}
+.jg-mch b{font-weight:500;font-size:14px}
+.jg-mst{margin-left:auto;font-size:11px;color:var(--text3)}
+.jg-mst.ok{color:var(--accent2)}
+.jg-mfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jg-mf{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text3);min-width:0}
+.jg-mf input{width:100%}
+.jg-mbar{position:relative;height:6px;border-radius:9px;background:var(--bg4)}
+.jg-mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--accent2)}
+.jg-mbar u{position:absolute;top:-3px;width:2px;height:12px;background:var(--text1);border-radius:1px;text-decoration:none}
+.jg-mq4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jg-mqc{border:1px solid var(--border);border-radius:8px;padding:6px 7px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.jg-mqc small{font-size:10.5px;color:var(--text3)}
+.jg-mqc b{font-size:12.5px;font-weight:500;color:var(--text1);overflow-wrap:anywhere}
+.jg-mqc.now{border-color:var(--accent2)}
+.jg-mqc.hit b{color:var(--accent2)}
+.jg-mnote{font-size:12px;color:var(--text2)}
 .jg-wrap.solo{grid-template-columns:minmax(0,760px);grid-template-areas:"main"}
 .hp-g{margin-bottom:8px}
 .hp-gh{display:flex;align-items:center;gap:9px;padding:7px 4px;cursor:pointer;font-size:13px;color:var(--text0);border-radius:8px}
@@ -4115,6 +4139,7 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
   useEffect(()=>{try{localStorage.setItem('chr4_sbarea',area);}catch{};},[area]);
   const activeProjects=projects.filter(p=>p.status!=='archived');
   const[ctxMenu,setCtxMenu]=useState(null); // {x,y,proj}
+  const[cuOpen,setCuOpen]=useState(()=>{try{return localStorage.getItem('chr4_sbcu')!=='0';}catch{return true;}});
   const[sortByAlert,setSortByAlert]=useState(()=>{try{const v=localStorage.getItem('chr4_sbsort');return v===null?true:v==='alert';}catch{return true;}});
   useEffect(()=>{try{localStorage.setItem('chr4_sbsort',sortByAlert?'alert':'manual');}catch{};},[sortByAlert]);
   useEffect(()=>{
@@ -4214,33 +4239,15 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
         e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('rect',{x:3,y:4,width:18,height:18,rx:2}),e('path',{d:'M16 2v4M8 2v4M3 10h18'})),
         e('span',null,'Mi semana')
       ),
-      e('div',{className:'gsb-item'+(view==='juego'?' active':''),onClick:()=>{playUI('click');setView('juego');}},
-        e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('polygon',{points:'12 2 20.5 7.5 20.5 16.5 12 22 3.5 16.5 3.5 7.5'}),e('polygon',{points:'12 7 16 9.5 16 14.5 12 17 8 14.5 8 9.5'})),
-        e('span',null,'Metas')
+      e('div',{className:'gsb-item',onClick:()=>{playUI('click');setCuOpen(v=>{const n=!v;try{localStorage.setItem('chr4_sbcu',n?'1':'0');}catch{}return n;});}},
+        e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'})),
+        e('span',null,'Cuentas'),
+        !collapsed&&e('span',{className:'gsb-cu-add',onClick:ev=>{ev.stopPropagation();onNewProject();},title:'Nueva cuenta'},'+'),
+        !collapsed&&e('span',{className:'gsb-cu-cv'},cuOpen?'▾':'▸')
       ),
     ),
-    e('div',{className:'gsb-groupline'},
-      e('span',null,'CUENTAS'),
-      !collapsed&&e('button',{
-        className:'ghost-btn',
-        title:sortByAlert?'Orden manual (arrastra para reordenar)':'Ordenar por urgencia: alertas → urgente → importante → normal',
-        style:{fontSize:9,padding:'1px 4px',color:sortByAlert?'var(--red,#e05555)':'var(--text4)',marginRight:2},
-        onClick:ev=>{ev.stopPropagation();setSortByAlert(v=>!v);}
-      },sortByAlert?'● Alertas':'⇅'),
-      e('div',{className:'add',onClick:onNewProject,title:'Nuevo proyecto'},
-        e('svg',{width:11,height:11,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2.4,strokeLinecap:'round'},e('path',{d:'M12 5v14M5 12h14'}))
-      )
-    ),
-    activeProjects.length>0&&e('div',{className:'gsb-areas'},
-      ['Todo'].concat(CATS).map(a=>{
-        const n=a==='Todo'||a===area?0:activeProjects.reduce((s,p)=>s+(areaOf(p)===a?todayPending(p):0),0);
-        return e('button',{key:a,className:'gsb-area'+(area===a?' on':''),onClick:()=>{playUI('click');setArea(a);}},
-          a,n>0&&e('b',{title:n+(n===1?' pendiente hoy':' pendientes hoy')},n));
-      })
-    ),
-    e('div',{className:'gsb-projlist'},
-      activeProjects.length===0&&!collapsed&&e('div',{className:'empty',style:{padding:'4px 10px'}},'Sin proyectos aún.'),
-      activeProjects.length>0&&area!=='Todo'&&!activeProjects.some(p=>areaOf(p)===area)&&e('div',{className:'empty',style:{padding:'4px 10px'}},'Sin cuentas en '+area+'.'),
+    cuOpen&&e('div',{className:'gsb-projlist'},
+      activeProjects.length===0&&!collapsed&&e('div',{className:'empty',style:{padding:'4px 10px'}},'Sin cuentas aún.'),
       (sortByAlert
         ? activeProjects.slice().sort((a,b)=>{
             // Rango combinado: alerta activa primero, luego prioridad declarada
@@ -4254,7 +4261,7 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
             return rankA-rankB;
           })
         : activeProjects
-      ).filter(p=>area==='Todo'||areaOf(p)===area).map(p=>e('div',{
+      ).map(p=>e('div',{
         key:p.id,
         className:'gsb-proj'+(view==='dashboard'&&selProj===p.id?' active':'')+(dragProjId.current===p.id?' dragging':'')+(dragOverProj&&dragOverProj.id===p.id?(dragOverProj.pos==='above'?' drag-over-above':' drag-over-below'):''),
         draggable:true,
@@ -4267,7 +4274,7 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
         onContextMenu:ev=>{ev.preventDefault();ev.stopPropagation();playUI('click');setCtxMenu({x:ev.clientX,y:ev.clientY,proj:p});},
         title:p.name
       },
-        e('span',{className:'gsb-proj-dot',style:{background:p.color}}),
+        e(ProjIconSVG,{iconKey:p.icon||DEFAULT_ICON,size:14,color:p.color}),
         e('span',{className:'gsb-proj-name'},p.name),
         (()=>{const n=todayPending(p);return n?e('span',{className:'gsb-proj-count alert',title:n+(n===1?' pendiente hoy':' pendientes hoy')},n):null;})(),
         projAlert(p)&&e('span',{className:'gsb-proj-alert'})
@@ -14416,7 +14423,32 @@ function JuegoView(props){
           [1,2,3,4].map(q=>{const l=hs.filter(x=>x.h.q===q);return e('div',{key:q,style:{display:'flex',flexDirection:'column',gap:6}},l.length?l.map(cell):e('div',{className:'jg-mq no'},'por definir'));})),
         hs.some(x=>!x.h.q)&&e('div',{style:{marginTop:8}},e('div',{className:'jg-gh',style:{paddingLeft:0}},'Sin trimestre'),e('div',{className:'jg-mp'},hs.filter(x=>!x.h.q).map(cell))));
     }));
+  const metr=J.metr||{};
+  const patchMetr=(a,patch)=>saveJ({metr:{...metr,[a]:{...(metr[a]||{}),...patch}}});
+  const MIC={Musical:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',Profesional:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',Personal:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z'};
+  const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
+  const dMs=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
+  const metUI=e('div',{className:'jg-met'},AREAS.map(a=>{
+    const m=metr[a]||{},st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
+    const ok=!isNaN(st)&&!isNaN(tg)&&tg!==st,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
+    const fr=Math.min(1,Math.max(0,(dMs(today)-dMs(from))/Math.max(1,dMs(to)-dMs(from))));
+    const exp=ok?st+(tg-st)*fr:null,cur=isNaN(cu)?st:cu;
+    const pg=ok?Math.min(100,Math.max(0,(cur-st)/(tg-st)*100)):0;
+    const up=ok&&tg>st,good=ok&&!isNaN(cu)&&(up?cu>=exp:cu<=exp);
+    const qv=q=>st+(tg-st)*q/4,qNow=Math.min(4,Math.max(1,Math.ceil(fr*4)||1));
+    const inp=(k,l)=>e('label',{className:'jg-mf'},e('span',null,l),e('input',{className:'jg-in',type:'number',step:'any',value:m[k]==null?'':m[k],onChange:ev=>patchMetr(a,{[k]:ev.target.value})}));
+    return e('div',{key:a,className:'jg-mc'},
+      e('div',{className:'jg-mch'},e('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MIC[a]})),e('b',null,a),
+        ok&&!isNaN(cu)&&e('span',{className:'jg-mst'+(good?' ok':'')},good?'Al día':'Por debajo del ritmo')),
+      e('input',{className:'jg-in',style:{width:'100%'},placeholder:'Qué quiero medir este año',value:m.name||'',onChange:ev=>patchMetr(a,{name:ev.target.value})}),
+      e('div',{className:'jg-mfs'},inp('start','Inicio'),inp('cur','Hoy'),inp('target','Meta')),
+      ok&&e('div',{className:'jg-mbar'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:Math.min(100,Math.max(0,fr*100))+'%'},title:'Dónde deberías ir hoy'})),
+      ok&&e('div',{className:'jg-mq4'},[1,2,3,4].map(q=>{const v=qv(q),hit=!isNaN(cu)&&(up?cu>=v:cu<=v);
+        return e('div',{key:q,className:'jg-mqc'+(q===qNow?' now':'')+(hit?' hit':'')},e('small',null,'T'+q),e('b',null,(hit?'✓ ':'')+nf(v)));})),
+      ok&&e('div',{className:'jg-mnote'},'Hoy deberías ir en '+nf(exp)+' · '+(tg>st?'+':'')+nf((tg-st)/12)+' por mes'));
+  }));
   const metasUI=e('div',null,
+    metUI,
     e('div',{className:'jg-seg',style:{marginTop:12}},
       e('button',{className:mv!=='mapa'?'on':'',onClick:()=>setMv('lista')},'Metas'),
       e('button',{className:mv==='mapa'?'on':'',onClick:()=>setMv('mapa')},'Mapa 2027')),
