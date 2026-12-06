@@ -15925,7 +15925,7 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
           e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNp(null)},'×')),
         !np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Nuevo proyecto')),
       mine.some(t=>t.status!=='done')&&e('div',{className:'pk-tl'},e(ProjectsTimeline,{tasks:mine,
-        onOpen:t=>{onBack();onOpenProject&&onOpenProject(t.projectId);},
+        onOpen:t=>{onBack();window.__openTask=t.id;onOpenProject&&onOpenProject(t.projectId);},
         onCycleTaskStatus:id=>{const t=mine.find(x=>x.id===id);onPatchTask(id,{status:({pending:'inprog',inprog:'done',done:'pending'})[(t&&t.status)||'pending']||'inprog'});},
         onDeleteTask:id=>onLinkTask(id,null),delTitle:'Quitar de esta meta'}))),
     e('div',null,e('div',{className:'pk-h'},'Tareas'),
@@ -16860,6 +16860,7 @@ function ProjectDashboard(props){
     setShowBulkPasteTasks(false);
   }
   const[stepsForTask,setStepsForTask]=useState(null);
+  useEffect(()=>{const id=window.__openTask;if(!id)return;window.__openTask=null;const t=tasks.find(x=>x.id===id&&x.projectId===project.id);if(t)setStepsForTask(t);},[project.id]);
   const[showDoneTasks,setShowDoneTasks]=useState(false);
   const[habitCtxMenu,setHabitCtxMenu]=useState(null); // {x,y,habit}
   const[newNoteText,setNewNoteText]=useState('');
