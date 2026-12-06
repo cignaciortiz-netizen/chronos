@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2026-12-06 · Menú del panel de meta estilo Notion
+- Barra superior: «»» cerrar, «⤢» abrir en Metas, «···» (Editar meta, Proyecto nuevo, Hábito nuevo, Cerrar). Cada sección (Proyectos, Hábitos) tiene botón «Nuevo ▾»; la flecha lista lo existente para vincular.
+- Arreglado: el panel podía desbordar a la derecha (inputs de la tabla sin `min-width:0`); ahora `overflow-x:hidden` y celdas con `min-width:0`.
+- Probado con datos inventados a 1400 y 700 px: menús, vincular desde la flecha, sin desborde ni errores.
+
 ## 2026-12-06 · Crear desde el panel de la meta y desde la cuenta
 - Panel de meta: «+ Nuevo proyecto» (nombre, cuenta, fecha de entrega; «Crear» o «Crear y abrir la cuenta») y «+ Nuevo hábito» (elige cuenta y abre `HabitFormModal` con la meta preseleccionada, prop `defaultMetaId`). Los hábitos del panel se pueden marcar cualquier día.
 - `NewTaskModal` (añadir proyecto dentro de una cuenta) tiene selector «Meta a la que responde»; `onAddTask` recibe `metaId` como 6.º parámetro. Ojo: ahora también se le pasa `bizOnly` (antes se perdía).
