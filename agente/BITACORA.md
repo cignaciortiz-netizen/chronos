@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2026-12-06 · Metas como tarjetas clicables (HomeGoals)
+- Inicio muestra cada meta como tarjeta; al tocarla se abre su vista interna: meta arriba, debajo proyectos (con sus próximas tareas marcables) y hábitos. Tarjeta «Sin meta» agrupa proyectos sin ligar.
+- Vínculos guardados en `links:{p:[idProyecto],h:[idHábito]}` dentro de cada meta de `juego` (metr o metas); sincroniza con `juego`, sin clave nueva. Etiqueta de meta en Prioridades también usa estos vínculos.
+- Probado en la copia simulada con datos inventados (tarjetas, abrir, ligar proyecto y hábito): sin errores. No probado: pantalla angosta ni datos vacíos tras este cambio.
+
 ## 2026-12-06 · Inicio con hilo meta → proyecto → tarea (rama claude/festive-ritchie-1oxf5s)
 - Metas y Proyectos activos se unen en una tarjeta («Metas y proyectos»): cada meta lleva debajo sus proyectos; los sueltos quedan en «Sin meta» (solo si el área tiene metas ligadas).
 - Foco y Cumplidas pasan a una franja de una línea. Cada prioridad muestra la meta a la que aporta (si no tiene, el proyecto).
