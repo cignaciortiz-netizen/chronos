@@ -1153,6 +1153,16 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hm-bar{height:5px;border-radius:5px;background:var(--bg4);overflow:hidden}
 .hm-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
 .hm-nx{font-size:12px;color:var(--text2);margin-top:5px;overflow-wrap:anywhere}
+.hm-met{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:14px}
+.hm-mi{min-width:0}
+.hm-mt{display:flex;align-items:baseline;gap:6px;color:var(--text3)}
+.hm-mt svg{color:var(--accent2);align-self:center;flex:none}
+.hm-mt b{font-size:20px;font-weight:500;color:var(--text0)}
+.hm-mt span{font-size:12px}
+.hm-mn{font-size:12px;color:var(--text2);margin:2px 0 6px;overflow-wrap:anywhere}
+.hm-mb{position:relative;height:5px;border-radius:9px;background:var(--bg4)}
+.hm-mb i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--accent2)}
+.hm-mb u{position:absolute;top:-3px;width:2px;height:11px;background:var(--text1);border-radius:1px;text-decoration:none}
 .hp-ar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .hp-ar .hm-card{padding:12px 14px}
 .hp-ar .hm-ct{margin-bottom:8px}
@@ -15623,10 +15633,22 @@ function HomeMetas({juego,tasks,onOpen,only}){
   const pct=m=>{const hs=m.hitos||[];return hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*100):0;};
   const projNames=m=>{const seen={},out=[];(m.hitos||[]).forEach(h=>{if(!h.link||seen[h.link.tid])return;const t=(tasks||[]).find(x=>x.id===h.link.tid);if(t&&t.status!=='done'){seen[t.id]=1;out.push(t.name);}});return out;};
   const wkMax=Math.max(1,free.n,...metas.map(m=>wk[m.id]||0));
+  const mr=J.metr||{},MI={Musical:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',Profesional:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',Personal:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z'};
+  const nf=v=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:1});
+  const dm=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
+  const metRows=['Musical','Profesional','Personal'].map(a=>{const m=mr[a]||{},st=parseFloat(m.start),tg=parseFloat(m.target),cu=parseFloat(m.cur);
+    if(isNaN(tg)||(!m.name&&isNaN(cu)))return null;
+    const s0=isNaN(st)?0:st,c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
+    const fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),pg=tg===s0?0:Math.min(100,Math.max(0,(c0-s0)/(tg-s0)*100));
+    return e('div',{key:a,className:'hm-mi',title:a+(m.name?' · '+m.name:'')},
+      e('div',{className:'hm-mt'},e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]})),e('b',null,nf(c0)),e('span',null,'/ '+nf(tg))),
+      e('div',{className:'hm-mn'},m.name||a),
+      e('div',{className:'hm-mb'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:(fr*100)+'%'}})));}).filter(Boolean);
   const cardM=
     e('div',{className:'hm-card go',onClick:onOpen},
       e('div',{className:'hm-ct'},'Metas',e('button',{onClick:ev=>{ev.stopPropagation();onOpen();}},'Ver todas ›')),
-      metas.length===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Aún no tienes metas. Toca para crear la primera y ligarla a tus proyectos.')
+      metRows.length>0&&e('div',{className:'hm-met'},metRows),
+      metas.length===0?(metRows.length===0&&e('div',{style:{fontSize:13,color:'var(--text3)'}},'Aún no tienes metas. Toca para crear la primera y ligarla a tus proyectos.'))
       :metas.filter(m=>!m.done).concat(metas.filter(m=>m.done)).slice(0,5).map(m=>{const pn=projNames(m);
         return e('div',{key:m.id,className:'hm-m'},
           e('div',{className:'hm-mh'},e('span',null,m.name),e('span',null,pct(m)+'%')),
