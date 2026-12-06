@@ -1074,6 +1074,20 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-mq small{display:block;font-size:11px;color:var(--text3);margin-top:3px}
 .jg-mq.no{border-style:dashed;color:var(--text4);background:none}
 @media(max-width:700px){.jg-mp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hp{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:14px;align-items:start;max-width:1060px;width:100%;margin:0 auto}
+@media(max-width:1000px){.hp{grid-template-columns:minmax(0,1fr)}}
+.hp-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hp-r2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hp-big{font-size:22px;color:var(--text0);line-height:1.15}
+.hp-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.hp-tk{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;background:var(--bg1);margin-bottom:6px;font-size:13.5px;color:var(--text1)}
+.hp-tk.dn .hp-n{opacity:.5;text-decoration:line-through}
+.hp-tk.wk .hp-n{opacity:.7}
+.hp-n{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.hm-chip{font-size:11px;border:1px solid var(--border2);border-radius:99px;padding:1px 9px;color:var(--text2);flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
+.hm-chip.dim{color:var(--text3);border-color:var(--border)}
+.hp-more{border:0;background:none;color:var(--text3);font-size:12px;cursor:pointer;padding:4px 2px;text-align:left}
+.hp-more:hover{color:var(--accent2)}
 .hm-cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 @media(max-width:1180px){.hm-cols{grid-template-columns:minmax(0,1fr)}}
 .hm-side{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -15505,7 +15519,7 @@ function HomeDayLine({day,projects,tasks,habits,reminders,onToggleSub,onSetSubTi
   );
 }
 
-function HomeMetas({juego,tasks,onOpen}){
+function HomeMetas({juego,tasks,onOpen,only}){
   const J=juego||{},metas=J.metas||[],led=J.led||{};
   const today=dayKey(),ws=wkAdd(today,1-wkDow(today));
   const stepOf=l=>{const t=(tasks||[]).find(x=>x.id===l.tid);const st=t&&(t.steps||[]).find(x=>x.id===l.sid);return st?{t,st}:null;};
@@ -15518,7 +15532,7 @@ function HomeMetas({juego,tasks,onOpen}){
   const pct=m=>{const hs=m.hitos||[];return hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*100):0;};
   const nextH=m=>(m.hitos||[]).find(h=>!h.done);
   const wkMax=Math.max(1,free.n,...metas.map(m=>wk[m.id]||0));
-  return e('div',{className:'hm-side'},
+  const cardM=
     e('div',{className:'hm-card go',onClick:onOpen},
       e('div',{className:'hm-ct'},'Metas',e('button',{onClick:ev=>{ev.stopPropagation();onOpen();}},'Ver todas ›')),
       metas.length===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Aún no tienes metas. Toca para crear la primera y ligarla a tus proyectos.')
@@ -15526,15 +15540,59 @@ function HomeMetas({juego,tasks,onOpen}){
         return e('div',{key:m.id,className:'hm-m'},
           e('div',{className:'hm-mh'},e('span',null,m.name),e('span',null,pct(m)+'%')),
           e('div',{className:'hm-bar'},e('i',{style:{width:pct(m)+'%'}})),
-          nh&&e('div',{className:'hm-nx'},nh.name));})),
-    metas.length>0&&e('div',{className:'hm-card'},
+          nh&&e('div',{className:'hm-nx'},nh.name));}));
+  const cardW=metas.length>0&&e('div',{className:'hm-card'},
       e('div',{className:'hm-ct'},'Esta semana por meta'),
       metas.filter(m=>!m.done).slice(0,5).map(m=>e('div',{key:m.id,className:'hm-m'},
         e('div',{className:'hm-w'},e('span',null,m.name),e('span',{style:{color:'var(--text3)'}},(wk[m.id]||0))),
         e('div',{className:'hm-bar'},e('i',{style:{width:Math.round((wk[m.id]||0)/wkMax*100)+'%'}})))),
       e('div',{className:'hm-m'},
         e('div',{className:'hm-w'},e('span',{style:{color:'var(--text3)'}},'Sin meta'),e('span',{style:{color:'var(--text3)'}},free.n)),
-        e('div',{className:'hm-bar'},e('i',{style:{width:Math.round(free.n/wkMax*100)+'%',background:'var(--text4)'}})))));
+        e('div',{className:'hm-bar'},e('i',{style:{width:Math.round(free.n/wkMax*100)+'%',background:'var(--text4)'}}))));
+  return only==='metas'?cardM:only==='week'?cardW:e('div',{className:'hm-side'},cardM,cardW);
+}
+function HomePanel(P){
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject}=P;
+  const today=dayKey(),isToday=day===today;
+  const live=projects.filter(x=>x.status!=='archived');
+  const items=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
+  const ok=i=>i.done||i.handled;
+  const metaOf=i=>{if(i.type!=='sub')return null;for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
+  const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
+  const pomos=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.pomos||0),0);
+  const dn=items.filter(ok).length,tot=items.length;
+  const sorted=items.slice().sort((a,b)=>(ok(a)?1:0)-(ok(b)?1:0)||(a.type==='hab'?1:0)-(b.type==='hab'?1:0));
+  const shown=sorted.slice(0,8);
+  const toggle=i=>{playUI('click');if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
+  const row=i=>{const mt=metaOf(i),multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate;
+    return e('div',{key:i.k,className:'hp-tk'+(i.done?' dn':i.handled?' wk':'')},
+      multi?e(MultiCheck,{x:i.x,day,done:!!i.done,
+        onAdv:v=>onSubAct(i.t.id,i.st.id,i.x.id,day,v),
+        onFin:()=>{if((i.x.actLog||{})[day]!=='yes')onSubAct(i.t.id,i.st.id,i.x.id,day,'yes');if(!i.done)onToggleSub(i.t.id,i.st.id,i.x.id);},
+        onReopen:()=>onToggleSub(i.t.id,i.st.id,i.x.id)})
+      :e(PopCheck,{done:!!i.done,onToggle:()=>toggle(i)}),
+      e('span',{className:'hp-n'},i.name),
+      multi&&e(DaySeg,{x:i.x,day}),
+      e('span',{className:'hm-chip'+(mt?'':' dim')},mt||i.proj.name));};
+  const jgItems=items.map(i=>({k:i.k,type:i.type==='hab'?'hab':'sub',h:i.h,ok:ok(i),proj:i.proj}));
+  return e('div',{className:'hp'},
+    e('div',{className:'hp-col'},
+      e('div',{className:'hp-r2'},
+        e('div',{className:'hm-card'},e('div',{className:'hm-ct'},'Foco de hoy'),
+          focusNode||e(React.Fragment,null,e('div',{className:'hp-big'},secs?jgFmt(secs):'0 min'),e('div',{className:'hp-sub'},pomos+(pomos===1?' pomodoro':' pomodoros')))),
+        e('div',{className:'hm-card'},e('div',{className:'hm-ct'},isToday?'Cumplidas hoy':'Cumplidas'),
+          e('div',{style:{display:'flex',alignItems:'center',gap:14}},
+            e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
+            e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
+      e('div',{className:'hm-card'},
+        e('div',{className:'hm-ct'},'Prioridades de hoy',e('button',{onClick:onOpenDay},'Abrir Tu día ›')),
+        tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):shown.map(row),
+        sorted.length>shown.length&&e('button',{className:'hp-more',onClick:onOpenDay},'Ver las '+sorted.length)),
+      e(HomeMetas,{juego,tasks,onOpen:onOpenMetas,only:'metas'})),
+    e('div',{className:'hp-col'},
+      e(HomeMetas,{juego,tasks,onOpen:onOpenMetas,only:'week'}),
+      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems}),
+      e('button',{className:'hp-more',onClick:onOpenDay},'Abrir Tu día completo ›')));
 }
 function HomeResumen(props){
   const{
@@ -15549,6 +15607,7 @@ function HomeResumen(props){
     fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas
   }=props;
 
+  const[deepDay,setDeepDay]=useState(false);
   const[focusMode,setFocusModeRaw]=useState(true); // el Inicio es siempre «Tu día» (se quitó el botón de Vista completa)
   function setFocusMode(v){setFocusModeRaw(v);save('chr4_home_focus',v);}
   const[blockView,setBlockView]=useState(()=>load('chr4_blockview','vertical'));
@@ -15763,7 +15822,8 @@ function HomeResumen(props){
       )
     ),
     e('div',{className:'dash-body'},
-      focusMode&&e('div',{className:'hm-cols'},e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote}),e(HomeMetas,{juego,tasks,onOpen:onOpenMetas})),
+      focusMode&&deepDay&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
+      focusMode&&!deepDay&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay:()=>setDeepDay(true),onOpenProject}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 
