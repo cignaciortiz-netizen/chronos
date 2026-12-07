@@ -78,3 +78,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## Una cuenta completa responde a una meta
 - Caso de Tristan: varios clientes (cuentas) con muchos proyectos, todos para una misma meta (ej. sueldo de 2 millones). Ahora en el panel de la meta hay "Cuentas": con "＋ Cuenta completa" todos los proyectos de esa cuenta (también los futuros) cuentan para la meta sin vincularlos uno a uno.
 - Dato: `projects[].metaId`. Un proyecto sin vínculo propio hereda el de su cuenta (derivado en App: `tasksM`). Un proyecto vinculado a otra meta manda sobre la cuenta. "Quitar" en un proyecto guarda `metaId:''` (excluido a propósito).
+
+## Panel de meta en celular: tarjetas de proyecto
+- En ≤640px la línea de tiempo (que se cortaba) se reemplaza por tarjetas: check, nombre completo, cuenta, fases hechas, fecha y play. Tocar la tarjeta abre el proyecto. Se ocultan Trimestre y Estado para aligerar. En escritorio sigue la línea de tiempo de la cuenta.
