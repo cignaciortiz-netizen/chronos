@@ -86,3 +86,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Nueva tarjeta bajo el horario (en celular, al final de Inicio): nivel y XP, frase del día (30 frases, cambia cada día), «Tu reino» (una construcción nueva por nivel: campamento, cabaña, casa… imperio; las futuras se ven apagadas y se anima la nueva), «Áreas de tu vida» (habilidades con más XP y su nivel) y gráfico de 7 días.
 - «Cerrar el día»: resumen con XP ganados, lo logrado hoy, dónde creció, la semana y una frase. Se destaca pasadas las 20:00.
 - Áreas asignadas por lo que escribes: nuevas Voz (música) y Entrenamiento y Conocimiento (personal), además de las existentes. Usa el mismo libro de XP de siempre (no cambia datos).
+
+## Ventana de proyecto en celular
+- La ventana de fases/tareas (Intensivo Videos, etc.) ahora ocupa toda la pantalla del celular (alto real, sin quedar bajo la barra del navegador), esconde la guía de atajos de teclado y reduce la columna de nombres de la línea de tiempo.
