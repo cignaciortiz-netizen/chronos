@@ -1326,7 +1326,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hm-w{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text1);margin-bottom:5px}
 .jg-tl{position:relative;margin-left:44px;border-left:1px solid var(--border);cursor:cell;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .jg-hint{display:block;text-transform:none;letter-spacing:0;font-size:11px;font-weight:400;color:var(--text4);margin-top:2px}
-.jg-bk{cursor:grab}.jg-bk.mv{cursor:grabbing;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:4}
+.jg-bk{cursor:grab}.jg-bk>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jg-bk>small{white-space:nowrap}.jg-bk.mv{cursor:grabbing;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:4}
 .jg-bk.jg-gh{border-style:dashed;pointer-events:none;background:var(--accent-bg)}
 .jg-rz{position:absolute;left:0;right:0;bottom:0;height:8px;cursor:ns-resize}
 .jg-rz::after{content:'';position:absolute;left:50%;bottom:2px;width:22px;margin-left:-11px;height:2px;border-radius:2px;background:var(--text4);opacity:0}
@@ -14207,7 +14207,7 @@ function JgSkillList({skills,all}){
   const top=skills.filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
   return e('div',{style:{marginTop:10}},top.length?top.map(row):e('div',{className:'jg-empty'},'Aún sin avance. Marca tu primera tarea.'));
 }
-const JG_H0=6,JG_H1=22,JG_HP=28;
+const JG_H0=6,JG_H1=22,JG_HP=48;
 let JG_OPEN_TAB=null;
 // Metas del año como destino de proyectos y hábitos: ref = Área:id; kind = med (a mano) | proy (cuenta proyectos terminados) | hab (cuenta veces del hábito)
 let META_OPTS=[];
@@ -16165,8 +16165,8 @@ function HomePanel(P){
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
         null)),
     e('div',{className:'hp-col'},
-      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const a=String(h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number(h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
-      e(HomeReino,{juego,items,day,projects})));
+      e(HomeReino,{juego,items,day,projects}),
+      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const a=String(h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number(h.durMin)||30)),done:(h.log||[]).includes(day)};})})));
 }
 function HomeResumen(props){
   const{

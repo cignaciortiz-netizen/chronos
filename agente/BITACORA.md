@@ -111,3 +111,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - «Metas» y «Proyectos activos» ahora son dos pestañas de una misma tarjeta.
 - Lo ya cumplido se apaga: bloques del horario al 100% y grupos «al día» quedan atenuados (se reavivan al pasar el mouse o abrirlos).
 - Los hábitos marcados como «bloque fijo» vuelven al horario de Inicio: franja punteada con candado, a su hora, sin arrastrar; se atenúan al cumplirlos.
+- Inicio: «Tu progreso» arriba del horario; el horario es más alto (48 px por hora) para que los bloques no se mezclen.
