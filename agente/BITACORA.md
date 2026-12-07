@@ -124,3 +124,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Inicio: se quita la franja «Tu progreso»; bajo el horario va «Tus estadísticas» con un hexágono de habilidades que crece (más fuerte, próximo nivel, mensaje). XP: nueva animación (rebote, destellos, +N XP flotante, aro) y sonidos nuevos más musicales (normal, grande, habilidad, nivel).
 - Los recordatorios cumplidos también suman XP (+4; los hábitos ya sumaban +8). Al ganar XP, una orbe de luz viaja desde el check donde hiciste clic hasta la barra de XP de la izquierda, que brilla al recibirla, con un tintineo por cada orbe.
 - XP según el tiempo: las sesiones con cronómetro dan 1 XP cada 6 min (tope 40; un pomodoro vale mínimo 5) y un bloque del horario reparte entre sus tareas 1 XP cada 5 min (tope 40) a medida que las cumples.
+- Completar un proyecto (marcar su check) ahora da experiencia: 25 base + 4 por fase + 1 por tarea (tope 150), con aviso especial «Proyecto completado».

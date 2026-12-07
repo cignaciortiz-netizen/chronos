@@ -4888,6 +4888,15 @@ function App(){
   },[showCmdk]);
 
   useEffect(()=>save('chr4_reminders',reminders),[reminders]);
+  // Anota cuándo se completó cada proyecto (para darle su experiencia el día que lo cierras)
+  const stPrev=useRef(null);
+  useEffect(()=>{
+    const cur={};tasks.forEach(t=>{cur[t.id]=t.status;});
+    const prev=stPrev.current;stPrev.current=cur;if(!prev)return;
+    const up={};
+    tasks.forEach(t=>{const pv=prev[t.id];if(pv===undefined)return;if(t.status==='done'&&pv!=='done'&&!t.completedAt)up[t.id]=Date.now();else if(t.status!=='done'&&pv==='done'&&t.completedAt)up[t.id]=null;});
+    if(Object.keys(up).length)setTasks(ts=>ts.map(t=>t.id in up?{...t,completedAt:up[t.id]}:t));
+  },[tasks]);
   useEffect(()=>save('chr4_habits',habits),[habits]);
   useEffect(()=>save('chr4_notes',notes),[notes]);
   useEffect(()=>save('chr4_systems',systems),[systems]);
@@ -14445,6 +14454,12 @@ function JuegoView(props){
       const ar=areaOf(pr);
       want['r'+q.id+'@'+today]={d:today,xp:4,sk:jgSkill(ar,pr,q.title||'',J.skillOf),ar};
     });
+    tasks.forEach(t=>{ // proyecto completado: más grande el proyecto, más experiencia (25 base + 4 por fase + 1 por tarea, tope 150)
+      if(t.status!=='done'||!t.completedAt||dayKeyFromTs(t.completedAt)!==today)return;
+      const pr=pj(t.projectId);if(!pr)return;
+      const fs=t.steps||[],nt=fs.reduce((a,st)=>a+(st.subtasks||[]).length,0),ar=areaOf(pr);
+      want['c'+t.id+'@'+today]={d:today,xp:Math.min(150,25+4*fs.length+nt),sk:jgSkill(ar,pr,t.name||'',J.skillOf),ar,cm:1};
+    });
     (sessions||[]).forEach(x=>{
       if(!x.endAt||x.day!==today)return;
       // el tiempo trabajado pesa: 1 XP cada 6 min (tope 40 por sesión); un pomodoro completo vale al menos 5
@@ -14473,11 +14488,11 @@ function JuegoView(props){
     if(!changed)return;
     jgApply(setJuego,J.led,nl);
     if(!first&&gained.length){
-      const g=gained.find(q=>!q.pm&&!q.tm)||gained[0],sx=gained.filter(q=>q.sk===g.sk).reduce((a,q)=>a+q.xp,0),gt=gained.reduce((a,q)=>a+q.xp,0);
+      const g=gained.find(q=>q.cm)||gained.find(q=>!q.pm&&!q.tm)||gained[0],sx=gained.filter(q=>q.sk===g.sk).reduce((a,q)=>a+q.xp,0),gt=gained.reduce((a,q)=>a+q.xp,0);
       const b=jgLv(skXp[g.sk]||0,jgSn).l,a2=jgLv((skXp[g.sk]||0)+sx,jgSn).l;
       const cb=jgLv(total,jgCn).l,ca=jgLv(total+gt,jgCn).l;
-      const nDone=Object.keys(nl).filter(k=>nl[k].d===today&&!nl[k].pm&&!nl[k].tm).length,nTot=Math.max(items.length,nDone);
-      const gTask=gained.filter(q=>!q.pm&&!q.tm).length,half=Math.ceil(nTot/2);
+      const nDone=Object.keys(nl).filter(k=>nl[k].d===today&&!nl[k].pm&&!nl[k].tm&&!nl[k].cm).length,nTot=Math.max(items.length,nDone);
+      const gTask=gained.filter(q=>!q.pm&&!q.tm&&!q.cm).length,half=Math.ceil(nTot/2);
       let big=0,fel='';
       if(gTask){
         if(nTot>0&&nDone>=nTot){big=3;fel='Todo el día cumplido. Cerraste bien.';}
@@ -14487,6 +14502,7 @@ function JuegoView(props){
       }
       let msg=g.pm?'Pomodoro completado · +'+gt+' XP · '+g.sk:'+'+gt+' XP · '+g.sk;
       if(gained.some(q=>q.tm))msg+=' · incluye tu tiempo';
+      if(gained.some(q=>q.cm)){big=3;fel='Proyecto completado. Eso es cerrar bien.';msg='Proyecto completado · +'+gt+' XP · '+g.sk;}
       let kd='xp';
       if(ca>cb){msg='Subiste al nivel '+ca;kd='lv';jgSfx('level');}
       else if(a2>b){msg=g.sk+' subió al nivel '+a2;kd='sk';jgSfx('skill');}
