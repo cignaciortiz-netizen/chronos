@@ -14446,11 +14446,21 @@ function JuegoView(props){
       want['r'+q.id+'@'+today]={d:today,xp:4,sk:jgSkill(ar,pr,q.title||'',J.skillOf),ar};
     });
     (sessions||[]).forEach(x=>{
-      if(!x.endAt||x.day!==today||!(x.pomos>0))return;
+      if(!x.endAt||x.day!==today)return;
+      // el tiempo trabajado pesa: 1 XP cada 6 min (tope 40 por sesión); un pomodoro completo vale al menos 5
+      const xpS=Math.min(40,Math.max(5*(x.pomos||0),Math.round((x.duration||0)/360)));if(!(xpS>0))return;
       const pr=pj(x.projectId);if(!pr)return;
       const ar=areaOf(pr);
-      want['p'+x.id]={d:today,xp:5*x.pomos,sk:jgSkill(ar,pr,'',J.skillOf),ar,pm:1}; // pomodoros completados: +5 XP cada uno
+      want['p'+x.id]={d:today,xp:xpS,sk:jgSkill(ar,pr,'',J.skillOf),ar,pm:1};
     });
+    // bloques del horario: el tiempo que reservaste para una cuenta se reparte entre sus tareas (1 XP cada 5 min, tope 40) y se gana al cumplirlas
+    {const bl=(dayBlocks&&dayBlocks[today])||{},wi=wkData(today,{projects,tasks,habits,reminders,lotes:[],dayBlocks:{}},true).items;
+      Object.keys(bl).forEach(bid=>{const b=bl[bid];if(!b||typeof b.s!=='number'||typeof b.e!=='number'||b.e<=b.s)return;
+        const pid=b.p||bid,pr=pj(pid);if(!pr)return;
+        const rows=wi.filter(i=>i.proj.id===pid&&(!Array.isArray(b.k)||b.k.includes(i.k)));if(!rows.length)return;
+        const bx=Math.min(40,Math.round((b.e-b.s)/5)),sh=Math.max(1,Math.round(bx/rows.length)),ar=areaOf(pr);
+        rows.forEach(i=>{if(!(i.done||i.handled))return;want['t'+bid+'|'+i.k+'@'+today]={d:today,xp:sh,sk:jgSkill(ar,pr,i.name||'',J.skillOf),ar,tm:1};});
+      });}
     const nl={};let changed=false;const gained=[];
     Object.keys(J.led).forEach(k=>{
       const en=J.led[k];
@@ -14463,11 +14473,11 @@ function JuegoView(props){
     if(!changed)return;
     jgApply(setJuego,J.led,nl);
     if(!first&&gained.length){
-      const g=gained.find(q=>!q.pm)||gained[0],sx=gained.filter(q=>q.sk===g.sk).reduce((a,q)=>a+q.xp,0),gt=gained.reduce((a,q)=>a+q.xp,0);
+      const g=gained.find(q=>!q.pm&&!q.tm)||gained[0],sx=gained.filter(q=>q.sk===g.sk).reduce((a,q)=>a+q.xp,0),gt=gained.reduce((a,q)=>a+q.xp,0);
       const b=jgLv(skXp[g.sk]||0,jgSn).l,a2=jgLv((skXp[g.sk]||0)+sx,jgSn).l;
       const cb=jgLv(total,jgCn).l,ca=jgLv(total+gt,jgCn).l;
-      const nDone=Object.keys(nl).filter(k=>nl[k].d===today&&!nl[k].pm).length,nTot=Math.max(items.length,nDone);
-      const gTask=gained.filter(q=>!q.pm).length,half=Math.ceil(nTot/2);
+      const nDone=Object.keys(nl).filter(k=>nl[k].d===today&&!nl[k].pm&&!nl[k].tm).length,nTot=Math.max(items.length,nDone);
+      const gTask=gained.filter(q=>!q.pm&&!q.tm).length,half=Math.ceil(nTot/2);
       let big=0,fel='';
       if(gTask){
         if(nTot>0&&nDone>=nTot){big=3;fel='Todo el día cumplido. Cerraste bien.';}
@@ -14476,6 +14486,7 @@ function JuegoView(props){
         else if(nDone-gTask===0){big=1;fel='Primera de hoy. Buen comienzo.';}
       }
       let msg=g.pm?'Pomodoro completado · +'+gt+' XP · '+g.sk:'+'+gt+' XP · '+g.sk;
+      if(gained.some(q=>q.tm))msg+=' · incluye tu tiempo';
       let kd='xp';
       if(ca>cb){msg='Subiste al nivel '+ca;kd='lv';jgSfx('level');}
       else if(a2>b){msg=g.sk+' subió al nivel '+a2;kd='sk';jgSfx('skill');}
@@ -14484,7 +14495,7 @@ function JuegoView(props){
       jgFly(gt,kd);
       setToast({a:fel,b:msg,k:kd,n:gt});clearTimeout(toastT.current);toastT.current=setTimeout(()=>setToast(null),fel?4200:2800);
     }
-  },[tasks,projects,sessions,habits,reminders,today,J.skillOf]);
+  },[tasks,projects,sessions,habits,reminders,dayBlocks,today,J.skillOf]);
   const wk=wkData(today,{projects,tasks,habits:[],reminders:[],lotes:[],dayBlocks:{}},false);
   const items=wk.items.filter(i=>i.type==='sub').map(i=>{
     const ar=areaOf(i.proj);
