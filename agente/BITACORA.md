@@ -81,3 +81,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Panel de meta en celular: tarjetas de proyecto
 - En ≤640px la línea de tiempo (que se cortaba) se reemplaza por tarjetas: check, nombre completo, cuenta, fases hechas, fecha y play. Tocar la tarjeta abre el proyecto. Se ocultan Trimestre y Estado para aligerar. En escritorio sigue la línea de tiempo de la cuenta.
+
+## Recompensas: «Tu progreso», reino, áreas de vida y cierre del día
+- Nueva tarjeta bajo el horario (en celular, al final de Inicio): nivel y XP, frase del día (30 frases, cambia cada día), «Tu reino» (una construcción nueva por nivel: campamento, cabaña, casa… imperio; las futuras se ven apagadas y se anima la nueva), «Áreas de tu vida» (habilidades con más XP y su nivel) y gráfico de 7 días.
+- «Cerrar el día»: resumen con XP ganados, lo logrado hoy, dónde creció, la semana y una frase. Se destaca pasadas las 20:00.
+- Áreas asignadas por lo que escribes: nuevas Voz (música) y Entrenamiento y Conocimiento (personal), además de las existentes. Usa el mismo libro de XP de siempre (no cambia datos).

@@ -1243,6 +1243,23 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .pk-addrow{border:0;border-top:1px solid var(--border);background:none;color:var(--text3);text-align:left;padding:10px 4px;font-size:13px;cursor:pointer}.pk-addrow:hover{color:var(--text0);background:var(--bg2)}
 .pk-cu{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pk-chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg3);border-radius:6px;padding:2px 4px 2px 9px;font-size:12.5px}.pk-chip button{border:0;background:none;color:var(--text3);cursor:pointer;padding:0 4px}.pk-chip button:hover{color:var(--text0)}
 .pk-pcs{display:none;flex-direction:column;gap:8px;margin-top:6px}.pk-pc{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer}.pk-pc.dn .pk-pcn{opacity:.5;text-decoration:line-through}.pk-pcb{flex:1;min-width:0}.pk-pcn{font-size:14.5px;color:var(--text0);line-height:1.35;overflow-wrap:anywhere}.pk-pcm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:11.5px;color:var(--text3);margin-top:4px}
+.rn{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.rn-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rn-day{border:1px solid var(--accent-border);background:var(--accent-bg);color:var(--accent2);border-radius:99px;padding:3px 11px;font-size:11.5px;cursor:pointer}.rn-day.on{background:var(--accent2);color:#06141a;font-weight:600}
+.rn-lv{display:flex;align-items:center;gap:12px}
+.rn-b{width:46px;height:46px;border-radius:12px;border:1px solid var(--accent-border);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}.rn-b small{font-size:8px;letter-spacing:.12em;color:var(--text3)}.rn-b b{font-size:18px;color:var(--accent2);line-height:1}
+.rn-xt{flex:1;min-width:0}.rn-xl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text3);margin-bottom:5px}.rn-xl .up{color:var(--green,#3ab87a)}
+.rn-bar{height:5px;border-radius:5px;background:var(--bg4);overflow:hidden}.rn-bar i{display:block;height:100%;background:var(--accent2);border-radius:5px;transition:width .5s}
+.rn-quote{font-size:12.5px;line-height:1.5;color:var(--text1);font-style:italic;padding:8px 10px;border-left:2px solid var(--accent2);background:var(--bg1);border-radius:0 8px 8px 0}
+.rn-t{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-top:6px}
+.rn-city{display:flex;flex-wrap:wrap;gap:6px;font-size:24px;line-height:1;padding:10px;border-radius:10px;background:linear-gradient(180deg,var(--bg1),var(--bg2));border:1px solid var(--border)}.rn-city .lk{filter:grayscale(1);opacity:.22}.rn-city .ok{animation:rnPop .5s ease-out both}
+@keyframes rnPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.rn-nx{font-size:11.5px;color:var(--text3)}
+.rn-sk{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text1)}.rn-sn{width:96px;flex:none}.rn-sb{flex:1;height:4px;border-radius:4px;background:var(--bg4);overflow:hidden}.rn-sb i{display:block;height:100%;background:var(--accent2)}.rn-sl{width:40px;text-align:right;color:var(--text3);font-size:11.5px}
+.rn-wk{display:flex;align-items:flex-end;gap:6px;height:56px}.rn-wk span{flex:1;display:flex;align-items:flex-end;justify-content:center;height:100%}.rn-wk i{display:block;width:100%;max-width:22px;background:var(--bg4);border-radius:4px 4px 2px 2px}.rn-wk span.on i{background:var(--accent2)}
+.rn-sum{text-align:center;padding:6px 0 4px}.rn-sum b{display:block;font-size:34px;color:var(--accent2);line-height:1.1}.rn-sum span{font-size:13px;color:var(--text2)}.rn-sum small{display:block;margin-top:6px;color:var(--text3);font-size:12px}
+.rn-ok{display:flex;align-items:baseline;gap:8px;padding:6px 2px;border-top:1px solid var(--border);font-size:13px;color:var(--text1)}.rn-ok>span:first-child{color:var(--green,#3ab87a)}.rn-on{flex:1;min-width:0;overflow-wrap:anywhere}.rn-ok small{color:var(--text3);font-size:11px}
+.rn-empty{font-size:12.5px;color:var(--text3);padding:4px 0}
 .pk-tl{margin-top:14px}
 .pk-tl .dash-panel{margin:0}
 .pk-tl .dash-panel-title{display:none}
@@ -14102,9 +14119,9 @@ function wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},showHab){
   });
   return{day,items,blocks,fixed};
 }
-const JG_SK={Musical:['Creatividad','Técnica','Difusión'],Profesional:['Estrategia','Comunicación','Foco'],Personal:['Lectura','Finanzas','Salud','Social']};
+const JG_SK={Musical:['Creatividad','Voz','Técnica','Difusión'],Profesional:['Estrategia','Comunicación','Foco'],Personal:['Conocimiento','Lectura','Finanzas','Entrenamiento','Salud','Social']};
 const JG_DEF={Musical:'Creatividad',Profesional:'Foco',Personal:'Salud'};
-const JG_KW=[['Creatividad',/compon|canci|letra|grab|melod|idea|dise[nñ]|arte|crea/i],['Técnica',/practic|ensay|escala|mezcl|master|toca|guitarra|t[eé]cnic|entrenam|\bvoz\b|vocal|canto/i],['Difusión',/reel|post|public|redes|instagram|tiktok|show|concierto|lanz|difus|campa|stor(y|ies)|whatsapp|contenido|\bfan\b|seguidor/i],['Estrategia',/estrateg|plan|marca|direcci|propuesta|presupuesto|ppto|an[aá]lisis|defin|monitor|grilla/i],['Comunicación',/respond|escrib|correo|mail|reuni|llamar|presenta|pregunta|cliente|mensaje|invitad|confirm|feedback/i],['Foco',/revis|arma|prepar|termin|entreg|report|prueb|prob/i],['Lectura',/\blee|leer|libro|p[aá]gina|cap[ií]tulo|estudi|noticia/i],['Finanzas',/pago|gasto|ahorr|finanz|deuda|factura|cobr/i],['Salud',/gym|gimnas|ejercicio|dorm|sue[nñ]o|salud|comer|almuerz|comida|medic|entren|journal|meditac/i],['Social',/amig|famil|cena|visita|cumple|pareja/i]];
+const JG_KW=[['Voz',/\bvoz\b|vocal|canto|cantar|calentamiento|respiraci/i],['Entrenamiento',/gym|gimnas|ejercicio|entren|correr|rutina|pesas|yoga|cardio/i],['Conocimiento',/curso|aprend|tutorial|clase|investig|certific|taller/i],['Creatividad',/compon|canci|letra|grab|melod|idea|dise[nñ]|arte|crea/i],['Técnica',/practic|ensay|escala|mezcl|master|toca|guitarra|t[eé]cnic|entrenam|\bvoz\b|vocal|canto/i],['Difusión',/reel|post|public|redes|instagram|tiktok|show|concierto|lanz|difus|campa|stor(y|ies)|whatsapp|contenido|\bfan\b|seguidor/i],['Estrategia',/estrateg|plan|marca|direcci|propuesta|presupuesto|ppto|an[aá]lisis|defin|monitor|grilla/i],['Comunicación',/respond|escrib|correo|mail|reuni|llamar|presenta|pregunta|cliente|mensaje|invitad|confirm|feedback/i],['Foco',/revis|arma|prepar|termin|entreg|report|prueb|prob/i],['Lectura',/\blee|leer|libro|p[aá]gina|cap[ií]tulo|estudi|noticia/i],['Finanzas',/pago|gasto|ahorr|finanz|deuda|factura|cobr/i],['Salud',/gym|gimnas|ejercicio|dorm|sue[nñ]o|salud|comer|almuerz|comida|medic|entren|journal|meditac/i],['Social',/amig|famil|cena|visita|cumple|pareja/i]];
 const jgSn=l=>40+50*l,jgCn=l=>300+400*l;
 function jgLv(total,fn){let l=0,r=total;while(r>=fn(l)){r-=fn(l);l++;}return{l,rem:r,need:fn(l)};}
 function jgSkill(area,pj,text,over){
@@ -15995,6 +16012,52 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
   ,e(React.Fragment,null,hf&&pj[hf]&&e(HabitFormModal,{habit:null,project:pj[hf],defaultMetaId:refK,onSave:h=>{onCreateHabit(h);setHf(null);},onDelete:()=>setHf(null),onClose:()=>setHf(null)}),
     stepsFor&&onUpdateTaskSteps&&e(TaskStepsModal,{task:(tasks||[]).find(x=>x.id===stepsFor.id)||stepsFor,noun:'proyecto',pSystems:[],templates:templates||[],onAddTemplate,onUpdateTemplate,onDeleteTemplate,onClose:()=>setStepsFor(null),onSave:st=>onUpdateTaskSteps(stepsFor.id,st),onUpdateTask:patch=>onUpdateTask(stepsFor.id,patch)})));
 }
+const REINO_FRASES=['Cada tarea cerrada es un ladrillo de lo que estás construyendo.','No tienes que hacerlo todo hoy: tienes que seguir avanzando.','Probar, medir, corregir.','Lo constante le gana a lo intenso.','Hoy también cuenta, aunque sea poco.','El que sigue apareciendo, termina ganando.','Lo pequeño que repites se vuelve enorme.','Haz lo mejor que puedes con lo que tienes.','Tu yo de dentro de un año te lo va a agradecer.','En lo específico está la plata.','Avanzar despacio sigue siendo avanzar.','La disciplina es un regalo que te haces a futuro.','Hoy construyes lo que mañana vas a habitar.','Un paso concreto vale más que diez planes.','No esperes motivación: crea impulso.','Terminar mal es mejor que no terminar.','Estás más lejos de donde empezaste que de donde quieres llegar.','Cuida el proceso y el resultado llega solo.','Hazlo simple, hazlo hoy.','Lo que mides, mejora.','Mucho análisis genera parálisis.','Cada cliente, cada canción, cada hábito: todo suma.','Hoy te ganas el derecho a descansar sin culpa.','Tu futuro se arma con lo que haces ahora.','Respira, ordena y da el siguiente paso.','Crece un poco cada día y no habrá quien te alcance.','La constancia es tu superpoder.','Lo difícil de hoy es lo fácil de mañana.','Celebra el avance, no esperes la perfección.','Ya empezaste: lo difícil quedó atrás.'];
+const REINO_OBRAS=[['⛺','Campamento'],['🛖','Cabaña'],['🏡','Casa'],['🌾','Huerto'],['⛲','Plaza'],['🗼','Torre'],['🏛️','Gremio'],['🌉','Puente'],['🏰','Fortaleza'],['⚔️','Cuartel'],['🏯','Ciudadela'],['👑','Imperio']];
+function reinoFrase(day){const n=(day||'').split('-').reduce((a,x)=>a*31+(+x||0),7);return REINO_FRASES[Math.abs(n)%REINO_FRASES.length];}
+function reinoStats(juego,day){
+  const led=(juego&&juego.led)||{},vals=Object.values(led);
+  const total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn);
+  const skXp={};vals.forEach(en=>{skXp[en.sk]=(skXp[en.sk]||0)+(en.xp||0);});
+  const skills=Object.keys(skXp).map(n=>({n,xp:skXp[n],l:jgLv(skXp[n],jgSn)})).sort((a,b)=>b.xp-a.xp);
+  const hoy=vals.filter(en=>en.d===day).reduce((a,en)=>a+(en.xp||0),0);
+  const bySk={};vals.filter(en=>en.d===day).forEach(en=>{bySk[en.sk]=(bySk[en.sk]||0)+(en.xp||0);});
+  const week=[];for(let i=6;i>=0;i--){const d=new Date(dateFromDayKey(day).getTime()-i*864e5),k=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');week.push({k,xp:vals.filter(en=>en.d===k).reduce((a,en)=>a+(en.xp||0),0)});}
+  return{total,ch,skills,hoy,bySk,week};
+}
+function ReinoWeek({week,h}){const mx=Math.max(20,...week.map(w=>w.xp));return e('div',{className:'rn-wk'},week.map((w,i)=>e('span',{key:w.k,title:w.k+' · '+w.xp+' XP',className:i===week.length-1?'on':''},e('i',{style:{height:Math.max(3,w.xp/mx*(h||34))}}))));}
+function HomeReino({juego,items,day,projects}){
+  const[open,setOpen]=useState(false);
+  const st=reinoStats(juego,day),ch=st.ch,falta=ch.need-ch.rem;
+  const obras=REINO_OBRAS.map((o,i)=>({o,ok:i<=ch.l})).slice(0,Math.max(6,Math.min(REINO_OBRAS.length,ch.l+3)));
+  const noche=new Date().getHours()>=20;
+  const hechas=(items||[]).filter(i=>i.done||i.handled);
+  const sk3=st.skills.slice(0,5);
+  return e('div',{className:'jg-card rn'},
+    e('div',{className:'rn-h'},e('div',{className:'jg-ct',style:{margin:0}},'Tu progreso'),e('button',{className:'rn-day'+(noche?' on':''),onClick:()=>setOpen(true),title:'Ver lo que lograste hoy'},'Cerrar el día')),
+    e('div',{className:'rn-lv'},e('span',{className:'rn-b'},e('small',null,'NIVEL'),e('b',null,ch.l)),
+      e('div',{className:'rn-xt'},e('div',{className:'rn-xl'},e('span',null,ch.rem+' / '+ch.need+' XP'),e('span',{className:st.hoy>0?'up':''},st.hoy>0?'Hoy +'+st.hoy+' XP':'Hoy aún sin XP')),e('div',{className:'rn-bar'},e('i',{style:{width:(ch.rem?Math.max(3,ch.rem/ch.need*100):0)+'%'}})))),
+    e('div',{className:'rn-quote'},'“'+reinoFrase(day)+'”'),
+    e('div',{className:'rn-t'},'Tu reino'),
+    e('div',{className:'rn-city'},obras.map((x,i)=>e('span',{key:i,className:x.ok?'ok':'lk',title:x.o[1]+(x.ok?'':' · se desbloquea en el nivel '+i)},x.o[0]))),
+    e('div',{className:'rn-nx'},ch.l+1<REINO_OBRAS.length||true?('Siguiente construcción: '+(REINO_OBRAS[Math.min(ch.l+1,REINO_OBRAS.length-1)][1])+' · faltan '+falta+' XP'):''),
+    sk3.length>0&&e('div',{className:'rn-t'},'Áreas de tu vida'),
+    sk3.map(x=>e('div',{key:x.n,className:'rn-sk'},e('span',{className:'rn-sn'},x.n),e('span',{className:'rn-sb'},e('i',{style:{width:(x.l.rem?Math.max(4,x.l.rem/x.l.need*100):0)+'%'}})),e('span',{className:'rn-sl'},'Nv '+x.l.l))),
+    e('div',{className:'rn-t'},'Últimos 7 días'),e(ReinoWeek,{week:st.week}),
+    open&&e('div',{className:'overlay',onClick:ev=>{if(ev.target===ev.currentTarget)setOpen(false);}},
+      e('div',{className:'modal rn-modal',style:{width:460,maxWidth:'94vw',maxHeight:'88vh'}},
+        e('div',{className:'modal-head'},e('div',{className:'modal-title'},'Resumen del día'),e('button',{className:'modal-x',onClick:()=>setOpen(false)},'✕')),
+        e('div',{className:'modal-body',style:{overflowY:'auto'}},
+          e('div',{className:'rn-sum'},e('b',null,'+'+st.hoy),e('span',null,'XP ganados · nivel '+ch.l),e('div',{className:'rn-bar',style:{marginTop:8}},e('i',{style:{width:(ch.rem?Math.max(3,ch.rem/ch.need*100):0)+'%'}})),e('small',null,'Faltan '+falta+' XP para el nivel '+(ch.l+1))),
+          e('div',{className:'rn-t'},hechas.length?('Lo que lograste ('+hechas.length+')'):'Aún no hay logros hoy'),
+          hechas.length===0&&e('div',{className:'rn-empty'},'Con una sola tarea cerrada el día ya cuenta. Todavía estás a tiempo.'),
+          hechas.slice(0,14).map(i=>e('div',{key:i.k,className:'rn-ok'},e('span',null,'✓'),e('span',{className:'rn-on'},i.name),e('small',null,i.proj?i.proj.name:''))),
+          hechas.length>14&&e('div',{className:'rn-empty'},'y '+(hechas.length-14)+' más'),
+          Object.keys(st.bySk).length>0&&e('div',{className:'rn-t'},'Dónde creciste hoy'),
+          Object.keys(st.bySk).sort((a,b)=>st.bySk[b]-st.bySk[a]).map(n=>e('div',{key:n,className:'rn-sk'},e('span',{className:'rn-sn'},n),e('span',{className:'rn-sl',style:{width:'auto'}},'+'+st.bySk[n]+' XP'))),
+          e('div',{className:'rn-t'},'Tu semana'),e(ReinoWeek,{week:st.week,h:48}),
+          e('div',{className:'rn-quote',style:{marginTop:14}},'“'+reinoFrase(day)+'”')))));
+}
 function HomePanel(P){
   const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}=P;
   const[selMeta,setSelMeta]=useState(null);
@@ -16051,7 +16114,8 @@ function HomePanel(P){
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
         sorted.length>8&&e('button',{className:'hp-more',onClick:()=>setAll(v=>!v)},all?'Ver menos':'Ver las '+sorted.length))),
     e('div',{className:'hp-col'},
-      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems})));
+      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems}),
+      e(HomeReino,{juego,items,day,projects})));
 }
 function HomeResumen(props){
   const{
