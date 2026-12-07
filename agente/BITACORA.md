@@ -114,3 +114,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Inicio: «Tu progreso» arriba del horario; el horario es más alto (48 px por hora) para que los bloques no se mezclen.
 - Inicio: «Tu progreso» pasa a versión mínima (nivel, XP y Cerrar el día) bajo Foco/Cumplidas; el horario ocupa toda la columna derecha.
 - Si cambias la fecha límite de una tarea o recordatorio, ya no queda pegado en el día antiguo por haberlo puesto en un bloque del horario: la fecha manda.
+- Inicio: bajo la barra de progreso, fila de hábitos de hoy como íconos (círculo con su ícono y color); un toque los marca cumplidos.

@@ -1272,7 +1272,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .rn-ok{display:flex;align-items:baseline;gap:8px;padding:6px 2px;border-top:1px solid var(--border);font-size:13px;color:var(--text1)}.rn-ok>span:first-child{color:var(--green,#3ab87a)}.rn-on{flex:1;min-width:0;overflow-wrap:anywhere}.rn-ok small{color:var(--text3);font-size:11px}
 .rn-empty{font-size:12.5px;color:var(--text3);padding:4px 0}
 .jg-bk{overflow:hidden}.jg-bk>b,.jg-bk>small{position:relative;z-index:1}.jg-bk.open{box-shadow:0 0 0 1px var(--accent2)}
-.jg-fl{position:absolute;left:0;top:0;bottom:0;background:var(--accent2);opacity:.2;z-index:0;transition:width .45s ease;pointer-events:none}.jg-fl.full{opacity:.35}.jg-bk.cum{opacity:.4;filter:grayscale(.7)}.jg-bk.cum.open,.jg-bk.cum:hover{opacity:.85;filter:none}.rn.mini{padding:10px 14px}.rn.mini>.rn-quote,.rn.mini>.rn-t,.rn.mini>.rn-city,.rn.mini>.rn-nx,.rn.mini>.rn-sk,.rn.mini>.rn-wk{display:none}.rn.mini>.rn-h{margin-bottom:8px}.rn.mini .rn-b{width:38px;height:38px}.jg-fx{position:absolute;left:0;right:4px;box-sizing:border-box;border:1px dashed var(--border2);border-radius:8px;padding:2px 8px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);overflow:hidden;pointer-events:none;z-index:1}.jg-fx b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jg-fx small{margin-left:auto;font-size:10px}.jg-fx span{font-size:9px}.jg-fx.cum{opacity:.4}.hp-g.cum{opacity:.4}.hp-g.cum:hover{opacity:.9}
+.jg-fl{position:absolute;left:0;top:0;bottom:0;background:var(--accent2);opacity:.2;z-index:0;transition:width .45s ease;pointer-events:none}.jg-fl.full{opacity:.35}.jg-bk.cum{opacity:.4;filter:grayscale(.7)}.jg-bk.cum.open,.jg-bk.cum:hover{opacity:.85;filter:none}.hh-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hh-i{position:relative;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--hc);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,transform .1s}.hh-i:hover{transform:scale(1.07)}.hh-i.on{background:var(--hc)}.hh-i em{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:var(--bg1);color:var(--hc);font-style:normal;font-size:9px;line-height:15px;text-align:center;border:1px solid var(--hc)}.rn.mini{padding:10px 14px}.rn.mini>.rn-quote,.rn.mini>.rn-t,.rn.mini>.rn-city,.rn.mini>.rn-nx,.rn.mini>.rn-sk,.rn.mini>.rn-wk{display:none}.rn.mini>.rn-h{margin-bottom:8px}.rn.mini .rn-b{width:38px;height:38px}.jg-fx{position:absolute;left:0;right:4px;box-sizing:border-box;border:1px dashed var(--border2);border-radius:8px;padding:2px 8px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);overflow:hidden;pointer-events:none;z-index:1}.jg-fx b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jg-fx small{margin-left:auto;font-size:10px}.jg-fx span{font-size:9px}.jg-fx.cum{opacity:.4}.hp-g.cum{opacity:.4}.hp-g.cum:hover{opacity:.9}
 .jg-bx{background:var(--bg1);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .jg-bxh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text0)}.jg-bxh span{color:var(--text3);font-size:12px}.jg-bxh em{font-style:normal;margin-left:auto;color:var(--accent2);font-size:12px}.jg-bxh button{border:0;background:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px 5px}.jg-bxh button:hover{color:var(--text0)}
 .jg-bxb{height:4px;border-radius:4px;background:var(--bg4);overflow:hidden;margin:8px 0 6px}.jg-bxb i{display:block;height:100%;background:var(--accent2);border-radius:4px;transition:width .45s}
@@ -16072,7 +16072,7 @@ function reinoStats(juego,day){
   return{total,ch,skills,hoy,bySk,week};
 }
 function ReinoWeek({week,h}){const mx=Math.max(20,...week.map(w=>w.xp));return e('div',{className:'rn-wk'},week.map((w,i)=>e('span',{key:w.k,title:w.k+' · '+w.xp+' XP',className:i===week.length-1?'on':''},e('i',{style:{height:Math.max(3,w.xp/mx*(h||34))}}))));}
-function HomeReino({juego,items,day,projects,mini}){
+function HomeReino({juego,items,day,projects,mini,extra}){
   const[open,setOpen]=useState(false);
   const st=reinoStats(juego,day),ch=st.ch,falta=ch.need-ch.rem;
   const obras=REINO_OBRAS.map((o,i)=>({o,ok:i<=ch.l})).slice(0,Math.max(6,Math.min(REINO_OBRAS.length,ch.l+3)));
@@ -16083,6 +16083,7 @@ function HomeReino({juego,items,day,projects,mini}){
     e('div',{className:'rn-h'},e('div',{className:'jg-ct',style:{margin:0}},'Tu progreso'),e('button',{className:'rn-day'+(noche?' on':''),onClick:()=>setOpen(true),title:'Ver lo que lograste hoy'},'Cerrar el día')),
     e('div',{className:'rn-lv'},e('span',{className:'rn-b'},e('small',null,'NIVEL'),e('b',null,ch.l)),
       e('div',{className:'rn-xt'},e('div',{className:'rn-xl'},e('span',null,ch.rem+' / '+ch.need+' XP'),e('span',{className:st.hoy>0?'up':''},st.hoy>0?'Hoy +'+st.hoy+' XP':'Hoy aún sin XP')),e('div',{className:'rn-bar'},e('i',{style:{width:(ch.rem?Math.max(3,ch.rem/ch.need*100):0)+'%'}})))),
+    extra||null,
     e('div',{className:'rn-quote'},'“'+reinoFrase(day)+'”'),
     e('div',{className:'rn-t'},'Tu reino'),
     e('div',{className:'rn-city'},obras.map((x,i)=>e('span',{key:i,className:x.ok?'ok':'lk',title:x.o[1]+(x.ok?'':' · se desbloquea en el nivel '+i)},x.o[0]))),
@@ -16158,7 +16159,12 @@ function HomePanel(P){
           e('div',{style:{display:'flex',alignItems:'center',gap:14}},
             e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
-      e(HomeReino,{juego,items,day,projects,mini:true}),
+      e(HomeReino,{juego,items,day,projects,mini:true,extra:(()=>{
+        const hs=(habits||[]).filter(h=>habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).sort((a,b)=>String(a.time||'99').localeCompare(String(b.time||'99')));
+        if(!hs.length)return null;
+        return e('div',{className:'hh-row'},hs.map(h=>{const dn=(h.log||[]).includes(day),c=h.color||'#2fb87a';
+          return e('button',{key:h.id,className:'hh-i'+(dn?' on':''),title:h.name+(dn?' · cumplido':''),style:{'--hc':c},onClick:()=>{playUI('click');onToggleHabitLog(h.id,day);}},
+            e(ProjIconSVG,{iconKey:h.icon||'target',size:17,color:dn?'#0b0b0e':c}),dn&&e('em',null,'✓'));}));})()}),
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:()=>setSelMeta(null),onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card'},
