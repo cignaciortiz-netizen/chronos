@@ -105,3 +105,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Prioridades de hoy: hábitos con hora fija o de lote ahora cuentan como pendientes
 - Un hábito con hora fija (ej. gimnasio a las 18:00) o dentro de un lote solo salía como bloque en el horario, no en la lista de pendientes. Ahora también aparece bajo su cuenta y se puede marcar. Además se quitó el límite de 8 filas: antes los hábitos (al final de la lista) podían quedar fuera.
+
+## Horario desplegable y pestañas Metas / Proyectos activos
+- En Inicio, al tocar un bloque del horario se despliega la lista de sus tareas (marcables); la barra del bloque se llena según el avance y muestra «hechas/total».
+- «Metas» y «Proyectos activos» ahora son dos pestañas de una misma tarjeta.

@@ -1271,6 +1271,13 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .rn-sum{text-align:center;padding:6px 0 4px}.rn-sum b{display:block;font-size:34px;color:var(--accent2);line-height:1.1}.rn-sum span{font-size:13px;color:var(--text2)}.rn-sum small{display:block;margin-top:6px;color:var(--text3);font-size:12px}
 .rn-ok{display:flex;align-items:baseline;gap:8px;padding:6px 2px;border-top:1px solid var(--border);font-size:13px;color:var(--text1)}.rn-ok>span:first-child{color:var(--green,#3ab87a)}.rn-on{flex:1;min-width:0;overflow-wrap:anywhere}.rn-ok small{color:var(--text3);font-size:11px}
 .rn-empty{font-size:12.5px;color:var(--text3);padding:4px 0}
+.jg-bk{overflow:hidden}.jg-bk>b,.jg-bk>small{position:relative;z-index:1}.jg-bk.open{box-shadow:0 0 0 1px var(--accent2)}
+.jg-fl{position:absolute;left:0;top:0;bottom:0;background:var(--accent2);opacity:.2;z-index:0;transition:width .45s ease;pointer-events:none}.jg-fl.full{opacity:.35}
+.jg-bx{background:var(--bg1);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.jg-bxh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text0)}.jg-bxh span{color:var(--text3);font-size:12px}.jg-bxh em{font-style:normal;margin-left:auto;color:var(--accent2);font-size:12px}.jg-bxh button{border:0;background:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px 5px}.jg-bxh button:hover{color:var(--text0)}
+.jg-bxb{height:4px;border-radius:4px;background:var(--bg4);overflow:hidden;margin:8px 0 6px}.jg-bxb i{display:block;height:100%;background:var(--accent2);border-radius:4px;transition:width .45s}
+.jg-bxr{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;color:var(--text1);border-top:1px solid var(--border)}.jg-bxr span{flex:1;min-width:0;overflow-wrap:anywhere}.jg-bxr.dn span{opacity:.5;text-decoration:line-through}.jg-bxe{font-size:12.5px;color:var(--text3);padding:6px 0}
+.hm-tabs{gap:18px}.hm-tab{cursor:pointer;color:var(--text3);padding-bottom:3px;border-bottom:2px solid transparent}.hm-tab.on{color:var(--text0);border-bottom-color:var(--accent2)}.hm-tab:hover{color:var(--text1)}
 .pk-tl{margin-top:14px}
 .pk-tl .dash-panel{margin:0}
 .pk-tl .dash-panel-title{display:none}
@@ -14211,8 +14218,11 @@ function metEffCur(a,m,tasks,habits){const ref=a+':'+m.id;
   return parseFloat(m.cur);}
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
-function JgHorario({day,blocks,onSet,live,items}){
+function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow}){
   const[draft,setDraft]=useState(null);
+  const[openId,setOpenId]=useState(null);
+  const rok=i=>i.done||i.handled;
+  const blockRows=b=>{if(!rows)return null;const mine=rows.filter(i=>i.proj.id===(b.p||b.id));return Array.isArray(b.k)?mine.filter(i=>b.k.includes(i.k)):mine;};
   const grid=useRef(null);
   const keyOf=i=>i.type==='hab'?'h'+i.h.id:i.k;
   const list=Object.keys(blocks||{}).map(id=>({id,...blocks[id]})).filter(b=>typeof b.s==='number'&&typeof b.e==='number'&&b.e>b.s).sort((x,y)=>x.s-y.s);
@@ -14256,6 +14266,7 @@ function JgHorario({day,blocks,onSet,live,items}){
     if(d.mode==='new'){if(d.moved)setDraft({id:null,s:d.s,e:d.e,p:'',k:[]});else openNew(d.a);}
     else{const b=blocks[d.id];if(!b)return;
       if(d.moved)onSet(day,d.id,{...b,s:d.s,e:d.e});
+      else if(rows)setOpenId(o=>o===d.id?null:d.id);
       else setDraft({id:d.id,s:b.s,e:b.e,p:b.p||'',k:(b.k||[]).slice()});}
   };
   const onCancel=()=>{dragRef.current=null;setDrag(null);};
@@ -14299,16 +14310,23 @@ function JgHorario({day,blocks,onSet,live,items}){
     const s0=Math.max(lv.s,JG_H0*60),e0=Math.min(lv.e,JG_H1*60);if(e0<=s0)return null;
     const top=(s0-JG_H0*60)/60*JG_HP,h=Math.max(18,(e0-s0)/60*JG_HP-2);
     const pr=live.find(x=>x.id===b.p),col=hex(pr&&pr.color);
-    return e('div',{key:b.id,'data-id':b.id,className:'jg-bk'+(draft&&draft.id===b.id?' sel':'')+(lv===drag?' mv':''),title:(pr?pr.name:'Bloque')+' · '+wkHm(lv.s)+'–'+wkHm(lv.e),
+    const br=blockRows(b),bd=br?br.filter(rok).length:0,bp=br&&br.length?bd/br.length*100:null;
+    return e('div',{key:b.id,'data-id':b.id,className:'jg-bk'+(draft&&draft.id===b.id?' sel':'')+(openId===b.id?' open':'')+(lv===drag?' mv':''),title:(pr?pr.name:'Bloque')+' · '+wkHm(lv.s)+'–'+wkHm(lv.e),
       style:{top,height:h,left:(b.lane/nl*100)+'%',width:'calc('+(100/nl)+'% - 4px)',borderLeftColor:col?col+'99':undefined},
       },
-      e('b',null,pr?pr.name:'Bloque'),e('small',null,wkHm(lv.s)+'–'+wkHm(lv.e)),e('i',{className:'jg-rz'}));
+      bp!=null&&e('u',{className:'jg-fl'+(bp>=100?' full':''),style:{width:bp+'%'}}),
+      e('b',null,pr?pr.name:'Bloque'),e('small',null,wkHm(lv.s)+'–'+wkHm(lv.e)+(br&&br.length?' · '+bd+'/'+br.length:'')),e('i',{className:'jg-rz'}));
   });
+  const ob=openId&&blocks&&blocks[openId]?{id:openId,...blocks[openId]}:null,obr=ob?blockRows(ob):null,obp=ob&&live.find(x=>x.id===ob.p);
+  const drawer=ob&&obr&&!draft&&e('div',{className:'jg-bx'},
+    e('div',{className:'jg-bxh'},e('b',null,obp?obp.name:'Bloque'),e('span',null,wkHm(ob.s)+'–'+wkHm(ob.e)),e('em',null,obr.filter(rok).length+'/'+obr.length),e('button',{title:'Editar el bloque',onClick:()=>setDraft({id:ob.id,s:ob.s,e:ob.e,p:ob.p||'',k:(ob.k||[]).slice()})},'✎'),e('button',{title:'Cerrar',onClick:()=>setOpenId(null)},'×')),
+    e('div',{className:'jg-bxb'},e('i',{style:{width:(obr.length?obr.filter(rok).length/obr.length*100:0)+'%'}})),
+    obr.length===0?e('div',{className:'jg-bxe'},'Este bloque no tiene tareas.'):obr.map(i=>e('div',{key:i.k,className:'jg-bxr'+(rok(i)?' dn':'')},e(PopCheck,{done:!!rok(i),onToggle:()=>onToggleRow&&onToggleRow(i)}),e('span',null,i.name))));
   const gh=drag&&drag.mode==='new'&&drag.moved?drag:(draft&&!draft.id?draft:null);
   if(gh)bks.push(e('div',{key:'gh',className:'jg-bk jg-gh',style:{top:(gh.s-JG_H0*60)/60*JG_HP,height:Math.max(18,(gh.e-gh.s)/60*JG_HP-2),left:0,width:'calc(100% - 4px)'}},e('b',null,'Nuevo bloque'),e('small',null,wkHm(gh.s)+'–'+wkHm(gh.e))));
   return e('div',{className:'jg-hor'},e('div',{className:'jg-card'},
     e('div',{className:'jg-hh'},e('div',{className:'jg-ct'},'Horario de hoy',e('small',{className:'jg-hint'},'arrastra para elegir un bloque')),e('button',{className:'jg-add',onClick:()=>openNew(nextSlot)},'+ Bloque')),
-    form,
+    form,drawer,
     e('div',{className:'jg-tl',ref:grid,className:'jg-tl'+(dz?' dz':''),style:{height:(JG_H1-JG_H0)*JG_HP},onDragOver:ev=>{if([...ev.dataTransfer.types].includes('text/cronos')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';if(!dz)setDz(true);}},onDragLeave:()=>setDz(false),onDrop:dropAt,onPointerDown:onDown,onPointerMove:onMove,onPointerUp:onUp,onPointerCancel:onCancel},
       hours,bks,
       day===dayKey()&&nowM>=JG_H0*60&&nowM<=JG_H1*60&&e('div',{className:'jg-now',style:{top:(nowM-JG_H0*60)/60*JG_HP}}))));
@@ -15860,7 +15878,7 @@ function HomeMetas({juego,tasks,onOpen,only}){
         e('div',{className:'hm-bar'},e('i',{style:{width:Math.round(free.n/wkMax*100)+'%',background:'var(--text4)'}}))));
   return only==='metas'?cardM:only==='week'?cardW:e('div',{className:'hm-side'},cardM,cardW);
 }
-function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,part}){
+function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,part,tabs}){
   const[open,setOpen]=useState({});
   const J=juego||{},today=dayKey();
   const AR=[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']];
@@ -15884,7 +15902,8 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,part
       e('div',{className:'hm-mn'},m.name||a),
       e('div',{className:'hm-mb'},e('i',{style:{width:pg+'%'}}),e('u',{style:{left:(fr*100)+'%'}})));};
   return e('div',{className:'hm-card'},
-    e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
+    tabs?e('div',{className:'hm-ct hm-tabs'},[['metas','Metas'],['proy','Proyectos activos']].map(x=>e('span',{key:x[0],className:'hm-tab'+(tabs.tab===x[0]?' on':''),onClick:()=>tabs.setTab(x[0])},x[1])),part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›'))
+    :e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
     e('div',{className:'hp-ar'},AR.map(x=>{const a=x[0],l=by[a],all=open[a],list=all?l:l.slice(0,4);
       const mets=metList((J.metr||{})[a]).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a);
       return e('div',{key:a,className:'hp-acol'},
@@ -16088,6 +16107,7 @@ function HomeReino({juego,items,day,projects}){
 function HomePanel(P){
   const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}=P;
   const[selMeta,setSelMeta]=useState(null);
+  const[mp,setMp]=useState('metas');
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});
   const today=dayKey(),isToday=day===today;
   const live=projects.filter(x=>x.status!=='archived');
@@ -16138,15 +16158,14 @@ function HomePanel(P){
           e('div',{style:{display:'flex',alignItems:'center',gap:14}},
             e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
-      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,part:'metas'}),
-      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,part:'proyectos'}),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:()=>setSelMeta(null),onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
         null)),
     e('div',{className:'hp-col'},
-      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems}),
+      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle}),
       e(HomeReino,{juego,items,day,projects})));
 }
 function HomeResumen(props){
