@@ -16164,12 +16164,7 @@ function HomePanel(P){
           e('div',{style:{display:'flex',alignItems:'center',gap:14}},
             e(DonutRing,{pct:tot?dn/tot*100:0,size:56,stroke:6,color:'var(--accent2)'}),
             e('div',null,e('div',{className:'hp-big'},dn+' de '+tot))))),
-      e(HomeReino,{juego,items,day,projects,mini:true,extra:(()=>{
-        const hs=(habits||[]).filter(h=>habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).sort((a,b)=>String(a.time||'99').localeCompare(String(b.time||'99')));
-        if(!hs.length)return null;
-        return e('div',{className:'hh-row'},hs.map(h=>{const dn=(h.log||[]).includes(day),c=h.color||'#2fb87a';
-          return e('button',{key:h.id,className:'hh-i'+(dn?' on':''),title:h.name+(dn?' · cumplido':''),style:{'--hc':c},onClick:()=>{playUI('click');onToggleHabitLog(h.id,day);}},
-            e(ProjIconSVG,{iconKey:h.icon||'target',size:15,color:c}),e('span',{className:'hh-bx'},dn&&'✓'));}));})()}),
+      e(HomeReino,{juego,items,day,projects,mini:true}),
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:()=>setSelMeta(null),onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card'},

@@ -116,3 +116,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Si cambias la fecha límite de una tarea o recordatorio, ya no queda pegado en el día antiguo por haberlo puesto en un bloque del horario: la fecha manda.
 - Inicio: bajo la barra de progreso, fila de hábitos de hoy: ícono pequeño con su color y un cuadradito debajo para marcarlo.
 - Horario: un bloque sin tareas ya no se muestra; clic derecho sobre un bloque abre «Editar bloque» / «Quitar bloque de tiempo».
+- Inicio: se quitó la fila de hábitos bajo la barra de progreso.
