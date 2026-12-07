@@ -120,3 +120,5 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Prioridades de hoy: dentro de cada cuenta, los proyectos van cerrados (con cuántas faltan) y se abren al tocarlos; dentro, las tareas agrupadas por fase; filas más compactas.
 - Prioridades de hoy: botón ▶ en cada cuenta para iniciar el Pomodoro/tiempo de esa cuenta (se vuelve ■ mientras corre).
 - Fases y tareas (vista de calendario): clic derecho → «Quitar fecha»; arrastra sobre varios nombres de tareas (o Ctrl/Shift + clic) para seleccionarlas y quitarles la fecha de una vez (barra superior).
+- Inicio: se quita la franja «Tu progreso»; bajo el horario va «Tus estadísticas» con un hexágono de habilidades que crece (más fuerte, próximo nivel, mensaje). XP: nueva animación (rebote, destellos, +N XP flotante, aro) y sonidos nuevos más musicales (normal, grande, habilidad, nivel).
+- Inicio: se quita la franja «Tu progreso»; bajo el horario va «Tus estadísticas» con un hexágono de habilidades que crece (más fuerte, próximo nivel, mensaje). XP: nueva animación (rebote, destellos, +N XP flotante, aro) y sonidos nuevos más musicales (normal, grande, habilidad, nivel).
