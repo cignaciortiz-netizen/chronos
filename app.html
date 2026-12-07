@@ -2837,6 +2837,18 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .progress-track{height:5px;border-radius:3px;background:var(--bg4);overflow:hidden}
 .progress-fill{height:100%;border-radius:3px}
 /* TIMER WIDGET — floating, compact */
+.tt{position:relative}
+.tt-btn{display:flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:5px 12px 5px 10px;color:var(--text1);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;min-height:30px}
+.tt-btn:hover{border-color:var(--border3);color:var(--text0)}
+.tt-dot{width:7px;height:7px;border-radius:50%;background:var(--text4);flex:none}
+.tt-btn.running{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent2)}.tt-btn.running .tt-dot{background:var(--green);animation:pa 2.2s ease-in-out infinite}
+.tt-btn.paused .tt-dot{background:var(--amber)}.tt-btn.idle .tt-dot{background:var(--amber)}
+.tt-pop{position:absolute;right:0;top:calc(100% + 8px);width:264px;max-width:calc(100vw - 20px);background:var(--bg1);border:1px solid var(--border3);border-radius:14px;box-shadow:0 14px 44px #000a;padding:14px;display:flex;flex-direction:column;gap:8px;z-index:600}
+.tt-big{font-family:'JetBrains Mono',monospace;font-size:30px;color:var(--text0);text-align:center;letter-spacing:.02em}
+.tt-proj{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;color:var(--text1)}.tt-pd{width:7px;height:7px;border-radius:50%}
+.tt-task{font-size:12px;color:var(--text3);text-align:center;overflow-wrap:anywhere}.tt-pomo{font-size:11.5px;color:var(--text3);text-align:center}
+.tt-ctrls{display:flex;gap:8px;margin-top:4px}.tt-ctrls .btn{flex:1;font-size:12.5px;padding:9px 0;text-align:center}
+@media(max-width:640px){.idle-pill{display:none}.focus-pill-time{display:none}.focus-pill{max-width:120px}.tt-pop{position:fixed;left:10px;right:10px;top:54px;width:auto;max-width:none}}
 .timer-widget{position:fixed;bottom:18px;right:18px;width:230px;background:var(--bg1);border:1px solid var(--border3);border-radius:var(--r-xl);box-shadow:0 12px 40px #00000080;z-index:500;overflow:hidden;transition:all .15s}
 .timer-widget.collapsed{width:auto}
 .timer-widget-hdr{display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid var(--border2);cursor:pointer}
@@ -5894,6 +5906,9 @@ function App(){
             e('span',{className:'idle-pill-text'},'Sin sesión activa'),
             e('button',{className:'idle-pill-stop',onClick:()=>setIdleSilenced(true),title:'Silenciar'},e('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2.5,strokeLinecap:'round',style:{display:'block'}},e('line',{x1:1,y1:1,x2:23,y2:23}),e('path',{d:'M9 9v3a3 3 0 005.12 2.12M15 9.34V4a3 3 0 00-5.94-.6'}),e('path',{d:'M17 16.95A7 7 0 015 12v-2m14 0v2a7 7 0 01-.11 1.23'}),e('line',{x1:12,y1:19,x2:12,y2:23}),e('line',{x1:8,y1:23,x2:16,y2:23})))
           ),
+          e(TimerWidget,{tState,elapsed,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone,idleReminder:!!showIdleReminder,
+            onStart:()=>setStartFlow({projId:(activeProj||selectedProjObj||projects[0])?.id,mode:'ask'}),
+            onPause:handlePause,onStop:handleStop,onStartNextPhase:handleStartNextPhase}),
           tState!=='idle'&&activeProj&&e('div',{className:'focus-pill'},
             e('div',{className:'pulse-dot'}),
             e('span',{className:'focus-pill-label'},activeProj.name+(activeTask?' · '+activeTask.name:'')),
@@ -6374,11 +6389,6 @@ function App(){
 
     // TIMER WIDGET — floating, compact, visible while inside a Project Dashboard or Inicio
     view!=='juego'&&e(JuegoView,{ghost:true,projects,tasks:tasksM,sessions,habits,juego,setJuego,dayBlocks,onSetDayBlock:dayActions.onSetDayBlock,onSubAct:dayActions.onSubAct,onToggleSub:dayActions.onToggleSub,onToggleHabitLog:dayActions.onToggleHabitLog,onSetArea:onSetAreaCb}),
-    (view==='dashboard'&&selectedProjObj||view==='home')&&e(TimerWidget,{
-      tState,elapsed,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone,
-      onStart:()=>setStartFlow({projId:(activeProj||selectedProjObj||projects[0])?.id,mode:'ask'}),
-      onPause:handlePause,onStop:handleStop,onStartNextPhase:handleStartNextPhase
-    }),
 
     // MODALS
     startFlow&&e(StartFlow,{
@@ -11162,38 +11172,30 @@ function SbModal({status,onClose,onSaved,onDisconnect,onManualSync,syncing}){
 // ═══════════════════════════════════════════
 // TIMER WIDGET — compact, floating, persistent
 // ═══════════════════════════════════════════
-function TimerWidget({tState,elapsed,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone,onStart,onPause,onStop,onStartNextPhase}){
-  const[collapsed,setCollapsed]=useState(false);
+function TimerWidget({tState,elapsed,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone,onStart,onPause,onStop,onStartNextPhase,idleReminder}){
+  const[open,setOpen]=useState(false);
+  const ref=useRef(null);
+  useEffect(()=>{if(!open)return;const h=ev=>{if(ref.current&&!ref.current.contains(ev.target))setOpen(false);};const k=ev=>{if(ev.key==='Escape')setOpen(false);};document.addEventListener('mousedown',h,true);document.addEventListener('touchstart',h,true);window.addEventListener('keydown',k);return()=>{document.removeEventListener('mousedown',h,true);document.removeEventListener('touchstart',h,true);window.removeEventListener('keydown',k);};},[open]);
   const isPomo=activeSess?.mode==='pomo';
-  const displayTime=workElapsed; // tiempo enfocado real (sin descansos) — el mismo número en todas las pantallas, incluida Inicio
   const phLen=(pomoPhase==='work'?pomoCfg.work:pomoCfg.brk)*60;
   const rem=Math.max(0,phLen-pomoElapsed);
-  return e('div',{className:'timer-widget'+(collapsed?' collapsed':'')},
-    e('div',{className:'timer-widget-hdr',onClick:()=>setCollapsed(v=>!v)},
-      e('div',{className:'timer-widget-dot'+(tState==='running'?' running':tState==='paused'?' paused':'')}),
-      e('div',{className:'timer-widget-time'},fmt(displayTime)),
-      !collapsed&&e('span',{className:'timer-widget-caret'},'▾'),
-      collapsed&&e('span',{className:'timer-widget-caret'},'▸')
-    ),
-    !collapsed&&e('div',{className:'timer-widget-body'},
-      e('div',{className:'timer-widget-proj'},
-        activeProj&&e('div',{style:{width:6,height:6,borderRadius:'50%',background:activeProj.color,flexShrink:0}}),
-        activeProj?activeProj.name:'Sin sesión activa'
-      ),
-      activeTask&&e('div',{className:'timer-widget-task'},activeTask.name),
-      isPomo&&e('div',{className:'timer-widget-pomo'},'🍅 '+pomoCount+' completados · '+(pomoPhaseDone?'listo':fmtHM(rem)+' '+(pomoPhase==='work'?'restante':'descanso'))),
+  const st=tState==='running'?' running':tState==='paused'?' paused':(idleReminder?' idle':'');
+  return e('div',{className:'tt',ref},
+    e('button',{className:'tt-btn'+st,onClick:()=>setOpen(v=>!v),title:tState==='idle'?'Timer de enfoque':'Sesión en curso','aria-label':'Timer de enfoque'},
+      e('span',{className:'tt-dot'}),e('span',{className:'tt-time'},fmt(workElapsed))),
+    open&&e('div',{className:'tt-pop'},
+      e('div',{className:'tt-big'},fmt(workElapsed)),
+      e('div',{className:'tt-proj'},activeProj&&e('span',{className:'tt-pd',style:{background:activeProj.color}}),activeProj?activeProj.name:'Sin sesión activa'),
+      activeTask&&e('div',{className:'tt-task'},activeTask.name),
+      isPomo&&e('div',{className:'tt-pomo'},'🍅 '+pomoCount+' completados · '+(pomoPhaseDone?'listo':fmtHM(rem)+' '+(pomoPhase==='work'?'restante':'descanso'))),
       pomoPhaseDone
-        ?e('div',{className:'timer-widget-ctrls'},
+        ?e('div',{className:'tt-ctrls'},
             e('button',{className:'btn btn-primary',onClick:onStartNextPhase},pomoPhase==='work'?'☕ Descanso':'▶ Siguiente'),
-            e('button',{className:'btn',onClick:onStop},'■')
-          )
-        :e('div',{className:'timer-widget-ctrls'},
-            tState==='idle'&&e('button',{className:'btn btn-primary',onClick:onStart},'▶ Iniciar timer'),
+            e('button',{className:'btn',onClick:()=>{onStop();setOpen(false);}},'■'))
+        :e('div',{className:'tt-ctrls'},
+            tState==='idle'&&e('button',{className:'btn btn-primary',onClick:()=>{setOpen(false);onStart();}},'▶ Iniciar timer'),
             tState!=='idle'&&e('button',{className:'btn',onClick:onPause},tState==='running'?'⏸ Pausar':'▶ Reanudar'),
-            tState!=='idle'&&e('button',{className:'btn btn-danger',onClick:onStop},'■')
-          )
-    )
-  );
+            tState!=='idle'&&e('button',{className:'btn btn-danger',onClick:()=>{onStop();setOpen(false);}},'■ Terminar'))));
 }
 
 // ═══════════════════════════════════════════

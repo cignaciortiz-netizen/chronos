@@ -89,3 +89,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Ventana de proyecto en celular
 - La ventana de fases/tareas (Intensivo Videos, etc.) ahora ocupa toda la pantalla del celular (alto real, sin quedar bajo la barra del navegador), esconde la guía de atajos de teclado y reduce la columna de nombres de la línea de tiempo.
+
+## Timer en la barra de arriba (adiós al flotante)
+- El timer flotante abajo a la derecha se eliminó (se superponía a los botones en celular). Ahora hay un botón compacto con el tiempo en la barra superior; al tocarlo se abre una tarjeta con tiempo grande, cuenta/proyecto, pomodoros y Iniciar/Pausar/Terminar. Se cierra tocando fuera o con Esc. En celular la tarjeta ocupa el ancho de la pantalla bajo la barra, y se oculta el aviso «Sin sesión activa» (el punto ámbar del botón lo reemplaza).
