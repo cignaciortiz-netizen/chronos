@@ -112,3 +112,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Lo ya cumplido se apaga: bloques del horario al 100% y grupos «al día» quedan atenuados (se reavivan al pasar el mouse o abrirlos).
 - Los hábitos marcados como «bloque fijo» vuelven al horario de Inicio: franja punteada con candado, a su hora, sin arrastrar; se atenúan al cumplirlos.
 - Inicio: «Tu progreso» arriba del horario; el horario es más alto (48 px por hora) para que los bloques no se mezclen.
+- Inicio: «Tu progreso» pasa a versión mínima (nivel, XP y Cerrar el día) bajo Foco/Cumplidas; el horario ocupa toda la columna derecha.
