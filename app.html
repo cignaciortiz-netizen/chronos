@@ -1134,7 +1134,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-mempty:hover{color:var(--text1);border-color:var(--text3)}
 .jg-mnote{font-size:12px;color:var(--text2)}
 .jg-wrap.solo{grid-template-columns:minmax(0,760px);grid-template-areas:"main"}
-.hp-g{margin-bottom:8px}
+.hp-g{margin-bottom:8px}.hp-sg{margin:4px 0 6px 18px;padding-left:10px;border-left:1px solid var(--border)}.hp-sgh{display:flex;align-items:baseline;gap:7px;font-size:11.5px;color:var(--text2);padding:4px 0 2px}.hp-sgh b{font-weight:600;color:var(--text1);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hp-sgh span{color:var(--text3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hp-sgh span:before{content:'› '}.hp-sgh em{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--text3)}
 .hp-gh{display:flex;align-items:center;gap:9px;padding:7px 4px;cursor:pointer;font-size:13px;color:var(--text0);border-radius:8px}
 .hp-gh:hover{background:var(--bg1)}
 .hp-gh .gr{color:var(--text4);cursor:grab;font-size:13px;letter-spacing:-2px;flex:none}
@@ -16142,7 +16142,8 @@ function HomePanel(P){
         e('span',{className:'nm'},g.proj.name),
         e('span',{className:'ct'},pn?pn+(pn===1?' pendiente':' pendientes'):'al día'),
         e('span',{className:'cv'},closed?'▸':'▾')),
-      !closed&&g.l.map(row));};
+      !closed&&(()=>{const sg=new Map();g.l.forEach(i=>{const k=i.type==='sub'?'s'+i.t.id+'|'+i.st.id:i.type==='hab'?'~h':'~r';if(!sg.has(k))sg.set(k,{t:i.type==='sub'?i.t.name:(i.type==='hab'?'Hábitos':'Recordatorios'),f:i.type==='sub'?i.st.name:'',l:[]});sg.get(k).l.push(i);});
+        return [...sg.entries()].map(([k,x])=>e('div',{key:k,className:'hp-sg'},e('div',{className:'hp-sgh'},e('b',null,x.t),x.f&&e('span',null,x.f),e('em',null,x.l.filter(i=>!ok(i)).length||'✓')),x.l.map(row)));})());};
   const toggle=i=>{playUI('click');if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
   const row=i=>{const mt=metaOf(i),multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate;
     return e('div',{key:i.k,className:'hp-tk'+(i.done?' dn':i.handled?' wk':'')},
@@ -16153,7 +16154,7 @@ function HomePanel(P){
       :e(PopCheck,{done:!!i.done,onToggle:()=>toggle(i)}),
       e('span',{className:'hp-n'},i.name),
       multi&&e(DaySeg,{x:i.x,day}),
-      i.type==='sub'&&e('span',{className:'hp-pj',title:mt?'Meta: '+mt:undefined},i.t.name));};
+      mt&&e('span',{className:'hp-pj',title:'Meta: '+mt},mt));};
   const jgItems=items.map(i=>({k:i.k,type:i.type==='hab'?'hab':'sub',h:i.h,ok:ok(i),proj:i.proj}));
   return e('div',{className:'hp'},
     e('div',{className:'hp-col'},

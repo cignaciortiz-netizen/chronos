@@ -117,3 +117,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Inicio: bajo la barra de progreso, fila de hábitos de hoy: ícono pequeño con su color y un cuadradito debajo para marcarlo.
 - Horario: un bloque sin tareas ya no se muestra; clic derecho sobre un bloque abre «Editar bloque» / «Quitar bloque de tiempo».
 - Inicio: se quitó la fila de hábitos bajo la barra de progreso.
+- Prioridades de hoy: dentro de cada cuenta las tareas se agrupan por proyecto › fase (con cuántas faltan); hábitos y recordatorios van en su propio grupo.
