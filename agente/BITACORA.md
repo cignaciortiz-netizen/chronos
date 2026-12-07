@@ -115,3 +115,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Inicio: «Tu progreso» pasa a versión mínima (nivel, XP y Cerrar el día) bajo Foco/Cumplidas; el horario ocupa toda la columna derecha.
 - Si cambias la fecha límite de una tarea o recordatorio, ya no queda pegado en el día antiguo por haberlo puesto en un bloque del horario: la fecha manda.
 - Inicio: bajo la barra de progreso, fila de hábitos de hoy: ícono pequeño con su color y un cuadradito debajo para marcarlo.
+- Horario: un bloque sin tareas ya no se muestra; clic derecho sobre un bloque abre «Editar bloque» / «Quitar bloque de tiempo».
