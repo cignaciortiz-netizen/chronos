@@ -109,3 +109,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## Horario desplegable y pestañas Metas / Proyectos activos
 - En Inicio, al tocar un bloque del horario se despliega la lista de sus tareas (marcables); la barra del bloque se llena según el avance y muestra «hechas/total».
 - «Metas» y «Proyectos activos» ahora son dos pestañas de una misma tarjeta.
+- Lo ya cumplido se apaga: bloques del horario al 100% y grupos «al día» quedan atenuados (se reavivan al pasar el mouse o abrirlos).
