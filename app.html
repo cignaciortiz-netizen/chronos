@@ -1981,7 +1981,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .notebook-list::-webkit-scrollbar-thumb:hover{background:var(--border3)}
 .notebook-page>*{max-width:760px;width:100%;margin-left:auto;margin-right:auto;padding-left:36px;padding-right:36px;box-sizing:border-box}
 .notebook-page-empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:12px;flex-direction:column;gap:10px}
-.notebook-page-top{display:flex;align-items:center;gap:6px;margin-bottom:18px;flex-shrink:0}
+.nb-meta{font-size:11.5px;color:var(--text3);margin:2px 0 6px}.notebook-list-item{padding:8px 9px!important}.notebook-page-top{display:flex;align-items:center;gap:6px;margin-bottom:18px;flex-shrink:0}
 .notebook-page-meta{font-size:10.5px;color:var(--text4);font-family:'JetBrains Mono',monospace}
 .notebook-page-actions{margin-left:auto;display:flex;gap:4px}
 .nb-act-btn{width:24px;height:24px;border-radius:6px;border:none;background:transparent;color:var(--text4);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .1s}
@@ -19974,10 +19974,6 @@ function AccountNotebookPanel({project,pTasks,pSystems,onPatchProject,onUpdateTa
             n.pinned&&e(DashIcon,{name:'pin',size:10}),
             n.title||'Sin título'
           ),
-          e('div',{className:'nb-list-row'},
-            e('span',{className:'nb-tag'+(n._scope==='account'?' nb-tag-account':' nb-tag-task'+(n._taskDone?' done':''))},n._tag),
-            e('span',{className:'notebook-list-item-meta'},fmtWhen2(n.createdAt||n.updatedAt))
-          )
         ))
       )
     ),
@@ -19987,8 +19983,6 @@ function AccountNotebookPanel({project,pTasks,pSystems,onPatchProject,onUpdateTa
     ),
     active&&e('div',{className:'notebook-page',key:active.id},
       e('div',{className:'notebook-page-top'},
-        e('span',{className:'nb-tag'+(active._scope==='account'?' nb-tag-account':' nb-tag-task'+(active._taskDone?' done':''))},active._tag),
-        e('span',{className:'notebook-page-meta'},fmtWhen2(active.updatedAt)),
         e('div',{className:'notebook-page-actions'},
           e('button',{
             className:'nb-act-btn'+(active.pinned?' on':''),
@@ -20005,6 +19999,7 @@ function AccountNotebookPanel({project,pTasks,pSystems,onPatchProject,onUpdateTa
         placeholder:'Sin título',
         onChange:ev=>patchEntry(active,{title:ev.target.value})
       }),
+      e('div',{className:'nb-meta'},fmtWhen2(active.createdAt||active.updatedAt),' · ',active._tag),
       e('input',{
         className:'notebook-subtitle-input',
         value:active.subtitle,
