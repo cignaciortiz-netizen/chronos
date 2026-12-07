@@ -1134,7 +1134,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .jg-mempty:hover{color:var(--text1);border-color:var(--text3)}
 .jg-mnote{font-size:12px;color:var(--text2)}
 .jg-wrap.solo{grid-template-columns:minmax(0,760px);grid-template-areas:"main"}
-.hp-g{margin-bottom:8px}.hp-sg{margin:4px 0 6px 18px;padding-left:10px;border-left:1px solid var(--border)}.hp-sgh{display:flex;align-items:baseline;gap:7px;font-size:11.5px;color:var(--text2);padding:4px 0 2px}.hp-sgh b{font-weight:600;color:var(--text1);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hp-sgh span{color:var(--text3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hp-sgh span:before{content:'› '}.hp-sgh em{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--text3)}
+.hp-g{margin-bottom:8px}.hp-sg{margin:1px 0 1px 14px;padding-left:8px;border-left:1px solid var(--border)}.hp-sg.cum{opacity:.45}.hp-sgh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);padding:3px 4px;border-radius:6px;cursor:pointer}.hp-sgh:hover{background:var(--bg1)}.hp-sgh .cv{color:var(--text4);font-size:10px;width:9px;flex:none}.hp-sgh b{font-weight:500;color:var(--text1);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hp-sgh em{font-style:normal;font-size:10.5px;color:var(--text3);flex:none}.hp-fh{font-size:10.5px;color:var(--text3);padding:3px 4px 1px 22px;letter-spacing:.02em}.hp-fs .hp-tk{padding:5px 10px;margin-bottom:2px;font-size:12.5px;gap:9px;background:transparent}.hp-fs .hp-tk:hover{background:var(--bg1)}
 .hp-gh{display:flex;align-items:center;gap:9px;padding:7px 4px;cursor:pointer;font-size:13px;color:var(--text0);border-radius:8px}
 .hp-gh:hover{background:var(--bg1)}
 .hp-gh .gr{color:var(--text4);cursor:grab;font-size:13px;letter-spacing:-2px;flex:none}
@@ -16114,7 +16114,7 @@ function HomePanel(P){
   const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}=P;
   const[selMeta,setSelMeta]=useState(null);
   const[mp,setMp]=useState('metas');
-  const[all,setAll]=useState(false);const[cl,setCl]=useState({});
+  const[all,setAll]=useState(false);const[cl,setCl]=useState({});const[so,setSo]=useState({});
   const today=dayKey(),isToday=day===today;
   const live=projects.filter(x=>x.status!=='archived');
   const items0=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
@@ -16142,8 +16142,12 @@ function HomePanel(P){
         e('span',{className:'nm'},g.proj.name),
         e('span',{className:'ct'},pn?pn+(pn===1?' pendiente':' pendientes'):'al día'),
         e('span',{className:'cv'},closed?'▸':'▾')),
-      !closed&&(()=>{const sg=new Map();g.l.forEach(i=>{const k=i.type==='sub'?'s'+i.t.id+'|'+i.st.id:i.type==='hab'?'~h':'~r';if(!sg.has(k))sg.set(k,{t:i.type==='sub'?i.t.name:(i.type==='hab'?'Hábitos':'Recordatorios'),f:i.type==='sub'?i.st.name:'',l:[]});sg.get(k).l.push(i);});
-        return [...sg.entries()].map(([k,x])=>e('div',{key:k,className:'hp-sg'},e('div',{className:'hp-sgh'},e('b',null,x.t),x.f&&e('span',null,x.f),e('em',null,x.l.filter(i=>!ok(i)).length||'✓')),x.l.map(row)));})());};
+      !closed&&(()=>{const sg=new Map();g.l.forEach(i=>{const k=i.type==='sub'?'s'+i.t.id:i.type==='hab'?'~h':'~r';if(!sg.has(k))sg.set(k,{t:i.type==='sub'?i.t.name:(i.type==='hab'?'Hábitos':'Recordatorios'),l:[]});sg.get(k).l.push(i);});
+        return [...sg.entries()].map(([k,x])=>{const sk=pid+'|'+k,op=so[sk]===true,pn2=x.l.filter(i=>!ok(i)).length;
+          const fs=new Map();x.l.forEach(i=>{const f=i.type==='sub'?i.st.id:'';if(!fs.has(f))fs.set(f,{n:i.type==='sub'?i.st.name:'',l:[]});fs.get(f).l.push(i);});
+          return e('div',{key:k,className:'hp-sg'+(pn2?'':' cum')},
+            e('div',{className:'hp-sgh',onClick:()=>setSo(q=>({...q,[sk]:!op}))},e('span',{className:'cv'},op?'▾':'▸'),e('b',null,x.t),e('em',null,pn2?pn2+(pn2===1?' pendiente':' pendientes'):'✓')),
+            op&&[...fs.entries()].map(([f,y])=>e('div',{key:f,className:'hp-fs'},y.n&&fs.size>1&&e('div',{className:'hp-fh'},y.n),y.l.map(row))));});})());};
   const toggle=i=>{playUI('click');if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
   const row=i=>{const mt=metaOf(i),multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate;
     return e('div',{key:i.k,className:'hp-tk'+(i.done?' dn':i.handled?' wk':'')},
