@@ -22,6 +22,7 @@ const CleanCSS = require('clean-css');
   if (js.error) throw js.error;
 
   const out = src.slice(0, s0 + 7) + css.styles + src.slice(s1, j0 + 8) + js.code + src.slice(j1);
-  fs.writeFileSync(outFile, out);
+  const stamp = new Date().toLocaleString('sv-SE', { timeZone: 'America/Santiago' }).slice(5, 16).replace(' ', ' ');
+  fs.writeFileSync(outFile, out.split('__BUILD__').join(stamp));
   console.log('OK', outFile, out.length, 'bytes');
 })().catch(e => { console.error('ERROR', e.message || e); process.exit(1); });

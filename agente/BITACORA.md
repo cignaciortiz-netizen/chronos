@@ -92,3 +92,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Timer en la barra de arriba (adiós al flotante)
 - El timer flotante abajo a la derecha se eliminó (se superponía a los botones en celular). Ahora hay un botón compacto con el tiempo en la barra superior; al tocarlo se abre una tarjeta con tiempo grande, cuenta/proyecto, pomodoros y Iniciar/Pausar/Terminar. Se cierra tocando fuera o con Esc. En celular la tarjeta ocupa el ancho de la pantalla bajo la barra, y se oculta el aviso «Sin sesión activa» (el punto ámbar del botón lo reemplaza).
+
+## Versión visible y auto-actualización
+- Cada build lleva un sello de versión (hora de Chile) en `<meta name="cron-build">`; se ve abajo en la barra lateral («versión MM-DD HH:MM»). La app compara con la publicada al abrir y al volver a ella; si hay una más nueva, se recarga sola (máx. 1 vez/min). Evita que el celular se quede con una versión vieja guardada.
