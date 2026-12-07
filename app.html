@@ -16091,14 +16091,20 @@ function HomePanel(P){
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});
   const today=dayKey(),isToday=day===today;
   const live=projects.filter(x=>x.status!=='archived');
-  const items=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
+  const items0=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
+  // Hábitos con hora fija o dentro de un lote no salen en wkData.items (van como bloques del horario); también cuentan como pendientes del día
+  const items=(()=>{const inLote=new Set();(lotes||[]).forEach(l=>(l.habitIds||[]).forEach(id=>inLote.add(id)));const have=new Set(items0.map(i=>i.k));const ex=[];
+    (habits||[]).forEach(h=>{const k='h'+h.id;if(have.has(k))return;if(!(inLote.has(h.id)||(h.fixed&&h.time)))return;if(!habitOccursOn(h,dateFromDayKey(day)))return;
+      const proj=live.find(x=>x.id===h.projectId);if(!proj)return;const done=(h.log||[]).includes(day);
+      ex.push({k,type:'hab',h,proj,name:h.name,done,handled:done,due:day});});
+    return ex.length?items0.concat(ex):items0;})();
   const ok=i=>i.done||i.handled;
   const metaOf=i=>{if(i.type!=='sub')return null;{const mo=META_OPTS.find(o=>o.ref===i.t.metaId);if(mo)return mo.name;}for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
   const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
   const pomos=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.pomos||0),0);
   const dn=items.filter(ok).length,tot=items.length;
   const sorted=items.slice().sort((a,b)=>(ok(a)?1:0)-(ok(b)?1:0)||(a.type==='hab'?1:0)-(b.type==='hab'?1:0));
-  const shown=all?sorted:sorted.slice(0,8);
+  const shown=sorted;
   const grp=new Map();shown.forEach(i=>{if(!grp.has(i.proj.id))grp.set(i.proj.id,{proj:i.proj,l:[]});grp.get(i.proj.id).l.push(i);});
   const pendKeys=pid=>items.filter(i=>i.proj.id===pid&&!ok(i)).map(i=>i.k);
   const timesOf=pid=>Object.values((dayBlocks&&dayBlocks[day])||{}).filter(b=>b.p===pid&&typeof b.s==='number').sort((a,b)=>a.s-b.s).map(b=>wkHm(b.s)+'–'+wkHm(b.e)).join(' · ');
@@ -16138,7 +16144,7 @@ function HomePanel(P){
       e('div',{className:'hm-card'},
         e('div',{className:'hm-ct'},'Prioridades de hoy'),
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
-        sorted.length>8&&e('button',{className:'hp-more',onClick:()=>setAll(v=>!v)},all?'Ver menos':'Ver las '+sorted.length))),
+        null)),
     e('div',{className:'hp-col'},
       e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems}),
       e(HomeReino,{juego,items,day,projects})));

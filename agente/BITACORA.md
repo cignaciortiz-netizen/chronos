@@ -102,3 +102,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## Prioridades de hoy: cuentas cerradas por defecto
 - Cada cuenta aparece cerrada (nombre, hora y «N pendientes»); se abre al tocarla y se vuelve a cerrar al tocarla otra vez. La hora del bloque pasó de pastilla con borde a texto simple.
 - Se quitó también la hora del bloque en la fila de cada cuenta de «Prioridades de hoy» (menos información).
+
+## Prioridades de hoy: hábitos con hora fija o de lote ahora cuentan como pendientes
+- Un hábito con hora fija (ej. gimnasio a las 18:00) o dentro de un lote solo salía como bloque en el horario, no en la lista de pendientes. Ahora también aparece bajo su cuenta y se puede marcar. Además se quitó el límite de 8 filas: antes los hábitos (al final de la lista) podían quedar fuera.
