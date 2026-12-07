@@ -74,3 +74,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## Panel de meta como espejo de la cuenta
 - Proyectos del panel = la misma línea de tiempo de la cuenta, con play, check, prioridad y apertura del proyecto (fases/tareas) sin salir del panel. Se quitó la tabla propia. Hábitos = misma fila que la tarjeta de la cuenta. Todo edita los mismos datos, así que cambiar en un lado se ve en el otro.
 - Play cierra el panel para que el selector de Pomodoro quede a la vista. Esc cierra solo la ventana de arriba.
+
+## Una cuenta completa responde a una meta
+- Caso de Tristan: varios clientes (cuentas) con muchos proyectos, todos para una misma meta (ej. sueldo de 2 millones). Ahora en el panel de la meta hay "Cuentas": con "＋ Cuenta completa" todos los proyectos de esa cuenta (también los futuros) cuentan para la meta sin vincularlos uno a uno.
+- Dato: `projects[].metaId`. Un proyecto sin vínculo propio hereda el de su cuenta (derivado en App: `tasksM`). Un proyecto vinculado a otra meta manda sobre la cuenta. "Quitar" en un proyecto guarda `metaId:''` (excluido a propósito).
