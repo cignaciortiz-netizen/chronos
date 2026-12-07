@@ -1272,7 +1272,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .rn-ok{display:flex;align-items:baseline;gap:8px;padding:6px 2px;border-top:1px solid var(--border);font-size:13px;color:var(--text1)}.rn-ok>span:first-child{color:var(--green,#3ab87a)}.rn-on{flex:1;min-width:0;overflow-wrap:anywhere}.rn-ok small{color:var(--text3);font-size:11px}
 .rn-empty{font-size:12.5px;color:var(--text3);padding:4px 0}
 .jg-bk{overflow:hidden}.jg-bk>b,.jg-bk>small{position:relative;z-index:1}.jg-bk.open{box-shadow:0 0 0 1px var(--accent2)}
-.jg-fl{position:absolute;left:0;top:0;bottom:0;background:var(--accent2);opacity:.2;z-index:0;transition:width .45s ease;pointer-events:none}.jg-fl.full{opacity:.35}.jg-bk.cum{opacity:.4;filter:grayscale(.7)}.jg-bk.cum.open,.jg-bk.cum:hover{opacity:.85;filter:none}.hp-g.cum{opacity:.4}.hp-g.cum:hover{opacity:.9}
+.jg-fl{position:absolute;left:0;top:0;bottom:0;background:var(--accent2);opacity:.2;z-index:0;transition:width .45s ease;pointer-events:none}.jg-fl.full{opacity:.35}.jg-bk.cum{opacity:.4;filter:grayscale(.7)}.jg-bk.cum.open,.jg-bk.cum:hover{opacity:.85;filter:none}.jg-fx{position:absolute;left:0;right:4px;box-sizing:border-box;border:1px dashed var(--border2);border-radius:8px;padding:2px 8px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);overflow:hidden;pointer-events:none;z-index:1}.jg-fx b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jg-fx small{margin-left:auto;font-size:10px}.jg-fx span{font-size:9px}.jg-fx.cum{opacity:.4}.hp-g.cum{opacity:.4}.hp-g.cum:hover{opacity:.9}
 .jg-bx{background:var(--bg1);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .jg-bxh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text0)}.jg-bxh span{color:var(--text3);font-size:12px}.jg-bxh em{font-style:normal;margin-left:auto;color:var(--accent2);font-size:12px}.jg-bxh button{border:0;background:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px 5px}.jg-bxh button:hover{color:var(--text0)}
 .jg-bxb{height:4px;border-radius:4px;background:var(--bg4);overflow:hidden;margin:8px 0 6px}.jg-bxb i{display:block;height:100%;background:var(--accent2);border-radius:4px;transition:width .45s}
@@ -14218,7 +14218,7 @@ function metEffCur(a,m,tasks,habits){const ref=a+':'+m.id;
   return parseFloat(m.cur);}
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
-function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow}){
+function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed}){
   const[draft,setDraft]=useState(null);
   const[openId,setOpenId]=useState(null);
   const rok=i=>i.done||i.handled;
@@ -14328,7 +14328,7 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow}){
     e('div',{className:'jg-hh'},e('div',{className:'jg-ct'},'Horario de hoy',e('small',{className:'jg-hint'},'arrastra para elegir un bloque')),e('button',{className:'jg-add',onClick:()=>openNew(nextSlot)},'+ Bloque')),
     form,drawer,
     e('div',{className:'jg-tl',ref:grid,className:'jg-tl'+(dz?' dz':''),style:{height:(JG_H1-JG_H0)*JG_HP},onDragOver:ev=>{if([...ev.dataTransfer.types].includes('text/cronos')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';if(!dz)setDz(true);}},onDragLeave:()=>setDz(false),onDrop:dropAt,onPointerDown:onDown,onPointerMove:onMove,onPointerUp:onUp,onPointerCancel:onCancel},
-      hours,bks,
+      hours,(fixed||[]).filter(f=>f.e>JG_H0*60&&f.s<JG_H1*60).map(f=>e('div',{key:'fx'+f.k,className:'jg-fx'+(f.done?' cum':''),title:'Fijo · '+f.name+' · '+wkHm(f.s)+'–'+wkHm(f.e),style:{top:(Math.max(f.s,JG_H0*60)-JG_H0*60)/60*JG_HP,height:Math.max(16,(Math.min(f.e,JG_H1*60)-Math.max(f.s,JG_H0*60))/60*JG_HP-2)}},e('span',null,'🔒'),e('b',null,f.name),e('small',null,wkHm(f.s)))),bks,
       day===dayKey()&&nowM>=JG_H0*60&&nowM<=JG_H1*60&&e('div',{className:'jg-now',style:{top:(nowM-JG_H0*60)/60*JG_HP}}))));
 }
 function JuegoView(props){
@@ -16165,7 +16165,7 @@ function HomePanel(P){
         tot===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):[...grp.values()].map(group),
         null)),
     e('div',{className:'hp-col'},
-      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle}),
+      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const a=String(h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number(h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
       e(HomeReino,{juego,items,day,projects})));
 }
 function HomeResumen(props){
