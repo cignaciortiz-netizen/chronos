@@ -101,3 +101,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Prioridades de hoy: cuentas cerradas por defecto
 - Cada cuenta aparece cerrada (nombre, hora y «N pendientes»); se abre al tocarla y se vuelve a cerrar al tocarla otra vez. La hora del bloque pasó de pastilla con borde a texto simple.
+- Se quitó también la hora del bloque en la fila de cada cuenta de «Prioridades de hoy» (menos información).

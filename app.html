@@ -16108,7 +16108,6 @@ function HomePanel(P){
         e('span',{className:'gr'},'⋮⋮'),
         e(ProjIconSVG,{iconKey:g.proj.icon||DEFAULT_ICON,size:15,color:g.proj.color}),
         e('span',{className:'nm'},g.proj.name),
-        tm&&e('span',{className:'tm'},tm),
         e('span',{className:'ct'},pn?pn+(pn===1?' pendiente':' pendientes'):'al día'),
         e('span',{className:'cv'},closed?'▸':'▾')),
       !closed&&g.l.map(row));};
