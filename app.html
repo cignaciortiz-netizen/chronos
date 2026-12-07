@@ -1140,7 +1140,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hp-gh .gr{color:var(--text4);cursor:grab;font-size:13px;letter-spacing:-2px;flex:none}
 .hp-gh .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .hp-gh .ct{font-size:11.5px;color:var(--text3);flex:none}
-.hp-gh .tm{font-size:11px;color:var(--accent2);border:1px solid var(--accent-border);border-radius:99px;padding:0 8px;flex:none}
+.hp-gh .tm{font-size:11.5px;color:var(--text3);flex:none}
 .hp-gh .cv{color:var(--text4);font-size:11px;width:10px;flex:none}
 .jg-tl.dz{outline:1px dashed var(--accent-border);outline-offset:2px}
 .hp{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:14px;align-items:start;max-width:1060px;width:100%;margin:0 auto}
@@ -16102,9 +16102,9 @@ function HomePanel(P){
   const grp=new Map();shown.forEach(i=>{if(!grp.has(i.proj.id))grp.set(i.proj.id,{proj:i.proj,l:[]});grp.get(i.proj.id).l.push(i);});
   const pendKeys=pid=>items.filter(i=>i.proj.id===pid&&!ok(i)).map(i=>i.k);
   const timesOf=pid=>Object.values((dayBlocks&&dayBlocks[day])||{}).filter(b=>b.p===pid&&typeof b.s==='number').sort((a,b)=>a.s-b.s).map(b=>wkHm(b.s)+'–'+wkHm(b.e)).join(' · ');
-  const group=g=>{const pid=g.proj.id,closed=cl[pid]===true,pn=items.filter(i=>i.proj.id===pid&&!ok(i)).length,tm=timesOf(pid);
+  const group=g=>{const pid=g.proj.id,closed=cl[pid]!==false,pn=items.filter(i=>i.proj.id===pid&&!ok(i)).length,tm=timesOf(pid);
     return e('div',{key:pid,className:'hp-g'},
-      e('div',{className:'hp-gh',draggable:true,title:'Arrastra este bloque de tareas al horario',onDragStart:ev=>{ev.dataTransfer.setData('text/cronos',JSON.stringify({pid,keys:pendKeys(pid)}));ev.dataTransfer.effectAllowed='copy';},onClick:()=>setCl(q=>({...q,[pid]:!q[pid]}))},
+      e('div',{className:'hp-gh',draggable:true,title:'Arrastra este bloque de tareas al horario',onDragStart:ev=>{ev.dataTransfer.setData('text/cronos',JSON.stringify({pid,keys:pendKeys(pid)}));ev.dataTransfer.effectAllowed='copy';},onClick:()=>setCl(q=>({...q,[pid]:q[pid]===false}))},
         e('span',{className:'gr'},'⋮⋮'),
         e(ProjIconSVG,{iconKey:g.proj.icon||DEFAULT_ICON,size:15,color:g.proj.color}),
         e('span',{className:'nm'},g.proj.name),

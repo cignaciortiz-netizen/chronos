@@ -98,3 +98,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Ventana de proyecto sobre todo lo demás
 - La ventana de fases/tareas ahora se dibuja directamente en el `body` (portal) con capa 450, para que ningún botón de la barra superior ni otro elemento quede por encima en el celular.
+
+## Prioridades de hoy: cuentas cerradas por defecto
+- Cada cuenta aparece cerrada (nombre, hora y «N pendientes»); se abre al tocarla y se vuelve a cerrar al tocarla otra vez. La hora del bloque pasó de pastilla con borde a texto simple.
