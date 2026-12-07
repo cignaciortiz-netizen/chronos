@@ -740,7 +740,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .pv-notetx:focus{border-color:var(--accent-border,var(--border2))}
 .pv-notehd{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text4);margin:0 2px 6px}
 .pv-pen{border:0;background:none;color:var(--text4);font-size:11px;cursor:pointer;padding:0 2px;opacity:0;flex-shrink:0}
-.pv-l:hover .pv-pen{opacity:1}
+.pv-l:hover .pv-pen{opacity:1}.pv-ls{user-select:none;-webkit-user-select:none}.pv-sub.sel .pv-l,.pv-sub.sel .pv-t{background:var(--accent-bg)}.pv-sel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:460;min-width:300px;max-width:92vw;display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--accent-border);background:var(--bg2);box-shadow:0 8px 28px #000a;border-radius:12px;font-size:12.5px;color:var(--text1)}.pv-sel b{font-weight:500;flex:1}.pv-sel button{background:var(--bg3);border:1px solid var(--border3);color:var(--text1);border-radius:7px;padding:4px 10px;font-size:12px;cursor:pointer}.pv-sel button:hover{border-color:var(--accent2)}.pv-sel button.x{background:transparent;border:0;color:var(--text3)}
 .pv-pen:hover{color:var(--accent2)}
 .pv-edit{background:var(--bg4);border-radius:4px;padding:2px 5px;color:var(--text0)}
 .pv-ph{position:absolute;top:calc(50% - 5px);height:10px;border-radius:5px;background:#ffffff24;overflow:hidden}
@@ -8974,6 +8974,21 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
   const startEdit=o=>{editDone.current=false;setEdit(o);};
   const[noteId,setNoteId]=useState(null); // fase con su nota abierta
   const[ctx,setCtx]=useState(null); // menú de clic derecho: {x,y,sid,id} (id null = fase)
+  const[sel,setSel]=useState({}); // tareas seleccionadas: {'sid|id':true}
+  const ord=[]; // orden visible de las tareas (para seleccionar por rango)
+  const mq=useRef(null);const ordR=useRef([]);
+  const selKeys=Object.keys(sel).filter(k=>sel[k]);
+  const clearDates=keys=>{const m=new Set(keys);commit(steps.map(st=>(st.subtasks||[]).some(x=>m.has(st.id+'|'+x.id))?{...st,subtasks:(st.subtasks||[]).map(x=>m.has(st.id+'|'+x.id)?{...x,startDate:null,dueDate:null}:x)}:st));};
+  useEffect(()=>{if(!selKeys.length)return;const k=ev=>{if(ev.key==='Escape')setSel({});};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);},[selKeys.length]);
+  const marqueeDown=(ev,key)=>{
+    if(ev.button!==0||ev.target.closest('button,input,textarea'))return;
+    const base=(ev.ctrlKey||ev.metaKey||ev.shiftKey)?{...sel}:{};
+    mq.current={a:key,base,moved:false};
+    const mv=e2=>{const el=document.elementFromPoint(e2.clientX,e2.clientY),row=el&&el.closest&&el.closest('[data-sk]');if(!row)return;const k2=row.getAttribute('data-sk');const o=mq.current.ord,i=o.indexOf(mq.current.a),j=o.indexOf(k2);if(i<0||j<0)return;if(k2!==mq.current.a)mq.current.moved=true;if(!mq.current.moved)return;const n={...mq.current.base};for(let q=Math.min(i,j);q<=Math.max(i,j);q++)n[o[q]]=true;setSel(n);};
+    const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(mq.current&&!mq.current.moved){if(ev.ctrlKey||ev.metaKey||ev.shiftKey){const n={...mq.current.base};n[key]=!n[key];setSel(n);}else setSel(q=>Object.keys(q).length?{}:q);}mq.current=null;};
+    mq.current.ord=ordR.current;
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+  };
   useEffect(()=>{
     if(!ctx)return;
     const close=()=>setCtx(null);
@@ -9143,7 +9158,7 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
     )
   );
 
-  const rows=[];
+  const rows=[];ordR.current=ord;
   vis.forEach(({st,r})=>{
     const sb=st.subtasks||[];
     const dn=st.done?sb.length:sb.filter(x=>x.done).length;
@@ -9195,8 +9210,9 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
         let a=rr?idx(rr.s):0,z=rr?idx(rr.n):0;
         if(ov&&ov.id===sub.id){a=ov.a;z=ov.z;}
         const late=rr&&st.dueDate&&keyAt(z)>st.dueDate;
-        rows.push(e('div',{key:sub.id,className:'pv-r pv-sub',onContextMenu:ev=>{ev.preventDefault();setCtx({x:ev.clientX,y:ev.clientY,sid:st.id,id:sub.id});}},
-          e('div',{className:'pv-l pv-ls',title:sub.name+' · doble clic para renombrar',onDoubleClick:()=>startEdit({sid:st.id,id:sub.id})},
+        const sk=st.id+'|'+sub.id;ord.push(sk);
+        rows.push(e('div',{key:sub.id,'data-sk':sk,className:'pv-r pv-sub'+(sel[sk]?' sel':''),onContextMenu:ev=>{ev.preventDefault();setCtx({x:ev.clientX,y:ev.clientY,sid:st.id,id:sub.id});}},
+          e('div',{className:'pv-l pv-ls',title:sub.name+' · doble clic para renombrar · arrastra sobre varias para seleccionarlas',onPointerDown:ev=>marqueeDown(ev,sk),onDoubleClick:()=>startEdit({sid:st.id,id:sub.id})},
             (!st.done&&sub.startDate&&sub.dueDate&&sub.startDate<sub.dueDate)
               ?e(MultiCheck,{x:sub,day:today,done:!!sub.done,
                 onAdv:v=>{const log={...(sub.actLog||{})};if(log[today]===v)delete log[today];else log[today]=v;updSub(st.id,sub.id,{actLog:log});},
@@ -9236,6 +9252,7 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
       e('span',{className:'cv-prog-n'},pct+'%'),
       e('span',{className:'cv-prog-l'},'del proyecto')
     ),
+    selKeys.length>0&&e('div',{className:'pv-sel'},e('b',null,selKeys.length+(selKeys.length===1?' tarea seleccionada':' tareas seleccionadas')),e('button',{onClick:()=>{clearDates(selKeys);setSel({});}},'Quitar fecha'),e('button',{className:'x',onClick:()=>setSel({}),title:'Cancelar (Esc)'},'✕')),
     e('div',{className:'pv-bar'},
       e('div',{className:'pv-hint'},'Shift + rueda para moverte · arrastra el centro de una fase para moverla y sus bordes para alargarla · clic derecho en una fase: ordenar sus tareas · arrastra el borde de una tarea para alargarla · doble clic en un nombre para renombrar · clic derecho para eliminar'),
       hiddenDone>0&&e('button',{className:'pv-btn',onClick:()=>setShowDoneSteps(!showDoneSteps)},showDoneSteps?'Ocultar fases hechas':'Mostrar fases hechas ('+hiddenDone+')'),
@@ -9266,6 +9283,8 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
           onClick:()=>{if(!cs.dueDate||!nPend)return;spreadTasks(cs);setCtx(null);}},
           e('span',{style:{fontSize:13,lineHeight:1}},'☰'),e('span',{},'Ordenar tareas en estos días'+(nPend?' ('+nPend+')':''))),
         !isSub&&e('div',{className:'combo-ctx-sep'}),
+        isSub&&(()=>{const k=ctx.sid+'|'+ctx.id,multi=sel[k]&&selKeys.length>1,ks=multi?selKeys:[k];
+          return e('button',{className:'combo-ctx-item',onClick:()=>{clearDates(ks);setSel({});setCtx(null);}},e('span',{style:{fontSize:13,lineHeight:1}},'⊘'),e('span',{},multi?'Quitar fecha de '+ks.length+' tareas':'Quitar fecha'));})(),
         e('button',{className:'combo-ctx-item',onClick:()=>{startEdit({sid:ctx.sid,id:ctx.id});setCtx(null);}},
           e('span',{style:{fontSize:13,lineHeight:1}},'✎'),e('span',{},'Renombrar')),
         e('div',{className:'combo-ctx-sep'}),
