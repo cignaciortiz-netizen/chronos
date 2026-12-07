@@ -118,3 +118,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Horario: un bloque sin tareas ya no se muestra; clic derecho sobre un bloque abre «Editar bloque» / «Quitar bloque de tiempo».
 - Inicio: se quitó la fila de hábitos bajo la barra de progreso.
 - Prioridades de hoy: dentro de cada cuenta, los proyectos van cerrados (con cuántas faltan) y se abren al tocarlos; dentro, las tareas agrupadas por fase; filas más compactas.
+- Prioridades de hoy: botón ▶ en cada cuenta para iniciar el Pomodoro/tiempo de esa cuenta (se vuelve ■ mientras corre).

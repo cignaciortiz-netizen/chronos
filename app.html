@@ -5997,7 +5997,7 @@ function App(){
             onCreateTask:(pid,name,deadline,metaId,status)=>{setTasks(ts=>[...ts,{id:uid(),projectId:pid,name,status:status||'pending',priority:'mid',createdAt:Date.now(),steps:[],recurrence:null,dueDate:null,sysTemplateId:null,datesBizOnly:false,deadline:deadline||null,metaId:metaId||null}]);forceSync();},
             onSetCur:(a,id,v)=>setJuego(P=>({...P,metr:{...(P.metr||{}),[a]:metList((P.metr||{})[a]).map(x=>x.id===id?{...x,cur:v}:x)}})),
             onLinkTask:(id,mid)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,metaId:mid||''}:t));forceSync();},onLinkAccount:(pid,mid)=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,metaId:mid||null}:p));forceSync();},
-            onLinkHabit:(id,mid)=>{setHabits(hs=>hs.map(h=>h.id===id?{...h,metaId:mid||null}:h));forceSync();},onPlayHabit:hid=>{const h=habits.find(x=>x.id===hid);if(h)setStartFlow({projId:h.projectId,mode:'pomo',habitId:hid,taskName:h.name});},onPlayTask:tid=>{const t=tasks.find(x=>x.id===tid);if(t)setStartFlow({projId:t.projectId,mode:'pomo',taskId:tid,taskName:t.name});},onFinishTask:handleStop,onUpdateTaskSteps:(id,steps)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,steps}:t));forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},templates,onAddTemplate:tpl=>{setTemplates(ts=>[...ts,tpl]);forceSync();},onUpdateTemplate:(id,patch)=>{setTemplates(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},onDeleteTemplate:id=>{setTemplates(ts=>ts.filter(t=>t.id!==id));forceSync();},
+            onLinkHabit:(id,mid)=>{setHabits(hs=>hs.map(h=>h.id===id?{...h,metaId:mid||null}:h));forceSync();},onPlayHabit:hid=>{const h=habits.find(x=>x.id===hid);if(h)setStartFlow({projId:h.projectId,mode:'pomo',habitId:hid,taskName:h.name});},onPlayProject:pid=>setStartFlow({projId:pid,mode:'pomo'}),onPlayTask:tid=>{const t=tasks.find(x=>x.id===tid);if(t)setStartFlow({projId:t.projectId,mode:'pomo',taskId:tid,taskName:t.name});},onFinishTask:handleStop,onUpdateTaskSteps:(id,steps)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,steps}:t));forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},templates,onAddTemplate:tpl=>{setTemplates(ts=>[...ts,tpl]);forceSync();},onUpdateTemplate:(id,patch)=>{setTemplates(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},onDeleteTemplate:id=>{setTemplates(ts=>ts.filter(t=>t.id!==id));forceSync();},
             ...dayActions,
             lotes,
             onSaveLote:l=>{setLotes(ls=>ls.some(x=>x.id===l.id)?ls.map(x=>x.id===l.id?l:x):[...ls,l]);forceSync();},
@@ -16111,7 +16111,7 @@ function HomeReino({juego,items,day,projects,mini,extra}){
           e('div',{className:'rn-quote',style:{marginTop:14}},'“'+reinoFrase(day)+'”')))));
 }
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}=P;
   const[selMeta,setSelMeta]=useState(null);
   const[mp,setMp]=useState('metas');
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});const[so,setSo]=useState({});
@@ -16134,13 +16134,14 @@ function HomePanel(P){
   const grp=new Map();shown.forEach(i=>{if(!grp.has(i.proj.id))grp.set(i.proj.id,{proj:i.proj,l:[]});grp.get(i.proj.id).l.push(i);});
   const pendKeys=pid=>items.filter(i=>i.proj.id===pid&&!ok(i)).map(i=>i.k);
   const timesOf=pid=>Object.values((dayBlocks&&dayBlocks[day])||{}).filter(b=>b.p===pid&&typeof b.s==='number').sort((a,b)=>a.s-b.s).map(b=>wkHm(b.s)+'–'+wkHm(b.e)).join(' · ');
-  const group=g=>{const pid=g.proj.id,closed=cl[pid]!==false,pn=items.filter(i=>i.proj.id===pid&&!ok(i)).length,tm=timesOf(pid);
+  const group=g=>{const pid=g.proj.id,on2=tState!=='idle'&&!!activeSess&&activeSess.projectId===pid,closed=cl[pid]!==false,pn=items.filter(i=>i.proj.id===pid&&!ok(i)).length,tm=timesOf(pid);
     return e('div',{key:pid,className:'hp-g'+(!pn&&g.l.length?' cum':'')},
       e('div',{className:'hp-gh',draggable:true,title:'Arrastra este bloque de tareas al horario',onDragStart:ev=>{ev.dataTransfer.setData('text/cronos',JSON.stringify({pid,keys:pendKeys(pid)}));ev.dataTransfer.effectAllowed='copy';},onClick:()=>setCl(q=>({...q,[pid]:q[pid]===false}))},
         e('span',{className:'gr'},'⋮⋮'),
         e(ProjIconSVG,{iconKey:g.proj.icon||DEFAULT_ICON,size:15,color:g.proj.color}),
         e('span',{className:'nm'},g.proj.name),
         e('span',{className:'ct'},pn?pn+(pn===1?' pendiente':' pendientes'):'al día'),
+        onPlayProject&&e('button',{className:'task-play-btn hp-pl'+(on2?' stop':''),title:on2?'Detener el tiempo':'Iniciar Pomodoro en esta cuenta',onClick:ev=>{ev.stopPropagation();playUI('click');if(on2){onFinishTask&&onFinishTask();}else onPlayProject(pid);}},on2?e('span',{style:{width:8,height:8,background:'currentColor',borderRadius:1,display:'block'}}):e(PlayIcon,null)),
         e('span',{className:'cv'},closed?'▸':'▾')),
       !closed&&(()=>{const sg=new Map();g.l.forEach(i=>{const k=i.type==='sub'?'s'+i.t.id:i.type==='hab'?'~h':'~r';if(!sg.has(k))sg.set(k,{t:i.type==='sub'?i.t.name:(i.type==='hab'?'Hábitos':'Recordatorios'),l:[]});sg.get(k).l.push(i);});
         return [...sg.entries()].map(([k,x])=>{const sk=pid+'|'+k,op=so[sk]===true,pn2=x.l.filter(i=>!ok(i)).length;
@@ -16189,7 +16190,7 @@ function HomeResumen(props){
     onOpenProject,onStartProj,onUpdateSystem,onToggleHabitLog,
     blocks,onEditBlock,onNewBlock,onNewProject,onSetPriority,
     onArchiveProject,onUnarchiveProject,showArchived,setShowArchived,
-    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,onLinkAccount
+    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,onLinkAccount
   }=props;
 
   const[deepDay,setDeepDay]=useState(false);
@@ -16408,7 +16409,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 
