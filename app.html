@@ -14114,14 +14114,14 @@ function wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},showHab){
       if(!x.dueDate)return;
       const k='s'+x.id,late=isToday&&!x.done&&x.dueDate<day&&x.dueDate>=minKey;
       const ranged=!!x.startDate&&x.startDate<=day&&day<x.dueDate;
-      if(x.dueDate!==day&&!late&&!ranged&&!inBlk.has(k))return;
+      if(x.dueDate!==day&&!late&&!ranged)return; // la fecha manda: si la cambias en el proyecto, deja de verse aquí
       items.push({k,type:'sub',t,st,x,proj,name:x.name,done:!!x.done,handled:subHandled(x,day),multi:!!x.startDate&&x.startDate<x.dueDate,due:x.dueDate});
     });});
   });
   (reminders||[]).forEach(r=>{
     if(r.habitId)return;
     const k='r'+r.id,due=dayKeyFromTs(r.dueAt),late=isToday&&!r.done&&due<day&&due>=minKey;
-    if(due!==day&&!late&&!inBlk.has(k))return;
+    if(due!==day&&!late)return;
     const proj=live(r.projId);if(!proj)return;
     items.push({k,type:'rem',r,proj,name:r.title,done:!!r.done,handled:!!r.done,due});
   });

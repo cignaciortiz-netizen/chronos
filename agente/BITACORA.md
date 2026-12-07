@@ -113,3 +113,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Los hábitos marcados como «bloque fijo» vuelven al horario de Inicio: franja punteada con candado, a su hora, sin arrastrar; se atenúan al cumplirlos.
 - Inicio: «Tu progreso» arriba del horario; el horario es más alto (48 px por hora) para que los bloques no se mezclen.
 - Inicio: «Tu progreso» pasa a versión mínima (nivel, XP y Cerrar el día) bajo Foco/Cumplidas; el horario ocupa toda la columna derecha.
+- Si cambias la fecha límite de una tarea o recordatorio, ya no queda pegado en el día antiguo por haberlo puesto en un bloque del horario: la fecha manda.
