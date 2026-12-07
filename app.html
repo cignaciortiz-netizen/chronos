@@ -20960,7 +20960,7 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
   const fillLo=dragFill?Math.min(dragFill.startIndex,dragFill.endIndex):null;
   const fillHi=dragFill?Math.max(dragFill.startIndex,dragFill.endIndex):null;
 
-  return e('div',{className:'overlay',onClick:ev=>{if(ev.target===ev.currentTarget)onClose();}},
+  return ReactDOM.createPortal(e('div',{className:'overlay',style:{zIndex:450},onClick:ev=>{if(ev.target===ev.currentTarget)onClose();}},
     e('div',{className:'modal',style:{width:'min(1440px,96vw)',maxWidth:'96vw',height:'92vh',maxHeight:'92vh'}},
       e('div',{className:'modal-head'},
         e('div',{style:{flex:1,minWidth:0}},
@@ -21270,7 +21270,7 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
         onClick:()=>{playUI('click');deleteStep(stepCtxMenu.stepId);setStepCtxMenu(null);}
       },'✕  Eliminar fase')
     )
-  );
+  ),document.body);
 }
 function EditableLabel({value,onSave}){
   const[editing,setEditing]=useState(false);

@@ -95,3 +95,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Versión visible y auto-actualización
 - Cada build lleva un sello de versión (hora de Chile) en `<meta name="cron-build">`; se ve abajo en la barra lateral («versión MM-DD HH:MM»). La app compara con la publicada al abrir y al volver a ella; si hay una más nueva, se recarga sola (máx. 1 vez/min). Evita que el celular se quede con una versión vieja guardada.
+
+## Ventana de proyecto sobre todo lo demás
+- La ventana de fases/tareas ahora se dibuja directamente en el `body` (portal) con capa 450, para que ningún botón de la barra superior ni otro elemento quede por encima en el celular.
