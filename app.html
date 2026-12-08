@@ -3504,6 +3504,50 @@ function sclOffset(){try{const p=new Intl.DateTimeFormat('en',{timeZone:'America
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
 
+// ── FUSIÓN DE CAMBIOS (3 vías) ──
+// Si dos dispositivos editan a la vez, no se descarta ninguno: se compara contra la última versión
+// que ambos compartían (base) y se conserva lo que cambió en cada lado, tarea por tarea.
+function jStable(v){if(v===null||typeof v!=='object')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(jStable).join(',')+']';return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+jStable(v[k])).join(',')+'}';}
+function jEq(a,b){return jStable(a)===jStable(b);}
+function merge3(b,l,r){
+  if(jEq(l,r))return l;
+  if(b!==undefined&&jEq(l,b))return r;
+  if(b!==undefined&&jEq(r,b))return l;
+  const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  if(isO(l)&&isO(r)){
+    const bb=isO(b)?b:{},out={},keys=new Set([...Object.keys(l),...Object.keys(r),...Object.keys(bb)]);
+    keys.forEach(k=>{
+      const inL=k in l,inR=k in r,inB=k in bb;
+      if(inL&&inR)out[k]=merge3(bb[k],l[k],r[k]);
+      else if(inL){if(!(inB&&jEq(l[k],bb[k])))out[k]=l[k];}
+      else if(inR){if(!(inB&&jEq(r[k],bb[k])))out[k]=r[k];}
+    });
+    return out;
+  }
+  if(Array.isArray(l)&&Array.isArray(r)){
+    const ba=Array.isArray(b)?b:[],idOf=v=>(v&&typeof v==='object'&&!Array.isArray(v)&&v.id!=null)?v.id:null;
+    if([...l,...r].length&&[...l,...r].every(v=>idOf(v)!==null)){
+      const bm=new Map(ba.filter(v=>idOf(v)!==null).map(v=>[idOf(v),v])),lm=new Map(l.map(v=>[idOf(v),v])),rm=new Map(r.map(v=>[idOf(v),v]));
+      const order=[...r.map(idOf),...l.map(idOf).filter(id=>!rm.has(id))],out=[];
+      order.forEach(id=>{
+        const inL=lm.has(id),inR=rm.has(id),inB=bm.has(id);let v;
+        if(inL&&inR)v=merge3(bm.get(id),lm.get(id),rm.get(id));
+        else if(inL)v=(inB&&jEq(lm.get(id),bm.get(id)))?undefined:lm.get(id);
+        else v=(inB&&jEq(rm.get(id),bm.get(id)))?undefined:rm.get(id);
+        if(v!==undefined)out.push(v);
+      });
+      return out;
+    }
+    if([...l,...r,...ba].every(v=>v===null||typeof v!=='object')){
+      const bs=new Set(ba),ls=new Set(l),out=[],add=v=>{if(!out.includes(v))out.push(v);};
+      r.forEach(v=>{if(!(bs.has(v)&&!ls.has(v)))add(v);});
+      l.forEach(v=>{if(!bs.has(v))add(v);});
+      return out;
+    }
+  }
+  return l; // choque real sobre el mismo dato: gana lo último que hiciste aquí
+}
+
 // ── SUPABASE SYNC ENGINE ──
 // Table: chronos(user_id text PK, data jsonb, updated_at timestamptz)
 // Zero OAuth — paste URL + anon key once, syncs forever automatically.
@@ -3558,6 +3602,9 @@ const SB = {
   _remoteAt: 0,
   // Última versión remota que ESTE dispositivo conoció (se guarda en disco): sirve para saber, al abrir la app, si otro dispositivo guardó algo después.
   setKnown(v){ this._remoteAt=v; this._save('chr4_known_remote',String(v)); },
+  // Copia de lo último que quedó igual en este dispositivo y en la nube: punto de partida para fusionar cambios de los dos lados
+  setBase(d){ try{ if(!d)return; const {sessions,liveCheckpoint,...rest}=d; const j=JSON.stringify(rest.tasks?{...rest,tasks:this.stripTaskImages(rest.tasks)}:rest); this._baseStr=j; this._save('chr4_sync_base',j); }catch(e){} },
+  getBase(){ try{ const j=this._baseStr||this._load('chr4_sync_base'); return j?JSON.parse(j):null; }catch(e){ return null; } },
   known(){ return Number(this._load('chr4_known_remote')||0); },
   async remoteAt(){
     const resp = await fetch(`${this.url}/rest/v1/chronos?user_id=eq.${encodeURIComponent(this.mainId)}&select=updated_at`, {
@@ -3596,6 +3643,7 @@ const SB = {
     });
     if(!resp.ok) throw new Error(await resp.text());
     this.setKnown(pushTs.getTime());
+    this.setBase(data);
   },
 
   // ── Sessions en fila aparte (misma tabla, sin cambiar el esquema) ──
@@ -3665,6 +3713,7 @@ const SB = {
     }
     const main = mainRows[0].data;
     this.setKnown(Date.parse(mainRows[0].updated_at)||0);
+    this.setBase(main);
     // Prioriza la fila nueva de sessions si ya existe; si no, usa las que
     // vengan incrustadas en la fila principal (usuarios que aún no migraron)
     // — nunca se pierde el historial por no encontrar la fila nueva.
@@ -5128,7 +5177,7 @@ function App(){
   // no re-suba como "cambio propio" lo que acaba de bajar.
   function applyRemote(remote){
     sbApplyingRemoteRef.current=true;
-    setTimeout(()=>{sbApplyingRemoteRef.current=false;},1500);
+    setTimeout(()=>{sbApplyingRemoteRef.current=false;},400);
       if(remote.projects?.length)  setProjects(remote.projects);
       if(remote.sessions?.length)  setSessions(remote.sessions);
       if(remote.intenciones)       setIntenciones(remote.intenciones);
@@ -5187,6 +5236,31 @@ function App(){
     }catch(e){ console.warn('[SB] refresh error',e); }
   }
 
+  // Hay cambios propios sin subir y la nube tiene otros más nuevos: se fusionan los dos (no se descarta ninguno) y se sube el resultado
+  async function mergeFromRemote(notify){
+    try{
+      const base=SB.getBase(); // antes de bajar: bajar la nube reemplaza la base
+      const remote=await SB.pull();
+      if(!remote)return;
+      const local=sbLatestRef.current;
+      if(!base||!local){applyRemote(remote);SB.markSynced();return;}
+      const strip=d=>{const {sessions,liveCheckpoint,...rest}=d;return rest;};
+      const lo=strip(local),re=strip(remote);
+      const merged=merge3(base,lo,re);
+      const sessL=local.sessions||[],sessR=remote.sessions||[],sIds=new Set(sessR.map(x=>x.id));
+      const sessions=[...sessR,...sessL.filter(x=>!sIds.has(x.id))];
+      applyRemote({...merged,sessions});
+      let ok=false;
+      for(let i=0;i<2&&!ok;i++){
+        try{ await SB.push(merged); ok=true; }
+        catch(e){ if(e&&e.conflict){ await SB.pull(); } else break; }
+      }
+      if(sessions.length!==sessR.length){ try{ await SB.pushSessions(sessions); }catch(e){} }
+      if(ok)SB.markSynced();
+      if(notify)showNotif('☁ Se combinaron tus cambios con los del otro dispositivo',4500);
+    }catch(e){ console.warn('[SB] merge error',e); }
+  }
+
   // SB: on connect, pull and restore remote data
   useEffect(()=>{
     if(sbStatus!=='connected') return;
@@ -5208,20 +5282,22 @@ function App(){
           await SB.pushSessions(sessions);
           SB.markSynced();
         }
+        let didMerge=false;
         if(SB.isDirty()){
           // ...salvo que otro dispositivo/pestaña haya guardado DESPUÉS de
           // nuestro último cambio local: ahí gana lo remoto (más reciente).
           const dirtyAt=Number(SB._load(SB.K_DIRTY)||0);
           let rAt=0;
           try{ rAt=await SB.remoteAt(); }catch(e){}
-          if(rAt<=dirtyAt&&(SB.known()===0||rAt<=SB.known())){
+          if(rAt>SB.known()&&SB.known()>0){ didMerge=true; await mergeFromRemote(false); }
+          else if(rAt<=dirtyAt){
             await SB.push({projects,sessions,intenciones,tasks,blocks,habits,reminders,ctxs,systems,notes,panelLabels,panelVisibility,panelSortModes,templates,sysTemplates,subStatuses,dayBlocks,lotes,juego},{force:true});
             SB.markSynced();
           }
           // NO hacemos return: leemos igual para restaurar recordatorios
           // y cualquier dato que no esté en localStorage por actualizar el app.
         }
-        const remote = await SB.pull();
+        const remote = didMerge?null:await SB.pull();
         if(remote){
           applyRemote(remote);
           if(SB._fromLegacy){
@@ -5312,7 +5388,7 @@ function App(){
           // bajamos esa versión.
           console.warn('[SB] conflicto: remoto más nuevo, se baja en vez de subir');
           sbPendingRef.current=false;
-          await refreshFromRemote(true);
+          await mergeFromRemote(true);
         }else{
           console.warn('[SB] push error',e);
           sbFailStreakRef.current=Math.min(5,sbFailStreakRef.current+1); // tope en 5 → no pasa de 60s de espera
@@ -5516,7 +5592,7 @@ function App(){
         // Solo se marca "sincronizado" cuando Supabase confirma; si no llegó,
         // queda "sucio" y se sube al volver a abrir.
         fetch(url,{method:'POST',keepalive:body.length<60000,headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body})
-          .then(r=>{ if(r.ok){ SB.setKnown(flushTs.getTime()); SB.markSynced(); } }).catch(()=>{});
+          .then(r=>{ if(r.ok){ SB.setKnown(flushTs.getTime()); SB.setBase(data); SB.markSynced(); } }).catch(()=>{});
       }catch(e){ /* best effort */ }
     }
     window.addEventListener('beforeunload',()=>flush(true));
