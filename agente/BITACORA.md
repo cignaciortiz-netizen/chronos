@@ -149,3 +149,11 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Rangos por nivel (`jgRank`): Novato, Aprendiz (1), Explorador (3), Aventurero (5), Veterano (8), Maestro (12), Campeón (17), Leyenda (25).
 - Tarjeta de personaje en la barra lateral: rango en dorado, insignia de nivel dorada, barra de XP con degradado y brillo suave.
 - Inicio: saludo con rango, nivel y XP de hoy / faltantes para subir; «Prioridades de hoy» pasa a «Misiones de hoy».
+
+## Inicio rediseñado estilo RPG + «no cumplida» con clic derecho
+- Nuevo HUD de personaje (`HomeHud`): insignia hexagonal dorada con nivel, nombre y rango, barra de XP con brillo y niveles por área (Música / Profesional / Personal). Las bolitas de XP vuelan a esta barra.
+- Tres fichas simétricas bajo el HUD: Foco de hoy · Cumplidas · XP de hoy (con racha de días, `jgStreak`). Si hay un Pomodoro en marcha, la ficha de foco ocupa toda la fila.
+- Estilo común: títulos en versalitas con rombo dorado, filete dorado en el borde superior de las tarjetas. Saludo simple con frase del día.
+- «Misiones de hoy» simplificado: una fila por cuenta (icono, nombre, nº de pendientes, ▶ Pomodoro); al abrir, lista plana de lo pendiente con el proyecto en pequeño. Las hechas se esconden tras «Ver hechas (n)». Se arrastra la fila al horario como antes.
+- «No cumplida»: clic derecho (o botón ⋯ en táctil) sobre una misión → Marcar cumplida / Marcar como no cumplida. Hábitos usan `skipLog` (ya existía, ahora también en Inicio y en el horario); subtareas usan `actLog[día]='no'`. No suman XP, salen de pendientes y del total de «Cumplidas», y se pueden revertir. `onToggleHabitSkip` ahora está en `dayActions`.
+- Meta nueva que se cierra sin datos se borra sola (evita tarjetas «Meta sin nombre»).
