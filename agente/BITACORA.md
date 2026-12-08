@@ -126,3 +126,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - XP según el tiempo: las sesiones con cronómetro dan 1 XP cada 6 min (tope 40; un pomodoro vale mínimo 5) y un bloque del horario reparte entre sus tareas 1 XP cada 5 min (tope 40) a medida que las cumples.
 - Completar un proyecto (marcar su check) ahora da experiencia: 25 base + 4 por fase + 1 por tarea (tope 150), con aviso especial «Proyecto completado».
 - Libreta de cuenta: la lista de notas queda minimalista (solo el título); la fecha y la etiqueta (cuenta o proyecto) se ven dentro de la nota, bajo el título.
+- Sincronización celular/computador: la app ya no se queda con la copia vieja si el celular marcó «cambios pendientes» sin tenerlos (las sesiones dejaban esa marca puesta); además revisa cada 45 s si el otro dispositivo guardó algo, y al abrir no sube la copia vieja si el otro dispositivo guardó después.
