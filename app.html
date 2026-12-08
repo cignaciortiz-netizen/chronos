@@ -1165,6 +1165,7 @@ div.hp{align-items:stretch}.hp-col>.hp-mis{flex:1}
 .mt-n{font-size:clamp(10.5px,.9vw,11.5px);line-height:1.3;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.mt-n.em{color:var(--text4)}
 .mt-v{display:flex;align-items:baseline;gap:5px;margin-top:2px;font-variant-numeric:tabular-nums}
 .mt-v b{font-size:clamp(15px,1.3vw,17px);font-weight:600;color:var(--text0);line-height:1.1}.mt-v span{font-size:11px;color:var(--text3)}
+.mt-in{background:transparent;border:0;border-bottom:1px dashed var(--border3);border-radius:0;padding:0;margin:0;font:inherit;font-size:clamp(15px,1.3vw,17px);font-weight:600;color:var(--text0);line-height:1.1;min-width:2.4ch;font-variant-numeric:tabular-nums;-moz-appearance:textfield}.mt-in::-webkit-outer-spin-button,.mt-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.mt-in:hover{border-bottom-color:var(--text3)}.mt-in:focus{outline:0;border-bottom:1px solid var(--accent2)}.mt-in::placeholder{color:var(--text4);font-weight:400}
 .mt-p{font-style:normal;font-size:10px;margin-left:auto;padding:1px 6px;border-radius:99px;white-space:nowrap}.mt-p.ok{color:var(--accent2);background:color-mix(in srgb,var(--accent2) 13%,transparent)}.mt-p.lag{color:#e5605a;background:rgba(229,96,90,.13)}
 .mt-trk{position:relative;height:5px;border-radius:3px;background:var(--bg4);margin-top:8px}
 .mt-trk .f{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--accent2),#e8c46a);transition:width .8s}
@@ -16162,7 +16163,7 @@ function HomeMetas({juego,tasks,onOpen,only}){
         e('div',{className:'hm-bar'},e('i',{style:{width:Math.round(free.n/wkMax*100)+'%',background:'var(--text4)'}}))));
   return only==='metas'?cardM:only==='week'?cardW:e('div',{className:'hm-side'},cardM,cardW);
 }
-function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAddMeta,part,tabs}){
+function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAddMeta,onSetCur,part,tabs}){
   const[open,setOpen]=useState({});
   const J=juego||{},today=dayKey();
   const AR=[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']];
@@ -16185,9 +16186,10 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
     return e('div',{key:'m'+m.id,className:'mt'+(done?' done':'')+(ok&&fr>0&&!good?' lag':''),title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
       e('div',{className:'mt-b'},
         e('div',{className:'mt-n'+(m.name?'':' em')},m.name||'Meta sin nombre'),
-        e('div',{className:'mt-v'},e('b',{title:noCur?'Anota cuánto llevas hoy para ver el avance':null,style:noCur?{color:'var(--text3)'}:null},noCur?'—':cp(c0)),ok&&e('span',null,'/ '+cp(tg)),
+        e('div',{className:'mt-v'},(m.kind==='proy'||m.kind==='hab')?e('b',null,cp(c0)):
+          e('input',{className:'mt-in',type:'number',step:'any',placeholder:'Hoy',title:'Toca para anotar cuánto llevas hoy',defaultValue:isNaN(cu)?'':cu,key:'c'+String(cu),style:{width:(Math.max(2,String(isNaN(cu)?'':cu).length)+1.2)+'ch'},onClick:ev=>ev.stopPropagation(),onBlur:ev=>{const v=ev.target.value;if(v!==String(isNaN(cu)?'':cu))onSetCur&&onSetCur(a,m.id,{cur:v});},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}}),ok&&e('span',null,'/ '+cp(tg)),
           ok&&fr>0&&!done&&e('i',{className:'mt-p '+(good?'ok':'lag'),title:good?'Vas por delante del ritmo del año':'Vas por detrás del ritmo del año'},(good?'▲ ':'▼ ')+cp(gap))),
-        ok&&e('div',{className:'mt-trk',title:'Avance, hitos trimestrales y dónde deberías ir hoy'},e('i',{className:'f',style:{width:Math.min(100,pg)+'%'}}),e('u',{style:{left:'25%'}}),e('u',{style:{left:'50%'}}),e('u',{style:{left:'75%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'}}))));};
+        ok&&e('div',{className:'mt-trk',title:'Avance, hitos trimestrales y dónde deberías ir hoy'},e('i',{className:'f',style:{width:(pg>0?Math.max(4,Math.min(100,pg)):0)+'%'}}),e('u',{style:{left:'25%'}}),e('u',{style:{left:'50%'}}),e('u',{style:{left:'75%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'}}))));};
   return e('div',{className:'hm-card'},
     tabs?e('div',{className:'hm-ct hm-tabs'},[['metas','Metas'],['proy','Proyectos activos']].map(x=>e('span',{key:x[0],className:'hm-tab'+(tabs.tab===x[0]?' on':''),onClick:()=>tabs.setTab(x[0])},x[1])))
     :e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
@@ -16539,7 +16541,7 @@ function HomePanel(P){
     e('div',{className:'hp-col'},
       e(HomeHud,{juego,day}),
       e(HomeMinis,{juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}),
-      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card hp-mis'},
         e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},dn+' / '+tot)),

@@ -178,3 +178,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Barras de metas: aviso cuando falta «Hoy»
 - Causa probable de barras vacías: el número estaba en «Inicio» y «Hoy» en blanco (la barra mide de Inicio a Hoy). Ahora la ficha muestra «—» cuando falta «Hoy», el panel avisa «Falta “Hoy”…» y el campo muestra el texto «Hoy».
+
+## Anotar «Hoy» directo en la ficha de meta
+- El número grande de cada ficha manual es editable (toca, escribe, Enter): actualiza «Hoy» sin abrir el panel y la barra avanza al instante. Si el avance es mayor que 0 la barra muestra al menos una pizca (mín. 4%).
