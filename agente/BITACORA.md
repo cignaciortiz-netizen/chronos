@@ -134,3 +134,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - «Resultados clave» editable y liviano: nombre, inicio, hoy y meta se editan en la celda (sin bordes hasta enfocar); se pueden añadir (`m.krs`) y quitar resultados extra. Título de la meta y fecha límite también se editan ahí.
 - Avance de la meta = promedio de la fila principal y los resultados extra (`metPct`), usado en Inicio, panel y editor de Metas.
 - `onSetCur(area,id,valor)` ahora también acepta un objeto con cambios (patch).
+
+## Metas como tarjetas con «+» y proyectos sin completados
+- Panel de meta: la tabla de proyectos oculta los completados (queda una nota «N completados ocultos»); no afecta el avance de la meta.
+- Tarjetas de Metas en Inicio: botón «+» en cada área crea una meta en blanco y abre su panel para llenarla. Las metas sin nombre/meta ya no se esconden (aparecen como «Meta sin nombre»).
+- `onSetCur(area,null,{id,...})` crea una meta nueva.
