@@ -167,3 +167,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Anillo con degradado y un icono central según el tipo de meta (círculo-objetivo / carpeta para proyectos / flechas para hábitos; ✓ dorado al completarse), con una marca que indica dónde deberías ir hoy en el año.
 - Números clave: actual grande, «/ meta» pequeño y chip ▲/▼ con la diferencia contra el ritmo (solo cuando el año ya empezó).
 - Barra de ruta con divisiones por trimestre, relleno de avance y marcador de hoy. Se eliminaron todos los porcentajes de la tarjeta (incluido el promedio del área).
+
+## Metas: solo lo esencial
+- Ficha de meta = nombre pequeño + número actual / meta + una barra (con divisiones trimestrales y marcador de hoy cuando el año ya empezó). Se quitó el anillo con icono, el rombo del título y «Ver todas ›»; tocar el fondo de la tarjeta ya no abre la página antigua de Metas.
