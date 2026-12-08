@@ -144,3 +144,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Panel de meta ahora incluye: «Avanza» (lo anoto yo / al terminar proyectos / al cumplir hábito), «Hitos por trimestre» T1–T4 calculados desde inicio→meta (resalta el trimestre actual, ✓ los alcanzados) y la nota «Al día / Por debajo del ritmo · hoy deberías ir en X · +Y por mes».
 - Eliminar meta: desde «···» y un botón discreto al final del panel (con confirmación; no borra proyectos ni hábitos). `onSetCur(area,id,{__del:true})`.
 - La página «Metas» antigua se deja por ahora (sigue accesible con ⤢ / «Ver todas»).
+
+## Capa RPG (primer paso)
+- Rangos por nivel (`jgRank`): Novato, Aprendiz (1), Explorador (3), Aventurero (5), Veterano (8), Maestro (12), Campeón (17), Leyenda (25).
+- Tarjeta de personaje en la barra lateral: rango en dorado, insignia de nivel dorada, barra de XP con degradado y brillo suave.
+- Inicio: saludo con rango, nivel y XP de hoy / faltantes para subir; «Prioridades de hoy» pasa a «Misiones de hoy».
