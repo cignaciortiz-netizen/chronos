@@ -139,3 +139,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Panel de meta: la tabla de proyectos oculta los completados (queda una nota «N completados ocultos»); no afecta el avance de la meta.
 - Tarjetas de Metas en Inicio: botón «+» en cada área crea una meta en blanco y abre su panel para llenarla. Las metas sin nombre/meta ya no se esconden (aparecen como «Meta sin nombre»).
 - `onSetCur(area,null,{id,...})` crea una meta nueva.
+
+## Panel de meta absorbe el editor de Metas
+- Panel de meta ahora incluye: «Avanza» (lo anoto yo / al terminar proyectos / al cumplir hábito), «Hitos por trimestre» T1–T4 calculados desde inicio→meta (resalta el trimestre actual, ✓ los alcanzados) y la nota «Al día / Por debajo del ritmo · hoy deberías ir en X · +Y por mes».
+- Eliminar meta: desde «···» y un botón discreto al final del panel (con confirmación; no borra proyectos ni hábitos). `onSetCur(area,id,{__del:true})`.
+- La página «Metas» antigua se deja por ahora (sigue accesible con ⤢ / «Ver todas»).
