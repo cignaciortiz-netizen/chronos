@@ -193,3 +193,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Fichas de metas solo lectura
 - Se quitó la edición del número en las fichas de Inicio; los valores se cambian únicamente dentro del panel de la meta (tocar la ficha lo abre).
+
+## Resumen consolidado (Foco · Cumplidas · XP + habilidades)
+- Las tres fichas y la fila de 6 habilidades se unieron en una sola tarjeta compacta (`.rs`): tres métricas con mini gráfico y variación ▲/▼, y debajo las habilidades en una línea (nombre, nivel y barra). Se quitaron los textos de apoyo («vs. semana pasada», «misiones de hoy»…). Si hay Pomodoro en marcha, su cronómetro aparece en una tarjeta aparte encima.
