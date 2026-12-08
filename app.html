@@ -16181,11 +16181,11 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
   const metric=(a,m)=>{const st=parseFloat(m.start),tg=parseFloat(m.target),cu=metEffCur(a,m,tasks,habits);
     const s0=isNaN(st)?0:st,c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
     const fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),pg=metPct(a,m,tasks,habits);
-    const ok=!isNaN(tg)&&tg!==s0,up=tg>s0,exp=s0+(tg-s0)*fr,good=ok&&fr>0&&(up?c0>=exp:c0<=exp),gap=ok?Math.abs(c0-exp):0,done=pg>=100;
+    const ok=!isNaN(tg)&&tg!==s0,up=tg>s0,exp=s0+(tg-s0)*fr,good=ok&&fr>0&&(up?c0>=exp:c0<=exp),gap=ok?Math.abs(c0-exp):0,done=pg>=100,noCur=isNaN(cu)&&m.kind!=='proy'&&m.kind!=='hab';
     return e('div',{key:'m'+m.id,className:'mt'+(done?' done':'')+(ok&&fr>0&&!good?' lag':''),title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
       e('div',{className:'mt-b'},
         e('div',{className:'mt-n'+(m.name?'':' em')},m.name||'Meta sin nombre'),
-        e('div',{className:'mt-v'},e('b',null,cp(c0)),ok&&e('span',null,'/ '+cp(tg)),
+        e('div',{className:'mt-v'},e('b',{title:noCur?'Anota cuánto llevas hoy para ver el avance':null,style:noCur?{color:'var(--text3)'}:null},noCur?'—':cp(c0)),ok&&e('span',null,'/ '+cp(tg)),
           ok&&fr>0&&!done&&e('i',{className:'mt-p '+(good?'ok':'lag'),title:good?'Vas por delante del ritmo del año':'Vas por detrás del ritmo del año'},(good?'▲ ':'▼ ')+cp(gap))),
         ok&&e('div',{className:'mt-trk',title:'Avance, hitos trimestrales y dónde deberías ir hoy'},e('i',{className:'f',style:{width:Math.min(100,pg)+'%'}}),e('u',{style:{left:'25%'}}),e('u',{style:{left:'50%'}}),e('u',{style:{left:'75%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'}}))));};
   return e('div',{className:'hm-card'},
@@ -16287,14 +16287,15 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
       e('div',{className:'pk-tb'},
         e('div',{className:'pk-tr pk-th pk-kr'},e('span',null,'Nombre'),e('span',null,'Inicio'),e('span',null,'Hoy'),e('span',null,'Meta'),e('span',null,'Avance'),e('span',null)),
         e('div',{className:'pk-tr pk-kr'},e('span',{className:'pk-c'},ed(m.name,v=>pk({name:v}),{ph:ar,k:'kn'})),e('span',{className:'pk-c'},ed(m.start,v=>pk({start:v}),{type:'number',k:'ks'})),
-          e('span',{className:'pk-c'},auto?e('span',{className:'pk-ro',title:'Se calcula solo con lo que vinculas'},nf(c0)):ed(isNaN(cu)?'':cu,v=>pk({cur:v}),{type:'number',k:'kc'})),
+          e('span',{className:'pk-c'},auto?e('span',{className:'pk-ro',title:'Se calcula solo con lo que vinculas'},nf(c0)):ed(isNaN(cu)?'':cu,v=>pk({cur:v}),{type:'number',k:'kc',ph:'Hoy'})),
           e('span',{className:'pk-c'},ed(m.target,v=>pk({target:v}),{type:'number',k:'kt'})),
           e('span',{className:'pk-prog'},e('i',null,e('b',{style:{width:pg1+'%'}})),Math.round(pg1)+'%'),e('span',null)),
         krs.map(k=>{const p=metPct1(k.start,k.cur,k.target);
           return e('div',{key:k.id,className:'pk-tr pk-kr'},e('span',{className:'pk-c'},ed(k.name,v=>pkr(k.id,{name:v}),{ph:'Resultado clave',k:k.id+'n'})),
-            e('span',{className:'pk-c'},ed(k.start,v=>pkr(k.id,{start:v}),{type:'number',k:k.id+'s'})),e('span',{className:'pk-c'},ed(k.cur,v=>pkr(k.id,{cur:v}),{type:'number',k:k.id+'c'})),e('span',{className:'pk-c'},ed(k.target,v=>pkr(k.id,{target:v}),{type:'number',k:k.id+'t'})),
+            e('span',{className:'pk-c'},ed(k.start,v=>pkr(k.id,{start:v}),{type:'number',k:k.id+'s'})),e('span',{className:'pk-c'},ed(k.cur,v=>pkr(k.id,{cur:v}),{type:'number',k:k.id+'c',ph:'Hoy'})),e('span',{className:'pk-c'},ed(k.target,v=>pkr(k.id,{target:v}),{type:'number',k:k.id+'t'})),
             e('span',{className:'pk-prog'},e('i',null,e('b',{style:{width:p+'%'}})),Math.round(p)+'%'),
             e('button',{className:'hg-x',title:'Quitar este resultado clave',onClick:()=>pk({krs:krs.filter(x=>x.id!==k.id)})},'×'));}),
+        (isNaN(cu)&&!auto||krs.some(k=>isNaN(parseFloat(k.cur))))&&e('div',{className:'pk-hid',style:{color:'var(--accent2)'}},'Falta «Hoy»: anota cuánto llevas ahora para que la barra avance. «Inicio» es de dónde partiste.'),
         e('button',{className:'pk-addrow',onClick:()=>pk({krs:[...krs,{id:uid(),name:'',start:'',cur:'',target:''}]})},'+ Resultado clave'))),
     ok&&e('div',null,e('div',{className:'pk-h'},'Hitos por trimestre'),
       e('div',{className:'pk-q4'},[1,2,3,4].map(q=>{const v=s0+(tg-s0)*q/4,hit=up?c0>=v:c0<=v;return e('div',{key:q,className:'pk-qc'+(q===qNow?' now':'')+(hit?' hit':'')},e('small',null,'T'+q),e('b',null,(hit?'✓ ':'')+nf(v)));})),
