@@ -128,3 +128,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Libreta de cuenta: la lista de notas queda minimalista (solo el título); la fecha y la etiqueta (cuenta o proyecto) se ven dentro de la nota, bajo el título.
 - Sincronización celular/computador: la app ya no se queda con la copia vieja si el celular marcó «cambios pendientes» sin tenerlos (las sesiones dejaban esa marca puesta); además revisa cada 45 s si el otro dispositivo guardó algo, y al abrir no sube la copia vieja si el otro dispositivo guardó después.
 - Sincronización: ahora los cambios de dos dispositivos se FUSIONAN (tarea por tarea, hábito por hábito, bloque por bloque) en vez de que uno pise al otro; la app guarda la última versión compartida como punto de partida (chr4_sync_base). Antes, si el celular y el computador cambiaban algo a la vez, el que subía primero ganaba y se perdían marcas y horarios del otro.
+
+## Panel de meta simplificado y editable
+- Proyectos ahora son una tabla simple: Proyecto · Cuenta · Deadline (editable en la misma fila, × quita de la meta, clic abre las fases). Se sacó la línea de tiempo, las tarjetas móviles y la sección «Tareas».
+- «Resultados clave» editable y liviano: nombre, inicio, hoy y meta se editan en la celda (sin bordes hasta enfocar); se pueden añadir (`m.krs`) y quitar resultados extra. Título de la meta y fecha límite también se editan ahí.
+- Avance de la meta = promedio de la fila principal y los resultados extra (`metPct`), usado en Inicio, panel y editor de Metas.
+- `onSetCur(area,id,valor)` ahora también acepta un objeto con cambios (patch).
