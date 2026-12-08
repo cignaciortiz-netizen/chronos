@@ -181,3 +181,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Anotar «Hoy» directo en la ficha de meta
 - El número grande de cada ficha manual es editable (toca, escribe, Enter): actualiza «Hoy» sin abrir el panel y la barra avanza al instante. Si el avance es mayor que 0 la barra muestra al menos una pizca (mín. 4%).
+
+## Avance de metas = lo que llevas (desde 0)
+- En metas que suben (meta > inicio), el avance es «Hoy» / «Meta» medido desde 0, sin importar «Inicio». «Inicio» solo cuenta en metas que bajan (peso). Si «Hoy» está en blanco y hay un «Inicio», se toma ese número como lo que llevas. Helper `metS`; `metEffCur` cubre el caso en blanco.

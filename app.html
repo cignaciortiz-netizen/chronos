@@ -14465,8 +14465,10 @@ function metaOptions(juego){const out=[],mr=(juego&&juego.metr)||{};['Musical','
 function metEffCur(a,m,tasks,habits){const ref=a+':'+m.id;
   if(m.kind==='proy')return (tasks||[]).filter(t=>t.metaId===ref&&t.status==='done').length;
   if(m.kind==='hab'){const from=m.from||'2027-01-01',to=m.to||'2027-12-31';let n=0;(habits||[]).forEach(h=>{if(h.metaId===ref)(h.log||[]).forEach(d=>{if(d>=from&&d<=to)n++;});});return n;}
-  return parseFloat(m.cur);}
-function metPct1(s0,c,t){const st=parseFloat(s0),tg=parseFloat(t),cu=parseFloat(c);if(isNaN(tg))return 0;const a=isNaN(st)?0:st,b=isNaN(cu)?a:cu;return tg===a?0:Math.min(100,Math.max(0,(b-a)/(tg-a)*100));}
+  const c=parseFloat(m.cur);if(isNaN(c)){const st=parseFloat(m.start),tg=parseFloat(m.target);if(st>0&&tg>st)return st;}return c;}
+// En una meta que sube, «Hoy» es el avance total (se mide desde 0). «Inicio» solo cuenta en metas que bajan (ej. peso)
+function metS(st,cu,tg){const a=isNaN(st)?0:st;return !isNaN(tg)&&tg>a?0:a;}
+function metPct1(s0,c,t){const st=parseFloat(s0),tg=parseFloat(t),cu=parseFloat(c);if(isNaN(tg))return 0;const a=metS(st,cu,tg),b=isNaN(cu)?a:cu;return tg===a?0:Math.min(100,Math.max(0,(b-a)/(tg-a)*100));}
 function metPct(a,m,tasks,habits){const r=[metPct1(m.start,metEffCur(a,m,tasks,habits),m.target)].concat((m.krs||[]).map(k=>metPct1(k.start,k.cur,k.target)));return r.reduce((x,y)=>x+y,0)/r.length;}
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
@@ -16180,7 +16182,7 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
   const phase=t=>{let best=null;(t.steps||[]).forEach(st=>{if(st.done)return;(st.subtasks||[]).forEach(x=>{if(x.done)return;if(!best||(x.dueDate&&(!best.dueDate||x.dueDate<best.dueDate)))best=x;});});
     return best?best.name:'';};
   const metric=(a,m)=>{const st=parseFloat(m.start),tg=parseFloat(m.target),cu=metEffCur(a,m,tasks,habits);
-    const s0=isNaN(st)?0:st,c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
+    const s0=metS(st,cu,tg),c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
     const fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),pg=metPct(a,m,tasks,habits);
     const ok=!isNaN(tg)&&tg!==s0,up=tg>s0,exp=s0+(tg-s0)*fr,good=ok&&fr>0&&(up?c0>=exp:c0<=exp),gap=ok?Math.abs(c0-exp):0,done=pg>=100,noCur=isNaN(cu)&&m.kind!=='proy'&&m.kind!=='hab';
     return e('div',{key:'m'+m.id,className:'mt'+(done?' done':'')+(ok&&fr>0&&!good?' lag':''),title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
@@ -16224,7 +16226,7 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
   const fd=k=>k?dateFromDayKey(k).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'UTC'}):'';
   const shell=(inner,extra)=>e('div',{className:'pk-ov',onClick:ev=>{if(ev.target===ev.currentTarget)onBack();}},e('div',{className:'pk',onClick:()=>{if(menu)setMenu(null);}},inner),extra||null);
   if(!m)return shell(e('button',{className:'hg-back',onClick:onBack},'Cerrar'));
-  const today=dayKey(),st=parseFloat(m.start),tg=parseFloat(m.target),cu=metEffCur(ar,m,tasks,habits),s0=isNaN(st)?0:st,c0=isNaN(cu)?s0:cu;
+  const today=dayKey(),st=parseFloat(m.start),tg=parseFloat(m.target),cu=metEffCur(ar,m,tasks,habits),s0=metS(st,cu,tg),c0=isNaN(cu)?s0:cu;
   const from=m.from||'2027-01-01',to=m.to||'2027-12-31',auto=m.kind==='proy'||m.kind==='hab';
   const pg=metPct(ar,m,tasks,habits),pg1=metPct1(m.start,cu,m.target),krs=m.krs||[];
   const pk=p=>onSetCur(ar,m.id,p),pkr=(id,p)=>pk({krs:krs.map(k=>k.id===id?{...k,...p}:k)});
@@ -16297,7 +16299,7 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
             e('span',{className:'pk-c'},ed(k.start,v=>pkr(k.id,{start:v}),{type:'number',k:k.id+'s'})),e('span',{className:'pk-c'},ed(k.cur,v=>pkr(k.id,{cur:v}),{type:'number',k:k.id+'c',ph:'Hoy'})),e('span',{className:'pk-c'},ed(k.target,v=>pkr(k.id,{target:v}),{type:'number',k:k.id+'t'})),
             e('span',{className:'pk-prog'},e('i',null,e('b',{style:{width:p+'%'}})),Math.round(p)+'%'),
             e('button',{className:'hg-x',title:'Quitar este resultado clave',onClick:()=>pk({krs:krs.filter(x=>x.id!==k.id)})},'×'));}),
-        (isNaN(cu)&&!auto||krs.some(k=>isNaN(parseFloat(k.cur))))&&e('div',{className:'pk-hid',style:{color:'var(--accent2)'}},'Falta «Hoy»: anota cuánto llevas ahora para que la barra avance. «Inicio» es de dónde partiste.'),
+        (isNaN(cu)&&!auto||krs.some(k=>isNaN(parseFloat(k.cur))))&&e('div',{className:'pk-hid',style:{color:'var(--accent2)'}},'Falta «Hoy»: anota cuánto llevas ahora para que la barra avance. «Inicio» solo importa en metas que bajan, como el peso.'),
         e('button',{className:'pk-addrow',onClick:()=>pk({krs:[...krs,{id:uid(),name:'',start:'',cur:'',target:''}]})},'+ Resultado clave'))),
     ok&&e('div',null,e('div',{className:'pk-h'},'Hitos por trimestre'),
       e('div',{className:'pk-q4'},[1,2,3,4].map(q=>{const v=s0+(tg-s0)*q/4,hit=up?c0>=v:c0<=v;return e('div',{key:q,className:'pk-qc'+(q===qNow?' now':'')+(hit?' hit':'')},e('small',null,'T'+q),e('b',null,(hit?'✓ ':'')+nf(v)));})),
