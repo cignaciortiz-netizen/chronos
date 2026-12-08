@@ -190,3 +190,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Camino de hitos: barra con relleno degradado, 4 nodos T1–T4 con su valor (dorado con ✓ al alcanzarlos, anillo pulsante el siguiente, trofeo en T4) y marcador de dónde deberías ir hoy.
 - Fichas con icono en vez de texto: días que faltan, ritmo ▲/▼, fecha límite, cómo avanza (Manual/Proyectos/Hábitos), «Inicio» (solo metas manuales), cuentas vinculadas.
 - Resultados clave extra como filas con mini barra; proyectos como tarjetas (icono de cuenta, anillo de avance, deadline que se pinta ámbar/rojo cerca de vencer). Se eliminó la lista de propiedades y las tablas.
+
+## Fichas de metas solo lectura
+- Se quitó la edición del número en las fichas de Inicio; los valores se cambian únicamente dentro del panel de la meta (tocar la ficha lo abre).

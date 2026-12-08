@@ -16228,8 +16228,8 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
     return e('div',{key:'m'+m.id,className:'mt'+(done?' done':'')+(ok&&fr>0&&!good?' lag':''),title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
       e('div',{className:'mt-b'},
         e('div',{className:'mt-n'+(m.name?'':' em')},m.name||'Meta sin nombre'),
-        e('div',{className:'mt-v'},(m.kind==='proy'||m.kind==='hab')?e('b',null,cp(c0)):
-          e('input',{className:'mt-in',type:'number',step:'any',placeholder:'Hoy',title:'Toca para anotar cuánto llevas hoy',defaultValue:isNaN(cu)?'':cu,key:'c'+String(cu),style:{width:(Math.max(2,String(isNaN(cu)?'':cu).length)+1.2)+'ch'},onClick:ev=>ev.stopPropagation(),onBlur:ev=>{const v=ev.target.value;if(v!==String(isNaN(cu)?'':cu))onSetCur&&onSetCur(a,m.id,{cur:v});},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}}),ok&&e('span',null,'/ '+cp(tg)),
+        e('div',{className:'mt-v'},e('b',null,cp(c0)),
+          ok&&e('span',null,'/ '+cp(tg)),
           ok&&fr>0&&!done&&e('i',{className:'mt-p '+(good?'ok':'lag'),title:good?'Vas por delante del ritmo del año':'Vas por detrás del ritmo del año'},(good?'▲ ':'▼ ')+cp(gap))),
         ok&&e('div',{className:'mt-trk',title:'Avance, hitos trimestrales y dónde deberías ir hoy'},e('i',{className:'f',style:{width:(pg>0?Math.max(4,Math.min(100,pg)):0)+'%'}}),e('u',{style:{left:'25%'}}),e('u',{style:{left:'50%'}}),e('u',{style:{left:'75%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'}}))));};
   return e('div',{className:'hm-card'},
