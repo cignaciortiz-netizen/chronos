@@ -170,3 +170,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Metas: solo lo esencial
 - Ficha de meta = nombre pequeño + número actual / meta + una barra (con divisiones trimestrales y marcador de hoy cuando el año ya empezó). Se quitó el anillo con icono, el rombo del título y «Ver todas ›»; tocar el fondo de la tarjeta ya no abre la página antigua de Metas.
+
+## Miniaturas de progreso (reemplazan al hexágono)
+- Se eliminó la banda del hexágono. La frase motivadora y «Cerrar el día» pasan al HUD de Tristán.
+- Las tres fichas bajo el HUD (Foco · Cumplidas · XP de hoy) ahora llevan una miniatura de 14 días (`Spark`) y la variación contra la semana anterior.
+- Nueva fila de 6 mini-habilidades (`HomeMinis`): nivel, barra al siguiente nivel y +XP si crecieron hoy.
