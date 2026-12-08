@@ -157,3 +157,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - «Misiones de hoy» simplificado: una fila por cuenta (icono, nombre, nº de pendientes, ▶ Pomodoro); al abrir, lista plana de lo pendiente con el proyecto en pequeño. Las hechas se esconden tras «Ver hechas (n)». Se arrastra la fila al horario como antes.
 - «No cumplida»: clic derecho (o botón ⋯ en táctil) sobre una misión → Marcar cumplida / Marcar como no cumplida. Hábitos usan `skipLog` (ya existía, ahora también en Inicio y en el horario); subtareas usan `actLog[día]='no'`. No suman XP, salen de pendientes y del total de «Cumplidas», y se pueden revertir. `onToggleHabitSkip` ahora está en `dayActions`.
 - Meta nueva que se cierra sin datos se borra sola (evita tarjetas «Meta sin nombre»).
+
+## Estadísticas encajadas + Metas más visuales
+- Las estadísticas salen de la columna del horario y pasan a una banda inferior de ancho completo (`HomeStats`): hexágono de habilidades + una sola frase que cambia según tu estado (racha, XP de hoy) + 3 cifras reales «últimos 7 días vs. los 7 anteriores» (XP, logros, foco) con ▲/▼. Se sacó lo redundante (nivel, reino, barras por área, últimos 7 días en barritas). «Cerrar el día» se mantiene. `StatHex` tiene modo `lean`.
+- Columnas de Inicio alineadas: la tarjeta «Misiones de hoy» se estira (`.hp-mis`) para igualar la altura del horario.
+- Metas en Inicio rediseñadas como fichas: anillo de avance con %, números clave grandes y compactos (85 / 200, 2 M…), flecha ▲/▼ de ritmo contra el año, 4 barritas de hitos trimestrales; encabezado de área con icono en cuadro de color y avance promedio. Texto pequeño y con ajuste responsivo.
