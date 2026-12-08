@@ -162,3 +162,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Las estadísticas salen de la columna del horario y pasan a una banda inferior de ancho completo (`HomeStats`): hexágono de habilidades + una sola frase que cambia según tu estado (racha, XP de hoy) + 3 cifras reales «últimos 7 días vs. los 7 anteriores» (XP, logros, foco) con ▲/▼. Se sacó lo redundante (nivel, reino, barras por área, últimos 7 días en barritas). «Cerrar el día» se mantiene. `StatHex` tiene modo `lean`.
 - Columnas de Inicio alineadas: la tarjeta «Misiones de hoy» se estira (`.hp-mis`) para igualar la altura del horario.
 - Metas en Inicio rediseñadas como fichas: anillo de avance con %, números clave grandes y compactos (85 / 200, 2 M…), flecha ▲/▼ de ritmo contra el año, 4 barritas de hitos trimestrales; encabezado de área con icono en cuadro de color y avance promedio. Texto pequeño y con ajuste responsivo.
+
+## Fichas de metas sin porcentajes
+- Anillo con degradado y un icono central según el tipo de meta (círculo-objetivo / carpeta para proyectos / flechas para hábitos; ✓ dorado al completarse), con una marca que indica dónde deberías ir hoy en el año.
+- Números clave: actual grande, «/ meta» pequeño y chip ▲/▼ con la diferencia contra el ritmo (solo cuando el año ya empezó).
+- Barra de ruta con divisiones por trimestre, relleno de avance y marcador de hoy. Se eliminaron todos los porcentajes de la tarjeta (incluido el promedio del área).
