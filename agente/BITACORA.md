@@ -202,3 +202,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Cada proyecto completado permite marcar qué «intangibles» reales ganaste (Ingreso, Reputación, Habilidad, Contactos, Libertad, Confianza, Salud, Creatividad; se sugieren según el área). Se guarda en `task.gains`.
 - Botón 🏆 en el HUD abre «Tus intangibles»: colección con contadores, filtro y proyectos completados editables. El día cerrado se guarda en `juego.closed[día]` y el botón pasa a «Día cerrado ✓» (pulsa en dorado después de las 20:00 si sigue abierto).
 - Nuevo callback `onJuegoUpdate` en `dayActions`.
+
+## Panel de cierre → pantalla de recompensa
+- Rediseño inspirado en pantallas de victoria de juegos: sin listas ni tarjetas de texto. Secuencia que se revela sola: título dorado, anillo de misiones, 3 estrellas, 3 fichas (XP, foco, racha), barra de nivel, medallas por cuenta y **cartas de botín** (una por proyecto completado, con rareza Común/Raro/Épico/Legendario según su XP) donde se eligen los intangibles con íconos.
+- Un solo botón «Reclamar» (cierra el día) y acceso a la colección con el trofeo.
