@@ -196,3 +196,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## Resumen consolidado (Foco · Cumplidas · XP + habilidades)
 - Las tres fichas y la fila de 6 habilidades se unieron en una sola tarjeta compacta (`.rs`): tres métricas con mini gráfico y variación ▲/▼, y debajo las habilidades en una línea (nombre, nivel y barra). Se quitaron los textos de apoyo («vs. semana pasada», «misiones de hoy»…). Si hay Pomodoro en marcha, su cronómetro aparece en una tarjeta aparte encima.
+
+## Cierre del día + Intangibles
+- «Cerrar el día» abre ahora un panel visual de la misión del día: trofeo (con confeti si cumpliste todo), barra de nivel con el XP ganado hoy, 4 tarjetas (misiones, foco/pomodoros, XP, racha), proyectos completados hoy, lo logrado por cuenta y dónde creció cada habilidad. Se abre solo una vez al día cuando completas todas las misiones.
+- Cada proyecto completado permite marcar qué «intangibles» reales ganaste (Ingreso, Reputación, Habilidad, Contactos, Libertad, Confianza, Salud, Creatividad; se sugieren según el área). Se guarda en `task.gains`.
+- Botón 🏆 en el HUD abre «Tus intangibles»: colección con contadores, filtro y proyectos completados editables. El día cerrado se guarda en `juego.closed[día]` y el botón pasa a «Día cerrado ✓» (pulsa en dorado después de las 20:00 si sigue abierto).
+- Nuevo callback `onJuegoUpdate` en `dayActions`.
