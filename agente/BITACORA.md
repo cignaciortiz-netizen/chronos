@@ -206,3 +206,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## Panel de cierre → pantalla de recompensa
 - Rediseño inspirado en pantallas de victoria de juegos: sin listas ni tarjetas de texto. Secuencia que se revela sola: título dorado, anillo de misiones, 3 estrellas, 3 fichas (XP, foco, racha), barra de nivel, medallas por cuenta y **cartas de botín** (una por proyecto completado, con rareza Común/Raro/Épico/Legendario según su XP) donde se eligen los intangibles con íconos.
 - Un solo botón «Reclamar» (cierra el día) y acceso a la colección con el trofeo.
+
+## Pausar proyectos
+- `task.paused` (+`pausedAt`). Clic derecho en un proyecto (lista «Proyectos» de la cuenta, filas de tareas) → «Pausar / Reanudar proyecto»; también botón junto a «Reacomodar fases» dentro del proyecto.
+- Un proyecto pausado sale atenuado con etiqueta «Pausa», va al final de la lista, no permite iniciar pomodoro y se excluye de: misiones de hoy, horario, planificador diario/semanal, contadores de pendientes, panel «Hoy» del proyecto y alertas. Sus fechas se pueden revisar abriéndolo. El XP ya ganado no cambia.
