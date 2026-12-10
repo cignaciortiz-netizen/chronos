@@ -210,3 +210,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## Pausar proyectos
 - `task.paused` (+`pausedAt`). Clic derecho en un proyecto (lista «Proyectos» de la cuenta, filas de tareas) → «Pausar / Reanudar proyecto»; también botón junto a «Reacomodar fases» dentro del proyecto.
 - Un proyecto pausado sale atenuado con etiqueta «Pausa», va al final de la lista, no permite iniciar pomodoro y se excluye de: misiones de hoy, horario, planificador diario/semanal, contadores de pendientes, panel «Hoy» del proyecto y alertas. Sus fechas se pueden revisar abriéndolo. El XP ya ganado no cambia.
+
+## Trofeo = mismo panel de recompensa, en cualquier momento
+- El 🏆 del HUD abre ahora el panel de recompensa en modo «Tu día hasta ahora» (botón «Seguir», no cierra el día). «Cerrar el día» abre el mismo panel con «Reclamar».
+- Nuevo bloque «lo clave»: hasta 3 filas con lo más importante del día (avance por proyecto con barra y % total + «+N hoy», hábitos, tiempo de foco) y «Ver detalle (n)» con el resto de lo hecho. Reemplaza las medallas.
+- La colección de intangibles pasó al botón ★ del pie del panel.
