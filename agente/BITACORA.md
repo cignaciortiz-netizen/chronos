@@ -232,3 +232,10 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Frases: 97 frases motivacionales, una por día sin repetirse en ~3 meses (paso 37 coprimo con 97). Ya no aparece «N días seguidos, no rompas la cadena».
 - Look grafito en Inicio (tarjetas, HUD, panel de recompensa) y panel de métricas rediseñado (número grande y liviano, deltas en pastilla, línea de acento, habilidades en fila).
 - Horario de hoy: se quitó «+ Bloque». Los bloques fijos (rutinas con hora) se arrastran/redimensionan o se tocan para editar y preguntan «Solo hoy» (`habit.timeOv[día]`) u «Hoy y los próximos días» (cambia `time`/`durMin`).
+
+## 2026-12-11 — Cronómetro en la barra lateral, sonidos distintos, frases de pensadores, Calendario
+- Barra lateral: la tarjeta de XP se reemplazó por un cronómetro (iniciar/pausar/terminar, barra pomodoro). Se quitó el bloque de niveles por área del HUD y de la barra.
+- Sonidos: cada sonido de interfaz y cada aviso tiene ahora su propia voz (altura, forma, armónicos, melodía).
+- Frases: 102 citas atribuidas a pensadores (sin dudosas), sin repetir día a día (paso coprimo con el total).
+- Nueva vista «Calendario» bajo «Mi semana»: selector de cuenta (por defecto la que contenga "Wolf"), tarjetas con etapa local (idea, diseño, revisión, aprobada, programada) y preparación.
+- Más vida: acentos más ricos, brillo ambiental en el HUD, microanimaciones (respeta reduce-motion).

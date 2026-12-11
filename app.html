@@ -1392,6 +1392,62 @@ div.hp .rs-s i{height:2px}
 .jg-fx{pointer-events:auto!important;cursor:grab;touch-action:none;transition:border-color .15s,background .15s}.jg-fx:hover{border-color:var(--accent-border);background:var(--accent-bg)}
 .jg-fx.mv{cursor:grabbing;border-style:solid;border-color:var(--accent2);background:var(--accent-bg);z-index:4;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .jg-fx .jg-rz{height:6px}.jg-fx:hover .jg-rz::after{opacity:.7}
+
+.gsb-tm{margin:0 12px 8px;padding:10px 11px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg2);display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.gsb-tm.run{border-color:rgba(232,196,106,.45);box-shadow:0 0 18px rgba(232,196,106,.10),inset 0 0 22px rgba(232,196,106,.05)}
+.gsb-tm.run::before{content:'';position:absolute;inset:0;background:radial-gradient(120px 60px at 18% 50%,rgba(232,196,106,.12),transparent 70%);animation:tmBreath 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes tmBreath{0%,100%{opacity:.35}50%{opacity:1}}
+.gsb-tb{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--accent);background:var(--accent-bg);color:var(--accent2);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0;position:relative;transition:transform .15s,background .2s}
+.gsb-tb:hover{transform:scale(1.07)}.gsb-tb:active{transform:scale(.94)}
+.gsb-tm.run .gsb-tb{border-color:#e8c46a;color:#f3d98a;background:linear-gradient(160deg,rgba(232,196,106,.2),rgba(232,196,106,.05))}
+.gsb-tm.idle .gsb-tb{border-color:var(--border2,var(--border));color:var(--text1);background:var(--bg3)}
+.gsb-tt{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.gsb-tn{font-size:19px;font-weight:500;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--text0);line-height:1.15}
+.gsb-tm.idle .gsb-tn{color:var(--text3)}
+.gsb-ts{font-size:10.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsb-tbar{height:3px;border-radius:99px;background:var(--bg4);overflow:hidden;margin-top:5px}
+.gsb-tbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#e8c46a);transition:width 1s linear}
+.gsb-tm.run:not(.pomo) .gsb-tbar i{background:linear-gradient(90deg,transparent,#e8c46a,transparent);background-size:200% 100%;animation:tmSlide 2.4s linear infinite}
+@keyframes tmSlide{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.gsb-tx{width:24px;height:24px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text3);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;position:relative}
+.gsb-tx:hover{color:var(--red,#e5645a);border-color:var(--red,#e5645a)}
+.shell2.gsb-collapsed .gsb-tm{padding:5px;margin:0 8px 8px;justify-content:center}.shell2.gsb-collapsed .gsb-tt,.shell2.gsb-collapsed .gsb-tx{display:none}
+.rq-a{display:block;margin-top:5px;font-size:.82em;font-style:normal;letter-spacing:.04em;color:var(--text3)}
+
+.calv-h{display:flex;align-items:center;gap:16px;padding:14px 20px 8px;flex-wrap:wrap}
+.calv-t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--text0)}.calv-t svg{color:var(--accent2)}
+.calv-acc{display:flex;gap:6px;flex-wrap:wrap}
+.calv-a{display:flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid var(--border);border-radius:99px;background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:inherit;transition:all .2s}
+.calv-a i{width:7px;height:7px;border-radius:50%;display:block}
+.calv-a:hover{border-color:var(--border3);color:var(--text0)}
+.calv-a.on{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent2);box-shadow:0 0 14px rgba(232,196,106,.08)}
+.calv-b{flex:1;min-height:0;overflow:auto;padding:0 12px 12px}
+.ec-et{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 6px currentColor}
+.ec-etapas{display:flex;gap:5px;flex-wrap:wrap}
+.ec-etb{padding:2px 9px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text3);font-size:10.5px;cursor:pointer;font-family:inherit}
+.ec-etb:hover{color:var(--text0);border-color:var(--c)}.ec-etb.on{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:var(--c);color:var(--text0)}
+
+/* ── Más vida: color y movimiento sutil ── */
+:root{--accent:#d4a24f;--accent2:#f0c27a;--accent-bg:#d4a24f18;--accent-border:#d4a24f44;--green:#3ad39a;--blue:#5db4f5;--violet:#a98bf0;--rose:#f27d96}
+@keyframes lifeFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(14px,-10px,0)}}
+@keyframes lifeGlow{0%,100%{opacity:.5}50%{opacity:.95}}
+@keyframes lifeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rpg-hud{position:relative;overflow:hidden;isolation:isolate}
+.rpg-hud::before{content:'';position:absolute;width:260px;height:260px;right:-60px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(240,194,122,.20),transparent 68%);animation:lifeFloat 9s ease-in-out infinite;z-index:-1;pointer-events:none}
+.rpg-hud::after{content:'';position:absolute;width:220px;height:220px;left:-70px;bottom:-120px;border-radius:50%;background:radial-gradient(circle,rgba(169,139,240,.16),transparent 68%);animation:lifeFloat 11s ease-in-out infinite reverse;z-index:-1;pointer-events:none}
+.gsb-item{transition:background .2s,color .2s,transform .2s}
+.gsb-item:hover{transform:translateX(2px)}
+.gsb-item.active{box-shadow:inset 2px 0 0 var(--accent),0 0 18px rgba(212,162,79,.10);background:linear-gradient(90deg,rgba(212,162,79,.20),rgba(212,162,79,.04))}
+.gsb-item.active svg{filter:drop-shadow(0 0 4px rgba(240,194,122,.55))}
+.gsb-item svg{transition:transform .25s}.gsb-item:hover svg{transform:scale(1.12) rotate(-4deg)}
+div.hp .hm-card{transition:transform .25s,border-color .25s,box-shadow .25s;animation:lifeIn .45s both}
+div.hp .hm-card:hover{transform:translateY(-2px);border-color:rgba(212,162,79,.38);box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 20px rgba(212,162,79,.07)}
+.hp .hm-card:nth-child(2){animation-delay:.05s}.hp .hm-card:nth-child(3){animation-delay:.1s}.hp .hm-card:nth-child(4){animation-delay:.15s}
+.rpg-xp i{box-shadow:0 0 12px rgba(240,194,122,.55)}
+.rpg-quote{position:relative}
+.btn-primary{transition:transform .15s,box-shadow .25s}.btn-primary:hover{box-shadow:0 0 18px rgba(212,162,79,.35);transform:translateY(-1px)}
+.gsb-proj-dot{box-shadow:0 0 8px currentColor}
+@media(prefers-reduced-motion:reduce){.rpg-hud::before,.rpg-hud::after,.gsb-tm.run::before,.gsb-tbar i{animation:none!important}div.hp .hm-card{animation:none}}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -3447,18 +3503,37 @@ function _uiTone(ctx, now, type, freq, vol, dur){
   osc.start(now); osc.stop(now + dur);
 }
 
-function _softVoice(ctx,t,f,vol,dur,glide){
-  const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
-  o.type='sine';o2.type='sine';lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.4;
-  o.frequency.setValueAtTime(glide?f/glide:f,t);if(glide)o.frequency.exponentialRampToValueAtTime(f,t+.07);o2.frequency.value=f*2;
-  const g2=ctx.createGain();g2.gain.value=.1;o2.connect(g2);g2.connect(lp);o.connect(lp);lp.connect(g);g.connect(getMasterBus(ctx));
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
+function _softVoice(ctx,t,f,vol,dur,glide,o){
+  o=o||{};
+  const os=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+  os.type=o.type||'sine';lp.type='lowpass';lp.frequency.value=o.lp||2200;lp.Q.value=.4;
+  os.frequency.setValueAtTime(glide?f/glide:f,t);if(glide)os.frequency.exponentialRampToValueAtTime(f,t+(o.gt||.07));
+  os.connect(lp);
+  let o2=null;
+  if(o.ov){o2=ctx.createOscillator();const g2=ctx.createGain();o2.type='sine';o2.frequency.value=f*o.ov;g2.gain.value=o.ovg!=null?o.ovg:.1;o2.connect(g2);g2.connect(lp);}
+  lp.connect(g);g.connect(getMasterBus(ctx));
+  const at=o.att||.012;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  os.start(t);os.stop(t+dur+.05);if(o2){o2.start(t);o2.stop(t+dur+.05);}
 }
-function _softUI(ctx,now,kind,key,vol){ // sonidos redondos y suaves
-  const grp=/^(clack|wood|thump|plastic)$/.test(key)?[330,1.25]:/^(drop|pop)$/.test(key)?[680,1.4]:[520,1.3];
-  if(kind==='hover'){_softVoice(ctx,now,grp[0]*1.7,vol*.12,.06,0);return;}
-  _softVoice(ctx,now,grp[0]*grp[1],vol*.75,.17,grp[1]);
+// Receta de cada sonido de interfaz: nota base, forma, brillo, armónico y segunda nota opcional
+const _UI_REC={
+  clack:{f:196,d:.09,type:'triangle',lp:900,g:1.5,v:1},
+  wood:{f:392,d:.15,type:'sine',lp:1900,ov:4,ovg:.16,v:1},
+  glass:{f:1318,d:.34,type:'sine',lp:4200,ov:2.76,ovg:.12,n2:[1.335,.06,.5],v:.7},
+  plastic:{f:294,d:.11,type:'triangle',lp:1400,g:1.6,v:1},
+  sine:{f:523,d:.22,type:'sine',lp:2400,v:.9},
+  tick:{f:1047,d:.04,type:'triangle',lp:3200,v:.8},
+  drop:{f:784,d:.18,type:'sine',lp:2600,g:2.3,gt:.09,v:.9},
+  pop:{f:440,d:.1,type:'sine',lp:1700,g:1.9,gt:.05,v:1},
+  metal:{f:988,d:.32,type:'sine',lp:3600,ov:2.4,ovg:.3,v:.7},
+  thump:{f:110,d:.22,type:'sine',lp:520,g:1.3,v:1.5}
+};
+function _softUI(ctx,now,kind,key,vol){ // sonidos redondos y suaves, cada uno con su voz
+  const r=_UI_REC[key]||_UI_REC.sine;
+  if(kind==='hover'){_softVoice(ctx,now,r.f*(r.f<300?2:1.5),vol*.13*r.v,Math.min(.07,r.d*.5),0,{type:r.type,lp:r.lp});return;}
+  _softVoice(ctx,now,r.f,vol*.75*r.v,r.d,r.g||0,{type:r.type,lp:r.lp,ov:r.ov,ovg:r.ovg,gt:r.gt});
+  if(r.n2)_softVoice(ctx,now+r.n2[1],r.f*r.n2[0],vol*.75*r.v*r.n2[2],r.d*.9,0,{type:r.type,lp:r.lp,ov:r.ov,ovg:r.ovg});
 }
 let _uiClickGuard=false;
 function playUI(kind){ // kind: 'hover' | 'click'
@@ -3657,9 +3732,13 @@ function _playSoundNow(ctx,key,vol){
   const resume=ctx.state==='suspended'?ctx.resume():Promise.resolve();
   resume.then(()=>{
     const s=SOUNDS[key]||SOUNDS.chime;
-    { // suave y redondo: la nota base se lleva al rango cálido y suena una quinta encima
-      let f=s.freq||660;while(f>784)f/=2;while(f<392)f*=2;const t=ctx.currentTime,v=Math.min(.6,Math.max(.02,vol))*.55,d=Math.max(.5,Math.min(1.4,(s.dur||.6)*1.1));
-      _softVoice(ctx,t,f,v,d,0);_softVoice(ctx,t+.11,f*1.5,v*.7,d*.9,0);if(key==='bell'||key==='chime')_softVoice(ctx,t+.24,f*2,v*.45,d*.8,0);
+    { // cada aviso tiene su propia melodía, redonda y suave
+      const t=ctx.currentTime,v=Math.min(.6,Math.max(.02,vol))*.55,V=_softVoice;
+      if(key==='gentle'){V(ctx,t,659,v,1.0,0,{lp:1800,ov:2,ovg:.08,att:.03});V(ctx,t+.28,523,v*.85,1.2,0,{lp:1800,ov:2,ovg:.08,att:.03});}
+      else if(key==='nudge'){V(ctx,t,587,v*.9,.22,0,{type:'triangle',lp:2000});V(ctx,t+.15,587,v*.8,.3,0,{type:'triangle',lp:2000});}
+      else if(key==='bell'){V(ctx,t,1046,v*.8,1.5,0,{lp:4200,ov:2.41,ovg:.22,att:.006});V(ctx,t,523,v*.4,1.3,0,{lp:2000});}
+      else if(key==='soft'){V(ctx,t,440,v,.95,0,{type:'triangle',lp:1300,att:.05});V(ctx,t,660,v*.55,.9,0,{type:'triangle',lp:1300,att:.05});}
+      else{V(ctx,t,784,v*.8,.7,0,{ov:2,ovg:.1});V(ctx,t+.12,988,v*.75,.7,0,{ov:2,ovg:.1});V(ctx,t+.24,1175,v*.7,.9,0,{ov:2,ovg:.1});}
       return;
     }
     const osc=ctx.createOscillator();
@@ -4761,18 +4840,7 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
       e('span',null,'Buscar o ir a…'),
       e('kbd',null,'⌘K')
     ),
-    (()=>{const vals=Object.values((juego&&juego.led)||{}),tk=dayKey();
-      const total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn);
-      const skXp={};vals.forEach(en=>{skXp[en.sk]=(skXp[en.sk]||0)+en.xp;});
-      const aLv=a=>(JG_SK[a]||[]).reduce((sm,n)=>sm+jgLv(skXp[n]||0,jgSn).l,0);
-      const hoy=vals.filter(en=>en.d===tk).reduce((a,en)=>a+(en.xp||0),0);
-      const top=Object.keys(skXp).sort((a,b)=>skXp[b]-skXp[a])[0];
-      return e('div',{className:'gsb-xp',title:'Nivel '+ch.l+' · '+ch.rem+' / '+ch.need+' XP'},
-        e('div',{className:'gsb-xr'},
-          e('span',{className:'gsb-xb'},e('small',null,'NIVEL'),e('b',null,ch.l)),
-          e('span',{className:'gsb-xt'},e('span',{className:'gsb-rk'},jgRank(ch.l)),e('span',{className:'gsb-xl'},ch.rem+' / '+ch.need+' XP'),e('span',{className:'gsb-xbar'},e('i',{style:{width:(ch.rem?Math.max(3,ch.rem/ch.need*100):0)+'%'}})),e('span',{className:'gsb-xs'},hoy>0?'Hoy +'+hoy+' XP':'Sin XP hoy'))),
-        e('div',{className:'gsb-xa'},[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']].map(x=>e('span',{key:x[0]},x[1]+' ',e('b',null,aLv(x[0]))))),
-        top&&e('div',{className:'gsb-xk'},'Mejor habilidad: '+top+' · Nv '+jgLv(skXp[top],jgSn).l));})(),
+    e(SbTimer,null),
     e('nav',{className:'gsb-nav'},
       e('div',{className:'gsb-item'+(view==='home'?' active':''),onClick:()=>{playUI('click');setView('home');}},
         e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'})),
@@ -4789,6 +4857,10 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
       e('div',{className:'gsb-item'+(view==='semana'?' active':''),onClick:()=>{playUI('click');setView('semana');}},
         e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('rect',{x:3,y:4,width:18,height:18,rx:2}),e('path',{d:'M16 2v4M8 2v4M3 10h18'})),
         e('span',null,'Mi semana')
+      ),
+      e('div',{className:'gsb-item'+(view==='calendario'?' active':''),onClick:()=>{playUI('click');setView('calendario');}},
+        e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('rect',{x:3,y:4,width:18,height:17,rx:2}),e('path',{d:'M3 9h18M8 2v4M16 2v4M8 14h3'})),
+        e('span',null,'Calendario')
       ),
       e('div',{className:'gsb-item',onClick:()=>{playUI('click');setCuOpen(v=>{const n=!v;try{localStorage.setItem('chr4_sbcu',n?'1':'0');}catch{}return n;});}},
         e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'})),
@@ -6328,6 +6400,8 @@ function App(){
     setShowNewBlock(true);
   }
 
+  window.__tmr={tState,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone,
+    onStart:()=>setStartFlow({projId:(activeProj||selectedProjObj||projects[0])?.id,mode:'ask'}),onPause:handlePause,onStop:handleStop,onStartNextPhase:handleStartNextPhase};
   return e(React.Fragment,null,
     e('div',{className:'shell2'+(sidebarCollapsed?' gsb-collapsed':'')},
       e(GlobalSidebar,{
@@ -6696,6 +6770,8 @@ function App(){
           })
         :view==='finanzas'
         ?e('div',{className:'dashboard-view'},e(FinanzasView,null))
+        :view==='calendario'
+        ?e(CalendarioView,{projects:projects.filter(p=>p.status!=='archived'),onPatchProject:(pid,patch)=>setProjects(ps=>ps.map(p=>p.id===pid?{...p,...patch}:p))})
         :view==='semana'
         ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',display:'flex',flexDirection:'column',height:'100%'}},
             e(WeekPlanner,{projects,tasks,habits,reminders,lotes,dayBlocks,...dayActions,
@@ -11654,6 +11730,28 @@ function SbModal({status,onClose,onSaved,onDisconnect,onManualSync,syncing}){
 // ═══════════════════════════════════════════
 // TIMER WIDGET — compact, floating, persistent
 // ═══════════════════════════════════════════
+function SbTimer(){
+  const[,tick]=useState(0);
+  useEffect(()=>{const id=setInterval(()=>tick(x=>x+1),1000);return()=>clearInterval(id);},[]);
+  const T=window.__tmr;
+  if(!T)return null;
+  const{tState,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone}=T;
+  const idle=tState==='idle',run=tState==='running';
+  const isPomo=activeSess&&activeSess.mode==='pomo'&&pomoCfg;
+  const phLen=isPomo?(pomoPhase==='work'?pomoCfg.work:pomoCfg.brk)*60:0;
+  const pct=isPomo&&phLen?Math.min(100,pomoElapsed/phLen*100):null;
+  const sub=idle?'Toca para empezar':pomoPhaseDone?(pomoPhase==='work'?'Hora de descansar':'Listo para seguir'):(activeProj?activeProj.name+(activeTask?' · '+activeTask.name:''):'En curso');
+  const ic=(d,w)=>e('svg',{width:w||15,height:w||15,viewBox:'0 0 24 24',fill:'currentColor',stroke:'none'},e('path',{d}));
+  const main=()=>{if(idle)T.onStart();else if(pomoPhaseDone)T.onStartNextPhase();else T.onPause();};
+  return e('div',{className:'gsb-tm'+(run?' run':idle?' idle':' pau')+(isPomo?' pomo':''),title:idle?'Iniciar cronómetro':'Cronómetro'},
+    e('button',{className:'gsb-tb',onClick:()=>{playUI('click');main();},'aria-label':idle?'Iniciar':run?'Pausar':'Reanudar'},
+      ic(run&&!pomoPhaseDone?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M8 5.5v13l11-6.5z',16)),
+    e('div',{className:'gsb-tt'},
+      e('span',{className:'gsb-tn'},fmt(workElapsed||0)),
+      e('span',{className:'gsb-ts'},sub),
+      e('span',{className:'gsb-tbar'},e('i',{style:{width:(pct!=null?Math.max(2,pct):run?100:0)+'%'}}))),
+    !idle&&e('button',{className:'gsb-tx',onClick:()=>{playUI('click');T.onStop();},title:'Terminar sesión','aria-label':'Terminar'},ic('M7 7h10v10H7z',12)));
+}
 function TimerWidget({tState,elapsed,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone,onStart,onPause,onStop,onStartNextPhase,idleReminder}){
   const[open,setOpen]=useState(false);
   const ref=useRef(null);
@@ -12300,6 +12398,19 @@ function CalPrepAdd({onAdd}){const[l,setL]=React.useState(''),[o,setO]=React.use
   return e('div',{className:'ec-pa'},e('input',{placeholder:'＋ Paso de preparación',value:l,onChange:ev=>setL(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')go();}}),
     e('select',{value:o,onChange:ev=>setO(Number(ev.target.value))},[0,1,2,3,4,5,7,10].map(n=>e('option',{key:n,value:n},n===0?'el mismo día':n+(n===1?' día antes':' días antes')))),
     e('button',{onClick:go,disabled:!l.trim()},'＋'));}
+function CalendarioView({projects,onPatchProject}){
+  const def=()=>{const w=projects.find(p=>/wolf/i.test(p.name||''));return (w||projects[0]||{}).id;};
+  const[pid,setPid]=React.useState(()=>{try{const v=localStorage.getItem('cron_cal_acc');if(v&&projects.some(p=>p.id===v))return v;}catch(_){}return def();});
+  const proj=projects.find(p=>p.id===pid)||projects.find(p=>p.id===def());
+  if(!proj)return e('div',{className:'dashboard-view'},e('div',{className:'empty'},'Aún no tienes cuentas. Crea una para usar el calendario.'));
+  const pick=id=>{setPid(id);try{localStorage.setItem('cron_cal_acc',id);}catch(_){}};
+  return e('div',{className:'dashboard-view calv',style:{padding:0,overflow:'hidden',display:'flex',flexDirection:'column',height:'100%'}},
+    e('div',{className:'calv-h'},
+      e('div',{className:'calv-t'},e('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('rect',{x:3,y:4,width:18,height:17,rx:2}),e('path',{d:'M3 9h18M8 2v4M16 2v4'})),'Calendario'),
+      e('div',{className:'calv-acc'},projects.map(p=>e('button',{key:p.id,className:'calv-a'+(p.id===proj.id?' on':''),onClick:()=>{playUI('click');pick(p.id);}},e('i',{style:{background:p.color||'var(--accent)'}}),p.name)))),
+    e('div',{className:'calv-b'},e(EditorialCalendar,{key:proj.id,project:proj,onPatchProject:patch=>onPatchProject(proj.id,patch)})));
+}
+const CAL_ETAPAS=[['idea','Idea','#8b93a7'],['diseno','En diseño','#e0a050'],['revision','En revisión','#56a8e6'],['aprobada','Aprobada','#4fbf8f'],['programada','Programada','#a07ae0']];
 function EditorialCalendar({project,onPatchProject}){
   const MONTHS_ES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const TIPO_COLORS={...CAL_COL,'Proyecto':project.color||'var(--accent2)'};
@@ -12464,7 +12575,8 @@ function EditorialCalendar({project,onPatchProject}){
         },
           e('span',{className:'ec-card-dot'}),
           e('span',{className:'ec-card-text'},card.title),
-          e('span',{className:'ec-card-tag'},card.tipo)
+          e('span',{className:'ec-card-tag'},card.tipo),
+          (()=>{const et=CAL_ETAPAS.find(x=>x[0]===((project.calEtapa||{})[card.id]));return et&&card.status!=='publicado'?e('span',{className:'ec-et',style:{background:et[2]},title:et[1]}):null;})()
         )),
         cellCards.length>MAX&&e('span',{className:'ec-more'},`+${cellCards.length-MAX}`),
         cellGh.slice(0,2).map(g=>e('div',{key:g.it.id+g.st.id,className:'ec-card ec-ghost',style:{'--ec-color':tipoColor(g.it.tipo)},title:'Preparación: '+g.st.label+' · '+g.it.title,onClick:ev=>{ev.stopPropagation();setPanelCard(g.it);}},e('span',{className:'ec-card-text'},'✎ '+g.st.label+' · '+g.it.title))),
@@ -12544,6 +12656,10 @@ function EditorialCalendar({project,onPatchProject}){
                 },STATUS_LBL[panelCard.status]||'Borrador')
               )
             ),
+            panelCard.status!=='publicado'&&e('div',{className:'ec-panel-row'},
+              e('span',{className:'ec-panel-row-lbl'},'Etapa'),
+              e('span',{className:'ec-panel-row-val ec-etapas'},CAL_ETAPAS.map(et=>{const on=((project.calEtapa||{})[panelCard.id])===et[0];
+                return e('button',{key:et[0],className:'ec-etb'+(on?' on':''),style:{'--c':et[2]},onClick:()=>onPatchProject&&onPatchProject({calEtapa:{...(project.calEtapa||{}),[panelCard.id]:on?null:et[0]}})},et[1]);}))),
             panelCard.fecha&&e('div',{className:'ec-prep'},e('div',{className:'ec-prep-h'},'Preparación'),
               (()=>{const steps=calSteps(project,panelCard),upd=ns=>onPatchProject&&onPatchProject({calPrep:{...(project.calPrep||{}),[panelCard.id]:{steps:ns}}});
                 return e(React.Fragment,null,steps.length===0&&e('div',{className:'ec-pe'},'Sin pasos. Añade lo que necesitas hacer antes de publicar y aparecerá en tus misiones de ese día.'),
@@ -14658,7 +14774,7 @@ function jgSfx(kind){try{
 if(typeof window!=='undefined'&&!window._jgPD){window._jgPD=1;window.addEventListener('pointerdown',ev=>{window._jgLast={x:ev.clientX,y:ev.clientY,t:Date.now()};},true);}
 function jgFly(gt,kd){try{
   const okEl=q=>{const el=document.querySelector(q),r=el&&el.getBoundingClientRect();return r&&r.width>0&&r.height>0&&r.right>0&&r.left<window.innerWidth?el:null;};
-  const tg=okEl('.rpg-xp')||document.querySelector('.gsb-xbar'),tr=tg&&tg.getBoundingClientRect(),vis=tr&&tr.width>0&&tr.height>0&&tr.right>0&&tr.left<window.innerWidth;
+  const tg=okEl('.rpg-xp')||document.querySelector('.gsb-tm'),tr=tg&&tg.getBoundingClientRect(),vis=tr&&tr.width>0&&tr.height>0&&tr.right>0&&tr.left<window.innerWidth;
   const L=window._jgLast,fresh=L&&Date.now()-L.t<2500;
   const sx=fresh?L.x:window.innerWidth/2,sy=fresh?L.y:window.innerHeight-60;
   const ex=vis?tr.left+Math.min(tr.width,Math.max(8,tr.width*.5)):window.innerWidth/2,ey=vis?tr.top+tr.height/2:window.innerHeight-60;
@@ -16639,9 +16755,10 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
   ,e(React.Fragment,null,hf&&pj[hf]&&e(HabitFormModal,{habit:null,project:pj[hf],defaultMetaId:refK,onSave:h=>{onCreateHabit(h);setHf(null);},onDelete:()=>setHf(null),onClose:()=>setHf(null)}),
     stepsFor&&onUpdateTaskSteps&&e(TaskStepsModal,{task:(tasks||[]).find(x=>x.id===stepsFor.id)||stepsFor,noun:'proyecto',pSystems:[],templates:templates||[],onAddTemplate,onUpdateTemplate,onDeleteTemplate,onClose:()=>setStepsFor(null),onSave:st=>onUpdateTaskSteps(stepsFor.id,st),onUpdateTask:patch=>onUpdateTask(stepsFor.id,patch)})));
 }
-const REINO_FRASES=['Hoy no necesitas ganas: necesitas empezar.', 'Un paso pequeño hoy pesa más que un plan perfecto mañana.', 'Lo que construyes en silencio hace ruido después.', 'Haz una cosa bien antes de hacer diez a medias.', 'La disciplina es un regalo que te haces a ti mismo.', 'No esperes la inspiración: ponte a trabajar y ella llega.', 'Cada día que cumples le dice a tu mente quién eres.', 'Avanzar lento sigue siendo avanzar.', 'Tu constancia de hoy es la libertad de mañana.', 'Lo importante rara vez es urgente: protégelo.', 'Quien termina lo que empieza se vuelve imparable.', 'Hoy es un buen día para ser mejor que ayer.', 'Menos ruido, más obra.', 'Concéntrate en el siguiente paso, no en toda la escalera.', 'Tu música no se hace sola: hoy le toca un rato.', 'Una hora de foco vale más que un día de dispersión.', 'Mejor hecho que perfecto.', 'Lo que repites, te define.', 'Respira, ordena, actúa.', 'Nadie vio el esfuerzo de hoy, pero tú sí. Y eso basta.', 'Lo difícil de hoy es lo fácil de mañana.', 'Cuida tu energía: es el verdadero recurso escaso.', 'Un día cumplido es un ladrillo más de tu obra.', 'No compares tu capítulo uno con el capítulo veinte de otro.', 'Empieza donde estás, con lo que tienes.', 'La claridad aparece cuando te mueves.', 'Hacer poco todos los días le gana a hacer mucho de vez en cuando.', 'Elige lo que importa y di que no al resto.', 'El talento abre la puerta; el trabajo te deja entrar.', 'Hoy suma, aunque no se note.', 'Pon tu mejor atención en lo que de verdad cuenta.', 'Lo que postergas hoy te pesa doble mañana.', 'Cierra un pendiente y siente cómo se aligera todo.', 'No necesitas más tiempo: necesitas más intención.', 'Tus metas aman la repetición.', 'Haz que hoy sea un día del que quieras acordarte.', 'La calma también es una forma de avanzar.', 'Termina esto y el resto se ve más fácil.', 'Tu futuro tú te agradece lo que hagas ahora.', 'Crear es una decisión diaria.', 'Lo bueno se construye con paciencia terca.', 'Un error corregido es un maestro gratis.', 'Ordena tu día y ordenarás tu mente.', 'Lo que mides mejora; lo que celebras se repite.', 'No tienes que ser grande para empezar, pero sí empezar para ser grande.', 'Hoy cuida la calidad de tu atención.', 'Si lo haces con cariño, se nota.', 'El progreso es silencioso y acumulativo.', 'Un buen día empieza con una buena primera tarea.', 'Mantén la promesa que te hiciste.', 'Tu ritmo es válido: lo importante es no detenerte.', 'Del dicho al hecho hay un solo paso: dalo.', 'Lo simple, repetido, se vuelve extraordinario.', 'Haz hoy lo que tu yo del futuro quisiera haber hecho.', 'La energía sigue a la acción, no al revés.', 'Una tarea a la vez, con todo el corazón.', 'Lo que te cuesta hoy te forma.', 'Confía en el proceso y respeta tus tiempos.', 'Elige avanzar aunque sea un poquito.', 'Lo único que hoy te separa de tu meta es empezar.', 'El orden es una forma de cariño por tu trabajo.', 'Que tu esfuerzo hable más fuerte que tus excusas.', 'Tu proyecto te espera: hoy le damos un empujón.', 'La excelencia es un hábito, no un golpe de suerte.', 'Con foco, el día rinde el doble.', 'Hoy se construye lo que mañana se celebra.', 'No hay atajos que valgan tanto como el camino.', 'Cada pendiente cerrado libera espacio para crear.', 'Sé amable contigo y exigente con tu rumbo.', 'Haz lo que dijiste que harías.', 'Todo gran trabajo fue alguna vez una lista pequeña.', 'Hoy tienes 24 horas; úsalas en lo que amas.', 'Tu ritmo de hoy está escribiendo tu año.', 'Elige la tarea que más te asusta y empieza por ella.', 'La motivación se vuelve confianza cuando cumples.', 'Una pausa a tiempo es parte del trabajo.', 'Que nada urgente tape lo que importa.', 'Mira cuánto has hecho, no solo cuánto falta.', 'Cada sesión de foco es una inversión en ti.', 'Disfruta el proceso: ahí pasa la vida.', 'Tu versión más disciplinada está a una decisión de distancia.', 'Haz espacio para lo que te hace crecer.', 'Un poco de avance hoy, un montón de orgullo mañana.', 'Lo valioso no se apura, se cultiva.', 'Sigue: lo que haces hoy ya cuenta.', 'Cuando dudes, vuelve a lo básico y avanza.', 'Ten claro el porqué y el cómo se acomoda.', 'Hoy puedes sorprenderte de lo que logras.', 'Hazlo con calma, hazlo con ganas, pero hazlo.', 'Tu historia se escribe con lo que haces cuando nadie mira.', 'El mejor momento para empezar es el siguiente minuto.', 'Alégrate de lo pequeño: es la semilla de lo grande.', 'Prioriza, ejecuta, descansa y repite.', 'Lo que hoy practicas, mañana lo dominas.', 'La buena música también se construye ensayo a ensayo.', 'Haz que cada hora cuente, sin correr.', 'Tú decides cómo se ve hoy el final del día.'];
-const REINO_OBRAS=[['⛺','Campamento'],['🛖','Cabaña'],['🏡','Casa'],['🌾','Huerto'],['⛲','Plaza'],['🗼','Torre'],['🏛️','Gremio'],['🌉','Puente'],['🏰','Fortaleza'],['⚔️','Cuartel'],['🏯','Ciudadela'],['👑','Imperio']];
-function reinoFrase(day){const p=(day||'').split('-').map(Number);const dn=Math.floor(Date.UTC(p[0]||2026,(p[1]||1)-1,p[2]||1)/864e5);return REINO_FRASES[((dn*37)%REINO_FRASES.length+REINO_FRASES.length)%REINO_FRASES.length];}
+const REINO_FRASES=[["Tienes poder sobre tu mente, no sobre los acontecimientos. Date cuenta de esto y encontrarás la fuerza.", "Marco Aurelio"], ["Lo que no conviene al enjambre, no conviene a la abeja.", "Marco Aurelio"], ["El obstáculo en el camino se convierte en el camino.", "Marco Aurelio"], ["Si algo es humanamente posible, considera que también está a tu alcance.", "Marco Aurelio"], ["La felicidad de tu vida depende de la calidad de tus pensamientos.", "Marco Aurelio"], ["Cada mañana, al despertar, di: hoy me encontraré con entrometidos, ingratos y arrogantes. Nada de eso me puede dañar.", "Marco Aurelio"], ["Haz cada acto de tu vida como si fuera el último.", "Marco Aurelio"], ["Mira dentro de ti: ahí está la fuente del bien, y siempre brotará si siempre cavas.", "Marco Aurelio"], ["No pierdas más tiempo discutiendo cómo debe ser un hombre bueno. Sé uno.", "Marco Aurelio"], ["No es que tengamos poco tiempo, sino que perdemos mucho.", "Séneca"], ["Sufrimos más a menudo en la imaginación que en la realidad.", "Séneca"], ["Mientras aplazamos la vida, ella se va.", "Séneca"], ["No hay viento favorable para quien no sabe adónde va.", "Séneca"], ["Las cosas difíciles no nos atemorizan porque sean difíciles: son difíciles porque no nos atrevemos.", "Séneca"], ["Mientras vivimos, aprendamos a vivir.", "Séneca"], ["Ningún hombre es tan afortunado como para no necesitar de vez en cuando un poco de disciplina.", "Séneca"], ["No son las cosas las que nos perturban, sino la opinión que tenemos de ellas.", "Epicteto"], ["Primero dile a ti mismo lo que serías; y después haz lo que tengas que hacer.", "Epicteto"], ["Ningún hombre es libre si no es dueño de sí mismo.", "Epicteto"], ["Si quieres mejorar, acepta que te vean como ignorante en lo que todavía no sabes.", "Epicteto"], ["La riqueza no consiste en tener grandes posesiones, sino en tener pocas necesidades.", "Epicteto"], ["Lo que depende de nosotros es el juicio, el impulso, el deseo y la aversión.", "Epicteto"], ["La raíz de la educación es amarga, pero el fruto es dulce.", "Aristóteles"], ["Lo que hay que aprender a hacer, lo aprendemos haciéndolo.", "Aristóteles"], ["El que no ha aprendido a obedecer no puede ser un buen jefe.", "Aristóteles"], ["El comienzo es la parte más importante del trabajo.", "Platón"], ["La mayor victoria es la que se logra sobre uno mismo.", "Platón"], ["Solo sé que no sé nada.", "Sócrates"], ["Nadie se baña dos veces en el mismo río.", "Heráclito"], ["Un viaje de mil millas comienza con un solo paso.", "Lao Tse"], ["Quien conoce a los demás es sabio; quien se conoce a sí mismo es iluminado.", "Lao Tse"], ["La naturaleza no se apresura, y sin embargo todo se cumple.", "Lao Tse"], ["No importa lo despacio que vayas, siempre y cuando no te detengas.", "Confucio"], ["Antes de emprender un viaje de venganza, cava dos tumbas.", "Confucio"], ["El hombre que mueve montañas empieza apartando piedras pequeñas.", "Confucio"], ["La mente lo es todo: te conviertes en lo que piensas.", "Buda"], ["Tres cosas no pueden ocultarse por mucho tiempo: el sol, la luna y la verdad.", "Buda"], ["Quien tiene un porqué para vivir puede soportar casi cualquier cómo.", "Nietzsche"], ["Lo que no me mata me hace más fuerte.", "Nietzsche"], ["Hay que llevar un caos dentro de sí para poder dar a luz una estrella danzante.", "Nietzsche"], ["Sin música la vida sería un error.", "Nietzsche"], ["Conviértete en quien eres.", "Nietzsche"], ["El talento da en un blanco que nadie más alcanza; el genio da en un blanco que nadie más ve.", "Schopenhauer"], ["Pienso, luego existo.", "Descartes"], ["El corazón tiene razones que la razón no entiende.", "Pascal"], ["Todo lo excelente es tan difícil como raro.", "Spinoza"], ["Atrévete a saber.", "Kant"], ["Obra de tal modo que uses la humanidad siempre como un fin, y nunca solo como un medio.", "Kant"], ["No basta saber, hay que aplicar; no basta querer, hay que hacer.", "Goethe"], ["Trata a un hombre como es y seguirá siendo como es; trátalo como puede y debe ser, y se convertirá en lo que puede y debe ser.", "Goethe"], ["La simplicidad es la máxima sofisticación.", "Leonardo da Vinci"], ["Al igual que una jornada bien empleada produce un dulce sueño, una vida bien usada causa una dulce muerte.", "Leonardo da Vinci"], ["El hierro se oxida por falta de uso; así también la inactividad destruye el intelecto.", "Leonardo da Vinci"], ["Quien poco piensa, mucho se equivoca.", "Leonardo da Vinci"], ["Lo más peligroso no es fijarse una meta demasiado alta y no alcanzarla, sino fijarse una demasiado baja y lograrla.", "Miguel Ángel"], ["Todas las verdades son fáciles de entender una vez que han sido descubiertas; el punto es descubrirlas.", "Galileo Galilei"], ["Si he visto más lejos es porque estoy sentado sobre los hombros de gigantes.", "Isaac Newton"], ["La imaginación es más importante que el conocimiento.", "Albert Einstein"], ["La vida es como andar en bicicleta: para mantener el equilibrio hay que seguir adelante.", "Albert Einstein"], ["Lo importante es no dejar de hacerse preguntas.", "Albert Einstein"], ["En la vida no hay nada que temer, solo hay que comprender.", "Marie Curie"], ["Hay que perseverar y sobre todo tener confianza en uno mismo.", "Marie Curie"], ["Un hombre que se atreve a desperdiciar una hora de tiempo no ha descubierto el valor de la vida.", "Charles Darwin"], ["Una inversión en conocimiento paga el mejor interés.", "Benjamin Franklin"], ["Nada grande se logró jamás sin entusiasmo.", "Emerson"], ["Confía en ti mismo: cada corazón vibra con esa cuerda de hierro.", "Emerson"], ["Sé tú mismo; los demás puestos ya están ocupados.", "Oscar Wilde"], ["El futuro tiene muchos nombres: para los débiles es lo inalcanzable, para los temerosos lo desconocido, para los valientes es la oportunidad.", "Víctor Hugo"], ["El secreto de la existencia humana no está solo en vivir, sino en saber para qué se vive.", "Dostoievski"], ["Todos piensan en cambiar el mundo, pero nadie piensa en cambiarse a sí mismo.", "Tolstói"], ["El que lee mucho y anda mucho, ve mucho y sabe mucho.", "Cervantes"], ["La libertad, Sancho, es uno de los más preciosos dones que a los hombres dieron los cielos.", "Cervantes"], ["La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.", "Gabriel García Márquez"], ["Uno no es lo que es por lo que escribe, sino por lo que ha leído.", "Jorge Luis Borges"], ["Que otros se jacten de las páginas que han escrito; a mí me enorgullecen las que he leído.", "Jorge Luis Borges"], ["Podrán cortar todas las flores, pero no podrán detener la primavera.", "Pablo Neruda"], ["Hacer es la mejor manera de decir.", "Gabriela Mistral"], ["La inspiración existe, pero tiene que encontrarte trabajando.", "Pablo Picasso"], ["Todo lo que puedes imaginar es real.", "Pablo Picasso"], ["Tocar sin pasión es inexcusable.", "Ludwig van Beethoven"], ["Lo que he logrado se debe al trabajo; cualquiera que trabaje igual de duro llegará igual de lejos.", "Johann Sebastian Bach"], ["Sé el cambio que quieres ver en el mundo.", "Gandhi"], ["La fuerza no viene de la capacidad física, sino de una voluntad indomable.", "Gandhi"], ["Si no puedes volar, corre; si no puedes correr, camina; si no puedes caminar, arrástrate, pero sigue adelante.", "Martin Luther King Jr."], ["Da el primer paso con fe. No tienes que ver toda la escalera, solo da el primer paso.", "Martin Luther King Jr."], ["La única forma de hacer un gran trabajo es amar lo que haces.", "Steve Jobs"], ["Tu tiempo es limitado, así que no lo malgastes viviendo la vida de otro.", "Steve Jobs"], ["Concentrarse es decir que no a cientos de buenas ideas.", "Steve Jobs"], ["No hay nada tan inútil como hacer eficientemente algo que no debería hacerse en absoluto.", "Peter Drucker"], ["No temo al hombre que ha practicado diez mil patadas una vez, sino al que ha practicado una patada diez mil veces.", "Bruce Lee"], ["Cuando ya no podemos cambiar una situación, se nos desafía a cambiarnos a nosotros mismos.", "Viktor Frankl"], ["Lo que niegas te somete; lo que aceptas te transforma.", "Carl Jung"], ["Haz lo mejor que puedas hasta que sepas más; cuando sepas más, hazlo mejor.", "Maya Angelou"], ["Lo que buscas también te está buscando a ti.", "Rumi"], ["La herida es el lugar por donde entra la luz.", "Rumi"], ["No eres una gota en el océano; eres el océano entero en una gota.", "Rumi"], ["El trabajo es amor hecho visible.", "Khalil Gibran"], ["Lo esencial es invisible a los ojos.", "Antoine de Saint-Exupéry"], ["La fortuna ayuda a los audaces.", "Virgilio"], ["Aprovecha el día, confía lo menos posible en el mañana.", "Horacio"], ["Mientras hay vida, hay esperanza.", "Cicerón"], ["Dadme un punto de apoyo y moveré el mundo.", "Arquímedes"]];
+function reinoPick(day){const p=(day||'').split('-').map(Number);const dn=Math.floor(Date.UTC(p[0]||2026,(p[1]||1)-1,p[2]||1)/864e5);const N=REINO_FRASES.length;let st=37;const g=(x,y)=>y?g(y,x%y):x;while(g(st,N)!==1)st++;return REINO_FRASES[((dn*st)%N+N)%N];}
+function reinoFrase(day){return reinoPick(day)[0];}
+function reinoQ(day){const q=reinoPick(day);return e(React.Fragment,null,'“'+q[0]+'”',e('span',{className:'rq-a'},'— '+q[1]));}
 function reinoStats(juego,day){
   const led=(juego&&juego.led)||{},vals=Object.values(led);
   const total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn);
@@ -16699,7 +16816,7 @@ function HomeReino({juego,items,day,projects,mini,extra,radar}){
     e('div',{className:'rn-lv'},e('span',{className:'rn-b'},e('small',null,'NIVEL'),e('b',null,ch.l)),
       e('div',{className:'rn-xt'},e('div',{className:'rn-xl'},e('span',null,ch.rem+' / '+ch.need+' XP'),e('span',{className:st.hoy>0?'up':''},st.hoy>0?'Hoy +'+st.hoy+' XP':'Hoy aún sin XP')),e('div',{className:'rn-bar'},e('i',{style:{width:(ch.rem?Math.max(3,ch.rem/ch.need*100):0)+'%'}})))),
     extra||null,
-    e('div',{className:'rn-quote'},'“'+reinoFrase(day)+'”'),
+    e('div',{className:'rn-quote'},reinoQ(day)),
     e('div',{className:'rn-t'},'Tu reino'),
     e('div',{className:'rn-city'},obras.map((x,i)=>e('span',{key:i,className:x.ok?'ok':'lk',title:x.o[1]+(x.ok?'':' · se desbloquea en el nivel '+i)},x.o[0]))),
     e('div',{className:'rn-nx'},ch.l+1<REINO_OBRAS.length||true?('Siguiente construcción: '+(REINO_OBRAS[Math.min(ch.l+1,REINO_OBRAS.length-1)][1])+' · faltan '+falta+' XP'):''),
@@ -16718,7 +16835,7 @@ function HomeReino({juego,items,day,projects,mini,extra,radar}){
           Object.keys(st.bySk).length>0&&e('div',{className:'rn-t'},'Dónde creciste hoy'),
           Object.keys(st.bySk).sort((a,b)=>st.bySk[b]-st.bySk[a]).map(n=>e('div',{key:n,className:'rn-sk'},e('span',{className:'rn-sn'},n),e('span',{className:'rn-sl',style:{width:'auto'}},'+'+st.bySk[n]+' XP'))),
           e('div',{className:'rn-t'},'Tu semana'),e(ReinoWeek,{week:st.week,h:48}),
-          e('div',{className:'rn-quote',style:{marginTop:14}},'“'+reinoFrase(day)+'”')))));
+          e('div',{className:'rn-quote',style:{marginTop:14}},reinoQ(day))))));
 }
 function jgStreak(juego,day){const set=new Set();Object.values((juego&&juego.led)||{}).forEach(en=>{if(en.xp>0)set.add(en.d);});
   const key=t=>{const d=new Date(t);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');};
@@ -16824,7 +16941,7 @@ function HomeHud({juego,day,closed,onOpenDay,onOpenBoveda,nInt}){
   const vals=Object.values((juego&&juego.led)||{}),total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn),st=reinoStats(juego,day),sk=jgStreak(juego,day);
   const skXp={};vals.forEach(en=>{skXp[en.sk]=(skXp[en.sk]||0)+(en.xp||0);});
   const aLv=a=>(JG_SK[a]||[]).reduce((sm,n)=>sm+jgLv(skXp[n]||0,jgSn).l,0);
-  const msg=reinoFrase(day);
+  const msg=reinoQ(day);
   useEffect(()=>{const p=prev.current;prev.current={t:total,l:ch.l};if(!p||total<=p.t)return;const n=total-p.t;setFly({n,id:Date.now()});const tm=setTimeout(()=>setFly(null),1900);if(ch.l>p.l){setLvU(x=>x+1);try{jgSfx('level');}catch(x){}}return()=>clearTimeout(tm);},[total]);
   const late=!closed&&new Date(new Date().toLocaleString('en-US',{timeZone:'America/Santiago'})).getHours()>=20;
   return e('div',{className:'rpg-hud'},
@@ -16835,8 +16952,8 @@ function HomeHud({juego,day,closed,onOpenDay,onOpenBoveda,nInt}){
         e('button',{className:'rn-day rpg-cd'+(closed?' ok':late?' pulse':''),onClick:()=>onOpenDay&&onOpenDay(),title:'Ver lo que lograste hoy'},closed?'Día cerrado ✓':'Cerrar el día')),
       e('div',{className:'rpg-xp'},e('i',{style:{width:(ch.rem?Math.max(2,ch.rem/ch.need*100):0)+'%'}})),
       e('div',{className:'rpg-xl'},e('span',null,e(AnimNum,{v:ch.rem,ms:1100}),' / '+ch.need+' XP · faltan '+(ch.need-ch.rem)+' para el nivel '+(ch.l+1)),e('span',{className:st.hoy>0?'up':''},st.hoy>0?e(React.Fragment,null,'+',e(AnimNum,{v:st.hoy,ms:1200}),' XP hoy'):'Sin XP hoy')),
-      e('div',{className:'rpg-quote'},'“'+msg+'”')),
-    e('div',{className:'rpg-at'},[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']].map(x=>e('div',{key:x[0]},e('small',null,x[1]),e('b',null,aLv(x[0]))))));
+      e('div',{className:'rpg-quote'},msg)),
+    null);
 }
 function Spark({v,w,h}){const W=w||120,H=h||34,mx=Math.max(1,...v),n=v.length,pt=(x,i)=>[(i/(n-1))*(W-4)+2,H-3-(x/mx)*(H-8)];
   const pts=v.map(pt),line=pts.map(p=>p.join(',')).join(' '),last=pts[n-1];
