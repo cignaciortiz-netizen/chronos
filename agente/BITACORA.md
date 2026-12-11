@@ -215,3 +215,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - El 🏆 del HUD abre ahora el panel de recompensa en modo «Tu día hasta ahora» (botón «Seguir», no cierra el día). «Cerrar el día» abre el mismo panel con «Reclamar».
 - Nuevo bloque «lo clave»: hasta 3 filas con lo más importante del día (avance por proyecto con barra y % total + «+N hoy», hábitos, tiempo de foco) y «Ver detalle (n)» con el resto de lo hecho. Reemplaza las medallas.
 - La colección de intangibles pasó al botón ★ del pie del panel.
+
+## Añadir misiones por cuenta, día honesto y animaciones
+- «Misiones de hoy»: al pasar el mouse bajo la última tarea de una cuenta aparece «＋ Añadir misión» (también un ＋ en la cabecera de la cuenta). Enter crea un recordatorio silencioso (`silent:true`, sin avisos ni alertas) para ese día en esa cuenta y el campo queda abierto para seguir añadiendo.
+- Honestidad: lo «no cumplido» cuenta en el total (`tot`); el día solo llega al 100% / «Misión cumplida» si nada quedó sin cumplir. El panel avisa «N misiones sin cumplir».
+- Fluidez: `AnimNum` (números que ruedan de un valor a otro con destello dorado al subir) en XP, foco, cumplidas y misiones; «+N XP» flotante sobre el nivel al ganar XP; animación de subida de nivel; las filas nuevas entran con animación.

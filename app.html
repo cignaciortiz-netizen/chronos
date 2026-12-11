@@ -1345,6 +1345,24 @@ b.mh-num{border-bottom:0}
 .dz-kr{flex:none;text-align:right;display:flex;flex-direction:column;line-height:1.15}.dz-kr b{font-size:16px;color:var(--c,#e8c46a)}.dz-kr small{font-size:10px;color:var(--text3)}
 .dz-more{display:block;margin:2px auto 0;background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;font-family:inherit;padding:4px 8px}
 .dz-det{margin-top:2px;font-size:11.5px;color:var(--text2,var(--text3));max-height:130px;overflow-y:auto}.dz-det div{display:flex;align-items:center;gap:7px;padding:3px 2px}.dz-det span{flex:none;width:6px;height:6px;border-radius:50%}
+.an{display:inline-block;font-variant-numeric:tabular-nums}
+.an.pop{animation:anPop .8s ease-out}
+@keyframes anPop{0%{transform:scale(1)}22%{transform:scale(1.32);color:#ffe29a;text-shadow:0 0 14px rgba(232,196,106,.95)}100%{transform:scale(1)}}
+.rpg-badge{position:relative}
+.rpg-badge.lvup{animation:lvBadge 1.4s ease-out}
+@keyframes lvBadge{0%{transform:scale(1)}20%{transform:scale(1.35) rotate(-6deg);box-shadow:0 0 0 8px rgba(232,196,106,.25),0 0 40px rgba(232,196,106,.9)}60%{transform:scale(1.1) rotate(3deg)}100%{transform:scale(1)}}
+.rpg-fly{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:15px;font-weight:800;color:#ffe29a;text-shadow:0 0 12px rgba(232,196,106,.95),0 2px 4px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none;animation:rpgFly 1.8s ease-out forwards;z-index:5}
+@keyframes rpgFly{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}18%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-38px) scale(1)}}
+.rpg-xp i{transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.hp-tk{animation:hpIn .35s ease-out}@keyframes hpIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.hp-nm1{display:flex;align-items:center;gap:7px;width:100%;box-sizing:border-box;height:26px;margin-top:2px;padding:0 8px;border:1px dashed transparent;border-radius:8px;background:none;color:var(--text3);font:inherit;font-size:12px;text-align:left;cursor:pointer;opacity:0;transition:opacity .18s,border-color .18s,background .18s}
+.hp-gl:hover .hp-nm1,.hp-nm1:focus-visible,.hp-nm1.on{opacity:1}.hp-nm1:hover{border-color:var(--accent-border);color:var(--accent2);background:var(--accent-bg)}
+.hp-nm1.on{border-color:var(--accent-border);background:var(--bg3);cursor:text}.hp-nm1.on span{color:var(--accent2)}
+.hp-nm1 input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--text1);font:inherit;font-size:12.5px}
+@media(hover:none){.hp-nm1{opacity:.7}}
+.hp-nm2{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid transparent;background:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;opacity:0;transition:opacity .15s}
+.hp-gh:hover .hp-nm2{opacity:1}.hp-nm2:hover{color:var(--accent2);border-color:var(--accent-border)}@media(hover:none){.hp-nm2{opacity:.6}}
+.dz-nsk{font-size:11px;color:#ff8a8a;margin:8px 0 -2px}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -5295,7 +5313,7 @@ function App(){
     function check(){
       const now=Date.now();
       setReminders(prev=>{let changed=false;const next=prev.map(r=>{
-        if(r.done) return r;
+        if(r.done||r.silent) return r;
         if(r.dueAt&&now<r.dueAt&&firedRemsRef.current.has(r.id)) firedRemsRef.current.delete(r.id);
         if(firedRemsRef.current.has(r.id)) return r;
         if(r.dueAt&&now>=r.dueAt){
@@ -5680,6 +5698,7 @@ function App(){
   const forceSync=()=>{ sbUrgentRef.current=true; };
   // Acciones del horario: las comparten «Inicio» y «Mi semana»
   const dayActions={
+            onAddReminder:(projId,title,day)=>{const p=String(day).split('-').map(Number);const ts=new Date(p[0],p[1]-1,p[2],12,0,0).getTime();const r={id:uid(),title,projId,dueAt:ts,done:false,overdue:false,silent:true,createdAt:Date.now()};setReminders(rs=>[r,...rs]);forceSync();},
             onJuegoUpdate:fn=>{setJuego(fn);forceSync();},
             onSetDayBlock:(day,key,val)=>{
               setDayBlocks(prev=>{
@@ -6236,7 +6255,7 @@ function App(){
     (t.dueDate&&t.dueDate<=todayKey_)||
     (t.steps||[]).some(s=>stepNeedsAction(s,todayKey_,!!(t.actLog&&t.actLog[todayKey_])))
   ));
-  const hasReminderAlert=reminders.some(r=>!r.done&&r.dueAt&&r.dueAt<=Date.now());
+  const hasReminderAlert=reminders.some(r=>!r.done&&!r.silent&&r.dueAt&&r.dueAt<=Date.now());
   const hasNoteReminderAlert=Object.values(notes||{}).some(list=>(list||[]).some(noteReminderDue));
   const hasAnyAlert=hasHabitAlert||hasSystemAlert||hasTaskAlert||hasReminderAlert||hasNoteReminderAlert;
 
@@ -16633,6 +16652,11 @@ function GainChips({ids,suggest,onChange,small,icons}){const cur=ids||[];
   return e('div',{className:'gc-row'+(small?' sm':'')+(icons?' ico':'')},INTANG.map(x=>{const on=cur.includes(x.id),sg=!cur.length&&(suggest||[]).includes(x.id);
     return e('button',{key:x.id,type:'button',className:'gc'+(on?' on':'')+(sg?' sg':''),style:{'--c':x.c},title:x.n,onClick:ev=>{ev.stopPropagation();playUI('click');onChange(on?cur.filter(i=>i!==x.id):cur.concat(x.id));}},
       e(Ic,{d:x.d,s:small?14:16,w:1.9}),e('span',null,x.n));}));}
+function AnimNum({v,f,ms}){const[d,setD]=useState(v),ref=useRef(v),[b,setB]=useState(0);
+  useEffect(()=>{const from=ref.current,to=v;if(from===to)return;let raf,t0=null;const dur=ms||900;if(to>from)setB(x=>x+1);
+    const step=t=>{if(t0==null)t0=t;const p=Math.min(1,(t-t0)/dur),k=1-Math.pow(1-p,3);ref.current=from+(to-from)*k;setD(ref.current);if(p<1)raf=requestAnimationFrame(step);else{ref.current=to;setD(to);}};
+    raf=requestAnimationFrame(step);return()=>cancelAnimationFrame(raf);},[v]);
+  const val=Math.round(d);return e('span',{key:b,className:'an'+(b?' pop':'')},f?f(val):val);}
 const RAR=[['Común','#9aa4b2'],['Raro','#6aa8ff'],['Épico','#b784ff'],['Legendario','#e8c46a']];
 function DaySummary({mode,juego,day,items,tasks,projects,secs,pomos,dn,tot,nsk,closed,onClose,onUpdateTask,onJuegoUpdate,onOpenBoveda}){
   const st=reinoStats(juego,day),sk=jgStreak(juego,day),ch=st.ch,lvB=jgLv(st.total-st.hoy,jgCn),lvUp=ch.l>lvB.l,full=tot>0&&dn>=tot;
@@ -16667,6 +16691,7 @@ function DaySummary({mode,juego,day,items,tasks,projects,secs,pomos,dn,tot,nsk,c
       e('div',{className:'dz-ring'},
         e('svg',{viewBox:'0 0 110 110'},e('circle',{cx:55,cy:55,r:46,className:'bg'}),e('circle',{cx:55,cy:55,r:46,className:'fg',strokeDasharray:C,strokeDashoffset:go?C*(1-frac):C,transform:'rotate(-90 55 55)'})),
         e('div',{className:'dz-rn'},e('b',null,dn),e('small',null,tot?'de '+tot:'misiones'))),
+      nsk>0&&e('div',{className:'dz-nsk'},nsk+(nsk===1?' misión sin cumplir':' misiones sin cumplir')+' · el día no llega al 100%'),
       e('div',{className:'dz-stars'},[0,1,2].map(i=>e('svg',{key:i,viewBox:'0 0 24 24',className:i<stars?'on':'',style:{'--i':i}},e('path',{d:IC.star||'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'})))),
       e('div',{className:'dz-tk'},tk.map((c,i)=>e('div',{key:i,className:'dz-t',title:c[2],style:{'--i':i}},e(Ic,{d:IC[c[0]]||c[0],s:18,w:1.9}),e('b',null,c[1]),e('small',null,c[2])))),
       e('div',{className:'dz-lv'},e('div',{className:'dz-lb'},ch.l),e('div',{className:'dz-bar'},e('i',{className:'a',style:{width:b0+'%'}}),e('i',{className:'b',style:{width:go?Math.max(0,bw-b0)+'%':'0%',left:b0+'%'}})),lvUp&&e('span',{className:'dz-up'},'¡Nivel '+ch.l+'!')),
@@ -16707,19 +16732,21 @@ function Boveda({juego,tasks,projects,onClose,onUpdateTask}){
           e('div',{className:'ds-pn'},e('span',{className:'ds-ck'},e(Ic,{d:IC.check,s:12,w:2.6})),e('b',null,t.name),e('small',null,(pr?pr.name+' · ':'')+fd(cd[t.id]))),
           e(GainChips,{ids:t.gains,suggest:INT_SUG[areaOf(pr)]||[],small:true,onChange:g=>onUpdateTask&&onUpdateTask(t.id,{gains:g})}));}))));}
 function HomeHud({juego,day,closed,onOpenDay,onOpenBoveda,nInt}){
+  const[fly,setFly]=useState(null),[lvU,setLvU]=useState(0),prev=useRef(null);
   const vals=Object.values((juego&&juego.led)||{}),total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn),st=reinoStats(juego,day),sk=jgStreak(juego,day);
   const skXp={};vals.forEach(en=>{skXp[en.sk]=(skXp[en.sk]||0)+(en.xp||0);});
   const aLv=a=>(JG_SK[a]||[]).reduce((sm,n)=>sm+jgLv(skXp[n]||0,jgSn).l,0);
   const msg=sk>=3?'Llevas '+sk+' días seguidos: no rompas la cadena.':st.hoy>0?reinoFrase(day):'Cierra una misión y verás crecer tu nivel.';
+  useEffect(()=>{const p=prev.current;prev.current={t:total,l:ch.l};if(!p||total<=p.t)return;const n=total-p.t;setFly({n,id:Date.now()});const tm=setTimeout(()=>setFly(null),1900);if(ch.l>p.l){setLvU(x=>x+1);try{jgSfx('level');}catch(x){}}return()=>clearTimeout(tm);},[total]);
   const late=!closed&&new Date(new Date().toLocaleString('en-US',{timeZone:'America/Santiago'})).getHours()>=20;
   return e('div',{className:'rpg-hud'},
-    e('div',{className:'rpg-badge',title:'Nivel '+ch.l},e('div',null,e('small',null,'NV'),e('b',null,ch.l))),
+    e('div',{key:'b'+lvU,className:'rpg-badge'+(lvU?' lvup':''),title:'Nivel '+ch.l},e('div',null,e('small',null,'NV'),e('b',null,ch.l)),fly&&e('span',{key:fly.id,className:'rpg-fly'},'+'+fly.n+' XP')),
     e('div',{className:'rpg-info'},
       e('div',{className:'rpg-nm'},e('b',null,'Tristán'),e('span',{className:'rpg-rk'},jgRank(ch.l)),
         e('button',{className:'rn-day rpg-bv',onClick:()=>onOpenBoveda&&onOpenBoveda(),title:'Lo que llevas logrado hoy'},e(Ic,{d:IC.trophy,s:13,w:1.9})),
         e('button',{className:'rn-day rpg-cd'+(closed?' ok':late?' pulse':''),onClick:()=>onOpenDay&&onOpenDay(),title:'Ver lo que lograste hoy'},closed?'Día cerrado ✓':'Cerrar el día')),
       e('div',{className:'rpg-xp'},e('i',{style:{width:(ch.rem?Math.max(2,ch.rem/ch.need*100):0)+'%'}})),
-      e('div',{className:'rpg-xl'},e('span',null,ch.rem+' / '+ch.need+' XP · faltan '+(ch.need-ch.rem)+' para el nivel '+(ch.l+1)),e('span',{className:st.hoy>0?'up':''},st.hoy>0?'+'+st.hoy+' XP hoy':'Sin XP hoy')),
+      e('div',{className:'rpg-xl'},e('span',null,e(AnimNum,{v:ch.rem,ms:1100}),' / '+ch.need+' XP · faltan '+(ch.need-ch.rem)+' para el nivel '+(ch.l+1)),e('span',{className:st.hoy>0?'up':''},st.hoy>0?e(React.Fragment,null,'+',e(AnimNum,{v:st.hoy,ms:1200}),' XP hoy'):'Sin XP hoy')),
       e('div',{className:'rpg-quote'},'“'+msg+'”')),
     e('div',{className:'rpg-at'},[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']].map(x=>e('div',{key:x[0]},e('small',null,x[1]),e('b',null,aLv(x[0]))))));
 }
@@ -16746,14 +16773,15 @@ function HomeMinis({juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}){
     focusNode&&e('div',{className:'hm-card rpg-t'},e('div',{className:'hm-ct'},'Foco de hoy'),focusNode),
     e('div',{className:'hm-card rs'},
       e('div',{className:'rs-g'},
-        cell('Foco',secs?jgFmt(secs):'0 min',fcD,null,pomos+(pomos===1?' pomodoro hoy':' pomodoros hoy')),
-        cell('Cumplidas',dn+'/'+tot,lgD,nsk>0?nsk+' ✕':null,'Misiones cumplidas hoy'),
-        cell('XP','+'+st.hoy,xpD,sk>0?sk+' d':null,sk>0?'Racha de '+sk+' días':'Empieza tu racha')),
+        cell('Foco',e(AnimNum,{v:secs||0,f:x=>x?jgFmt(x):'0 min',ms:1200}),fcD,null,pomos+(pomos===1?' pomodoro hoy':' pomodoros hoy')),
+        cell('Cumplidas',e(React.Fragment,null,e(AnimNum,{v:dn}),'/'+tot),lgD,nsk>0?nsk+' ✕':null,'Misiones cumplidas hoy'),
+        cell('XP',e(React.Fragment,null,'+',e(AnimNum,{v:st.hoy,ms:1300})),xpD,sk>0?sk+' d':null,sk>0?'Racha de '+sk+' días':'Empieza tu racha')),
       e('div',{className:'rs-sk'},ax.map(a=>e('div',{key:a.n,className:'rs-s'+(a.hoy>0?' up':''),title:a.n+' · nivel '+a.l+(a.hoy>0?' · +'+a.hoy+' XP hoy':'')},
         e('span',null,a.n),e('b',null,a.l),e('i',null,e('u',{style:{width:Math.max(4,a.pc)+'%'}})))))));
 }
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder}=P;
+  const[adding,setAdding]=useState(null),[addTx,setAddTx]=useState('');
   const[selMeta,setSelMeta]=useState(null);
   const[dsO,setDsO]=useState(false),[bvO,setBvO]=useState(false);
   const closeMeta=()=>{const k=selMeta;setSelMeta(null);if(!k)return;const a=k.split(':')[0],id=k.slice(a.length+1),m=metList(((juego||{}).metr||{})[a]).find(x=>x.id===id);
@@ -16775,7 +16803,7 @@ function HomePanel(P){
   const metaOf=i=>{if(i.type!=='sub')return null;{const mo=META_OPTS.find(o=>o.ref===i.t.metaId);if(mo)return mo.name;}for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
   const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
   const pomos=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.pomos||0),0);
-  const dn=items.filter(i=>ok(i)&&!i.skipped).length,tot=items.filter(i=>!i.skipped).length,nsk=items.filter(i=>i.skipped).length;
+  const dn=items.filter(i=>ok(i)&&!i.skipped).length,tot=items.length,nsk=items.filter(i=>i.skipped).length; // lo no cumplido cuenta en el total: el día no llega a 100%
   const sorted=items.slice().sort((a,b)=>(ok(a)?1:0)-(ok(b)?1:0)||(a.type==='hab'?1:0)-(b.type==='hab'?1:0));
   const shown=sorted;
   const grp=new Map();shown.forEach(i=>{if(!grp.has(i.proj.id))grp.set(i.proj.id,{proj:i.proj,l:[]});grp.get(i.proj.id).l.push(i);});
@@ -16783,15 +16811,21 @@ function HomePanel(P){
   const timesOf=pid=>Object.values((dayBlocks&&dayBlocks[day])||{}).filter(b=>b.p===pid&&typeof b.s==='number').sort((a,b)=>a.s-b.s).map(b=>wkHm(b.s)+'–'+wkHm(b.e)).join(' · ');
   const grpAll=[...grp.values()].map(g=>({proj:g.proj,l:g.l,pend:g.l.filter(i=>!ok(i)),fin:g.l.filter(i=>ok(i))})).sort((a,b)=>(b.pend.length>0)-(a.pend.length>0));
   const finN=items.filter(ok).length;
-  const group=g=>{const pid=g.proj.id,on2=tState!=='idle'&&!!activeSess&&activeSess.projectId===pid,pn=g.pend.length,vis=sd?g.l:g.pend,closed=cl[pid]!==false||!vis.length;
+  const addRow=pr=>adding===pr.id
+    ?e('div',{className:'hp-nm1 on'},e('span',null,'＋'),e('input',{autoFocus:true,value:addTx,placeholder:'Nueva misión para hoy… (Enter)',onChange:ev=>setAddTx(ev.target.value),
+      onKeyDown:ev=>{if(ev.key==='Enter'&&addTx.trim()){onAddReminder(pr.id,addTx.trim(),day);playUI('click');setAddTx('');}else if(ev.key==='Escape'){setAdding(null);setAddTx('');}},
+      onBlur:()=>{if(!addTx.trim())setAdding(null);}}))
+    :e('button',{className:'hp-nm1',onClick:()=>{setAdding(pr.id);setAddTx('');}},'＋ Añadir misión');
+  const group=g=>{const pid=g.proj.id,on2=tState!=='idle'&&!!activeSess&&activeSess.projectId===pid,pn=g.pend.length,vis=sd?g.l:g.pend,ad=adding===pid,closed=(cl[pid]!==false||!vis.length)&&!ad;
     return e('div',{key:pid,className:'hp-g'+(!pn?' cum':'')},
       e('div',{className:'hp-gh',draggable:pn>0,title:pn?'Arrastra al horario para reservarle tiempo':'',onDragStart:ev=>{ev.dataTransfer.setData('text/cronos',JSON.stringify({pid,keys:g.pend.map(i=>i.k)}));ev.dataTransfer.effectAllowed='copy';},onClick:()=>{if(vis.length)setCl(q=>({...q,[pid]:q[pid]===false}));}},
         e(ProjIconSVG,{iconKey:g.proj.icon||DEFAULT_ICON,size:15,color:g.proj.color}),
         e('span',{className:'nm'},g.proj.name),
         e('span',{className:'ct'+(pn?'':' z'),title:pn?pn+(pn===1?' pendiente':' pendientes'):'Todo al día'},pn||'✓'),
+        onAddReminder&&e('button',{className:'hp-nm2',title:'Añadir una misión a '+g.proj.name,onClick:ev=>{ev.stopPropagation();setCl(q=>({...q,[pid]:false}));setAdding(pid);setAddTx('');}},'＋'),
         onPlayProject&&e('button',{className:'task-play-btn hp-pl'+(on2?' stop':''),title:on2?'Detener el tiempo':'Iniciar Pomodoro en esta cuenta',onClick:ev=>{ev.stopPropagation();playUI('click');if(on2){onFinishTask&&onFinishTask();}else onPlayProject(pid);}},on2?e('span',{style:{width:8,height:8,background:'currentColor',borderRadius:1,display:'block'}}):e(PlayIcon,null)),
         e('span',{className:'cv'},vis.length?(closed?'▸':'▾'):'')),
-      !closed&&e('div',{className:'hp-gl'},vis.map(row)));};
+      !closed&&e('div',{className:'hp-gl'},vis.map(row),onAddReminder&&addRow(g.proj)));};
   const toggle=i=>{playUI('click');if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
   const skip=i=>{playUI('click');if(i.type==='hab'){onToggleHabitSkip&&onToggleHabitSkip(i.h.id,day);}else if(i.type==='sub'){onSubAct&&onSubAct(i.t.id,i.st.id,i.x.id,day,'no');}};
   const canSkip=i=>(i.type==='hab'&&!!onToggleHabitSkip)||(i.type==='sub'&&!!onSubAct);
@@ -16821,7 +16855,7 @@ function HomePanel(P){
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card hp-mis'},
-        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},dn+' / '+tot)),
+        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot)),
         tot>0&&e('div',{className:'hp-pb'},e('i',{style:{width:(dn/tot*100)+'%'}})),
         tot===0&&nsk===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):grpAll.map(group),
         finN>0&&e('button',{className:'hp-more',onClick:()=>setSd(v=>!v)},sd?'Ocultar hechas':'Ver hechas ('+finN+')'),
@@ -16843,7 +16877,7 @@ function HomeResumen(props){
     onOpenProject,onStartProj,onUpdateSystem,onToggleHabitLog,
     blocks,onEditBlock,onNewBlock,onNewProject,onSetPriority,
     onArchiveProject,onUnarchiveProject,showArchived,setShowArchived,
-    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,onLinkAccount,onToggleHabitSkip,onJuegoUpdate
+    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder
   }=props;
 
   const[deepDay,setDeepDay]=useState(false);
@@ -17061,7 +17095,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 
