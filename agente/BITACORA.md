@@ -220,3 +220,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - «Misiones de hoy»: al pasar el mouse bajo la última tarea de una cuenta aparece «＋ Añadir misión» (también un ＋ en la cabecera de la cuenta). Enter crea un recordatorio silencioso (`silent:true`, sin avisos ni alertas) para ese día en esa cuenta y el campo queda abierto para seguir añadiendo.
 - Honestidad: lo «no cumplido» cuenta en el total (`tot`); el día solo llega al 100% / «Misión cumplida» si nada quedó sin cumplir. El panel avisa «N misiones sin cumplir».
 - Fluidez: `AnimNum` (números que ruedan de un valor a otro con destello dorado al subir) en XP, foco, cumplidas y misiones; «+N XP» flotante sobre el nivel al ganar XP; animación de subida de nivel; las filas nuevas entran con animación.
+
+## Calendario de la cuenta: tipos, preparación e integración con las misiones
+- El «Calendario Editorial» de cada cuenta (tabla `contenido_editorial`, la misma que alimenta Enzo) suma tipos Story, Video y Música, y una sección **Preparación** por tarjeta: pasos con «N días antes» (por defecto: Video = guion −4, grabar −2, editar −1; Story = preparar imagen −1; Música = grabar −3, mezclar −1; editable, se guarda en `project.calPrep`, sin tocar el esquema de Supabase). Los pasos pendientes se ven como marcas punteadas ✎ en el día en que toca trabajarlos.
+- Las publicaciones del día y sus pasos de preparación (y los atrasados de 3 días) aparecen en «Misiones de hoy» de su cuenta con la etiqueta «Publicar · tipo» / «Preparar · tipo». Marcar publicada cambia el estado en la tabla; marcar un paso lo guarda en la cuenta.
+- La app carga las tarjetas de ±días de todas las cuentas y se actualiza al cambiar algo en el calendario.

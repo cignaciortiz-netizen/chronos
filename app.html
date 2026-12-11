@@ -1363,6 +1363,13 @@ b.mh-num{border-bottom:0}
 .hp-nm2{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid transparent;background:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;opacity:0;transition:opacity .15s}
 .hp-gh:hover .hp-nm2{opacity:1}.hp-nm2:hover{color:var(--accent2);border-color:var(--accent-border)}@media(hover:none){.hp-nm2{opacity:.6}}
 .dz-nsk{font-size:11px;color:#ff8a8a;margin:8px 0 -2px}
+.ec-ghost{background:transparent!important;border-left-style:dashed!important;opacity:.7;font-style:italic}
+.ec-prep{border-top:1px solid var(--border);padding-top:10px;margin-top:4px}.ec-prep-h{font-size:10px;font-weight:600;color:var(--text4);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.ec-ps{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:12px}.ec-ps.done .ec-pl{text-decoration:line-through;opacity:.5}
+.ec-pc{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border3);background:none;color:var(--accent2);font-size:10px;line-height:1;cursor:pointer;padding:0}.ec-ps.done .ec-pc{background:var(--accent-bg);border-color:var(--accent2)}
+.ec-pl{flex:1;min-width:0}.ec-pd{flex:none;font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums}.ec-px{flex:none;background:none;border:0;color:var(--text4);cursor:pointer;font-size:11px;opacity:0}.ec-ps:hover .ec-px{opacity:1}
+.ec-pe{font-size:11px;color:var(--text3);margin-bottom:6px}
+.ec-pa{display:flex;gap:4px;margin-top:6px}.ec-pa input,.ec-pa select{min-width:0;font:inherit;font-size:11.5px;color:var(--text1);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 6px}.ec-pa input{flex:1}.ec-pa button{border:1px solid var(--border);background:none;color:var(--accent2);border-radius:6px;cursor:pointer;padding:0 8px}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -5697,7 +5704,15 @@ function App(){
   // después — como crear o editar un recordatorio.
   const forceSync=()=>{ sbUrgentRef.current=true; };
   // Acciones del horario: las comparten «Inicio» y «Mi semana»
+  const[calItems,setCalItems]=useState([]);
+  useEffect(()=>{const load=()=>{if(!SB.configured())return;const t=dayKey(),from=addDaysToDateKey(t,-6),to=addDaysToDateKey(t,20);
+      fetch(`${SB.url}/rest/v1/contenido_editorial?fecha=gte.${from}&fecha=lte.${to}&order=fecha.asc`,{headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))setCalItems(d);}).catch(()=>{});};
+    load();const iv=setInterval(load,300000);window.addEventListener('cal-changed',load);window.addEventListener('focus',load);
+    return()=>{clearInterval(iv);window.removeEventListener('cal-changed',load);window.removeEventListener('focus',load);};},[]);
   const dayActions={
+            calItems,
+            onToggleCal:i=>{if(i.step){setProjects(ps=>ps.map(p=>{if(p.id!==i.proj.id)return p;const steps=calSteps(p,i.card).map(x=>x.id===i.step.id?{...x,done:!x.done}:x);return{...p,calPrep:{...(p.calPrep||{}),[i.card.id]:{steps}}};}));forceSync();}
+              else{const ns=i.done?'listo':'publicado';setCalItems(cs=>cs.map(c=>c.id===i.card.id?{...c,status:ns}:c));calPatch(i.card.id,{status:ns});}},
             onAddReminder:(projId,title,day)=>{const p=String(day).split('-').map(Number);const ts=new Date(p[0],p[1]-1,p[2],12,0,0).getTime();const r={id:uid(),title,projId,dueAt:ts,done:false,overdue:false,silent:true,createdAt:Date.now()};setReminders(rs=>[r,...rs]);forceSync();},
             onJuegoUpdate:fn=>{setJuego(fn);forceSync();},
             onSetDayBlock:(day,key,val)=>{
@@ -12231,15 +12246,21 @@ const TL_SCALES={
 // EDITORIAL CALENDAR — calendario de contenido por proyecto
 // Guarda en Supabase tabla: contenido_editorial
 // ══════════════════════════════════════════════════════════
-function EditorialCalendar({project}){
+const CAL_TIPOS=['WhatsApp','Story','Video','Música','Tarea','Sistema','Proyecto'];
+const CAL_COL={WhatsApp:'#6fa893',Story:'#b9976f',Video:'#8d93bd','Música':'#e0a040',Tarea:'var(--blue)',Sistema:'var(--amber)',general:'var(--accent2)'};
+function calDefaultPrep(t){const m={Video:[['Guion',4],['Grabar',2],['Editar',1]],Story:[['Preparar imagen',1]],'Música':[['Grabar',3],['Mezclar',1]]}[t]||[];return m.map((x,i)=>({id:'d'+i,label:x[0],off:x[1],done:false}));}
+function calSteps(proj,c){const m=(proj&&proj.calPrep)||{};return (m[c.id]&&m[c.id].steps)||calDefaultPrep(c.tipo);}
+function calPatch(id,patch){if(!SB.configured())return;fetch(`${SB.url}/rest/v1/contenido_editorial?id=eq.${id}`,{method:'PATCH',headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({...patch,updated_at:new Date().toISOString()})}).then(()=>calNotify()).catch(()=>{});}
+function calNotify(){try{window.dispatchEvent(new Event('cal-changed'));}catch(x){}}
+function calShort(k){return k?Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase():'';}
+function CalPrepAdd({onAdd}){const[l,setL]=React.useState(''),[o,setO]=React.useState(1);
+  const go=()=>{if(!l.trim())return;onAdd(l.trim(),o);setL('');};
+  return e('div',{className:'ec-pa'},e('input',{placeholder:'＋ Paso de preparación',value:l,onChange:ev=>setL(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')go();}}),
+    e('select',{value:o,onChange:ev=>setO(Number(ev.target.value))},[0,1,2,3,4,5,7,10].map(n=>e('option',{key:n,value:n},n===0?'el mismo día':n+(n===1?' día antes':' días antes')))),
+    e('button',{onClick:go,disabled:!l.trim()},'＋'));}
+function EditorialCalendar({project,onPatchProject}){
   const MONTHS_ES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  const TIPO_COLORS={
-    'WhatsApp':'var(--green)',
-    'Tarea':'var(--blue)',
-    'Sistema':'var(--amber)',
-    'Proyecto':project.color||'var(--accent2)',
-    'general':'var(--accent2)',
-  };
+  const TIPO_COLORS={...CAL_COL,'Proyecto':project.color||'var(--accent2)'};
   function tipoColor(tipo){return TIPO_COLORS[tipo]||project.color||'var(--accent2)';}
   const STATUS_CSS={borrador:'ec-status-borrador',listo:'ec-status-listo',publicado:'ec-status-publicado'};
   const STATUS_LBL={borrador:'Borrador',listo:'Listo',publicado:'Publicado'};
@@ -12263,7 +12284,7 @@ function EditorialCalendar({project}){
     setLoading(true);
     const start=`${yr}-${String(mo+1).padStart(2,'0')}-01`;
     const endMo=mo===11?0:mo+1; const endYr=mo===11?yr+1:yr;
-    const end=`${endYr}-${String(endMo+1).padStart(2,'0')}-01`;
+    const end=addDaysToDateKey(`${endYr}-${String(endMo+1).padStart(2,'0')}-01`,10);
     fetch(`${SB.url}/rest/v1/contenido_editorial?project_id=eq.${encodeURIComponent(project.id)}&fecha=gte.${start}&fecha=lt.${end}&order=fecha.asc`,{
       headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}
     })
@@ -12295,7 +12316,7 @@ function EditorialCalendar({project}){
         method:'PATCH',
         headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},
         body:JSON.stringify({fecha:targetDateStr,updated_at:new Date().toISOString()})
-      }).catch(()=>{});
+      }).then(()=>calNotify()).catch(()=>{});
     }
     setDragItem(null);
   }
@@ -12327,7 +12348,7 @@ function EditorialCalendar({project}){
         method:'POST',
         headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},
         body:JSON.stringify(newItem)
-      }).catch(()=>{});
+      }).then(()=>calNotify()).catch(()=>{});
     }
   }
 
@@ -12342,7 +12363,7 @@ function EditorialCalendar({project}){
         method:'PATCH',
         headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},
         body:JSON.stringify({status:ns,updated_at:new Date().toISOString()})
-      }).catch(()=>{});
+      }).then(()=>calNotify()).catch(()=>{});
     }
   }
 
@@ -12354,12 +12375,12 @@ function EditorialCalendar({project}){
       fetch(`${SB.url}/rest/v1/contenido_editorial?id=eq.${item.id}`,{
         method:'DELETE',
         headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}
-      }).catch(()=>{});
+      }).then(()=>calNotify()).catch(()=>{});
     }
   }
 
   const visibleItems=filterTipo==='Todos'?items:items.filter(it=>it.tipo===filterTipo);
-  const TIPOS=['Todos','WhatsApp','Tarea','Sistema','Proyecto'];
+  const TIPOS=['Todos',...CAL_TIPOS];
 
   // ── render ──
   const fd=firstDow(yr,mo);
@@ -12370,6 +12391,7 @@ function EditorialCalendar({project}){
     return`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
   }
 
+  const ghostMap={};visibleItems.forEach(it=>{if(it.status==='publicado')return;calSteps(project,it).forEach(st=>{if(st.done)return;const d=addDaysToDateKey(it.fecha,-st.off);if(d===it.fecha)return;(ghostMap[d]=ghostMap[d]||[]).push({it,st});});});
   const cells=[];
   for(let i=0;i<35;i++){
     let day,month,year,other=false;
@@ -12379,7 +12401,7 @@ function EditorialCalendar({project}){
     const dateStr=cellDateStr(day,month,year);
     const isToday=day===todayD.getDate()&&month===todayD.getMonth()&&year===todayD.getFullYear();
     const cellCards=visibleItems.filter(it=>it.fecha===dateStr);
-    const MAX=3;
+    const MAX=3,cellGh=ghostMap[dateStr]||[];
     cells.push(e('div',{
       key:i,
       className:'ec-cell'+(other?' ec-other-month':'')+(isToday?' ec-today':''),
@@ -12403,7 +12425,8 @@ function EditorialCalendar({project}){
           e('span',{className:'ec-card-tag'},card.tipo)
         )),
         cellCards.length>MAX&&e('span',{className:'ec-more'},`+${cellCards.length-MAX}`),
-        cellCards.length===0&&e('span',{
+        cellGh.slice(0,2).map(g=>e('div',{key:g.it.id+g.st.id,className:'ec-card ec-ghost',style:{'--ec-color':tipoColor(g.it.tipo)},title:'Preparación: '+g.st.label+' · '+g.it.title,onClick:ev=>{ev.stopPropagation();setPanelCard(g.it);}},e('span',{className:'ec-card-text'},'✎ '+g.st.label+' · '+g.it.title))),
+        cellCards.length===0&&cellGh.length===0&&e('span',{
           className:'ec-empty-day',
           onClick:()=>{setModalDate(dateStr);setShowModal(true);}
         },'＋')
@@ -12479,6 +12502,14 @@ function EditorialCalendar({project}){
                 },STATUS_LBL[panelCard.status]||'Borrador')
               )
             ),
+            panelCard.fecha&&e('div',{className:'ec-prep'},e('div',{className:'ec-prep-h'},'Preparación'),
+              (()=>{const steps=calSteps(project,panelCard),upd=ns=>onPatchProject&&onPatchProject({calPrep:{...(project.calPrep||{}),[panelCard.id]:{steps:ns}}});
+                return e(React.Fragment,null,steps.length===0&&e('div',{className:'ec-pe'},'Sin pasos. Añade lo que necesitas hacer antes de publicar y aparecerá en tus misiones de ese día.'),
+                  steps.map(st=>e('div',{key:st.id,className:'ec-ps'+(st.done?' done':'')},
+                    e('button',{className:'ec-pc',onClick:()=>upd(steps.map(x=>x.id===st.id?{...x,done:!x.done}:x))},st.done?'✓':''),
+                    e('span',{className:'ec-pl'},st.label),e('span',{className:'ec-pd'},calShort(addDaysToDateKey(panelCard.fecha,-st.off))),
+                    e('button',{className:'ec-px',onClick:()=>upd(steps.filter(x=>x.id!==st.id))},'✕'))),
+                  e(CalPrepAdd,{onAdd:(label,off)=>upd(steps.concat({id:uid(),label,off,done:false}))}));})()),
             panelCard.body&&e(React.Fragment,null,
               e('div',{className:'ec-panel-divider'}),
               e('div',null,
@@ -12516,7 +12547,7 @@ function EditorialCalendar({project}){
           e('div',{className:'ec-modal-row',style:{flex:1}},
             e('label',{className:'ec-modal-lbl'},'Tipo'),
             e('select',{className:'ec-modal-select',value:form.tipo,onChange:ev=>setForm(f=>({...f,tipo:ev.target.value}))},
-              ['WhatsApp','Tarea','Sistema','Proyecto','general'].map(t=>e('option',{key:t,value:t},t))
+              [...CAL_TIPOS,'general'].map(t=>e('option',{key:t,value:t},t))
             )
           ),
           e('div',{className:'ec-modal-row',style:{flex:1}},
@@ -16780,7 +16811,7 @@ function HomeMinis({juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}){
         e('span',null,a.n),e('b',null,a.l),e('i',null,e('u',{style:{width:Math.max(4,a.pc)+'%'}})))))));
 }
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal}=P;
   const[adding,setAdding]=useState(null),[addTx,setAddTx]=useState('');
   const[selMeta,setSelMeta]=useState(null);
   const[dsO,setDsO]=useState(false),[bvO,setBvO]=useState(false);
@@ -16794,11 +16825,17 @@ function HomePanel(P){
   const live=projects.filter(x=>x.status!=='archived');
   const items0=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
   // Hábitos con hora fija o dentro de un lote no salen en wkData.items (van como bloques del horario); también cuentan como pendientes del día
-  const items=(()=>{const inLote=new Set();(lotes||[]).forEach(l=>(l.habitIds||[]).forEach(id=>inLote.add(id)));const have=new Set(items0.map(i=>i.k));const ex=[];
+  const items1=(()=>{const inLote=new Set();(lotes||[]).forEach(l=>(l.habitIds||[]).forEach(id=>inLote.add(id)));const have=new Set(items0.map(i=>i.k));const ex=[];
     (habits||[]).forEach(h=>{const k='h'+h.id;if(have.has(k))return;if(!(inLote.has(h.id)||(h.fixed&&h.time)))return;if(!habitOccursOn(h,dateFromDayKey(day)))return;
       const proj=live.find(x=>x.id===h.projectId);if(!proj)return;const done=(h.log||[]).includes(day),skipped=!done&&(h.skipLog||[]).includes(day);
       ex.push({k,type:'hab',h,proj,name:h.name,done,handled:done||skipped,skipped,due:day});});
     return ex.length?items0.concat(ex):items0;})();
+  // calendario de la cuenta: publicaciones del día y sus pasos de preparación
+  const items=(()=>{const out=[],lo=addDaysToDateKey(day,-3);
+    (calItems||[]).forEach(c=>{const proj=live.find(x=>x.id===c.project_id);if(!proj||!c.fecha)return;const pd=c.status==='publicado';
+      if(c.fecha===day||(isToday&&!pd&&c.fecha<day&&c.fecha>=lo))out.push({k:'ce'+c.id,type:'cal',card:c,proj,name:c.title,done:pd,handled:pd,due:c.fecha,label:'Publicar · '+(c.tipo||'')});
+      if(!pd)calSteps(proj,c).forEach(st=>{const d=addDaysToDateKey(c.fecha,-st.off);if(d===c.fecha)return;if(d===day||(isToday&&!st.done&&d<day&&d>=lo))out.push({k:'ce'+c.id+':'+st.id,type:'cal',card:c,step:st,proj,name:st.label+' · '+c.title,done:!!st.done,handled:!!st.done,due:d,label:'Preparar · '+(c.tipo||'')});});});
+    return out.length?items1.concat(out):items1;})();
   const ok=i=>i.done||i.handled;
   const metaOf=i=>{if(i.type!=='sub')return null;{const mo=META_OPTS.find(o=>o.ref===i.t.metaId);if(mo)return mo.name;}for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
   const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
@@ -16826,11 +16863,11 @@ function HomePanel(P){
         onPlayProject&&e('button',{className:'task-play-btn hp-pl'+(on2?' stop':''),title:on2?'Detener el tiempo':'Iniciar Pomodoro en esta cuenta',onClick:ev=>{ev.stopPropagation();playUI('click');if(on2){onFinishTask&&onFinishTask();}else onPlayProject(pid);}},on2?e('span',{style:{width:8,height:8,background:'currentColor',borderRadius:1,display:'block'}}):e(PlayIcon,null)),
         e('span',{className:'cv'},vis.length?(closed?'▸':'▾'):'')),
       !closed&&e('div',{className:'hp-gl'},vis.map(row),onAddReminder&&addRow(g.proj)));};
-  const toggle=i=>{playUI('click');if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
+  const toggle=i=>{playUI('click');if(i.type==='cal')onToggleCal&&onToggleCal(i);else if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
   const skip=i=>{playUI('click');if(i.type==='hab'){onToggleHabitSkip&&onToggleHabitSkip(i.h.id,day);}else if(i.type==='sub'){onSubAct&&onSubAct(i.t.id,i.st.id,i.x.id,day,'no');}};
   const canSkip=i=>(i.type==='hab'&&!!onToggleHabitSkip)||(i.type==='sub'&&!!onSubAct);
   const openMenu=(ev,i)=>{ev.preventDefault();ev.stopPropagation();const r=ev.currentTarget.getBoundingClientRect(),x=ev.clientX||r.right-20,y=ev.clientY||r.bottom;setCm({i,x:Math.min(x,window.innerWidth-220),y:Math.min(y,window.innerHeight-130)});};
-  const row=i=>{const multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate&&!i.skipped,lb=i.type==='sub'?i.t.name:i.type==='hab'?'Hábito':'Recordatorio';
+  const row=i=>{const multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate&&!i.skipped,lb=i.type==='cal'?i.label:i.type==='sub'?i.t.name:i.type==='hab'?'Hábito':'Recordatorio';
     return e('div',{key:i.k,className:'hp-tk'+(i.skipped?' sk':i.done?' dn':i.handled?' wk':''),onContextMenu:ev=>openMenu(ev,i),title:i.type==='sub'?i.st.name:''},
       i.skipped?e('span',{className:'hp-x',title:'No cumplida'},'✕')
       :multi?e(MultiCheck,{x:i.x,day,done:!!i.done,
@@ -16877,7 +16914,7 @@ function HomeResumen(props){
     onOpenProject,onStartProj,onUpdateSystem,onToggleHabitLog,
     blocks,onEditBlock,onNewBlock,onNewProject,onSetPriority,
     onArchiveProject,onUnarchiveProject,showArchived,setShowArchived,
-    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder
+    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal
   }=props;
 
   const[deepDay,setDeepDay]=useState(false);
@@ -17095,7 +17132,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 
@@ -18243,7 +18280,7 @@ function ProjectDashboard(props){
     ),
 
     tab==='calendario'&&e('div',{className:'dash-body'},
-      e(EditorialCalendar,{project})
+      e(EditorialCalendar,{project,onPatchProject})
     ),
 
     tab==='libreta'&&e('div',{className:'dash-body'},

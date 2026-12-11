@@ -9,6 +9,15 @@ window.fetch=async function(u,o){u=String(u);
   const out=row?[u.includes('select=updated_at')?{updated_at:row.updated_at}:row]:[];
   return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}});
  }
+ if(u.includes('contenido_editorial')){
+  let ce=JSON.parse(localStorage.getItem('mock_ce')||'[]');const m=(o&&o.method)||'GET';
+  if(m==='GET')return new Response(JSON.stringify(ce),{status:200,headers:{'Content-Type':'application/json'}});
+  const id=(u.match(/id=eq\.([^&]+)/)||[])[1];
+  if(m==='PATCH'){const b=JSON.parse(o.body);ce=ce.map(c=>c.id===id?Object.assign({},c,b):c);}
+  if(m==='DELETE')ce=ce.filter(c=>c.id!==id);
+  if(m==='POST')ce.push(JSON.parse(o.body));
+  localStorage.setItem('mock_ce',JSON.stringify(ce));return new Response('',{status:204});
+ }
  if(u.includes('supabase.co')) return new Response('[]',{status:200,headers:{'Content-Type':'application/json'}});
  return of.apply(this,arguments);};})();</script>
 '''
