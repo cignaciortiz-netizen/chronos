@@ -225,3 +225,10 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - El «Calendario Editorial» de cada cuenta (tabla `contenido_editorial`, la misma que alimenta Enzo) suma tipos Story, Video y Música, y una sección **Preparación** por tarjeta: pasos con «N días antes» (por defecto: Video = guion −4, grabar −2, editar −1; Story = preparar imagen −1; Música = grabar −3, mezclar −1; editable, se guarda en `project.calPrep`, sin tocar el esquema de Supabase). Los pasos pendientes se ven como marcas punteadas ✎ en el día en que toca trabajarlos.
 - Las publicaciones del día y sus pasos de preparación (y los atrasados de 3 días) aparecen en «Misiones de hoy» de su cuenta con la etiqueta «Publicar · tipo» / «Preparar · tipo». Marcar publicada cambia el estado en la tabla; marcar un paso lo guarda en la cuenta.
 - La app carga las tarjetas de ±días de todas las cuentas y se actualiza al cambiar algo en el calendario.
+
+## Recordatorios sincronizados, sonidos suaves, frases, grafito y bloques fijos editables
+- Al marcar un check en Inicio (tarea, hábito o tarjeta del calendario) se marca también como hecho el recordatorio pendiente de esa cuenta con el mismo nombre (`onSyncRem`).
+- Sonidos: toda la interfaz (clics, hover, avisos, logros) pasa a tonos senoidales redondos y suaves con filtro pasa-bajos; sin armónicos agudos.
+- Frases: 97 frases motivacionales, una por día sin repetirse en ~3 meses (paso 37 coprimo con 97). Ya no aparece «N días seguidos, no rompas la cadena».
+- Look grafito en Inicio (tarjetas, HUD, panel de recompensa) y panel de métricas rediseñado (número grande y liviano, deltas en pastilla, línea de acento, habilidades en fila).
+- Horario de hoy: se quitó «+ Bloque». Los bloques fijos (rutinas con hora) se arrastran/redimensionan o se tocan para editar y preguntan «Solo hoy» (`habit.timeOv[día]`) u «Hoy y los próximos días» (cambia `time`/`durMin`).

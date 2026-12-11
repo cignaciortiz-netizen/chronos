@@ -1370,6 +1370,28 @@ b.mh-num{border-bottom:0}
 .ec-pl{flex:1;min-width:0}.ec-pd{flex:none;font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums}.ec-px{flex:none;background:none;border:0;color:var(--text4);cursor:pointer;font-size:11px;opacity:0}.ec-ps:hover .ec-px{opacity:1}
 .ec-pe{font-size:11px;color:var(--text3);margin-bottom:6px}
 .ec-pa{display:flex;gap:4px;margin-top:6px}.ec-pa input,.ec-pa select{min-width:0;font:inherit;font-size:11.5px;color:var(--text1);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 6px}.ec-pa input{flex:1}.ec-pa button{border:1px solid var(--border);background:none;color:var(--accent2);border-radius:6px;cursor:pointer;padding:0 8px}
+.hp{--bg1:#0a0b0d;--bg2:#0f1114;--bg3:#15171b;--bg4:#1c1f24;--border:rgba(255,255,255,.065);--border2:rgba(255,255,255,.09)}
+div.hp .hm-card,div.hp .rpg-hud{background:linear-gradient(180deg,#13151a 0%,#0d0f12 100%);border:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 30px -18px rgba(0,0,0,.9)}
+.dz-modal{background:radial-gradient(110% 60% at 50% 0,rgba(232,196,106,.13),transparent 70%),#0e1013!important;border:1px solid rgba(255,255,255,.07)!important}
+div.hp .rs{padding:0}
+div.hp .rs-g{gap:0}
+div.hp .rs-m{position:relative;padding:18px 20px 14px!important}
+div.hp .rs-m::before{content:'';position:absolute;left:20px;top:0;width:28px;height:2px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#e8c46a,transparent)}
+div.hp .rs-m:first-child{padding-left:20px!important}div.hp .rs-m:last-child{padding-right:20px!important}
+div.hp .rs-l{letter-spacing:.16em;font-size:9.5px;font-weight:600}
+div.hp .rs-l em{padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.05);font-size:10px;letter-spacing:.02em}
+div.hp .rs-l em.up{background:rgba(94,209,181,.12);color:#5ed1b5}div.hp .rs-l em.dn{background:rgba(255,120,110,.12)}
+div.hp .rs-v{margin-top:10px;align-items:flex-end}
+div.hp .rs-v b{font-size:30px;font-weight:300;letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#aeb4bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+div.hp .rs-v .spk{height:34px;max-width:104px;opacity:.95}
+div.hp .rs-sk{margin:0;padding:14px 20px 16px;gap:18px;border-top:1px solid rgba(255,255,255,.055);background:rgba(255,255,255,.012)}
+div.hp .rs-s span{letter-spacing:.06em;text-transform:uppercase;font-size:9px}
+div.hp .rs-s b{font-size:14px;font-weight:500}
+div.hp .rs-s i{height:2px}
+@media(max-width:560px){div.hp .rs-m{padding:14px 12px 10px!important}div.hp .rs-m::before{left:12px}div.hp .rs-v b{font-size:21px}div.hp .rs-sk{padding:12px;gap:10px}}
+.jg-fx{pointer-events:auto!important;cursor:grab;touch-action:none;transition:border-color .15s,background .15s}.jg-fx:hover{border-color:var(--accent-border);background:var(--accent-bg)}
+.jg-fx.mv{cursor:grabbing;border-style:solid;border-color:var(--accent2);background:var(--accent-bg);z-index:4;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.jg-fx .jg-rz{height:6px}.jg-fx:hover .jg-rz::after{opacity:.7}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -3425,6 +3447,19 @@ function _uiTone(ctx, now, type, freq, vol, dur){
   osc.start(now); osc.stop(now + dur);
 }
 
+function _softVoice(ctx,t,f,vol,dur,glide){
+  const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+  o.type='sine';o2.type='sine';lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.4;
+  o.frequency.setValueAtTime(glide?f/glide:f,t);if(glide)o.frequency.exponentialRampToValueAtTime(f,t+.07);o2.frequency.value=f*2;
+  const g2=ctx.createGain();g2.gain.value=.1;o2.connect(g2);g2.connect(lp);o.connect(lp);lp.connect(g);g.connect(getMasterBus(ctx));
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
+}
+function _softUI(ctx,now,kind,key,vol){ // sonidos redondos y suaves
+  const grp=/^(clack|wood|thump|plastic)$/.test(key)?[330,1.25]:/^(drop|pop)$/.test(key)?[680,1.4]:[520,1.3];
+  if(kind==='hover'){_softVoice(ctx,now,grp[0]*1.7,vol*.12,.06,0);return;}
+  _softVoice(ctx,now,grp[0]*grp[1],vol*.75,.17,grp[1]);
+}
 let _uiClickGuard=false;
 function playUI(kind){ // kind: 'hover' | 'click'
   if(kind==='click') _uiClickGuard=true; // evita que el listener global lo repita
@@ -3437,6 +3472,7 @@ function playUI(kind){ // kind: 'hover' | 'click'
   const resume = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
   resume.then(()=>{
     const now = ctx.currentTime;
+    _softUI(ctx, now, kind, key, vol); return;
     if(key === 'clack'){
       // Short noise burst — simulates a keyboard key
       const buf = ctx.createBuffer(1, ctx.sampleRate * 0.03, ctx.sampleRate);
@@ -3621,6 +3657,11 @@ function _playSoundNow(ctx,key,vol){
   const resume=ctx.state==='suspended'?ctx.resume():Promise.resolve();
   resume.then(()=>{
     const s=SOUNDS[key]||SOUNDS.chime;
+    { // suave y redondo: la nota base se lleva al rango cálido y suena una quinta encima
+      let f=s.freq||660;while(f>784)f/=2;while(f<392)f*=2;const t=ctx.currentTime,v=Math.min(.6,Math.max(.02,vol))*.55,d=Math.max(.5,Math.min(1.4,(s.dur||.6)*1.1));
+      _softVoice(ctx,t,f,v,d,0);_softVoice(ctx,t+.11,f*1.5,v*.7,d*.9,0);if(key==='bell'||key==='chime')_softVoice(ctx,t+.24,f*2,v*.45,d*.8,0);
+      return;
+    }
     const osc=ctx.createOscillator();
     const gain=ctx.createGain();
     osc.connect(gain);
@@ -5710,6 +5751,7 @@ function App(){
     load();const iv=setInterval(load,300000);window.addEventListener('cal-changed',load);window.addEventListener('focus',load);
     return()=>{clearInterval(iv);window.removeEventListener('cal-changed',load);window.removeEventListener('focus',load);};},[]);
   const dayActions={
+            onSyncRem:(projId,names,day)=>{const nm=x=>String(x||'').trim().toLowerCase();const set=new Set(names.map(nm));setReminders(rs=>{let ch=false;const out=rs.map(r=>{if(r.done||r.projId!==projId||r.habitId)return r;if(dayKeyFromTs(r.dueAt)>day)return r;if(!set.has(nm(r.title)))return r;ch=true;return{...r,done:true,doneAt:Date.now(),overdue:false};});return ch?out:rs;});forceSync();},
             calItems,
             onToggleCal:i=>{if(i.step){setProjects(ps=>ps.map(p=>{if(p.id!==i.proj.id)return p;const steps=calSteps(p,i.card).map(x=>x.id===i.step.id?{...x,done:!x.done}:x);return{...p,calPrep:{...(p.calPrep||{}),[i.card.id]:{steps}}};}));forceSync();}
               else{const ns=i.done?'listo':'publicado';setCalItems(cs=>cs.map(c=>c.id===i.card.id?{...c,status:ns}:c));calPatch(i.card.id,{status:ns});}},
@@ -14599,18 +14641,18 @@ function jgSkill(area,pj,text,over){
   for(const[n,re]of JG_KW){if(list.includes(n)&&re.test(text))return n;}
   return JG_DEF[area];
 }
-function jgBeep(f,d){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=window._jgac||(window._jgac=new A()),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.stop(c.currentTime+d);}catch(err){}}
+function jgBeep(f,d){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=window._jgac||(window._jgac=new A()),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.value=.03;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.stop(c.currentTime+d);}catch(err){}}
 function jgSfx(kind){try{
   if(typeof _uiSoundCfg!=='undefined'&&_uiSoundCfg&&_uiSoundCfg.uiEnabled===false)return;
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
   const c=window._jgac||(window._jgac=new A());if(c.state==='suspended')c.resume();
   if(!window._jgwet){const dl=c.createDelay(.6),fb=c.createGain(),wg=c.createGain(),lp=c.createBiquadFilter();dl.delayTime.value=.17;fb.gain.value=.32;wg.gain.value=.5;lp.type='lowpass';lp.frequency.value=3800;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wg);wg.connect(c.destination);window._jgwet=dl;}
   const t0=c.currentTime;
-  const note=(dt,f,d,v)=>{[['sine',1,1],['triangle',2,.22],['sine',3,.08]].forEach(([ty,m,vm])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*m;const t=t0+dt;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*vm,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);g.connect(window._jgwet);o.start(t);o.stop(t+d+.05);});};
+  const note=(dt,f,d,v)=>{if(f>1700)return;[['sine',1,1],['sine',2,.06]].forEach(([ty,m,vm])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*m;const t=t0+dt;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*vm,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);g.connect(window._jgwet);o.start(t);o.stop(t+d+.05);});};
   if(kind==='level'){[392,523,659,784].forEach((f,i)=>note(i*.11,f,.5,.07));note(.5,1047,1.1,.08);note(.5,784,1.1,.05);note(.5,659,1.1,.05);[2093,2637,3136,3951].forEach((f,i)=>note(.62+i*.07,f,.35,.018));}
   else if(kind==='skill'){[392,494,587,784].forEach((f,i)=>note(i*.09,f,.45,.06));[1568,2349].forEach((f,i)=>note(.4+i*.08,f,.4,.02));}
   else if(kind==='big'){[523,659,784,1047].forEach((f,i)=>note(i*.1,f,.5,.06));note(.4,1568,.6,.025);}
-  else if(kind==='tick'){note(0,1568,.14,.03);note(.04,2093,.2,.015);}
+  else if(kind==='tick'){note(0,784,.16,.04);note(.05,1047,.22,.025);}
   else{note(0,880,.28,.055);note(.075,1319,.5,.06);note(.15,1976,.4,.02);}
 }catch(err){}}
 if(typeof window!=='undefined'&&!window._jgPD){window._jgPD=1;window.addEventListener('pointerdown',ev=>{window._jgLast={x:ev.clientX,y:ev.clientY,t:Date.now()};},true);}
@@ -14695,7 +14737,8 @@ function metPct1(s0,c,t){const st=parseFloat(s0),tg=parseFloat(t),cu=parseFloat(
 function metPct(a,m,tasks,habits){const r=[metPct1(m.start,metEffCur(a,m,tasks,habits),m.target)].concat((m.krs||[]).map(k=>metPct1(k.start,k.cur,k.target)));return r.reduce((x,y)=>x+y,0)/r.length;}
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
-function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed}){
+function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSave}){
+  const[fe,setFe]=useState(null);
   const[draft,setDraft]=useState(null);
   const[openId,setOpenId]=useState(null);
   const[ctx,setCtx]=useState(null);
@@ -14723,9 +14766,11 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed}){
   const cl15=m=>Math.max(JG_H0*60,Math.min(JG_H1*60-15,Math.floor(m/15)*15));
   const onDown=ev=>{
     if(ev.button!==0||!grid.current)return;
-    const t=ev.target.closest&&ev.target.closest('.jg-bk');
+    const t=ev.target.closest&&ev.target.closest('.jg-bk,.jg-fx');
     const m=cl15(minAt(ev));let d;
-    if(t){const b=list.find(x=>x.id===t.getAttribute('data-id'));if(!b)return;
+    if(t&&t.classList.contains('jg-fx')){const f=(fixed||[]).find(x=>String(x.k)===t.getAttribute('data-fid'));if(!f)return;
+      d={mode:ev.target.closest('.jg-rz')?'frs':'fmv',fid:f.k,s:f.s,e:f.e,s0:f.s,e0:f.e,off:m-f.s,y0:ev.clientY,moved:false};}
+    else if(t){const b=list.find(x=>x.id===t.getAttribute('data-id'));if(!b)return;
       d={mode:ev.target.closest('.jg-rz')?'rs':'mv',id:b.id,s:b.s,e:b.e,s0:b.s,e0:b.e,off:m-b.s,y0:ev.clientY,moved:false};}
     else d={mode:'new',a:m,s:m,e:m+15,y0:ev.clientY,moved:false};
     dragRef.current=d;setDrag(d);
@@ -14736,13 +14781,14 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed}){
     if(!d.moved&&Math.abs(ev.clientY-d.y0)<5)return;
     const n={...d,moved:true},m=cl15(minAt(ev));
     if(d.mode==='new'){n.s=Math.min(d.a,m);n.e=Math.max(d.a,m)+15;}
-    else if(d.mode==='mv'){const du=d.e0-d.s0;n.s=Math.max(JG_H0*60,Math.min(JG_H1*60-du,m-d.off));n.e=n.s+du;}
+    else if(d.mode==='mv'||d.mode==='fmv'){const du=d.e0-d.s0;n.s=Math.max(JG_H0*60,Math.min(JG_H1*60-du,m-d.off));n.e=n.s+du;}
     else{n.e=Math.max(d.s0+15,Math.min(JG_H1*60,Math.round(minAt(ev)/15)*15));}
     dragRef.current=n;setDrag(n);
   };
   const onUp=()=>{
     const d=dragRef.current;dragRef.current=null;setDrag(null);if(!d)return;
     if(d.mode==='new'){if(d.moved)setDraft({id:null,s:d.s,e:d.e,p:'',k:[]});else openNew(d.a);}
+    else if(d.mode==='fmv'||d.mode==='frs'){const f=(fixed||[]).find(x=>x.k===d.fid);if(f)setFe({f,s:d.moved?d.s:f.s,e:d.moved?d.e:f.e});}
     else{const b=blocks[d.id];if(!b)return;
       if(d.moved)onSet(day,d.id,{...b,s:d.s,e:d.e});
       else if(rows)setOpenId(o=>o===d.id?null:d.id);
@@ -14769,6 +14815,17 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed}){
     setDraft(null);
   };
   const saveWith=pid=>{onSet(day,uid(),{s:draft.s,e:draft.e,p:pid,k:keysFor(pid)});setDraft(null);};
+  const feDlg=fe&&e('div',{className:'jg-bf jg-fe'},e('div',{className:'jg-bfq'},fe.f.name),
+    e('div',{className:'jg-bfr'},
+      e('select',{className:'jg-sel',value:fe.s,onChange:ev=>{const v=+ev.target.value;setFe(d=>({...d,s:v,e:Math.max(d.e,v+15)}));}},opts.slice(0,-1).map(m=>e('option',{key:m,value:m},wkHm(m)))),
+      e('span',null,'a'),
+      e('select',{className:'jg-sel',value:fe.e,onChange:ev=>{const v=+ev.target.value;setFe(d=>({...d,e:v}));}},opts.filter(m=>m>fe.s).map(m=>e('option',{key:m,value:m},wkHm(m)))),
+      e('span',{style:{color:'var(--text3)'}},wkDur(Math.max(0,fe.e-fe.s)))),
+    e('div',{className:'jg-bfq',style:{fontSize:11,color:'var(--text3)',fontWeight:400}},'¿Cambiarlo solo hoy o también los próximos días?'),
+    e('div',{className:'jg-bfr'},
+      e('button',{className:'jg-btn pri',onClick:()=>{onFixedSave&&onFixedSave(fe.f.k,fe.s,fe.e,'day');setFe(null);}},'Solo hoy'),
+      e('button',{className:'jg-btn',onClick:()=>{onFixedSave&&onFixedSave(fe.f.k,fe.s,fe.e,'future');setFe(null);}},'Hoy y los próximos días'),
+      e('button',{className:'jg-btn',style:{marginLeft:'auto'},onClick:()=>setFe(null)},'Cancelar')));
   const form=draft&&e('div',{className:'jg-bf'},
     !draft.id?e('div',null,e('div',{className:'jg-bfq'},wkHm(draft.s)+' – '+wkHm(draft.e)+' · ¿A qué cuenta?'),
       e('div',{className:'jg-chips'},accs.map(a=>{const c=hex(a.color);return e('button',{key:a.id,className:'jg-chip'+(draft.p===a.id?' on':''),style:c?{borderColor:c+'88'}:undefined,onClick:()=>saveWith(a.id)},c&&e('i',{style:{background:c}}),a.name);})))
@@ -14804,13 +14861,13 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed}){
   const gh=drag&&drag.mode==='new'&&drag.moved?drag:(draft&&!draft.id?draft:null);
   if(gh)bks.push(e('div',{key:'gh',className:'jg-bk jg-gh',style:{top:(gh.s-JG_H0*60)/60*JG_HP,height:Math.max(18,(gh.e-gh.s)/60*JG_HP-2),left:0,width:'calc(100% - 4px)'}},e('b',null,'Nuevo bloque'),e('small',null,wkHm(gh.s)+'–'+wkHm(gh.e))));
   return e('div',{className:'jg-hor'},e('div',{className:'jg-card'},
-    e('div',{className:'jg-hh'},e('div',{className:'jg-ct'},'Horario de hoy',e('small',{className:'jg-hint'},'arrastra para elegir un bloque')),e('button',{className:'jg-add',onClick:()=>openNew(nextSlot)},'+ Bloque')),
-    form,drawer,
+    e('div',{className:'jg-hh'},e('div',{className:'jg-ct'},'Horario de hoy',e('small',{className:'jg-hint'},'arrastra para elegir un bloque'))),
+    feDlg,form,drawer,
     ctx&&e('div',{className:'jg-cx',style:{left:Math.min(ctx.x,window.innerWidth-170),top:Math.min(ctx.y,window.innerHeight-90)},onClick:ev=>ev.stopPropagation(),onContextMenu:ev=>ev.preventDefault()},
       e('button',{onClick:()=>{const b=blocks&&blocks[ctx.id];if(b)setDraft({id:ctx.id,s:b.s,e:b.e,p:b.p||'',k:(b.k||[]).slice()});setCtx(null);}},'Editar bloque'),
       e('button',{className:'dng',onClick:()=>{onSet(day,ctx.id,null);if(openId===ctx.id)setOpenId(null);setCtx(null);}},'Quitar bloque de tiempo')),
     e('div',{className:'jg-tl',ref:grid,className:'jg-tl'+(dz?' dz':''),style:{height:(JG_H1-JG_H0)*JG_HP},onDragOver:ev=>{if([...ev.dataTransfer.types].includes('text/cronos')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';if(!dz)setDz(true);}},onDragLeave:()=>setDz(false),onDrop:dropAt,onPointerDown:onDown,onPointerMove:onMove,onPointerUp:onUp,onPointerCancel:onCancel},
-      hours,(fixed||[]).filter(f=>f.e>JG_H0*60&&f.s<JG_H1*60).map(f=>e('div',{key:'fx'+f.k,className:'jg-fx'+(f.done?' cum':''),title:'Fijo · '+f.name+' · '+wkHm(f.s)+'–'+wkHm(f.e),style:{top:(Math.max(f.s,JG_H0*60)-JG_H0*60)/60*JG_HP,height:Math.max(16,(Math.min(f.e,JG_H1*60)-Math.max(f.s,JG_H0*60))/60*JG_HP-2)}},e('span',null,'🔒'),e('b',null,f.name),e('small',null,wkHm(f.s)))),bks,
+      hours,(fixed||[]).filter(f=>f.e>JG_H0*60&&f.s<JG_H1*60).map(f=>{const lv=drag&&drag.moved&&drag.fid===f.k?drag:f;return e('div',{key:'fx'+f.k,'data-fid':String(f.k),className:'jg-fx'+(f.done?' cum':'')+(lv===drag?' mv':''),title:f.name+' · '+wkHm(lv.s)+'–'+wkHm(lv.e)+' · arrástralo para moverlo o toca para editar',style:{top:(Math.max(lv.s,JG_H0*60)-JG_H0*60)/60*JG_HP,height:Math.max(16,(Math.min(lv.e,JG_H1*60)-Math.max(lv.s,JG_H0*60))/60*JG_HP-2)}},e('b',null,f.name),e('small',null,wkHm(lv.s)),e('i',{className:'jg-rz'}));}),bks,
       day===dayKey()&&nowM>=JG_H0*60&&nowM<=JG_H1*60&&e('div',{className:'jg-now',style:{top:(nowM-JG_H0*60)/60*JG_HP}}))));
 }
 function JuegoView(props){
@@ -16582,9 +16639,9 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
   ,e(React.Fragment,null,hf&&pj[hf]&&e(HabitFormModal,{habit:null,project:pj[hf],defaultMetaId:refK,onSave:h=>{onCreateHabit(h);setHf(null);},onDelete:()=>setHf(null),onClose:()=>setHf(null)}),
     stepsFor&&onUpdateTaskSteps&&e(TaskStepsModal,{task:(tasks||[]).find(x=>x.id===stepsFor.id)||stepsFor,noun:'proyecto',pSystems:[],templates:templates||[],onAddTemplate,onUpdateTemplate,onDeleteTemplate,onClose:()=>setStepsFor(null),onSave:st=>onUpdateTaskSteps(stepsFor.id,st),onUpdateTask:patch=>onUpdateTask(stepsFor.id,patch)})));
 }
-const REINO_FRASES=['Cada tarea cerrada es un ladrillo de lo que estás construyendo.','No tienes que hacerlo todo hoy: tienes que seguir avanzando.','Probar, medir, corregir.','Lo constante le gana a lo intenso.','Hoy también cuenta, aunque sea poco.','El que sigue apareciendo, termina ganando.','Lo pequeño que repites se vuelve enorme.','Haz lo mejor que puedes con lo que tienes.','Tu yo de dentro de un año te lo va a agradecer.','En lo específico está la plata.','Avanzar despacio sigue siendo avanzar.','La disciplina es un regalo que te haces a futuro.','Hoy construyes lo que mañana vas a habitar.','Un paso concreto vale más que diez planes.','No esperes motivación: crea impulso.','Terminar mal es mejor que no terminar.','Estás más lejos de donde empezaste que de donde quieres llegar.','Cuida el proceso y el resultado llega solo.','Hazlo simple, hazlo hoy.','Lo que mides, mejora.','Mucho análisis genera parálisis.','Cada cliente, cada canción, cada hábito: todo suma.','Hoy te ganas el derecho a descansar sin culpa.','Tu futuro se arma con lo que haces ahora.','Respira, ordena y da el siguiente paso.','Crece un poco cada día y no habrá quien te alcance.','La constancia es tu superpoder.','Lo difícil de hoy es lo fácil de mañana.','Celebra el avance, no esperes la perfección.','Ya empezaste: lo difícil quedó atrás.'];
+const REINO_FRASES=['Hoy no necesitas ganas: necesitas empezar.', 'Un paso pequeño hoy pesa más que un plan perfecto mañana.', 'Lo que construyes en silencio hace ruido después.', 'Haz una cosa bien antes de hacer diez a medias.', 'La disciplina es un regalo que te haces a ti mismo.', 'No esperes la inspiración: ponte a trabajar y ella llega.', 'Cada día que cumples le dice a tu mente quién eres.', 'Avanzar lento sigue siendo avanzar.', 'Tu constancia de hoy es la libertad de mañana.', 'Lo importante rara vez es urgente: protégelo.', 'Quien termina lo que empieza se vuelve imparable.', 'Hoy es un buen día para ser mejor que ayer.', 'Menos ruido, más obra.', 'Concéntrate en el siguiente paso, no en toda la escalera.', 'Tu música no se hace sola: hoy le toca un rato.', 'Una hora de foco vale más que un día de dispersión.', 'Mejor hecho que perfecto.', 'Lo que repites, te define.', 'Respira, ordena, actúa.', 'Nadie vio el esfuerzo de hoy, pero tú sí. Y eso basta.', 'Lo difícil de hoy es lo fácil de mañana.', 'Cuida tu energía: es el verdadero recurso escaso.', 'Un día cumplido es un ladrillo más de tu obra.', 'No compares tu capítulo uno con el capítulo veinte de otro.', 'Empieza donde estás, con lo que tienes.', 'La claridad aparece cuando te mueves.', 'Hacer poco todos los días le gana a hacer mucho de vez en cuando.', 'Elige lo que importa y di que no al resto.', 'El talento abre la puerta; el trabajo te deja entrar.', 'Hoy suma, aunque no se note.', 'Pon tu mejor atención en lo que de verdad cuenta.', 'Lo que postergas hoy te pesa doble mañana.', 'Cierra un pendiente y siente cómo se aligera todo.', 'No necesitas más tiempo: necesitas más intención.', 'Tus metas aman la repetición.', 'Haz que hoy sea un día del que quieras acordarte.', 'La calma también es una forma de avanzar.', 'Termina esto y el resto se ve más fácil.', 'Tu futuro tú te agradece lo que hagas ahora.', 'Crear es una decisión diaria.', 'Lo bueno se construye con paciencia terca.', 'Un error corregido es un maestro gratis.', 'Ordena tu día y ordenarás tu mente.', 'Lo que mides mejora; lo que celebras se repite.', 'No tienes que ser grande para empezar, pero sí empezar para ser grande.', 'Hoy cuida la calidad de tu atención.', 'Si lo haces con cariño, se nota.', 'El progreso es silencioso y acumulativo.', 'Un buen día empieza con una buena primera tarea.', 'Mantén la promesa que te hiciste.', 'Tu ritmo es válido: lo importante es no detenerte.', 'Del dicho al hecho hay un solo paso: dalo.', 'Lo simple, repetido, se vuelve extraordinario.', 'Haz hoy lo que tu yo del futuro quisiera haber hecho.', 'La energía sigue a la acción, no al revés.', 'Una tarea a la vez, con todo el corazón.', 'Lo que te cuesta hoy te forma.', 'Confía en el proceso y respeta tus tiempos.', 'Elige avanzar aunque sea un poquito.', 'Lo único que hoy te separa de tu meta es empezar.', 'El orden es una forma de cariño por tu trabajo.', 'Que tu esfuerzo hable más fuerte que tus excusas.', 'Tu proyecto te espera: hoy le damos un empujón.', 'La excelencia es un hábito, no un golpe de suerte.', 'Con foco, el día rinde el doble.', 'Hoy se construye lo que mañana se celebra.', 'No hay atajos que valgan tanto como el camino.', 'Cada pendiente cerrado libera espacio para crear.', 'Sé amable contigo y exigente con tu rumbo.', 'Haz lo que dijiste que harías.', 'Todo gran trabajo fue alguna vez una lista pequeña.', 'Hoy tienes 24 horas; úsalas en lo que amas.', 'Tu ritmo de hoy está escribiendo tu año.', 'Elige la tarea que más te asusta y empieza por ella.', 'La motivación se vuelve confianza cuando cumples.', 'Una pausa a tiempo es parte del trabajo.', 'Que nada urgente tape lo que importa.', 'Mira cuánto has hecho, no solo cuánto falta.', 'Cada sesión de foco es una inversión en ti.', 'Disfruta el proceso: ahí pasa la vida.', 'Tu versión más disciplinada está a una decisión de distancia.', 'Haz espacio para lo que te hace crecer.', 'Un poco de avance hoy, un montón de orgullo mañana.', 'Lo valioso no se apura, se cultiva.', 'Sigue: lo que haces hoy ya cuenta.', 'Cuando dudes, vuelve a lo básico y avanza.', 'Ten claro el porqué y el cómo se acomoda.', 'Hoy puedes sorprenderte de lo que logras.', 'Hazlo con calma, hazlo con ganas, pero hazlo.', 'Tu historia se escribe con lo que haces cuando nadie mira.', 'El mejor momento para empezar es el siguiente minuto.', 'Alégrate de lo pequeño: es la semilla de lo grande.', 'Prioriza, ejecuta, descansa y repite.', 'Lo que hoy practicas, mañana lo dominas.', 'La buena música también se construye ensayo a ensayo.', 'Haz que cada hora cuente, sin correr.', 'Tú decides cómo se ve hoy el final del día.'];
 const REINO_OBRAS=[['⛺','Campamento'],['🛖','Cabaña'],['🏡','Casa'],['🌾','Huerto'],['⛲','Plaza'],['🗼','Torre'],['🏛️','Gremio'],['🌉','Puente'],['🏰','Fortaleza'],['⚔️','Cuartel'],['🏯','Ciudadela'],['👑','Imperio']];
-function reinoFrase(day){const n=(day||'').split('-').reduce((a,x)=>a*31+(+x||0),7);return REINO_FRASES[Math.abs(n)%REINO_FRASES.length];}
+function reinoFrase(day){const p=(day||'').split('-').map(Number);const dn=Math.floor(Date.UTC(p[0]||2026,(p[1]||1)-1,p[2]||1)/864e5);return REINO_FRASES[((dn*37)%REINO_FRASES.length+REINO_FRASES.length)%REINO_FRASES.length];}
 function reinoStats(juego,day){
   const led=(juego&&juego.led)||{},vals=Object.values(led);
   const total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn);
@@ -16767,7 +16824,7 @@ function HomeHud({juego,day,closed,onOpenDay,onOpenBoveda,nInt}){
   const vals=Object.values((juego&&juego.led)||{}),total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn),st=reinoStats(juego,day),sk=jgStreak(juego,day);
   const skXp={};vals.forEach(en=>{skXp[en.sk]=(skXp[en.sk]||0)+(en.xp||0);});
   const aLv=a=>(JG_SK[a]||[]).reduce((sm,n)=>sm+jgLv(skXp[n]||0,jgSn).l,0);
-  const msg=sk>=3?'Llevas '+sk+' días seguidos: no rompas la cadena.':st.hoy>0?reinoFrase(day):'Cierra una misión y verás crecer tu nivel.';
+  const msg=reinoFrase(day);
   useEffect(()=>{const p=prev.current;prev.current={t:total,l:ch.l};if(!p||total<=p.t)return;const n=total-p.t;setFly({n,id:Date.now()});const tm=setTimeout(()=>setFly(null),1900);if(ch.l>p.l){setLvU(x=>x+1);try{jgSfx('level');}catch(x){}}return()=>clearTimeout(tm);},[total]);
   const late=!closed&&new Date(new Date().toLocaleString('en-US',{timeZone:'America/Santiago'})).getHours()>=20;
   return e('div',{className:'rpg-hud'},
@@ -16811,7 +16868,7 @@ function HomeMinis({juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}){
         e('span',null,a.n),e('b',null,a.l),e('i',null,e('u',{style:{width:Math.max(4,a.pc)+'%'}})))))));
 }
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit}=P;
   const[adding,setAdding]=useState(null),[addTx,setAddTx]=useState('');
   const[selMeta,setSelMeta]=useState(null);
   const[dsO,setDsO]=useState(false),[bvO,setBvO]=useState(false);
@@ -16863,7 +16920,7 @@ function HomePanel(P){
         onPlayProject&&e('button',{className:'task-play-btn hp-pl'+(on2?' stop':''),title:on2?'Detener el tiempo':'Iniciar Pomodoro en esta cuenta',onClick:ev=>{ev.stopPropagation();playUI('click');if(on2){onFinishTask&&onFinishTask();}else onPlayProject(pid);}},on2?e('span',{style:{width:8,height:8,background:'currentColor',borderRadius:1,display:'block'}}):e(PlayIcon,null)),
         e('span',{className:'cv'},vis.length?(closed?'▸':'▾'):'')),
       !closed&&e('div',{className:'hp-gl'},vis.map(row),onAddReminder&&addRow(g.proj)));};
-  const toggle=i=>{playUI('click');if(i.type==='cal')onToggleCal&&onToggleCal(i);else if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
+  const toggle=i=>{playUI('click');if(!i.done&&i.type!=='rem'&&onSyncRem)onSyncRem(i.proj.id,[i.name,i.card&&i.card.title].filter(Boolean),day);if(i.type==='cal')onToggleCal&&onToggleCal(i);else if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
   const skip=i=>{playUI('click');if(i.type==='hab'){onToggleHabitSkip&&onToggleHabitSkip(i.h.id,day);}else if(i.type==='sub'){onSubAct&&onSubAct(i.t.id,i.st.id,i.x.id,day,'no');}};
   const canSkip=i=>(i.type==='hab'&&!!onToggleHabitSkip)||(i.type==='sub'&&!!onSubAct);
   const openMenu=(ev,i)=>{ev.preventDefault();ev.stopPropagation();const r=ev.currentTarget.getBoundingClientRect(),x=ev.clientX||r.right-20,y=ev.clientY||r.bottom;setCm({i,x:Math.min(x,window.innerWidth-220),y:Math.min(y,window.innerHeight-130)});};
@@ -16882,6 +16939,9 @@ function HomePanel(P){
   const closedD=!!((juego||{}).closed||{})[day];
   useEffect(()=>{if(!isToday||!tot||dn<tot||closedD)return;const k='chr_ds_auto_'+day;try{if(sessionStorage.getItem(k))return;}catch(x){return;}
     const tm=setTimeout(()=>{try{sessionStorage.setItem(k,'1');}catch(x){}setDsO('close');},1400);return()=>clearTimeout(tm);},[isToday,tot,dn,closedD,day]);
+  const saveFixed=(hid,st,en,scope)=>{const h=(habits||[]).find(x=>x.id===hid);if(!h||!onPatchHabit)return;const time=wkHm(st),durMin=en-st;
+    if(scope==='day')onPatchHabit(hid,{timeOv:{...(h.timeOv||{}),[day]:{time,durMin}}});
+    else{const ov={};Object.keys(h.timeOv||{}).forEach(k=>{if(k<day)ov[k]=h.timeOv[k];});onPatchHabit(hid,{time,durMin,timeOv:ov});}};
   const jgItems=items.map(i=>({k:i.k,type:i.type==='hab'?'hab':'sub',h:i.h,ok:ok(i),proj:i.proj}));
   return e('div',{className:'hp'},
     dsO&&e(DaySummary,{mode:dsO,juego,day,items,tasks,projects,secs,pomos,dn,tot,nsk,closed:closedD,onClose:()=>setDsO(false),onUpdateTask,onJuegoUpdate,onOpenBoveda:()=>setBvO(true)}),
@@ -16901,7 +16961,7 @@ function HomePanel(P){
           e('button',{onClick:()=>{setCm(null);toggle(cm.i);}},cm.i.done?'↺  Marcar pendiente':'✓  Marcar cumplida'),
           canSkip(cm.i)&&e('button',{className:cm.i.skipped?'':'bad',onClick:()=>{const i=cm.i;setCm(null);skip(i);}},cm.i.skipped?'↺  Volver a pendiente':'✕  Marcar como no cumplida')))),
     e('div',{className:'hp-col'},
-      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const a=String(h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number(h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
+      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
       ));
 }
 function HomeResumen(props){
@@ -16914,7 +16974,7 @@ function HomeResumen(props){
     onOpenProject,onStartProj,onUpdateSystem,onToggleHabitLog,
     blocks,onEditBlock,onNewBlock,onNewProject,onSetPriority,
     onArchiveProject,onUnarchiveProject,showArchived,setShowArchived,
-    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal
+    fmtWhen,fmtS,fmt,pStats,juego,onOpenMetas,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem
   }=props;
 
   const[deepDay,setDeepDay]=useState(false);
@@ -17132,7 +17192,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 
