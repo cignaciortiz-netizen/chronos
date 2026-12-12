@@ -248,3 +248,10 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Cada tarjeta del calendario tiene ahora «Acciones de trabajo» en orden (Guion, Grabar audio, Grabar video, Editar, Programar…), cada una con su etiqueta de color y su fecha editable. Plantillas prepicadas por tipo (Reel, Serie, Story, WhatsApp, Música).
 - Botón «Días de trabajo»: muestra u oculta en el calendario las acciones de cada pieza, en el día que toca hacerlas.
 - Las acciones del día aparecen también como misiones. Datos locales en la cuenta, sin tocar la tabla del servidor.
+
+## 2026-12-12 · Calendario: Reel, panel estable, estados editables, selección múltiple
+- Las tarjetas «Feed» se muestran y filtran como «Reel».
+- Arreglado: al tocar dentro de una tarjeta abierta, el panel se cerraba (una capa invisible lo tapaba).
+- Estados editables por cuenta (Grabar audio, Grabar video, Editar video, Listo, Programado): nombre, color, agregar y borrar. Las acciones de trabajo usan esos mismos estados.
+- Plantillas por tipo: «Guardar como plantilla» y «Aplicar plantilla» desde la tarjeta.
+- Selección múltiple arrastrando sobre las tarjetas (o Ctrl/Mayús + clic), con «Borrar (n)» y confirmación; ya no se marcan los números del calendario.
