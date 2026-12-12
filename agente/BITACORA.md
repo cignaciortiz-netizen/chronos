@@ -243,3 +243,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-12 — Calendario simplificado
 - Vista Calendario: selector de cuenta y de tipo como botones desplegables (sin círculos de color); cuenta por defecto la que contenga "Wolf".
 - Tipos reducidos a WhatsApp, Story, Reel y Serie ("Video" se muestra como Reel). Se quitó el punto de color de las tarjetas.
+
+## 2026-12-12 · Calendario: acciones de trabajo y días de trabajo
+- Cada tarjeta del calendario tiene ahora «Acciones de trabajo» en orden (Guion, Grabar audio, Grabar video, Editar, Programar…), cada una con su etiqueta de color y su fecha editable. Plantillas prepicadas por tipo (Reel, Serie, Story, WhatsApp, Música).
+- Botón «Días de trabajo»: muestra u oculta en el calendario las acciones de cada pieza, en el día que toca hacerlas.
+- Las acciones del día aparecen también como misiones. Datos locales en la cuenta, sin tocar la tabla del servidor.
