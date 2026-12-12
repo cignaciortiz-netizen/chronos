@@ -1448,6 +1448,14 @@ div.hp .hm-card:hover{transform:translateY(-2px);border-color:rgba(212,162,79,.3
 .btn-primary{transition:transform .15s,box-shadow .25s}.btn-primary:hover{box-shadow:0 0 18px rgba(212,162,79,.35);transform:translateY(-1px)}
 .gsb-proj-dot{box-shadow:0 0 8px currentColor}
 @media(prefers-reduced-motion:reduce){.rpg-hud::before,.rpg-hud::after,.gsb-tm.run::before,.gsb-tbar i{animation:none!important}div.hp .hm-card{animation:none}}
+
+.cdd{position:relative}
+.cdd-b{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);color:var(--text0);font-size:12.5px;font-family:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.cdd-b:hover,.cdd-b.open{border-color:var(--accent-border);box-shadow:0 0 14px rgba(212,162,79,.08)}
+.cdd-l{color:var(--text3);font-size:11px}.cdd-v{font-weight:500}.cdd-b svg{color:var(--text3);transition:transform .2s}.cdd-b.open svg{transform:rotate(180deg)}
+.cdd-m{position:absolute;top:calc(100% + 6px);left:0;min-width:100%;z-index:60;padding:4px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);box-shadow:0 14px 32px rgba(0,0,0,.5);animation:lifeIn .15s both}
+.cdd-i{display:block;width:100%;text-align:left;padding:7px 11px;border:0;border-radius:7px;background:transparent;color:var(--text1);font-size:12.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.cdd-i:hover{background:var(--bg3)}.cdd-i.on{color:var(--accent2);background:var(--accent-bg)}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -12386,13 +12394,24 @@ const TL_SCALES={
 // EDITORIAL CALENDAR — calendario de contenido por proyecto
 // Guarda en Supabase tabla: contenido_editorial
 // ══════════════════════════════════════════════════════════
-const CAL_TIPOS=['WhatsApp','Story','Video','Música','Tarea','Sistema','Proyecto'];
-const CAL_COL={WhatsApp:'#6fa893',Story:'#b9976f',Video:'#8d93bd','Música':'#e0a040',Tarea:'var(--blue)',Sistema:'var(--amber)',general:'var(--accent2)'};
-function calDefaultPrep(t){const m={Video:[['Guion',4],['Grabar',2],['Editar',1]],Story:[['Preparar imagen',1]],'Música':[['Grabar',3],['Mezclar',1]]}[t]||[];return m.map((x,i)=>({id:'d'+i,label:x[0],off:x[1],done:false}));}
+const CAL_TIPOS=['WhatsApp','Story','Reel','Serie'];
+const calTipoN=t=>t==='Video'?'Reel':t;
+const CAL_COL={WhatsApp:'#6fa893',Story:'#b9976f',Video:'#8d93bd',Reel:'#8d93bd',Serie:'#c08fb8','Música':'#e0a040',Tarea:'var(--blue)',Sistema:'var(--amber)',general:'var(--accent2)'};
+function calDefaultPrep(t){const m={Video:[['Guion',4],['Grabar',2],['Editar',1]],Reel:[['Guion',4],['Grabar',2],['Editar',1]],Serie:[['Guion',5],['Grabar',3],['Editar',1]],Story:[['Preparar imagen',1]],'Música':[['Grabar',3],['Mezclar',1]]}[t]||[];return m.map((x,i)=>({id:'d'+i,label:x[0],off:x[1],done:false}));}
 function calSteps(proj,c){const m=(proj&&proj.calPrep)||{};return (m[c.id]&&m[c.id].steps)||calDefaultPrep(c.tipo);}
 function calPatch(id,patch){if(!SB.configured())return;fetch(`${SB.url}/rest/v1/contenido_editorial?id=eq.${id}`,{method:'PATCH',headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({...patch,updated_at:new Date().toISOString()})}).then(()=>calNotify()).catch(()=>{});}
 function calNotify(){try{window.dispatchEvent(new Event('cal-changed'));}catch(x){}}
 function calShort(k){return k?Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase():'';}
+function CalDrop({label,value,options,onChange}){
+  const[open,setOpen]=React.useState(false);const ref=React.useRef(null);
+  React.useEffect(()=>{if(!open)return;const h=ev=>{if(ref.current&&!ref.current.contains(ev.target))setOpen(false);};document.addEventListener('mousedown',h,true);document.addEventListener('touchstart',h,true);return()=>{document.removeEventListener('mousedown',h,true);document.removeEventListener('touchstart',h,true);};},[open]);
+  const cur=options.find(o=>o[0]===value);
+  return e('div',{className:'cdd',ref},
+    e('button',{className:'cdd-b'+(open?' open':''),onClick:()=>{playUI('click');setOpen(v=>!v);}},
+      e('span',{className:'cdd-l'},label),e('span',{className:'cdd-v'},cur?cur[1]:''),
+      e('svg',{width:11,height:11,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2.4,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M6 9l6 6 6-6'}))),
+    open&&e('div',{className:'cdd-m'},options.map(o=>e('button',{key:o[0],className:'cdd-i'+(o[0]===value?' on':''),onClick:()=>{playUI('click');onChange(o[0]);setOpen(false);}},o[1]))));
+}
 function CalPrepAdd({onAdd}){const[l,setL]=React.useState(''),[o,setO]=React.useState(1);
   const go=()=>{if(!l.trim())return;onAdd(l.trim(),o);setL('');};
   return e('div',{className:'ec-pa'},e('input',{placeholder:'＋ Paso de preparación',value:l,onChange:ev=>setL(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')go();}}),
@@ -12400,18 +12419,18 @@ function CalPrepAdd({onAdd}){const[l,setL]=React.useState(''),[o,setO]=React.use
     e('button',{onClick:go,disabled:!l.trim()},'＋'));}
 function CalendarioView({projects,onPatchProject}){
   const def=()=>{const w=projects.find(p=>/wolf/i.test(p.name||''));return (w||projects[0]||{}).id;};
-  const[pid,setPid]=React.useState(()=>{try{const v=localStorage.getItem('cron_cal_acc');if(v&&projects.some(p=>p.id===v))return v;}catch(_){}return def();});
+  const[pid,setPid]=React.useState(def);
+  const[tipo,setTipo]=React.useState('Todos');
   const proj=projects.find(p=>p.id===pid)||projects.find(p=>p.id===def());
   if(!proj)return e('div',{className:'dashboard-view'},e('div',{className:'empty'},'Aún no tienes cuentas. Crea una para usar el calendario.'));
-  const pick=id=>{setPid(id);try{localStorage.setItem('cron_cal_acc',id);}catch(_){}};
   return e('div',{className:'dashboard-view calv',style:{padding:0,overflow:'hidden',display:'flex',flexDirection:'column',height:'100%'}},
     e('div',{className:'calv-h'},
-      e('div',{className:'calv-t'},e('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('rect',{x:3,y:4,width:18,height:17,rx:2}),e('path',{d:'M3 9h18M8 2v4M16 2v4'})),'Calendario'),
-      e('div',{className:'calv-acc'},projects.map(p=>e('button',{key:p.id,className:'calv-a'+(p.id===proj.id?' on':''),onClick:()=>{playUI('click');pick(p.id);}},e('i',{style:{background:p.color||'var(--accent)'}}),p.name)))),
-    e('div',{className:'calv-b'},e(EditorialCalendar,{key:proj.id,project:proj,onPatchProject:patch=>onPatchProject(proj.id,patch)})));
+      e(CalDrop,{label:'Cuenta',value:proj.id,options:projects.map(p=>[p.id,p.name]),onChange:setPid}),
+      e(CalDrop,{label:'Tipo',value:tipo,options:[['Todos','Todos'],...CAL_TIPOS.map(t=>[t,t])],onChange:setTipo})),
+    e('div',{className:'calv-b'},e(EditorialCalendar,{key:proj.id,project:proj,tipo,hideFilters:true,onPatchProject:patch=>onPatchProject(proj.id,patch)})));
 }
 const CAL_ETAPAS=[['idea','Idea','#8b93a7'],['diseno','En diseño','#e0a050'],['revision','En revisión','#56a8e6'],['aprobada','Aprobada','#4fbf8f'],['programada','Programada','#a07ae0']];
-function EditorialCalendar({project,onPatchProject}){
+function EditorialCalendar({project,onPatchProject,tipo,hideFilters}){
   const MONTHS_ES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const TIPO_COLORS={...CAL_COL,'Proyecto':project.color||'var(--accent2)'};
   function tipoColor(tipo){return TIPO_COLORS[tipo]||project.color||'var(--accent2)';}
@@ -12424,7 +12443,8 @@ function EditorialCalendar({project,onPatchProject}){
   const[items,setItems]=React.useState([]);
   const[loading,setLoading]=React.useState(false);
   const[panelCard,setPanelCard]=React.useState(null);
-  const[filterTipo,setFilterTipo]=React.useState('Todos');
+  const[ftLocal,setFilterTipo]=React.useState('Todos');
+  const filterTipo=tipo!==undefined?tipo:ftLocal;
   const[dragItem,setDragItem]=React.useState(null);
   const[showModal,setShowModal]=React.useState(false);
   const[modalDate,setModalDate]=React.useState('');
@@ -12532,7 +12552,7 @@ function EditorialCalendar({project,onPatchProject}){
     }
   }
 
-  const visibleItems=filterTipo==='Todos'?items:items.filter(it=>it.tipo===filterTipo);
+  const visibleItems=filterTipo==='Todos'?items:items.filter(it=>calTipoN(it.tipo)===filterTipo);
   const TIPOS=['Todos',...CAL_TIPOS];
 
   // ── render ──
@@ -12573,7 +12593,6 @@ function EditorialCalendar({project,onPatchProject}){
           onDragEnd:()=>setDragItem(null),
           onClick:ev=>{ev.stopPropagation();setPanelCard(card);},
         },
-          e('span',{className:'ec-card-dot'}),
           e('span',{className:'ec-card-text'},card.title),
           e('span',{className:'ec-card-tag'},card.tipo),
           (()=>{const et=CAL_ETAPAS.find(x=>x[0]===((project.calEtapa||{})[card.id]));return et&&card.status!=='publicado'?e('span',{className:'ec-et',style:{background:et[2]},title:et[1]}):null;})()
@@ -12606,17 +12625,7 @@ function EditorialCalendar({project,onPatchProject}){
       )
     ),
     // filtros
-    e('div',{className:'ec-filters'},
-      e('span',{className:'ec-filter-lbl'},'Tipo:'),
-      TIPOS.map(t=>e('button',{
-        key:t,
-        className:'ec-chip'+(filterTipo===t?' active':''),
-        onClick:()=>setFilterTipo(t),
-      },
-        t!=='Todos'&&e('span',{className:'ec-chip-dot',style:{background:tipoColor(t)}}),
-        t
-      ))
-    ),
+    !hideFilters&&e('div',{className:'ec-filters'},e(CalDrop,{label:'Tipo',value:filterTipo,options:[['Todos','Todos'],...CAL_TIPOS.map(t=>[t,t])],onChange:setFilterTipo})),
     // layout con panel
     e('div',{className:'ec-layout'},
       // overlay para cerrar panel en móvil al tocar fuera

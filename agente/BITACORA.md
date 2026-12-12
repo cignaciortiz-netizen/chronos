@@ -239,3 +239,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Frases: 102 citas atribuidas a pensadores (sin dudosas), sin repetir día a día (paso coprimo con el total).
 - Nueva vista «Calendario» bajo «Mi semana»: selector de cuenta (por defecto la que contenga "Wolf"), tarjetas con etapa local (idea, diseño, revisión, aprobada, programada) y preparación.
 - Más vida: acentos más ricos, brillo ambiental en el HUD, microanimaciones (respeta reduce-motion).
+
+## 2026-12-12 — Calendario simplificado
+- Vista Calendario: selector de cuenta y de tipo como botones desplegables (sin círculos de color); cuenta por defecto la que contenga "Wolf".
+- Tipos reducidos a WhatsApp, Story, Reel y Serie ("Video" se muestra como Reel). Se quitó el punto de color de las tarjetas.
