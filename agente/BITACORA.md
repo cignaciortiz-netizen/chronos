@@ -262,3 +262,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-13 · Segunda revisión nocturna (prueba de la rutina)
 - Inicio con datos completamente vacíos probado en escritorio (1400 px) y móvil (390 px): carga sin errores de consola ni desbordes, la barra lateral muestra «Sin cuentas aún». Sin cambios de código.
+
+## 2026-12-13 · Nombres completos
+- Panel de métricas: las seis habilidades pasan a 3 columnas × 2 filas también en escritorio; «Conocimiento» y «Entrenamiento» se leen completos (antes se cortaban con «…»). Verificado en 1400 y 390 px, sin errores de consola.
+- Inicio: los nombres de tareas, planes y tarjetas bajan de línea en vez de cortarse con «…».
