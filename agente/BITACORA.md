@@ -259,3 +259,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-13 · Revisión nocturna (rutina dentro de la sesión con acceso)
 - Revisión del Calendario en móvil (390 px): sin desbordes, panel de tarjeta dentro de pantalla, sin errores de consola. No hizo falta cambiar código.
 - La rutina nocturna ahora corre en la sesión que tiene permiso de subir cambios (la anterior no podía clonar el repositorio).
+
+## 2026-12-13 · Segunda revisión nocturna (prueba de la rutina)
+- Inicio con datos completamente vacíos probado en escritorio (1400 px) y móvil (390 px): carga sin errores de consola ni desbordes, la barra lateral muestra «Sin cuentas aún». Sin cambios de código.
