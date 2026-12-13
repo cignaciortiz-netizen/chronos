@@ -308,3 +308,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-13 · Calendario: días de otros meses y acciones que cruzan de mes
 - La carga de tarjetas pedía solo el mes visible (más 10 días); por eso en diciembre los días 28–31 y 1–3 no mostraban lo que sí aparecía al pasar a enero (tarjetas de enero y sus acciones de trabajo). Ahora se piden desde 10 días antes del mes hasta 45 días después, así la grilla completa y las acciones de tarjetas posteriores se ven en ambos meses.
 - Probado con datos inventados: en diciembre aparecen la tarjeta del 30, las acciones de enero (29–31, 1) y la tarjeta del 2 de enero. `mk_test.py` ahora filtra por fecha igual que el servidor real.
+- 2026-12-13: el paso «Deploy» de Pages volvió a fallar y el reintento quedó en cola; se resolvió con una subida nueva (la cola no se puede cancelar por la API).
