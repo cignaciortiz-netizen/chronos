@@ -288,3 +288,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-13 · Calendario: alta rápida con filtros
 - Con una cuenta y un tipo elegidos en los filtros, crear una tarjeta (＋ del día, doble clic en un día o «Nueva entrada» en el mes actual) ya no abre el formulario: aparece un campo «Nombre…» en ese día; Enter crea la tarjeta con el tipo filtrado, en borrador y en esa cuenta; Esc cancela. Con «Todos» sigue el formulario completo.
 - Probado con datos inventados (tipo Reel): doble clic → campo → «Cover Prueba» + Enter crea la tarjeta tipo Reel. Sin errores de consola.
+
+## 2026-12-13 · Calendario: arrastre de acciones con el mouse (sin arrastrar-y-soltar nativo)
+- Las acciones de trabajo ahora se mueven con un arrastre propio (mouse abajo, mover, soltar): aparece una etiqueta flotante, la celda de destino se marca y al soltar cambia la fecha. Ya no depende del arrastre nativo del navegador, que fallaba en algunos equipos.
+- Un clic simple sigue abriendo la tarjeta; soltar el mismo día o después de la publicación no hace nada.
+- Probado con datos inventados: 14 → 9 cambia; soltar tarde no cambia; clic abre el panel; sin restos de la etiqueta flotante ni errores de consola.
