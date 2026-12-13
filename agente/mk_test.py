@@ -11,7 +11,7 @@ window.fetch=async function(u,o){u=String(u);
  }
  if(u.includes('contenido_editorial')){
   let ce=JSON.parse(localStorage.getItem('mock_ce')||'[]');const m=(o&&o.method)||'GET';
-  if(m==='GET')return new Response(JSON.stringify(ce),{status:200,headers:{'Content-Type':'application/json'}});
+  if(m==='GET'){const g=(u.match(/fecha=gte\\.([0-9-]+)/)||[])[1],l=(u.match(/fecha=lt\\.([0-9-]+)/)||[])[1];if(g)ce=ce.filter(c=>c.fecha>=g);if(l)ce=ce.filter(c=>c.fecha<l);return new Response(JSON.stringify(ce),{status:200,headers:{'Content-Type':'application/json'}});}
   const id=(u.match(/id=eq\.([^&]+)/)||[])[1];
   if(m==='PATCH'){const b=JSON.parse(o.body);ce=ce.map(c=>c.id===id?Object.assign({},c,b):c);}
   if(m==='DELETE')ce=ce.filter(c=>c.id!==id);

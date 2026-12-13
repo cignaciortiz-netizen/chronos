@@ -12526,9 +12526,10 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
   function fetchItems(){
     if(!SB.configured()){setItems([]);return;}
     setLoading(true);
-    const start=`${yr}-${String(mo+1).padStart(2,'0')}-01`;
+    // ventana amplia: la grilla muestra días de los meses vecinos y las acciones de trabajo vienen de tarjetas posteriores
+    const start=addDaysToDateKey(`${yr}-${String(mo+1).padStart(2,'0')}-01`,-10);
     const endMo=mo===11?0:mo+1; const endYr=mo===11?yr+1:yr;
-    const end=addDaysToDateKey(`${endYr}-${String(endMo+1).padStart(2,'0')}-01`,10);
+    const end=addDaysToDateKey(`${endYr}-${String(endMo+1).padStart(2,'0')}-01`,45);
     fetch(`${SB.url}/rest/v1/contenido_editorial?project_id=eq.${encodeURIComponent(project.id)}&fecha=gte.${start}&fecha=lt.${end}&order=fecha.asc`,{
       headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}
     })
