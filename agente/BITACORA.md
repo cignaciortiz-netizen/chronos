@@ -275,3 +275,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Si no existe, se crea ahí mismo: campo «＋ Hábito nuevo…», cuenta a elegir y Enter/Crear (diario, bloque fijo).
 - El bloque de tiempo por cuenta sigue disponible con el enlace «Solo reservar tiempo para una cuenta» (y «Elegir un hábito» para volver).
 - Probado en escritorio y móvil con datos inventados, sin errores de consola.
+
+## 2026-12-13 · Misiones de hoy: distintivo de horario
+- Cada cuenta en «Misiones de hoy» muestra un reloj junto al contador: dorado con visto si ya tiene un bloque (de tiempo o fijo) en el horario del día, y gris con manecillas si aún no tiene hora (solo si tiene pendientes). Se actualiza al instante al agregar o quitar bloques.
+- Probado en escritorio y móvil con datos inventados, sin errores de consola.

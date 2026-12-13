@@ -1488,6 +1488,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,[role=button]:focus-vi
 .jg-ni:focus{outline:none;border-style:solid;border-color:var(--accent-border)}
 .jg-lk{align-self:flex-start;background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
 .jg-lk:hover{color:var(--text1)}
+.hp-sch{display:inline-flex;align-items:center;flex:none;color:var(--text4);opacity:.75;transition:color .2s,opacity .2s,transform .2s}
+.hp-sch.on{color:var(--accent2);opacity:1}
+.hp-g.cum .hp-sch:not(.on){display:none}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -17118,11 +17121,16 @@ function HomePanel(P){
       onKeyDown:ev=>{if(ev.key==='Enter'&&addTx.trim()){onAddReminder(pr.id,addTx.trim(),day);playUI('click');setAddTx('');}else if(ev.key==='Escape'){setAdding(null);setAddTx('');}},
       onBlur:()=>{if(!addTx.trim())setAdding(null);}}))
     :e('button',{className:'hp-nm1',onClick:()=>{setAdding(pr.id);setAddTx('');}},'＋ Añadir misión');
-  const group=g=>{const pid=g.proj.id,on2=tState!=='idle'&&!!activeSess&&activeSess.projectId===pid,pn=g.pend.length,vis=sd?g.l:g.pend,ad=adding===pid,closed=(cl[pid]!==false||!vis.length)&&!ad;
+  const schedP=new Set();
+  Object.values((dayBlocks&&dayBlocks[day])||{}).forEach(b=>{if(b&&b.p)schedP.add(b.p);});
+  (habits||[]).forEach(h=>{if(h.fixed&&h.time&&habitOccursOn(h,dateFromDayKey(day)))schedP.add(h.projectId);});
+  const group=g=>{const pid=g.proj.id,inSch=schedP.has(pid),on2=tState!=='idle'&&!!activeSess&&activeSess.projectId===pid,pn=g.pend.length,vis=sd?g.l:g.pend,ad=adding===pid,closed=(cl[pid]!==false||!vis.length)&&!ad;
     return e('div',{key:pid,className:'hp-g'+(!pn?' cum':'')},
       e('div',{className:'hp-gh',draggable:pn>0,title:pn?'Arrastra al horario para reservarle tiempo':'',onDragStart:ev=>{ev.dataTransfer.setData('text/cronos',JSON.stringify({pid,keys:g.pend.map(i=>i.k)}));ev.dataTransfer.effectAllowed='copy';},onClick:()=>{if(vis.length)setCl(q=>({...q,[pid]:q[pid]===false}));}},
         e(ProjIconSVG,{iconKey:g.proj.icon||DEFAULT_ICON,size:15,color:g.proj.color}),
         e('span',{className:'nm'},g.proj.name),
+        (pn>0||inSch)&&e('span',{className:'hp-sch'+(inSch?' on':''),title:inSch?'Ya está en tu horario de hoy':'Aún sin hora en tu horario de hoy'},
+          e('svg',{width:13,height:13,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('circle',{cx:12,cy:12,r:9}),e('path',{d:inSch?'M8 12.5l3 3 5-6':'M12 7v5l3 2'}))),
         e('span',{className:'ct'+(pn?'':' z'),title:pn?pn+(pn===1?' pendiente':' pendientes'):'Todo al día'},pn||'✓'),
         onAddReminder&&e('button',{className:'hp-nm2',title:'Añadir una misión a '+g.proj.name,onClick:ev=>{ev.stopPropagation();setCl(q=>({...q,[pid]:false}));setAdding(pid);setAddTx('');}},'＋'),
         onPlayProject&&e('button',{className:'task-play-btn hp-pl'+(on2?' stop':''),title:on2?'Detener el tiempo':'Iniciar Pomodoro en esta cuenta',onClick:ev=>{ev.stopPropagation();playUI('click');if(on2){onFinishTask&&onFinishTask();}else onPlayProject(pid);}},on2?e('span',{style:{width:8,height:8,background:'currentColor',borderRadius:1,display:'block'}}):e(PlayIcon,null)),
