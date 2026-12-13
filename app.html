@@ -1495,6 +1495,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,[role=button]:focus-vi
 .ec-grid-wrap.ec-hlmode .ec-card:not(.ec-hl){opacity:.25}
 .ec-grid-wrap.ec-hlmode .ec-card.ec-hl{opacity:1;filter:brightness(1.25)}
 .ec-ghost{cursor:grab}
+.ec-qk{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--accent-border);border-radius:4px;color:var(--text0);font-size:10.5px;padding:3px 5px;outline:none}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -12515,6 +12516,8 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
   const[modalDate,setModalDate]=React.useState('');
   const[form,setForm]=React.useState({title:'',tipo:'WhatsApp',status:'borrador',body:'',tags:''});
   const[saving,setSaving]=React.useState(false);
+  const[qk,setQk]=React.useState(null); // alta rápida: {date,title} cuando hay un tipo elegido en el filtro
+  const qkRef=React.useRef(null);qkRef.current=qk;
 
   // ── fetch from Supabase ──
   function fetchItems(){
@@ -12567,6 +12570,17 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     setDragItem(null);
   }
 
+  // ── alta rápida: con el tipo ya filtrado solo se pide el nombre ──
+  function quickSave(){
+    const q=qkRef.current;qkRef.current=null;setQk(null);
+    if(!q||!q.title.trim())return;
+    const ni={id:Math.random().toString(36).slice(2),project_id:project.id,title:q.title.trim(),tipo:filterTipo,status:'borrador',body:null,tags:[],fecha:q.date,created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+    setItems(prev=>[...prev,ni]);
+    if(SB.configured()){
+      fetch(`${SB.url}/rest/v1/contenido_editorial`,{method:'POST',headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(ni)}).then(()=>calNotify()).catch(()=>{});
+    }
+  }
+  const addAt=ds=>{if(filterTipo!=='Todos')setQk({date:ds,title:''});else{setModalDate(ds);setShowModal(true);}};
   // ── save new item ──
   function saveItem(){
     if(!form.title.trim())return;
@@ -12651,12 +12665,14 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     cells.push(e('div',{
       key:i,
       className:'ec-cell'+(other?' ec-other-month':'')+(isToday?' ec-today':''),
+      onDoubleClick:ev=>{if(ev.target.closest&&(ev.target.closest('.ec-card')||ev.target.closest('.ec-qk')))return;addAt(dateStr);},
       onDragOver:ev=>{ev.preventDefault();ev.currentTarget.classList.add('ec-drop-target');},
       onDragLeave:ev=>{ev.currentTarget.classList.remove('ec-drop-target');},
       onDrop:ev=>{ev.currentTarget.classList.remove('ec-drop-target');handleDrop(dateStr,ev);},
     },
       e('div',{className:'ec-day-num'},day),
       e('div',{className:'ec-cards'},
+        qk&&qk.date===dateStr&&e('input',{className:'ec-qk',autoFocus:true,placeholder:'Nombre…',value:qk.title,onClick:ev=>ev.stopPropagation(),onMouseDown:ev=>ev.stopPropagation(),onChange:ev=>setQk(q=>({...q,title:ev.target.value})),onKeyDown:ev=>{if(ev.key==='Enter')quickSave();else if(ev.key==='Escape')setQk(null);},onBlur:()=>quickSave()}),
         cellCards.slice(0,MAX).map(card=>e('div',{
           key:card.id,
           className:'ec-card'+(sel.includes(card.id)?' sel':''),'data-id':card.id,'data-cid':card.id,
@@ -12672,9 +12688,9 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
         )),
         cellCards.length>MAX&&e('span',{className:'ec-more'},`+${cellCards.length-MAX}`),
         cellGh.slice(0,2).map(g=>e('div',{key:g.it.id+g.st.id,className:'ec-card ec-ghost','data-cid':g.it.id,draggable:true,onDragStart:ev=>{try{ev.dataTransfer.setData('text/plain',g.st.id);}catch(_){}setDragGh(g);},onDragEnd:()=>setDragGh(null),style:{'--ec-color':calAccColor(g.st.label,project)},title:g.st.label+' · '+g.it.title+' — arrastra para moverla de día',onClick:ev=>{ev.stopPropagation();setPanelCard(g.it);}},e('span',{className:'ec-card-text'},g.st.label+' · '+g.it.title))),
-        cellCards.length===0&&cellGh.length===0&&e('span',{
+        cellCards.length===0&&cellGh.length===0&&!(qk&&qk.date===dateStr)&&e('span',{
           className:'ec-empty-day',
-          onClick:()=>{setModalDate(dateStr);setShowModal(true);}
+          onClick:()=>addAt(dateStr)
         },'＋')
       )
     ));
@@ -12694,7 +12710,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
         e('button',{className:'ec-today-btn',onClick:goToday},'Hoy')
       ),
       sel.length>0&&e('button',{className:'ec-del-btn',onClick:delSel},'Borrar ('+sel.length+')'),
-      e('button',{className:'ec-add-btn',onClick:()=>{setModalDate(cellDateStr(todayD.getDate(),todayD.getMonth(),todayD.getFullYear()));setShowModal(true);}},
+      e('button',{className:'ec-add-btn',onClick:()=>{const ds=cellDateStr(todayD.getDate(),todayD.getMonth(),todayD.getFullYear());if(filterTipo!=='Todos'&&todayD.getMonth()===mo&&todayD.getFullYear()===yr)setQk({date:ds,title:''});else{setModalDate(ds);setShowModal(true);}}},
         '＋ Nueva entrada'
       )
     ),

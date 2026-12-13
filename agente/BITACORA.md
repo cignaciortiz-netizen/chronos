@@ -284,3 +284,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Las acciones de trabajo (Grabar audio, Editar video…) se arrastran a otro día; la fecha de la acción se guarda como «días antes» de la publicación (no puede quedar el mismo día ni después de ella).
 - Al pasar el mouse sobre una tarjeta o una acción, todas las de la misma publicación destacan y el resto baja la opacidad (solo CSS/DOM, sin volver a pintar el calendario).
 - Probado con datos inventados: 5 elementos resaltados (tarjeta + 4 acciones), el resto a 25%; al salir vuelve todo; arrastrar de un día a otro cambia la fecha.
+
+## 2026-12-13 · Calendario: alta rápida con filtros
+- Con una cuenta y un tipo elegidos en los filtros, crear una tarjeta (＋ del día, doble clic en un día o «Nueva entrada» en el mes actual) ya no abre el formulario: aparece un campo «Nombre…» en ese día; Enter crea la tarjeta con el tipo filtrado, en borrador y en esa cuenta; Esc cancela. Con «Todos» sigue el formulario completo.
+- Probado con datos inventados (tipo Reel): doble clic → campo → «Cover Prueba» + Enter crea la tarjeta tipo Reel. Sin errores de consola.
