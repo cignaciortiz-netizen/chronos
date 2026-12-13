@@ -279,3 +279,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-13 · Misiones de hoy: distintivo de horario
 - Cada cuenta en «Misiones de hoy» muestra un reloj junto al contador: dorado con visto si ya tiene un bloque (de tiempo o fijo) en el horario del día, y gris con manecillas si aún no tiene hora (solo si tiene pendientes). Se actualiza al instante al agregar o quitar bloques.
 - Probado en escritorio y móvil con datos inventados, sin errores de consola.
+
+## 2026-12-13 · Calendario: mover acciones de trabajo y resaltar la publicación
+- Las acciones de trabajo (Grabar audio, Editar video…) se arrastran a otro día; la fecha de la acción se guarda como «días antes» de la publicación (no puede quedar el mismo día ni después de ella).
+- Al pasar el mouse sobre una tarjeta o una acción, todas las de la misma publicación destacan y el resto baja la opacidad (solo CSS/DOM, sin volver a pintar el calendario).
+- Probado con datos inventados: 5 elementos resaltados (tarjeta + 4 acciones), el resto a 25%; al salir vuelve todo; arrastrar de un día a otro cambia la fecha.

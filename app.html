@@ -1491,6 +1491,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,[role=button]:focus-vi
 .hp-sch{display:inline-flex;align-items:center;flex:none;color:var(--text4);opacity:.75;transition:color .2s,opacity .2s,transform .2s}
 .hp-sch.on{color:var(--accent2);opacity:1}
 .hp-g.cum .hp-sch:not(.on){display:none}
+.ec-card{transition:opacity .18s,filter .18s,transform .18s}
+.ec-grid-wrap.ec-hlmode .ec-card:not(.ec-hl){opacity:.25}
+.ec-grid-wrap.ec-hlmode .ec-card.ec-hl{opacity:1;filter:brightness(1.25)}
+.ec-ghost{cursor:grab}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -12506,6 +12510,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
   const[ftLocal,setFilterTipo]=React.useState('Todos');
   const filterTipo=tipo!==undefined?tipo:ftLocal;
   const[dragItem,setDragItem]=React.useState(null);
+  const[dragGh,setDragGh]=React.useState(null);
   const[showModal,setShowModal]=React.useState(false);
   const[modalDate,setModalDate]=React.useState('');
   const[form,setForm]=React.useState({title:'',tipo:'WhatsApp',status:'borrador',body:'',tags:''});
@@ -12539,6 +12544,14 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
   // ── drag & drop ──
   function handleDrop(targetDateStr,ev){
     ev.preventDefault();
+    if(dragGh){
+      const g=dragGh;setDragGh(null);
+      const off=calDaysBetween(targetDateStr,g.it.fecha);
+      if(off<1||!onPatchProject)return;
+      const ns=calSteps(project,g.it).map(x=>x.id===g.st.id?{...x,off}:x);
+      onPatchProject({calPrep:{...(project.calPrep||{}),[g.it.id]:{steps:ns}}});
+      return;
+    }
     if(!dragItem)return;
     // optimistic update
     setItems(prev=>prev.map(it=>it.id===dragItem.id?{...it,fecha:targetDateStr}:it));
@@ -12646,7 +12659,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
       e('div',{className:'ec-cards'},
         cellCards.slice(0,MAX).map(card=>e('div',{
           key:card.id,
-          className:'ec-card'+(sel.includes(card.id)?' sel':''),'data-id':card.id,
+          className:'ec-card'+(sel.includes(card.id)?' sel':''),'data-id':card.id,'data-cid':card.id,
           style:{'--ec-color':tipoColor(card.tipo)},
           draggable:true,
           onDragStart:()=>setDragItem(card),
@@ -12658,7 +12671,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
           (()=>{const et=calStates(project).find(x=>x.id===((project.calEtapa||{})[card.id]));return et&&card.status!=='publicado'?e('span',{className:'ec-et',style:{'--c':et.color}},et.label):null;})()
         )),
         cellCards.length>MAX&&e('span',{className:'ec-more'},`+${cellCards.length-MAX}`),
-        cellGh.slice(0,2).map(g=>e('div',{key:g.it.id+g.st.id,className:'ec-card ec-ghost',style:{'--ec-color':calAccColor(g.st.label,project)},title:g.st.label+' · '+g.it.title,onClick:ev=>{ev.stopPropagation();setPanelCard(g.it);}},e('span',{className:'ec-card-text'},g.st.label+' · '+g.it.title))),
+        cellGh.slice(0,2).map(g=>e('div',{key:g.it.id+g.st.id,className:'ec-card ec-ghost','data-cid':g.it.id,draggable:true,onDragStart:ev=>{try{ev.dataTransfer.setData('text/plain',g.st.id);}catch(_){}setDragGh(g);},onDragEnd:()=>setDragGh(null),style:{'--ec-color':calAccColor(g.st.label,project)},title:g.st.label+' · '+g.it.title+' — arrastra para moverla de día',onClick:ev=>{ev.stopPropagation();setPanelCard(g.it);}},e('span',{className:'ec-card-text'},g.st.label+' · '+g.it.title))),
         cellCards.length===0&&cellGh.length===0&&e('span',{
           className:'ec-empty-day',
           onClick:()=>{setModalDate(dateStr);setShowModal(true);}
@@ -12694,7 +12707,9 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
         style:{position:'absolute',inset:0,zIndex:19,background:'transparent'},
         onClick:()=>setPanelCard(null)
       }),
-      e('div',{className:'ec-grid-wrap',ref:gwRef,onMouseDown:mqDown},
+      e('div',{className:'ec-grid-wrap',ref:gwRef,onMouseDown:mqDown,
+        onMouseOver:ev=>{const w=ev.currentTarget,c=ev.target.closest&&ev.target.closest('[data-cid]');const id=c?c.getAttribute('data-cid'):null;if(w._hl===id)return;w._hl=id;w.querySelectorAll('.ec-hl').forEach(x=>x.classList.remove('ec-hl'));if(id){w.classList.add('ec-hlmode');w.querySelectorAll('[data-cid]').forEach(x=>{if(x.getAttribute('data-cid')===id)x.classList.add('ec-hl');});}else w.classList.remove('ec-hlmode');},
+        onMouseLeave:ev=>{const w=ev.currentTarget;w._hl=null;w.classList.remove('ec-hlmode');w.querySelectorAll('.ec-hl').forEach(x=>x.classList.remove('ec-hl'));}},
         mq&&e('div',{className:'ec-mq',style:{left:mq.l,top:mq.t,width:mq.w,height:mq.h}}),
         e('div',{className:'ec-weekdays'},
           ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>e('div',{key:d,className:'ec-weekday'},d))
