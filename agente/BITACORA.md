@@ -269,3 +269,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-13 · Prueba de rutina completa: foco visible
 - Accesibilidad: al navegar con teclado (Tab) los botones, enlaces y selectores muestran un anillo dorado suave (`:focus-visible`); con el mouse o el dedo no aparece. Verificado en escritorio y móvil, sin errores de consola.
+
+## 2026-12-13 · Horario: bloques fijos desde un clic
+- Al tocar o arrastrar en el «Horario de hoy», el selector ahora pregunta «¿Qué hábito va aquí?»: lista simple de los hábitos que tocan hoy (con su cuenta); un clic lo convierte en bloque fijo a esa hora y con esa duración (`fixed`, `time`, `durMin`).
+- Si no existe, se crea ahí mismo: campo «＋ Hábito nuevo…», cuenta a elegir y Enter/Crear (diario, bloque fijo).
+- El bloque de tiempo por cuenta sigue disponible con el enlace «Solo reservar tiempo para una cuenta» (y «Elegir un hábito» para volver).
+- Probado en escritorio y móvil con datos inventados, sin errores de consola.

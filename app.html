@@ -1478,6 +1478,16 @@ div.hp .hm-card:hover{transform:translateY(-2px);border-color:rgba(212,162,79,.3
 .rs-s span{overflow:visible;text-overflow:clip}
 /* Accesibilidad: anillo dorado suave solo al navegar con teclado */
 button:focus-visible,a:focus-visible,select:focus-visible,[role=button]:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{outline:2px solid rgba(232,196,106,.75);outline-offset:2px;border-radius:6px}
+.jg-hl{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto}
+.jg-hi{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border:1px solid var(--border);color:var(--text0);border-radius:8px;padding:7px 10px;font-size:12.5px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.jg-hi:hover{border-color:var(--accent-border);background:var(--bg4)}
+.jg-hi span{flex:1;min-width:0;overflow-wrap:anywhere}
+.jg-hi small{color:var(--text3);font-size:10.5px;flex-shrink:0}
+.jg-nh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.jg-nh .jg-sel{flex:1;min-width:0}
+.jg-ni{flex:1 1 100%;min-width:0;background:var(--bg2);border:1px dashed var(--border2,var(--border));color:var(--text0);border-radius:8px;padding:7px 10px;font-size:12.5px}
+.jg-ni:focus{outline:none;border-style:solid;border-color:var(--accent-border)}
+.jg-lk{align-self:flex-start;background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.jg-lk:hover{color:var(--text1)}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -14915,7 +14925,7 @@ function metPct1(s0,c,t){const st=parseFloat(s0),tg=parseFloat(t),cu=parseFloat(
 function metPct(a,m,tasks,habits){const r=[metPct1(m.start,metEffCur(a,m,tasks,habits),m.target)].concat((m.krs||[]).map(k=>metPct1(k.start,k.cur,k.target)));return r.reduce((x,y)=>x+y,0)/r.length;}
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
-function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSave}){
+function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSave,habits,onPatchHabit,onCreateHabit}){
   const[fe,setFe]=useState(null);
   const[draft,setDraft]=useState(null);
   const[openId,setOpenId]=useState(null);
@@ -14939,6 +14949,7 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSa
     const pid=best||(accs[0]&&accs[0].id)||'';
     setDraft({id:null,s:s0,e:Math.min(JG_H1*60,s0+60),p:pid,k:keysFor(pid)});
   };
+  const[pm,setPm]=useState('hab'),[nhn,setNhn]=useState(''),[nhp,setNhp]=useState('');
   const[drag,setDrag]=useState(null);const dragRef=useRef(null);
   const minAt=ev=>{const r=grid.current.getBoundingClientRect();return (ev.clientY-r.top)/JG_HP*60+JG_H0*60;};
   const cl15=m=>Math.max(JG_H0*60,Math.min(JG_H1*60-15,Math.floor(m/15)*15));
@@ -14987,6 +14998,15 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSa
   const nextSlot=Math.max(JG_H0*60,Math.min(JG_H1*60-30,Math.ceil(nowM/15)*15));
   const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
   const opts=[];for(let m=JG_H0*60;m<=JG_H1*60;m+=15)opts.push(m);
+  const canHab=!!(onPatchHabit&&onCreateHabit);
+  const habPick=draft&&!draft.id&&canHab?(habits||[]).filter(h=>live.some(x=>x.id===h.projectId)&&!(h.fixed&&h.time)&&habitOccursOn(h,dateFromDayKey(day))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es')):[];
+  const fixHab=h=>{onPatchHabit(h.id,{fixed:true,time:wkHm(draft.s),durMin:Math.max(15,draft.e-draft.s)});setDraft(null);};
+  const newHab=()=>{
+    const nm=nhn.trim();const pid=nhp||(draft&&draft.p)||(accs[0]&&accs[0].id)||'';
+    if(!nm||!pid)return;
+    onCreateHabit({id:uid(),projectId:pid,name:nm,time:wkHm(draft.s),fixed:true,durMin:Math.max(15,draft.e-draft.s),recurrence:{type:'daily',interval:1},reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null});
+    setNhn('');setDraft(null);
+  };
   const save=()=>{
     if(!draft||!draft.p||draft.e<=draft.s)return;
     onSet(day,draft.id||uid(),{...((draft.id&&blocks[draft.id])||{}),s:draft.s,e:draft.e,p:draft.p,k:draft.k});
@@ -15005,8 +15025,17 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSa
       e('button',{className:'jg-btn',onClick:()=>{onFixedSave&&onFixedSave(fe.f.k,fe.s,fe.e,'future');setFe(null);}},'Hoy y los próximos días'),
       e('button',{className:'jg-btn',style:{marginLeft:'auto'},onClick:()=>setFe(null)},'Cancelar')));
   const form=draft&&e('div',{className:'jg-bf'},
-    !draft.id?e('div',null,e('div',{className:'jg-bfq'},wkHm(draft.s)+' – '+wkHm(draft.e)+' · ¿A qué cuenta?'),
-      e('div',{className:'jg-chips'},accs.map(a=>{const c=hex(a.color);return e('button',{key:a.id,className:'jg-chip'+(draft.p===a.id?' on':''),style:c?{borderColor:c+'88'}:undefined,onClick:()=>saveWith(a.id)},c&&e('i',{style:{background:c}}),a.name);})))
+    !draft.id?(canHab&&pm==='hab'
+      ?e('div',null,e('div',{className:'jg-bfq'},wkHm(draft.s)+' – '+wkHm(draft.e)+' · ¿Qué hábito va aquí?'),
+        habPick.length>0&&e('div',{className:'jg-hl'},habPick.map(h=>{const pr=live.find(x=>x.id===h.projectId);return e('button',{key:h.id,className:'jg-hi',onClick:()=>fixHab(h)},e('span',null,h.name),e('small',null,pr?pr.name:''));})),
+        e('div',{className:'jg-nh'},
+          e('input',{className:'jg-ni',placeholder:'＋ Hábito nuevo…',value:nhn,onChange:ev=>setNhn(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')newHab();}}),
+          nhn.trim()&&e('select',{className:'jg-sel',value:nhp||draft.p||(accs[0]&&accs[0].id)||'',onChange:ev=>setNhp(ev.target.value)},accs.map(a=>e('option',{key:a.id,value:a.id},a.name))),
+          nhn.trim()&&e('button',{className:'jg-btn pri',onClick:newHab},'Crear')),
+        e('button',{className:'jg-lk',onClick:()=>setPm('acc')},'Solo reservar tiempo para una cuenta'))
+      :e('div',null,e('div',{className:'jg-bfq'},wkHm(draft.s)+' – '+wkHm(draft.e)+' · ¿A qué cuenta?'),
+        e('div',{className:'jg-chips'},accs.map(a=>{const c=hex(a.color);return e('button',{key:a.id,className:'jg-chip'+(draft.p===a.id?' on':''),style:c?{borderColor:c+'88'}:undefined,onClick:()=>saveWith(a.id)},c&&e('i',{style:{background:c}}),a.name);})),
+        canHab&&e('button',{className:'jg-lk',onClick:()=>setPm('hab')},'Elegir un hábito')))
     :e('select',{className:'jg-sel',value:draft.p,onChange:ev=>{const pid=ev.target.value;setDraft(d=>({...d,p:pid}));}},
       !draft.p&&e('option',{value:''},'Elegir cuenta'),accs.map(a=>e('option',{key:a.id,value:a.id},a.name))),
     e('div',{className:'jg-bfr'},
@@ -17140,7 +17169,7 @@ function HomePanel(P){
           e('button',{onClick:()=>{setCm(null);toggle(cm.i);}},cm.i.done?'↺  Marcar pendiente':'✓  Marcar cumplida'),
           canSkip(cm.i)&&e('button',{className:cm.i.skipped?'':'bad',onClick:()=>{const i=cm.i;setCm(null);skip(i);}},cm.i.skipped?'↺  Volver a pendiente':'✕  Marcar como no cumplida')))),
     e('div',{className:'hp-col'},
-      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
+      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
       ));
 }
 function HomeResumen(props){
