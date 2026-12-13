@@ -297,3 +297,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-13 · Calendario: los cambios de la vista Calendario ahora se sincronizan
 - La vista «Calendario» guardaba los cambios (mover acciones, estados, plantillas) solo en memoria local sin pedir sincronización inmediata; una sincronización posterior podía devolver el valor anterior y la acción «volvía» a su día. Ahora cada cambio llama a `forceSync()`, igual que el calendario dentro de la cuenta.
 - Verificado: tras mover una acción el valor sigue guardado 4 s después; sin errores de consola.
+
+## 2026-12-13 · Calendario: ya no se esconden tarjetas ni acciones
+- Cada día muestra todas sus tarjetas y todas sus acciones de trabajo (antes solo 3 tarjetas y 2 acciones, el resto se perdía). Si no caben, la celda se desplaza con una barra fina.
+- Probado con 5 elementos en un mismo día: se ven los 5; sin errores de consola.

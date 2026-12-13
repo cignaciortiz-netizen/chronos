@@ -3019,7 +3019,8 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .ec-cell.ec-today .ec-day-num{background:var(--accent);color:#1a0a02;border-radius:50%}
 .ec-cell.ec-drop-target{background:var(--accent-bg);outline:1px dashed var(--accent-border);outline-offset:-2px}
 .ec-day-num{font-size:10px;font-weight:600;color:var(--text3);width:19px;height:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:50%;font-variant-numeric:tabular-nums}
-.ec-cards{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow:hidden}
+.ec-cards{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2,#333) transparent}
+.ec-cards>.ec-card{flex:none}
 .ec-card{display:flex;align-items:center;gap:4px;padding:2px 5px;border-radius:4px;cursor:grab;background:var(--bg3);border-left:2px solid var(--ec-color,var(--accent));font-size:10.5px;font-weight:500;color:var(--text1);white-space:nowrap;overflow:hidden;transition:transform .1s,box-shadow .1s,opacity .1s;flex-shrink:0;user-select:none}
 .ec-card:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2;position:relative}
 .ec-card.ec-dragging{opacity:.45;cursor:grabbing}
@@ -12701,7 +12702,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
       e('div',{className:'ec-day-num'},day),
       e('div',{className:'ec-cards'},
         qk&&qk.date===dateStr&&e('input',{className:'ec-qk',autoFocus:true,placeholder:'Nombre…',value:qk.title,onClick:ev=>ev.stopPropagation(),onMouseDown:ev=>ev.stopPropagation(),onChange:ev=>setQk(q=>({...q,title:ev.target.value})),onKeyDown:ev=>{if(ev.key==='Enter')quickSave();else if(ev.key==='Escape')setQk(null);},onBlur:()=>quickSave()}),
-        cellCards.slice(0,MAX).map(card=>e('div',{
+        cellCards.map(card=>e('div',{
           key:card.id,
           className:'ec-card'+(sel.includes(card.id)?' sel':''),'data-id':card.id,'data-cid':card.id,
           style:{'--ec-color':tipoColor(card.tipo)},
@@ -12714,8 +12715,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
           e('span',{className:'ec-card-tag'},calTipoN(card.tipo)),
           (()=>{const et=calStates(project).find(x=>x.id===((project.calEtapa||{})[card.id]));return et&&card.status!=='publicado'?e('span',{className:'ec-et',style:{'--c':et.color}},et.label):null;})()
         )),
-        cellCards.length>MAX&&e('span',{className:'ec-more'},`+${cellCards.length-MAX}`),
-        cellGh.slice(0,2).map(g=>e('div',{key:g.it.id+g.st.id,className:'ec-card ec-ghost','data-cid':g.it.id,draggable:false,onMouseDown:ev=>ghDown(ev,g),style:{'--ec-color':calAccColor(g.st.label,project)},title:g.st.label+' · '+g.it.title+' — arrastra para moverla de día',onClick:ev=>{ev.stopPropagation();if(ghMoved.current)return;setPanelCard(g.it);}},e('span',{className:'ec-card-text'},g.st.label+' · '+g.it.title))),
+        cellGh.map(g=>e('div',{key:g.it.id+g.st.id,className:'ec-card ec-ghost','data-cid':g.it.id,draggable:false,onMouseDown:ev=>ghDown(ev,g),style:{'--ec-color':calAccColor(g.st.label,project)},title:g.st.label+' · '+g.it.title+' — arrastra para moverla de día',onClick:ev=>{ev.stopPropagation();if(ghMoved.current)return;setPanelCard(g.it);}},e('span',{className:'ec-card-text'},g.st.label+' · '+g.it.title))),
         cellCards.length===0&&cellGh.length===0&&!(qk&&qk.date===dateStr)&&e('span',{
           className:'ec-empty-day',
           onClick:()=>addAt(dateStr)
