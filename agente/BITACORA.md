@@ -293,3 +293,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Las acciones de trabajo ahora se mueven con un arrastre propio (mouse abajo, mover, soltar): aparece una etiqueta flotante, la celda de destino se marca y al soltar cambia la fecha. Ya no depende del arrastre nativo del navegador, que fallaba en algunos equipos.
 - Un clic simple sigue abriendo la tarjeta; soltar el mismo día o después de la publicación no hace nada.
 - Probado con datos inventados: 14 → 9 cambia; soltar tarde no cambia; clic abre el panel; sin restos de la etiqueta flotante ni errores de consola.
+
+## 2026-12-13 · Calendario: los cambios de la vista Calendario ahora se sincronizan
+- La vista «Calendario» guardaba los cambios (mover acciones, estados, plantillas) solo en memoria local sin pedir sincronización inmediata; una sincronización posterior podía devolver el valor anterior y la acción «volvía» a su día. Ahora cada cambio llama a `forceSync()`, igual que el calendario dentro de la cuenta.
+- Verificado: tras mover una acción el valor sigue guardado 4 s después; sin errores de consola.
