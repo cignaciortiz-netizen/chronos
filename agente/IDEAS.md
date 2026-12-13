@@ -16,3 +16,7 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 - [ ] Qué hacer con el código sin acceso (`HomeDayLine`, `HomeMetas`, pantallas de Juego).
 - [ ] Mostrar el ritmo de cada métrica anual sin añadir ruido.
 - [ ] Etiqueta de meta en cada prioridad.
+
+## Dirección permanente (pedida por el dueño)
+- Experiencia cada vez más inmersiva y creativa, tipo videojuego: ver mejor los intangibles completados (progreso, niveles, habilidades, hitos), sensación de fluidez, poder y crecimiento, y feedback inmediato al completar tareas y proyectos. Gamificación de la vida como base, siempre apuntando a crecer.
+- Cada corrida nocturna propone o implementa al menos una mejora en esta dirección, respetando: recompensas celebratorias (nunca castigo), grafito con acento dorado, sin ruido visual, cambios grandes solo como maqueta.
