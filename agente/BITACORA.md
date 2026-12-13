@@ -255,3 +255,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Estados editables por cuenta (Grabar audio, Grabar video, Editar video, Listo, Programado): nombre, color, agregar y borrar. Las acciones de trabajo usan esos mismos estados.
 - Plantillas por tipo: «Guardar como plantilla» y «Aplicar plantilla» desde la tarjeta.
 - Selección múltiple arrastrando sobre las tarjetas (o Ctrl/Mayús + clic), con «Borrar (n)» y confirmación; ya no se marcan los números del calendario.
+
+## 2026-12-13 · Revisión nocturna (rutina dentro de la sesión con acceso)
+- Revisión del Calendario en móvil (390 px): sin desbordes, panel de tarjeta dentro de pantalla, sin errores de consola. No hizo falta cambiar código.
+- La rutina nocturna ahora corre en la sesión que tiene permiso de subir cambios (la anterior no podía clonar el repositorio).
