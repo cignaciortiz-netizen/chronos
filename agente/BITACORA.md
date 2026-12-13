@@ -266,3 +266,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-13 · Nombres completos
 - Panel de métricas: las seis habilidades pasan a 3 columnas × 2 filas también en escritorio; «Conocimiento» y «Entrenamiento» se leen completos (antes se cortaban con «…»). Verificado en 1400 y 390 px, sin errores de consola.
 - Inicio: los nombres de tareas, planes y tarjetas bajan de línea en vez de cortarse con «…».
+
+## 2026-12-13 · Prueba de rutina completa: foco visible
+- Accesibilidad: al navegar con teclado (Tab) los botones, enlaces y selectores muestran un anillo dorado suave (`:focus-visible`); con el mouse o el dedo no aparece. Verificado en escritorio y móvil, sin errores de consola.

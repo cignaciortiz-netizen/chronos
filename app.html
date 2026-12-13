@@ -1476,6 +1476,8 @@ div.hp .hm-card:hover{transform:translateY(-2px);border-color:rgba(212,162,79,.3
 /* Habilidades: 3 columnas siempre (nombre completo, sin «…») */
 .rs-sk{grid-template-columns:repeat(3,minmax(0,1fr))!important;row-gap:12px}
 .rs-s span{overflow:visible;text-overflow:clip}
+/* Accesibilidad: anillo dorado suave solo al navegar con teclado */
+button:focus-visible,a:focus-visible,select:focus-visible,[role=button]:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{outline:2px solid rgba(232,196,106,.75);outline-offset:2px;border-radius:6px}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}

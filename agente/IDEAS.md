@@ -8,7 +8,7 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 - [ ] Inicio y barra lateral en pantalla angosta (columna única, sin desbordes).
 - [ ] Revisar nombres largos en Inicio y Cuentas: que bajen de línea, nunca «…».
 - [ ] Colores fijos que no siguen el tema `cronos`.
-- [ ] Accesibilidad: foco visible, etiquetas `aria`, tamaños táctiles.
+- [ ] Accesibilidad: etiquetas `aria`, tamaños táctiles. (Foco visible dorado con teclado: hecho 2026-12-13.)
 - [ ] Cálculos repetidos en Inicio y `JuegoView` con muchas cuentas.
 
 ## Propuestas (solo describir o maquetar, no implementar)
