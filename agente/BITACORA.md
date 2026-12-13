@@ -301,3 +301,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-13 · Calendario: ya no se esconden tarjetas ni acciones
 - Cada día muestra todas sus tarjetas y todas sus acciones de trabajo (antes solo 3 tarjetas y 2 acciones, el resto se perdía). Si no caben, la celda se desplaza con una barra fina.
 - Probado con 5 elementos en un mismo día: se ven los 5; sin errores de consola.
+
+## Nota de publicación
+- GitHub Pages cancela el despliegue en curso si llega otra subida a `main`, y a veces el paso «Deploy» falla o se queda en cola. Tras publicar, comprobar en Actions que el último «pages build and deployment» termine en verde; si falla, reintentar solo ese trabajo, y evitar subidas seguidas.
