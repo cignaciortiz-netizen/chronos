@@ -1498,6 +1498,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,[role=button]:focus-vi
 .ec-qk{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--accent-border);border-radius:4px;color:var(--text0);font-size:10.5px;padding:3px 5px;outline:none}
 .ec-flt{position:fixed;z-index:9999;pointer-events:none;font:italic 11px Inter,sans-serif;color:var(--ec-color,var(--accent2));background:var(--bg3);border:1px solid var(--ec-color,var(--accent-border));border-radius:6px;padding:3px 8px;box-shadow:0 6px 18px rgba(0,0,0,.45);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!important}
+.hp-pb i{position:relative;overflow:hidden}
+.hp-pb i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-100%);animation:hpSheen 3.2s ease-in-out infinite}
+.hp-pb.full{height:6px;box-shadow:0 0 14px rgba(232,196,106,.45);transition:height .4s,box-shadow .6s}
+.hp-pb.full i{background:linear-gradient(90deg,#e8c46a,#fff1c2,#e8c46a)}
+@keyframes hpSheen{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.hp-pb i::after{animation:none}}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -17229,7 +17235,7 @@ function HomePanel(P){
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card hp-mis'},
         e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot)),
-        tot>0&&e('div',{className:'hp-pb'},e('i',{style:{width:(dn/tot*100)+'%'}})),
+        tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
         tot===0&&nsk===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):grpAll.map(group),
         finN>0&&e('button',{className:'hp-more',onClick:()=>setSd(v=>!v)},sd?'Ocultar hechas':'Ver hechas ('+finN+')'),
         cm&&e('div',{className:'hp-cm',style:{left:cm.x,top:cm.y},onClick:ev=>ev.stopPropagation(),onContextMenu:ev=>ev.preventDefault()},
