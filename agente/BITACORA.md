@@ -317,3 +317,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-15 · Rutina nocturna: subida de nivel por habilidad
 - Panel de métricas: cuando una habilidad sube de nivel, su casilla destella en dorado, el número crece un instante y aparece «¡Nivel N!» durante ~2 s; la barra de progreso de cada habilidad se anima al avanzar. Se desactiva con «reducir movimiento».
 - Probado con datos inventados: con todas las habilidades a 2 XP del nivel 1, al cumplir una misión una habilidad pasó a nivel 1 con destello y etiqueta; se apagó sola a los ~2,5 s. 390 px sin desbordes, sin errores de consola.
+
+## 2026-12-15 · Inicio: «Correr la semana un día»
+- Nuevo botón (flecha →) junto a la fecha en Inicio. Muestra cuántas tareas y recordatorios se moverán y, al confirmar, pasa un día adelante todo lo pendiente desde ayer hasta el domingo (ayer → hoy, hoy → mañana, …); lo atrasado de antes pasa a hoy. No toca hábitos ni lo de la semana siguiente. Usa `onPostpone` (que libera la hora/bloque de esas tareas) y sincroniza al instante.
+- Probado con datos inventados: ayer→hoy, hoy→mañana, mañana→pasado, atrasado→hoy, y una tarea de la semana siguiente intacta; sin desbordes en 390 px y sin errores de consola.

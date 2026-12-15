@@ -17465,7 +17465,27 @@ function HomeResumen(props){
               )
         );
 
+  // ── Correr la semana un día: lo pendiente desde ayer hasta el domingo pasa al día siguiente; lo atrasado pasa a hoy ──
+  const[shiftOpen,setShiftOpen]=useState(false);
+  const shiftPlan=()=>{
+    const today=dayKey(),ak=(k,n)=>{const d=dateFromDayKey(k);d.setUTCDate(d.getUTCDate()+n);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');};
+    const yest=ak(today,-1),dow=dateFromDayKey(today).getUTCDay(),end=ak(today,(7-dow)%7);
+    const to=k=>k<yest?today:ak(k,1);
+    const ups=[];
+    (tasks||[]).forEach(t=>{if(t.status==='done')return;(t.steps||[]).forEach(st=>(st.subtasks||[]).forEach(x=>{if(x.done||!x.dueDate||x.dueDate>end)return;ups.push({type:'sub',taskId:t.id,stepId:st.id,subId:x.id,dueDate:to(x.dueDate)});}));});
+    (reminders||[]).forEach(r=>{if(r.done||r.habitId||!r.dueAt)return;const k=dayKeyFromTs(r.dueAt);if(k>end)return;const o=new Date(r.dueAt),dd=dateFromDayKey(to(k));ups.push({type:'rem',id:r.id,dueAt:new Date(dd.getUTCFullYear(),dd.getUTCMonth(),dd.getUTCDate(),o.getHours(),o.getMinutes(),0,0).getTime()});});
+    return{ups,end};
+  };
+  const shiftModal=shiftOpen&&(()=>{const pl=shiftPlan(),nt=pl.ups.filter(u=>u.type==='sub').length,nr=pl.ups.length-nt;
+    return e('div',{className:'overlay',onClick:ev=>{if(ev.target===ev.currentTarget)setShiftOpen(false);}},
+      e('div',{className:'modal',style:{width:420}},
+        e('div',{className:'modal-head'},e('div',{style:{flex:1}},e('div',{className:'modal-title'},'Correr la semana un día'),e('div',{className:'modal-sub'},'Lo pendiente de ayer pasa a hoy, lo de hoy a mañana, y así hasta el domingo. Lo atrasado de antes pasa a hoy.')),e('button',{className:'modal-x',onClick:()=>setShiftOpen(false)},'✕')),
+        e('div',{style:{padding:'4px 20px 6px',fontSize:13,color:'var(--text1)'}},pl.ups.length?(nt+(nt===1?' tarea':' tareas')+(nr?' y '+nr+(nr===1?' recordatorio':' recordatorios'):'')+' se moverán un día. Las horas fijadas en el horario de esas tareas se liberan para que las vuelvas a ubicar.'):'No hay nada pendiente que mover esta semana.'),
+        e('div',{style:{display:'flex',gap:8,padding:'12px 20px 18px',justifyContent:'flex-end'}},
+          e('button',{className:'btn',onClick:()=>setShiftOpen(false)},'Cancelar'),
+          pl.ups.length>0&&e('button',{className:'btn btn-primary',onClick:()=>{onPostpone&&onPostpone(pl.ups);setShiftOpen(false);}},'Mover'))));})();
   return e('div',{className:'dashboard-view'},
+    shiftModal,
     e('div',{className:'dash-header'},
       e('div',{className:'dash-head-row'},
         e('div',{className:'dash-title-block'},
@@ -17477,6 +17497,8 @@ function HomeResumen(props){
             e('span',{className:'dash-date-lbl',onClick:()=>setSelectedDay(dayKey()),title:'Ir a hoy'},dayLabelStr),
             e('button',{className:'dash-date-btn',onClick:()=>shiftDay(1),title:'Día siguiente'},e(DashIcon,{name:'chevR',size:12}))
           ),
+          onPostpone&&e('button',{className:'dash-date-btn',onClick:()=>setShiftOpen(true),title:'Correr la semana un día (lo pendiente pasa al día siguiente)'},
+            e('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M5 12h14'}),e('path',{d:'M13 6l6 6-6 6'}))),
           e('button',{className:'dash-date-btn',onClick:()=>setShowArchived(true),title:'Ver proyectos archivados'},
             e('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},
               e('rect',{x:2,y:4,width:20,height:5,rx:1}),
