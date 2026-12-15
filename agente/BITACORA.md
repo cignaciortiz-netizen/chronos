@@ -326,3 +326,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Las tarjetas WhatsApp ya no generan acciones de trabajo (ni marcas punteadas en el calendario ni misiones de preparación): solo importa si se publicó.
 - Cada tarjeta WhatsApp tiene, junto a su etiqueta, un círculo ✓: un toque la marca como publicada (círculo dorado, tarjeta atenuada, `status` = `publicado`); otro toque la devuelve a `borrador`. No abre el panel.
 - Probado con datos inventados: sin acciones para la tarjeta WhatsApp, el estado queda guardado como publicado y se deshace; 390 px sin desbordes, sin errores de consola.
+
+## 2026-12-15 · Misiones de hoy: clic derecho recuperado, «no cumplida» pasa a mañana y «Quitar»
+- Causa: el menú del clic derecho se dibujaba dentro de una tarjeta con animación, y por eso aparecía fuera de pantalla. Ahora se dibuja directo en la página.
+- «Marcar como no cumplida» en una tarea la pasa a mañana (se ve en el proyecto); al deshacer vuelve a hoy.
+- Nuevo «Quitar» (con confirmación) para tareas y recordatorios desde el mismo menú.
+- Probado con datos inventados: menú visible, quitar tarea/recordatorio, no cumplida mueve la fecha; sin errores de consola.

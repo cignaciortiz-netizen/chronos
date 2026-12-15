@@ -5893,6 +5893,7 @@ function App(){
     load();const iv=setInterval(load,300000);window.addEventListener('cal-changed',load);window.addEventListener('focus',load);
     return()=>{clearInterval(iv);window.removeEventListener('cal-changed',load);window.removeEventListener('focus',load);};},[]);
   const dayActions={
+    onDeleteReminder:id=>{setReminders(rs=>rs.filter(r=>r.id!==id));forceSync();},
             onSyncRem:(projId,names,day)=>{const nm=x=>String(x||'').trim().toLowerCase();const set=new Set(names.map(nm));setReminders(rs=>{let ch=false;const out=rs.map(r=>{if(r.done||r.projId!==projId||r.habitId)return r;if(dayKeyFromTs(r.dueAt)>day)return r;if(!set.has(nm(r.title)))return r;ch=true;return{...r,done:true,doneAt:Date.now(),overdue:false};});return ch?out:rs;});forceSync();},
             calItems,
             onToggleCal:i=>{if(i.step){setProjects(ps=>ps.map(p=>{if(p.id!==i.proj.id)return p;const steps=calSteps(p,i.card).map(x=>x.id===i.step.id?{...x,done:!x.done}:x);return{...p,calPrep:{...(p.calPrep||{}),[i.card.id]:{steps}}};}));forceSync();}
@@ -17166,7 +17167,7 @@ function SkillCell({a}){
     fl&&e('em',{className:'rs-lvt'},'¡Nivel '+a.l+'!'));
 }
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit,onDeleteReminder,onPostpone}=P;
   const[adding,setAdding]=useState(null),[addTx,setAddTx]=useState('');
   const[selMeta,setSelMeta]=useState(null);
   const[dsO,setDsO]=useState(false),[bvO,setBvO]=useState(false);
@@ -17224,8 +17225,19 @@ function HomePanel(P){
         e('span',{className:'cv'},vis.length?(closed?'▸':'▾'):'')),
       !closed&&e('div',{className:'hp-gl'},vis.map(row),onAddReminder&&addRow(g.proj)));};
   const toggle=i=>{playUI('click');if(!i.done&&i.type!=='rem'&&onSyncRem)onSyncRem(i.proj.id,[i.name,i.card&&i.card.title].filter(Boolean),day);if(i.type==='cal')onToggleCal&&onToggleCal(i);else if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
-  const skip=i=>{playUI('click');if(i.type==='hab'){onToggleHabitSkip&&onToggleHabitSkip(i.h.id,day);}else if(i.type==='sub'){onSubAct&&onSubAct(i.t.id,i.st.id,i.x.id,day,'no');}};
+  const skip=i=>{playUI('click');if(i.type==='hab'){onToggleHabitSkip&&onToggleHabitSkip(i.h.id,day);}else if(i.type==='sub'){
+    if(!onSubAct)return;
+    onSubAct(i.t.id,i.st.id,i.x.id,day,'no');
+    // al marcarla «no cumplida» pasa a mañana (y se refleja en el proyecto); al deshacer vuelve a hoy
+    if(onPostpone){const d=dateFromDayKey(day);d.setUTCDate(d.getUTCDate()+1);const tm=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');onPostpone([{type:'sub',taskId:i.t.id,stepId:i.st.id,subId:i.x.id,dueDate:i.skipped?day:tm}]);}
+  }};
   const canSkip=i=>(i.type==='hab'&&!!onToggleHabitSkip)||(i.type==='sub'&&!!onSubAct);
+  const canDel=i=>(i.type==='sub'&&!!onUpdateTaskSteps)||(i.type==='rem'&&!!onDeleteReminder);
+  const delItem=i=>{
+    if(!window.confirm('¿Quitar «'+i.name+'»?'))return;
+    if(i.type==='sub'){const t=(tasks||[]).find(x=>x.id===i.t.id);if(!t)return;onUpdateTaskSteps(t.id,(t.steps||[]).map(st=>st.id!==i.st.id?st:{...st,subtasks:(st.subtasks||[]).filter(x=>x.id!==i.x.id)}));}
+    else if(i.type==='rem')onDeleteReminder(i.r.id);
+  };
   const openMenu=(ev,i)=>{ev.preventDefault();ev.stopPropagation();const r=ev.currentTarget.getBoundingClientRect(),x=ev.clientX||r.right-20,y=ev.clientY||r.bottom;setCm({i,x:Math.min(x,window.innerWidth-220),y:Math.min(y,window.innerHeight-130)});};
   const row=i=>{const multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate&&!i.skipped,lb=i.type==='cal'?i.label:i.type==='sub'?i.t.name:i.type==='hab'?'Hábito':'Recordatorio';
     return e('div',{key:i.k,className:'hp-tk'+(i.skipped?' sk':i.done?' dn':i.handled?' wk':''),onContextMenu:ev=>openMenu(ev,i),title:i.type==='sub'?i.st.name:''},
@@ -17259,10 +17271,11 @@ function HomePanel(P){
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
         tot===0&&nsk===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):grpAll.map(group),
         finN>0&&e('button',{className:'hp-more',onClick:()=>setSd(v=>!v)},sd?'Ocultar hechas':'Ver hechas ('+finN+')'),
-        cm&&e('div',{className:'hp-cm',style:{left:cm.x,top:cm.y},onClick:ev=>ev.stopPropagation(),onContextMenu:ev=>ev.preventDefault()},
+        cm&&ReactDOM.createPortal(e('div',{className:'hp-cm',style:{left:cm.x,top:cm.y},onClick:ev=>ev.stopPropagation(),onContextMenu:ev=>ev.preventDefault()},
           e('div',{className:'hp-cmt'},cm.i.name),
           e('button',{onClick:()=>{setCm(null);toggle(cm.i);}},cm.i.done?'↺  Marcar pendiente':'✓  Marcar cumplida'),
-          canSkip(cm.i)&&e('button',{className:cm.i.skipped?'':'bad',onClick:()=>{const i=cm.i;setCm(null);skip(i);}},cm.i.skipped?'↺  Volver a pendiente':'✕  Marcar como no cumplida')))),
+          canSkip(cm.i)&&e('button',{className:cm.i.skipped?'':'bad',onClick:()=>{const i=cm.i;setCm(null);skip(i);}},cm.i.skipped?'↺  Volver a pendiente':'✕  Marcar como no cumplida'),
+          canDel(cm.i)&&e('button',{className:'bad',onClick:()=>{const i=cm.i;setCm(null);delItem(i);}},'🗑  Quitar')),document.body))),
     e('div',{className:'hp-col'},
       e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
       ));
@@ -17273,7 +17286,7 @@ function HomeResumen(props){
     realBlocks,liveBlock,tick,selectedDay,setSelectedDay,
     tState,activeSess,activeProj,activeTask,workElapsed,todayTotal,
     onPauseTimer,onStopTimer,onQuickToggleTask,
-    onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onPatchHabit,onCreateHabit,onApplyPlan,dayBlocks,onSetDayBlock,onPostpone,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote,
+    onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onPatchHabit,onCreateHabit,onDeleteReminder,onApplyPlan,dayBlocks,onSetDayBlock,onPostpone,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote,
     onOpenProject,onStartProj,onUpdateSystem,onToggleHabitLog,
     blocks,onEditBlock,onNewBlock,onNewProject,onSetPriority,
     onArchiveProject,onUnarchiveProject,showArchived,setShowArchived,
@@ -17517,7 +17530,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit,onDeleteReminder,onPostpone}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 
