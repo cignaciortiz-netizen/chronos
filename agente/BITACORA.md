@@ -332,3 +332,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - «Marcar como no cumplida» en una tarea la pasa a mañana (se ve en el proyecto); al deshacer vuelve a hoy.
 - Nuevo «Quitar» (con confirmación) para tareas y recordatorios desde el mismo menú.
 - Probado con datos inventados: menú visible, quitar tarea/recordatorio, no cumplida mueve la fecha; sin errores de consola.
+
+## 2026-12-15 · Misiones de hoy: sin tarjetas WhatsApp ni de tipo desconocido
+- Las tarjetas del calendario de tipo WhatsApp o con un tipo que el calendario no reconoce (p. ej. «Stories») ya no aparecen en Misiones de hoy. Antes aparecían ahí aunque el calendario con filtro no las mostraba.
+- No se probó con datos reales; es un filtro simple sobre el tipo.
