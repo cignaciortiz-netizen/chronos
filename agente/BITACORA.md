@@ -321,3 +321,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-15 · Inicio: «Correr la semana un día»
 - Nuevo botón (flecha →) junto a la fecha en Inicio. Muestra cuántas tareas y recordatorios se moverán y, al confirmar, pasa un día adelante todo lo pendiente desde ayer hasta el domingo (ayer → hoy, hoy → mañana, …); lo atrasado de antes pasa a hoy. No toca hábitos ni lo de la semana siguiente. Usa `onPostpone` (que libera la hora/bloque de esas tareas) y sincroniza al instante.
 - Probado con datos inventados: ayer→hoy, hoy→mañana, mañana→pasado, atrasado→hoy, y una tarea de la semana siguiente intacta; sin desbordes en 390 px y sin errores de consola.
+
+## 2026-12-15 · Calendario: WhatsApp sin acciones de trabajo y con botón «publicado»
+- Las tarjetas WhatsApp ya no generan acciones de trabajo (ni marcas punteadas en el calendario ni misiones de preparación): solo importa si se publicó.
+- Cada tarjeta WhatsApp tiene, junto a su etiqueta, un círculo ✓: un toque la marca como publicada (círculo dorado, tarjeta atenuada, `status` = `publicado`); otro toque la devuelve a `borrador`. No abre el panel.
+- Probado con datos inventados: sin acciones para la tarjeta WhatsApp, el estado queda guardado como publicado y se deshace; 390 px sin desbordes, sin errores de consola.

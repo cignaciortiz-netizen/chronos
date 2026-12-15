@@ -1513,6 +1513,10 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 @keyframes rsLvB{0%{transform:scale(1.7)}100%{transform:scale(1)}}
 @keyframes rsLvT{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.rs-s.lv,.rs-s.lv b,.rs-lvt{animation:none}}
+.ec-pub{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border2,var(--border));background:transparent;color:transparent;cursor:pointer;padding:0;transition:all .18s}
+.ec-pub:hover{border-color:var(--accent2);color:var(--accent2)}
+.ec-pub.on{background:var(--accent2);border-color:var(--accent2);color:#1a1405;box-shadow:0 0 10px rgba(232,196,106,.4)}
+.ec-card:has(.ec-pub.on){opacity:.55}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -12462,7 +12466,7 @@ function calAccColor(l,p){const x=calStates(p).find(a=>a.label===l);return x?x.c
 const CAL_TPL0={Reel:[['Grabar audio',4],['Grabar video',3],['Editar video',2],['Programado',1]],Serie:[['Grabar audio',5],['Grabar video',4],['Editar video',2],['Programado',1]],Story:[['Programado',1]],WhatsApp:[['Listo',1]],'Música':[['Grabar audio',4],['Editar video',2],['Programado',1]]};
 function calDefaultPrep(t,proj){const k=calTipoN(t);const tp=proj&&proj.calTpl&&proj.calTpl[k];const m=tp||CAL_TPL0[k]||[];return m.map((x,i)=>({id:'d'+i,label:x[0],off:x[1],done:false}));}
 function calDaysBetween(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);}
-function calSteps(proj,c){const m=(proj&&proj.calPrep)||{};const st=(m[c.id]&&m[c.id].steps)||calDefaultPrep(c.tipo,proj);return st.slice().sort((a,b)=>b.off-a.off);}
+function calSteps(proj,c){if(calTipoN(c.tipo)==='WhatsApp')return[];const m=(proj&&proj.calPrep)||{};const st=(m[c.id]&&m[c.id].steps)||calDefaultPrep(c.tipo,proj);return st.slice().sort((a,b)=>b.off-a.off);}
 function calPatch(id,patch){if(!SB.configured())return;fetch(`${SB.url}/rest/v1/contenido_editorial?id=eq.${id}`,{method:'PATCH',headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({...patch,updated_at:new Date().toISOString()})}).then(()=>calNotify()).catch(()=>{});}
 function calNotify(){try{window.dispatchEvent(new Event('cal-changed'));}catch(x){}}
 function calShort(k){return k?Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase():'';}
@@ -12658,9 +12662,9 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
   }
 
   // ── status cycle ──
-  function cycleStatus(item){
+  function cycleStatus(item,to){
     const cycle={borrador:'listo',listo:'publicado',publicado:'borrador'};
-    const ns=cycle[item.status]||'borrador';
+    const ns=to||cycle[item.status]||'borrador';
     setItems(prev=>prev.map(it=>it.id===item.id?{...it,status:ns}:it));
     if(panelCard&&panelCard.id===item.id)setPanelCard(c=>({...c,status:ns}));
     if(SB.configured()){
@@ -12729,6 +12733,8 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
         },
           e('span',{className:'ec-card-text'},card.title),
           e('span',{className:'ec-card-tag'},calTipoN(card.tipo)),
+          calTipoN(card.tipo)==='WhatsApp'&&e('button',{className:'ec-pub'+(card.status==='publicado'?' on':''),title:card.status==='publicado'?'Publicado · toca para deshacer':'Marcar como publicado',onMouseDown:ev=>ev.stopPropagation(),onClick:ev=>{ev.stopPropagation();playUI('click');cycleStatus(card,card.status==='publicado'?'borrador':'publicado');}},
+            e('svg',{width:11,height:11,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:3,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M5 12.5l4.5 4.5L19 7.5'}))),
           (()=>{const et=calStates(project).find(x=>x.id===((project.calEtapa||{})[card.id]));return et&&card.status!=='publicado'?e('span',{className:'ec-et',style:{'--c':et.color}},et.label):null;})()
         )),
         cellGh.map(g=>e('div',{key:g.it.id+g.st.id,className:'ec-card ec-ghost','data-cid':g.it.id,draggable:false,onMouseDown:ev=>ghDown(ev,g),style:{'--ec-color':calAccColor(g.st.label,project)},title:g.st.label+' · '+g.it.title+' — arrastra para moverla de día',onClick:ev=>{ev.stopPropagation();if(ghMoved.current)return;setPanelCard(g.it);}},e('span',{className:'ec-card-text'},g.st.label+' · '+g.it.title))),
