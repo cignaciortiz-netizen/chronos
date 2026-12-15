@@ -1504,6 +1504,15 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hp-pb.full i{background:linear-gradient(90deg,#e8c46a,#fff1c2,#e8c46a)}
 @keyframes hpSheen{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after{animation:none}}
+.rs-s{position:relative}
+.rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.rs-s.lv{animation:rsLv 2.2s ease-out}
+.rs-s.lv b{animation:rsLvB 1.2s ease-out}
+.rs-lvt{position:absolute;right:0;top:-14px;font-style:normal;font-size:10px;font-weight:600;color:var(--accent2);letter-spacing:.04em;animation:rsLvT 2.2s ease-out forwards;pointer-events:none;white-space:nowrap}
+@keyframes rsLv{0%{box-shadow:0 0 0 0 rgba(232,196,106,.55);background:rgba(232,196,106,.14)}100%{box-shadow:0 0 0 14px rgba(232,196,106,0);background:transparent}}
+@keyframes rsLvB{0%{transform:scale(1.7)}100%{transform:scale(1)}}
+@keyframes rsLvT{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.rs-s.lv,.rs-s.lv b,.rs-lvt{animation:none}}
 @media(max-width:700px){.jg-tabs .jg-gear{order:0;flex:none;margin-left:auto;padding:8px 14px}}
 .jg-mt{font-size:11px;color:var(--text2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;flex:none;max-width:150px;overflow-wrap:anywhere;line-height:1.35}
 .jg-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -17141,8 +17150,14 @@ function HomeMinis({juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}){
         cell('Foco',e(AnimNum,{v:secs||0,f:x=>x?jgFmt(x):'0 min',ms:1200}),fcD,null,pomos+(pomos===1?' pomodoro hoy':' pomodoros hoy')),
         cell('Cumplidas',e(React.Fragment,null,e(AnimNum,{v:dn}),'/'+tot),lgD,nsk>0?nsk+' ✕':null,'Misiones cumplidas hoy'),
         cell('XP',e(React.Fragment,null,'+',e(AnimNum,{v:st.hoy,ms:1300})),xpD,sk>0?sk+' d':null,sk>0?'Racha de '+sk+' días':'Empieza tu racha')),
-      e('div',{className:'rs-sk'},ax.map(a=>e('div',{key:a.n,className:'rs-s'+(a.hoy>0?' up':''),title:a.n+' · nivel '+a.l+(a.hoy>0?' · +'+a.hoy+' XP hoy':'')},
-        e('span',null,a.n),e('b',null,a.l),e('i',null,e('u',{style:{width:Math.max(4,a.pc)+'%'}})))))));
+      e('div',{className:'rs-sk'},ax.map(a=>e(SkillCell,{key:a.n,a})))));
+}
+function SkillCell({a}){
+  const prev=useRef(a.l),[fl,setFl]=useState(false);
+  useEffect(()=>{const up=a.l>prev.current;prev.current=a.l;if(!up)return;setFl(true);const t=setTimeout(()=>setFl(false),2200);return()=>clearTimeout(t);},[a.l]);
+  return e('div',{className:'rs-s'+(a.hoy>0?' up':'')+(fl?' lv':''),title:a.n+' · nivel '+a.l+(a.hoy>0?' · +'+a.hoy+' XP hoy':'')},
+    e('span',null,a.n),e('b',null,a.l),e('i',null,e('u',{style:{width:Math.max(4,a.pc)+'%'}})),
+    fl&&e('em',{className:'rs-lvt'},'¡Nivel '+a.l+'!'));
 }
 function HomePanel(P){
   const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit}=P;

@@ -313,3 +313,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-14 · Rutina nocturna (en sesión): barra de misiones con vida y celebración
 - «Misiones de hoy»: la barra de progreso tiene un destello dorado suave que la recorre (se apaga con «reducir movimiento»); al cumplir todas las misiones del día la barra se engrosa, brilla en dorado y muestra un halo. Solo CSS, sin cambios de datos.
 - Probado en 1400 y 390 px con datos inventados: animación activa, sin desbordes ni errores de consola. El estado «completo» se verificó añadiendo la clase a mano (el flujo de cumplir las 7 misiones no se automatizó).
+
+## 2026-12-15 · Rutina nocturna: subida de nivel por habilidad
+- Panel de métricas: cuando una habilidad sube de nivel, su casilla destella en dorado, el número crece un instante y aparece «¡Nivel N!» durante ~2 s; la barra de progreso de cada habilidad se anima al avanzar. Se desactiva con «reducir movimiento».
+- Probado con datos inventados: con todas las habilidades a 2 XP del nivel 1, al cumplir una misión una habilidad pasó a nivel 1 con destello y etiqueta; se apagó sola a los ~2,5 s. 390 px sin desbordes, sin errores de consola.

@@ -20,4 +20,5 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 ## Dirección permanente (pedida por el dueño)
 - Experiencia cada vez más inmersiva y creativa, tipo videojuego: ver mejor los intangibles completados (progreso, niveles, habilidades, hitos), sensación de fluidez, poder y crecimiento, y feedback inmediato al completar tareas y proyectos. Gamificación de la vida como base, siempre apuntando a crecer.
 - Cada corrida nocturna propone o implementa al menos una mejora en esta dirección, respetando: recompensas celebratorias (nunca castigo), grafito con acento dorado, sin ruido visual, cambios grandes solo como maqueta.
-- [ ] (dirección permanente) Siguiente paso inmersivo: hito visible al subir de nivel por habilidad, con un breve destello en la tarjeta de la habilidad correspondiente.
+- [x] (dirección permanente) Destello y «¡Nivel N!» al subir de nivel una habilidad (hecho 2026-12-15).
+- [ ] (dirección permanente) Siguiente: pequeño recuento de hitos del día (misiones, foco, XP) al cerrar el día, con números que ruedan.
