@@ -370,3 +370,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-16 · Bloques: solo hábitos que tocan hoy
 - El selector de hábitos del bloque nuevo y el grupo en Misiones de hoy muestran solo los hábitos que tocan hoy según su repetición; los de otros días no aparecen aunque estuvieran en el bloque.
 - Probado con un hábito semanal de otro día: no sale en el selector ni en el grupo.
+
+## 2026-12-16 · Bloques de hábitos que se repiten
+- Al crear un bloque en el horario se puede elegir los días en que se repite (L M X J V S D o «Todos»); sin días vale solo hoy. Los que se repiten se guardan como lotes y salen en el horario de cada día elegido y como grupo (rayo + nombre) en Misiones de hoy, mostrando solo los hábitos que tocan ese día.
+- Mover o estirar el bloque repetido cambia su hora para todos los días; «Quitar» pide confirmar y lo borra de todos los días.
+- Vuelven a verse como grupo los lotes antiguos que existan (se quitan desde el horario).
+- Probado en la copia simulada: bloque «Todos» con 2 hábitos en horario y Misiones de hoy; 390 px sin desborde; consola limpia.

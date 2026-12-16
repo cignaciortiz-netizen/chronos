@@ -1514,6 +1514,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .ms-bar{display:flex;height:6px;border-radius:9px;background:var(--bg4);overflow:hidden;margin:7px 0 5px}.ms-bar i{display:block;height:100%}.ms-bar .b{background:var(--text3);opacity:.55}.ms-bar .g{background:linear-gradient(90deg,#e8c46a,#f3dc9a)}
 .ms-rf{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--text3)}.ms-rf>span:last-child{color:#e8c46a}.ms-a{display:flex;align-items:center;gap:6px;min-width:0}.ms-dot{width:7px;height:7px;border-radius:50%;flex:none}
 .jg-hi.on{border-color:#e8c46a;background:rgba(232,196,106,.1);color:#e8c46a}
+.jg-rd{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.jg-dy{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:11px;cursor:pointer}.jg-dy.on{border-color:#e8c46a;background:rgba(232,196,106,.14);color:#e8c46a}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -15021,7 +15022,7 @@ function metPct1(s0,c,t){const st=parseFloat(s0),tg=parseFloat(t),cu=parseFloat(
 function metPct(a,m,tasks,habits){const r=[metPct1(m.start,metEffCur(a,m,tasks,habits),m.target)].concat((m.krs||[]).map(k=>metPct1(k.start,k.cur,k.target)));return r.reduce((x,y)=>x+y,0)/r.length;}
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
-function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSave,habits,onPatchHabit,onCreateHabit}){
+function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixed,onFixedSave,habits,onPatchHabit,onCreateHabit}){
   const[fe,setFe]=useState(null);
   const[draft,setDraft]=useState(null);
   const[openId,setOpenId]=useState(null);
@@ -15099,7 +15100,11 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSa
   const habPick=draft&&!draft.id&&canHab?(habits||[]).filter(h=>live.some(x=>x.id===h.projectId)&&!(h.fixed&&h.time)&&dueH(h)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es')):[];
   const togHab=h=>setDraft(d=>({...d,hs:(d.hs||[]).includes(h.id)?(d.hs||[]).filter(x=>x!==h.id):[...(d.hs||[]),h.id]}));
   const makeBlock=()=>{const hs=(draft.hs||[]).slice();if(!hs.length)return;const ps=[...new Set(hs.map(id=>((habits||[]).find(x=>x.id===id)||{}).projectId))];
-    onSet(day,uid(),{s:draft.s,e:draft.e,p:ps.length===1&&ps[0]?ps[0]:'',n:(draft.bn||'').trim()||'Rutina',hs,k:hs.map(id=>'h'+id)});setDraft(null);};
+    const nm=(draft.bn||'').trim()||'Rutina',rd=(draft.rd||[]).slice().sort();
+    if(rd.length&&onSaveLote)onSaveLote({id:uid(),name:nm,habitIds:hs,s:draft.s,dur:Math.max(15,draft.e-draft.s),days:rd});
+    else onSet(day,uid(),{s:draft.s,e:draft.e,p:ps.length===1&&ps[0]?ps[0]:'',n:nm,hs,k:hs.map(id=>'h'+id)});
+    setDraft(null);};
+  const togDay=n=>setDraft(d=>({...d,rd:(d.rd||[]).includes(n)?(d.rd||[]).filter(x=>x!==n):[...(d.rd||[]),n]}));
   const newHab=()=>{
     const nm=nhn.trim();const pid=nhp||(draft&&draft.p)||(accs[0]&&accs[0].id)||'';
     if(!nm||!pid)return;
@@ -15133,6 +15138,8 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSa
           e('input',{className:'jg-ni',placeholder:'＋ Hábito nuevo…',value:nhn,onChange:ev=>setNhn(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')newHab();}}),
           nhn.trim()&&e('select',{className:'jg-sel',value:nhp||draft.p||(accs[0]&&accs[0].id)||'',onChange:ev=>setNhp(ev.target.value)},accs.map(a=>e('option',{key:a.id,value:a.id},a.name))),
           nhn.trim()&&e('button',{className:'jg-btn pri',onClick:newHab},'Crear')),
+        onSaveLote&&e('div',{className:'jg-bfq',style:{fontSize:11,color:'var(--text3)',fontWeight:400,marginTop:8}},'¿Se repite? Sin días elegidos vale solo hoy.'),
+        onSaveLote&&e('div',{className:'jg-rd'},[[1,'L'],[2,'M'],[3,'X'],[4,'J'],[5,'V'],[6,'S'],[7,'D']].map(([n,l])=>e('button',{key:n,className:'jg-dy'+((draft.rd||[]).includes(n)?' on':''),onClick:()=>togDay(n)},l)),e('button',{className:'jg-lk',onClick:()=>setDraft(d=>({...d,rd:(d.rd||[]).length===7?[]:[1,2,3,4,5,6,7]}))},'Todos')),
         e('button',{className:'jg-btn pri',style:{marginTop:8},disabled:!(draft.hs||[]).length,onClick:makeBlock},'Crear bloque'+((draft.hs||[]).length?' · '+(draft.hs||[]).length+((draft.hs||[]).length===1?' hábito':' hábitos'):'')),
         e('button',{className:'jg-lk',onClick:()=>setPm('acc')},'Solo reservar tiempo para una cuenta'))
       :e('div',null,e('div',{className:'jg-bfq'},wkHm(draft.s)+' – '+wkHm(draft.e)+' · ¿A qué cuenta?'),
@@ -17215,7 +17222,7 @@ function SkillCell({a}){
     fl&&e('em',{className:'rs-lvt'},'¡Nivel '+a.l+'!'));
 }
 function HomePanel(P){
-  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit,onDeleteReminder,onPostpone}=P;
+  const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit,onDeleteReminder,onPostpone,onSaveLote,onDeleteLote}=P;
   const[adding,setAdding]=useState(null),[addTx,setAddTx]=useState('');
   const[selMeta,setSelMeta]=useState(null);
   const[dsO,setDsO]=useState(false),[bvO,setBvO]=useState(false),[msO,setMsO]=useState(false);
@@ -17251,7 +17258,7 @@ function HomePanel(P){
   const dowH=((dateFromDayKey(day).getUTCDay()+6)%7)+1,loteOfH=new Map();
   (lotes||[]).forEach(l=>{if((l.days||[]).includes(dowH))(l.habitIds||[]).forEach(id=>{if(!loteOfH.has(id))loteOfH.set(id,l);});});
   const blkOfH=new Map();Object.keys((dayBlocks&&dayBlocks[day])||{}).forEach(bid=>{const b=dayBlocks[day][bid];(b&&b.hs||[]).forEach(id=>{if(!blkOfH.has(id))blkOfH.set(id,{id:bid,n:b.n||'Rutina',s:b.s});});});
-  const grp=new Map();shown.forEach(i=>{const bk=i.type==='hab'?blkOfH.get(i.h.id):null,lt=null,gk=bk?'B'+bk.id:lt?'L'+lt.id:i.proj.id;
+  const grp=new Map();shown.forEach(i=>{const bk=i.type==='hab'?blkOfH.get(i.h.id):null,lt=!bk&&i.type==='hab'?loteOfH.get(i.h.id):null,gk=bk?'B'+bk.id:lt?'L'+lt.id:i.proj.id;
     if(!grp.has(gk))grp.set(gk,{proj:bk?{id:gk,name:bk.n,color:'#e8c46a',icon:i.proj.icon}:lt?{id:gk,name:lt.name,color:'#e8c46a',icon:i.proj.icon}:i.proj,lote:bk?{s:bk.s,dur:0,blk:1}:lt||null,l:[]});grp.get(gk).l.push(i);});
   const pendKeys=pid=>items.filter(i=>i.proj.id===pid&&!ok(i)).map(i=>i.k);
   const timesOf=pid=>Object.values((dayBlocks&&dayBlocks[day])||{}).filter(b=>b.p===pid&&typeof b.s==='number').sort((a,b)=>a.s-b.s).map(b=>wkHm(b.s)+'–'+wkHm(b.e)).join(' · ');
@@ -17313,6 +17320,13 @@ function HomePanel(P){
   const saveFixed=(hid,st,en,scope)=>{const h=(habits||[]).find(x=>x.id===hid);if(!h||!onPatchHabit)return;const time=wkHm(st),durMin=en-st;
     if(scope==='day')onPatchHabit(hid,{timeOv:{...(h.timeOv||{}),[day]:{time,durMin}}});
     else{const ov={};Object.keys(h.timeOv||{}).forEach(k=>{if(k<day)ov[k]=h.timeOv[k];});onPatchHabit(hid,{time,durMin,timeOv:ov});}};
+  // bloques que se repiten (lotes) que tocan hoy: salen en el horario como los demás
+  const loteBlk={};(lotes||[]).forEach(l=>{if(!(l.days||[]).includes(dowH))return;if(!(l.habitIds||[]).some(id=>{const h=(habits||[]).find(x=>x.id===id);return h&&habitOccursOn(h,dateFromDayKey(day));}))return;
+    loteBlk['L'+l.id]={s:l.s,e:Math.min(1440,l.s+l.dur),p:'',n:l.name,hs:l.habitIds,k:(l.habitIds||[]).map(id=>'h'+id),rep:1};});
+  const onSetBlk=(d,id,b)=>{const l=String(id).charAt(0)==='L'?(lotes||[]).find(x=>'L'+x.id===id):null;
+    if(!l)return onSetDayBlock&&onSetDayBlock(d,id,b);
+    if(b===null){if(window.confirm('Este bloque se repite. ¿Quitarlo de todos los días?')&&onDeleteLote)onDeleteLote(l.id);}
+    else if(onSaveLote)onSaveLote({...l,s:b.s,dur:Math.max(15,b.e-b.s)});};
   const jgItems=items.map(i=>({k:i.k,type:i.type==='hab'?'hab':'sub',h:i.h,ok:ok(i),proj:i.proj}));
   return e('div',{className:'hp'},
     msO&&e(MonthSummary,{juego,tasks,projects,day,onClose:()=>setMsO(false),onOpenProject}),
@@ -17334,7 +17348,7 @@ function HomePanel(P){
           canSkip(cm.i)&&e('button',{className:cm.i.skipped?'':'bad',onClick:()=>{const i=cm.i;setCm(null);skip(i);}},cm.i.skipped?'↺  Volver a pendiente':'✕  Marcar como no cumplida'),
           canDel(cm.i)&&e('button',{className:'bad',onClick:()=>{const i=cm.i;setCm(null);delItem(i);}},'🗑  Quitar')),document.body))),
     e('div',{className:'hp-col'},
-      e(JgHorario,{day,blocks:(dayBlocks&&dayBlocks[day])||{},onSet:onSetDayBlock||(()=>{}),live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
+      e(JgHorario,{day,blocks:{...((dayBlocks&&dayBlocks[day])||{}),...loteBlk},onSet:onSetBlk,onSaveLote,live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
       ));
 }
 function HomeResumen(props){
@@ -17587,7 +17601,7 @@ function HomeResumen(props){
     ),
     e('div',{className:'dash-body'},
       false&&e(React.Fragment,null,e('button',{className:'btn',style:{alignSelf:'flex-start'},onClick:()=>setDeepDay(false)},'← Inicio'),e(HomeDayLine,{day:selectedDay,projects,tasks,habits,reminders,onToggleSub,onSetSubTime,onToggleReminder,onSetReminderTime,onSetHabitTime,onToggleHabitLog,onOpenProject,onApplyPlan,focusNode,focusIdle:!(tState!=='idle'&&activeSess),onStartProj,dayBlocks,onSetDayBlock,onPostpone,onPatchHabit,onCreateHabit,onSubAct,lotes,onSaveLote,onPatchLote,onDeleteLote})),
-      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit,onDeleteReminder,onPostpone}),
+      focusMode&&e(HomePanel,{day:selectedDay,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode:tState!=='idle'&&activeSess?focusNode:null,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit,onDeleteReminder,onPostpone,onSaveLote,onDeleteLote}),
       !focusMode&&e(React.Fragment,null,
       e('div',{className:'bento-row'},
 
