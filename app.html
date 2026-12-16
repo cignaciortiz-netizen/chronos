@@ -17243,8 +17243,8 @@ function HomePanel(P){
     return ex.length?items0.concat(ex):items0;})();
   // calendario de la cuenta: publicaciones del día y sus pasos de preparación
   const items=(()=>{const out=[],lo=addDaysToDateKey(day,-3);
-    (calItems||[]).forEach(c=>{const proj=live.find(x=>x.id===c.project_id);if(!proj||!c.fecha)return;if(c.tipo==='WhatsApp'||!CAL_TIPOS.includes(calTipoN(c.tipo)))return;const pd=c.status==='publicado';
-      if(c.fecha===day||(isToday&&!pd&&c.fecha<day&&c.fecha>=lo))out.push({k:'ce'+c.id,type:'cal',card:c,proj,name:c.title,done:pd,handled:pd,due:c.fecha,label:'Publicar · '+(c.tipo||'')});
+    (calItems||[]).forEach(c=>{const proj=live.find(x=>x.id===c.project_id);if(!proj||!c.fecha)return;const showPub=c.tipo!=='WhatsApp'&&CAL_TIPOS.includes(calTipoN(c.tipo));const pd=c.status==='publicado';
+      if(showPub&&(c.fecha===day||(isToday&&!pd&&c.fecha<day&&c.fecha>=lo)))out.push({k:'ce'+c.id,type:'cal',card:c,proj,name:c.title,done:pd,handled:pd,due:c.fecha,label:'Publicar · '+(c.tipo||'')});
       if(!pd)calSteps(proj,c).forEach(st=>{const d=addDaysToDateKey(c.fecha,-st.off);if(d===c.fecha)return;if(d===day||(isToday&&!st.done&&d<day&&d>=lo))out.push({k:'ce'+c.id+':'+st.id,type:'cal',card:c,step:st,proj,name:st.label+' · '+c.title,done:!!st.done,handled:!!st.done,due:d,label:st.label+' · '+(c.tipo||'')});});});
     return out.length?items1.concat(out):items1;})();
   const ok=i=>i.done||i.handled;

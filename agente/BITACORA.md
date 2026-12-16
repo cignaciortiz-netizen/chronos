@@ -376,3 +376,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Mover o estirar el bloque repetido cambia su hora para todos los días; «Quitar» pide confirmar y lo borra de todos los días.
 - Vuelven a verse como grupo los lotes antiguos que existan (se quitan desde el horario).
 - Probado en la copia simulada: bloque «Todos» con 2 hábitos en horario y Misiones de hoy; 390 px sin desborde; consola limpia.
+
+## 2026-12-16 · Misiones de hoy: acciones de preparación de tarjetas de cualquier tipo
+- Las acciones de preparación de las tarjetas del calendario (p. ej. «Grabar audio de pista original 1») salen en Misiones de hoy el día que tocan, sea cual sea el tipo de la tarjeta (WhatsApp sigue sin acciones). Antes se perdían si el tipo no era WhatsApp/Story/Reel/Serie.
+- La fila «Publicar» sigue saliendo solo para tarjetas Story, Reel y Serie.
+- Probado con una tarjeta de tipo «Cover» y una «Stories» inventadas: sale la acción de la primera; la segunda sigue oculta.
