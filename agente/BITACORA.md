@@ -385,3 +385,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-16 · Editar bloques de hábitos (nombre, hábitos, días)
 - Los bloques de hábitos (los que se repiten y los de solo hoy) se editan desde el ✎ del grupo en Misiones de hoy o desde el horario: cambiar nombre, ver cuántos hábitos tiene y marcar/desmarcar cuáles incluye, y cambiar los días si se repite.
 - Probado en la copia simulada: renombrar, quitar un hábito y un día; el grupo y el lote se actualizan.
+
+## 2026-12-16 · «Dejar sin fecha (para después)» en Misiones de hoy
+- Clic derecho (o ⋯) en una tarea de Misiones de hoy → «Dejar sin fecha (para después)»: le quita la fecha sin borrarla; sale de hoy y queda en su proyecto para revisarla luego.
+- Probado en la copia simulada: la tarea queda «sin fecha», sale de la lista y las demás no cambian; consola limpia.

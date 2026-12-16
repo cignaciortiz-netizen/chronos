@@ -6590,7 +6590,7 @@ function App(){
             onPostpone:list=>{
               const subMap={},remMap={};
               (list||[]).forEach(u=>{if(u.type==='sub')(subMap[u.taskId]=subMap[u.taskId]||{})[u.subId]=u;else if(u.type==='rem')remMap[u.id]=u;});
-              if(Object.keys(subMap).length)setTasks(ts=>ts.map(t=>!subMap[t.id]?t:{...t,steps:(t.steps||[]).map(st=>({...st,subtasks:(st.subtasks||[]).map(x=>{const u=subMap[t.id][x.id];return u?{...x,dueDate:u.dueDate,time:null,block:null}:x;})}))}));
+              if(Object.keys(subMap).length)setTasks(ts=>ts.map(t=>!subMap[t.id]?t:{...t,steps:(t.steps||[]).map(st=>({...st,subtasks:(st.subtasks||[]).map(x=>{const u=subMap[t.id][x.id];return u?{...x,dueDate:u.dueDate,...(u.dueDate===null?{startDate:null}:{}),time:null,block:null}:x;})}))}));
               if(Object.keys(remMap).length)setReminders(rs=>rs.map(r=>remMap[r.id]?{...r,dueAt:remMap[r.id].dueAt,overdue:remMap[r.id].dueAt<=Date.now()}:r));
               forceSync();
             },
@@ -17308,6 +17308,7 @@ function HomePanel(P){
     if(onPostpone){const d=dateFromDayKey(day);d.setUTCDate(d.getUTCDate()+1);const tm=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');onPostpone([{type:'sub',taskId:i.t.id,stepId:i.st.id,subId:i.x.id,dueDate:i.skipped?day:tm}]);}
   }};
   const canSkip=i=>(i.type==='hab'&&!!onToggleHabitSkip)||(i.type==='sub'&&!!onSubAct);
+  const later=i=>{playUI('click');onPostpone([{type:'sub',taskId:i.t.id,stepId:i.st.id,subId:i.x.id,dueDate:null}]);};
   const canDel=i=>(i.type==='sub'&&!!onUpdateTaskSteps)||(i.type==='rem'&&!!onDeleteReminder);
   const delItem=i=>{
     if(!window.confirm('¿Quitar «'+i.name+'»?'))return;
@@ -17363,6 +17364,7 @@ function HomePanel(P){
           e('div',{className:'hp-cmt'},cm.i.name),
           e('button',{onClick:()=>{setCm(null);toggle(cm.i);}},cm.i.done?'↺  Marcar pendiente':'✓  Marcar cumplida'),
           canSkip(cm.i)&&e('button',{className:cm.i.skipped?'':'bad',onClick:()=>{const i=cm.i;setCm(null);skip(i);}},cm.i.skipped?'↺  Volver a pendiente':'✕  Marcar como no cumplida'),
+          cm.i.type==='sub'&&!cm.i.done&&onPostpone&&e('button',{onClick:()=>{const i=cm.i;setCm(null);later(i);}},'⏸  Dejar sin fecha (para después)'),
           canDel(cm.i)&&e('button',{className:'bad',onClick:()=>{const i=cm.i;setCm(null);delItem(i);}},'🗑  Quitar')),document.body))),
     e('div',{className:'hp-col'},
       e(JgHorario,{day,blocks:{...((dayBlocks&&dayBlocks[day])||{}),...loteBlk},onSet:onSetBlk,onSaveLote,live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})}),
