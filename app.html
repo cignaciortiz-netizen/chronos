@@ -1517,6 +1517,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .jg-rd{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.jg-dy{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:11px;cursor:pointer}.jg-dy.on{border-color:#e8c46a;background:rgba(232,196,106,.14);color:#e8c46a}
 .hp-gr{flex:none;width:14px;margin:0 -6px 0 -4px;text-align:center;color:var(--text4);font-size:12px;letter-spacing:-2px;cursor:grab;touch-action:none;user-select:none;opacity:.35;transition:opacity .15s}.hp-tk:hover .hp-gr,.hp-tk.drg .hp-gr{opacity:1;color:#e8c46a}@media(hover:none){.hp-gr{opacity:.7}}
 .hp-tk.drg{user-select:none}
+.hp-ren{flex:1;min-width:0;background:var(--bg2);border:1px solid #e8c46a;border-radius:6px;color:var(--text0);font:inherit;padding:3px 8px;outline:none}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17331,6 +17332,11 @@ function HomePanel(P){
     if(onPostpone){const d=dateFromDayKey(day);d.setUTCDate(d.getUTCDate()+1);const tm=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');onPostpone([{type:'sub',taskId:i.t.id,stepId:i.st.id,subId:i.x.id,dueDate:i.skipped?day:tm}]);}
   }};
   const canSkip=i=>(i.type==='hab'&&!!onToggleHabitSkip)||(i.type==='sub'&&!!onSubAct);
+  const[ren,setRen]=useState(null);
+  const canRen=i=>(i.type==='sub'&&!!onUpdateTaskSteps)||(i.type==='hab'&&!!onPatchHabit);
+  const saveRen=i=>{const nm=((ren&&ren.v)||'').trim();setRen(null);if(!nm||nm===i.name)return;
+    if(i.type==='sub'){const t=(tasks||[]).find(x=>x.id===i.t.id);if(t)onUpdateTaskSteps(t.id,(t.steps||[]).map(st=>st.id!==i.st.id?st:{...st,subtasks:(st.subtasks||[]).map(x=>x.id!==i.x.id?x:{...x,name:nm})}));}
+    else if(i.type==='hab')onPatchHabit(i.h.id,{name:nm});};
   const later=i=>{playUI('click');onPostpone([{type:'sub',taskId:i.t.id,stepId:i.st.id,subId:i.x.id,dueDate:null}]);};
   const canDel=i=>(i.type==='sub'&&!!onUpdateTaskSteps)||(i.type==='rem'&&!!onDeleteReminder);
   const delItem=i=>{
@@ -17352,7 +17358,8 @@ function HomePanel(P){
         onFin:()=>{if((i.x.actLog||{})[day]!=='yes')onSubAct(i.t.id,i.st.id,i.x.id,day,'yes');if(!i.done)onToggleSub(i.t.id,i.st.id,i.x.id);},
         onReopen:()=>onToggleSub(i.t.id,i.st.id,i.x.id)})
       :e(PopCheck,{done:!!i.done,onToggle:()=>toggle(i)}),
-      e('span',{className:'hp-n'},i.name),
+      ren&&ren.k===i.k?e('input',{className:'hp-n hp-ren',autoFocus:true,value:ren.v,onChange:ev=>setRen({k:i.k,v:ev.target.value}),onClick:ev=>ev.stopPropagation(),onKeyDown:ev=>{if(ev.key==='Enter')saveRen(i);else if(ev.key==='Escape')setRen(null);},onBlur:()=>saveRen(i),onFocus:ev=>ev.target.select()})
+      :e('span',{className:'hp-n',onDoubleClick:canRen(i)&&!i.done?()=>setRen({k:i.k,v:i.name}):undefined},i.name),
       multi&&e(DaySeg,{x:i.x,day}),
       e('span',{className:'hp-pj'},i.skipped?'no cumplida':lb),
       canPlay(i)&&e('button',{className:'hp-rp'+(playOn(i)?' on':''),title:playOn(i)?'Detener el tiempo':'Iniciar Pomodoro en «'+i.name+'»',onClick:ev=>{ev.stopPropagation();playUI('click');if(playOn(i)){onFinishTask&&onFinishTask();}else playItem(i);}},playOn(i)?e('span',{style:{width:8,height:8,background:'currentColor',borderRadius:2,display:'block'}}):'▶'),
@@ -17389,6 +17396,7 @@ function HomePanel(P){
           e('div',{className:'hp-cmt'},cm.i.name),
           e('button',{onClick:()=>{setCm(null);toggle(cm.i);}},cm.i.done?'↺  Marcar pendiente':'✓  Marcar cumplida'),
           canSkip(cm.i)&&e('button',{className:cm.i.skipped?'':'bad',onClick:()=>{const i=cm.i;setCm(null);skip(i);}},cm.i.skipped?'↺  Volver a pendiente':'✕  Marcar como no cumplida'),
+          canRen(cm.i)&&e('button',{onClick:()=>{const i=cm.i;setCm(null);setRen({k:i.k,v:i.name});}},'✎  Cambiar nombre'),
           cm.i.type==='sub'&&!cm.i.done&&onPostpone&&e('button',{onClick:()=>{const i=cm.i;setCm(null);later(i);}},'⏸  Dejar sin fecha (para después)'),
           canDel(cm.i)&&e('button',{className:'bad',onClick:()=>{const i=cm.i;setCm(null);delItem(i);}},'🗑  Quitar')),document.body))),
     e('div',{className:'hp-col'},

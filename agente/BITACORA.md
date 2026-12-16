@@ -394,3 +394,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Cada misión pendiente tiene un asa ⋮⋮ a la izquierda (visible al pasar el mouse, siempre en pantallas táctiles). Se arrastra hacia arriba o abajo: la tarjeta sigue el puntero con sombra y las demás se apartan con una transición suave. El orden se guarda en el juego (`ord`) y se sincroniza.
 - Corregido: al iniciar un Pomodoro desde una fila, solo esa fila queda activa (■ dorado). Antes se marcaban todas las de la misma tarea porque el tiempo se registra por tarea; ahora la sesión recuerda la fila.
 - Probado en la copia simulada: arrastre guarda el orden y se mantiene; una sola fila activa; consola limpia. No se probó con dedo real en móvil.
+
+## 2026-12-16 · Misiones de hoy: cambiar el nombre de tareas y hábitos
+- Doble clic sobre el nombre, o clic derecho → «Cambiar nombre», edita en el lugar (Enter guarda, Esc cancela). En una tarea el cambio se guarda en su fase del proyecto; en un hábito, en el hábito.
+- Probado en la copia simulada: el nombre cambia en los datos de la tarea; consola limpia.
