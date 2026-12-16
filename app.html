@@ -1519,7 +1519,8 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hp-tk.drg{user-select:none}
 .hp-ren{flex:1;min-width:0;background:var(--bg2);border:1px solid #e8c46a;border-radius:6px;color:var(--text0);font:inherit;padding:3px 8px;outline:none}
 .ec-cli{width:100%;resize:vertical;min-height:90px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text0);font:inherit;font-size:12.5px;line-height:1.5;padding:8px 10px;outline:none}.ec-cli:focus{border-color:#e8c46a}
-.ec-cmt{background:var(--bg3,#1d2026);border-radius:8px;padding:7px 10px;margin-bottom:6px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;user-select:text}.ec-cmt small{display:block;color:var(--text4);font-size:10.5px;margin-bottom:2px}
+.ec-cmt{background:var(--bg3,#1d2026);border-radius:8px;padding:7px 10px;margin-bottom:6px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;user-select:text}.ec-cmt{display:flex;gap:8px;align-items:flex-start}.ec-cmt.ok{opacity:.6}.ec-cmt.ok .ct{text-decoration:line-through}.ec-cmb{background:none;border:1px solid var(--border,#2a2d35);color:var(--text3,#a0a4ae);border-radius:6px;width:26px;height:26px;cursor:pointer;flex:none;font-size:12px}.ec-cmb:hover{border-color:var(--gold,#e8c46a)}.ec-cmt.ok .ck{background:#4fbf8f;border-color:#4fbf8f;color:#08130e}
+.ec-cmt small{display:block;color:var(--text4);font-size:10.5px;margin-bottom:2px}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -12490,16 +12491,22 @@ function ClientComments({cardId}){
   const[list,setList]=React.useState(null);
   React.useEffect(()=>{
     let off=false;setList(null);
-    const load=()=>{if(!SB.configured())return;fetch(`${SB.url}/rest/v1/calendario_comentarios?card_id=eq.${encodeURIComponent(cardId)}&order=created_at.asc&select=id,autor,texto,created_at`,{headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}}).then(r=>r.ok?r.json():null).then(d=>{if(!off&&Array.isArray(d))setList(d);}).catch(()=>{});};
+    const load=()=>{if(!SB.configured())return;fetch(`${SB.url}/rest/v1/calendario_comentarios?card_id=eq.${encodeURIComponent(cardId)}&order=created_at.asc&select=id,autor,texto,created_at,resuelto`,{headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}}).then(r=>r.ok?r.json():null).then(d=>{if(!off&&Array.isArray(d))setList(d);}).catch(()=>{});};
     load();const iv=setInterval(load,60000);window.addEventListener('focus',load);
     return()=>{off=true;clearInterval(iv);window.removeEventListener('focus',load);};
   },[cardId]);
+  const H={'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'};
+  const toggle=c=>{setList(l=>l.map(x=>x.id===c.id?{...x,resuelto:!x.resuelto}:x));fetch(`${SB.url}/rest/v1/calendario_comentarios?id=eq.${c.id}`,{method:'PATCH',headers:H,body:JSON.stringify({resuelto:!c.resuelto})}).catch(()=>{});};
+  const del=c=>{if(!window.confirm('¿Borrar este comentario del cliente?'))return;setList(l=>l.filter(x=>x.id!==c.id));fetch(`${SB.url}/rest/v1/calendario_comentarios?id=eq.${c.id}`,{method:'DELETE',headers:H}).catch(()=>{});};
   const fm=t=>{const d=new Date(t);return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});};
   return e('div',null,
     e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',margin:'12px 0 5px',letterSpacing:'.04em',textTransform:'uppercase'}},'Comentarios del cliente'),
     list===null?e('div',{style:{fontSize:12,color:'var(--text4)'}},'Cargando…'):
     list.length===0?e('div',{style:{fontSize:12,color:'var(--text4)'}},'Aún no hay comentarios del cliente.'):
-    list.map(c=>e('div',{key:c.id,className:'ec-cmt'},e('small',null,(c.autor||'Cliente')+' · '+fm(c.created_at)),c.texto)));
+    list.map(c=>e('div',{key:c.id,className:'ec-cmt'+(c.resuelto?' ok':'')},
+      e('button',{className:'ec-cmb ck',title:c.resuelto?'Quitar visto bueno':'Marcar como revisado',onClick:()=>toggle(c)},'✓'),
+      e('div',{style:{flex:1,minWidth:0}},e('small',null,(c.autor||'Cliente')+' · '+fm(c.created_at)+(c.resuelto?' · revisado':'')),e('span',{className:'ct'},c.texto)),
+      e('button',{className:'ec-cmb',title:'Borrar comentario',onClick:()=>del(c)},'✕'))));
 }
 function calNotify(){try{window.dispatchEvent(new Event('cal-changed'));}catch(x){}}
 function calShort(k){return k?Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase():'';}

@@ -426,3 +426,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - El cliente puede escribir comentarios por tarjeta en la página compartida (con límites: 2000 caracteres, 6 por minuto, 300 por tarjeta).
 - En el panel de cada tarjeta de Chronos, «Notas internas» se reemplaza por «Comentarios del cliente» (solo lectura, con fecha y hora). El texto interno sigue guardado, solo no se muestra.
 - «Guion / notas · lo ve el cliente» sigue editable por Tristan.
+
+## 12-16 · Comentarios: visto bueno y borrar
+- Cada comentario tiene un botón ✓ (revisado/corregido, se ve tachado y atenuado) y un botón para borrar; funciona tanto en la página del cliente como en el panel de Chronos, y el estado se comparte.
+- Base: columna `resuelto` en `calendario_comentarios`; la función del cliente acepta acciones de marcar y borrar solo dentro de su proyecto.
