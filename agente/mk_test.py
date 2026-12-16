@@ -9,6 +9,7 @@ window.fetch=async function(u,o){u=String(u);
   const out=row?[u.includes('select=updated_at')?{updated_at:row.updated_at}:row]:[];
   return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}});
  }
+ if(u.includes('calendario_comentarios')){const cc=JSON.parse(localStorage.getItem('mock_cc')||'[]');const id=decodeURIComponent((u.match(/card_id=eq\\.([^&]+)/)||[])[1]||'');return new Response(JSON.stringify(cc.filter(c=>c.card_id===id)),{status:200,headers:{'Content-Type':'application/json'}});}
  if(u.includes('contenido_editorial')){
   let ce=JSON.parse(localStorage.getItem('mock_ce')||'[]');const m=(o&&o.method)||'GET';
   if(m==='GET'){const g=(u.match(/fecha=gte\\.([0-9-]+)/)||[])[1],l=(u.match(/fecha=lt\\.([0-9-]+)/)||[])[1];if(g)ce=ce.filter(c=>c.fecha>=g);if(l)ce=ce.filter(c=>c.fecha<l);return new Response(JSON.stringify(ce),{status:200,headers:{'Content-Type':'application/json'}});}

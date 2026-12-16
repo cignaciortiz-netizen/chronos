@@ -1519,6 +1519,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hp-tk.drg{user-select:none}
 .hp-ren{flex:1;min-width:0;background:var(--bg2);border:1px solid #e8c46a;border-radius:6px;color:var(--text0);font:inherit;padding:3px 8px;outline:none}
 .ec-cli{width:100%;resize:vertical;min-height:90px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text0);font:inherit;font-size:12.5px;line-height:1.5;padding:8px 10px;outline:none}.ec-cli:focus{border-color:#e8c46a}
+.ec-cmt{background:var(--bg3,#1d2026);border-radius:8px;padding:7px 10px;margin-bottom:6px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;user-select:text}.ec-cmt small{display:block;color:var(--text4);font-size:10.5px;margin-bottom:2px}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -12485,6 +12486,21 @@ function calDefaultPrep(t,proj){const k=calTipoN(t);const tp=proj&&proj.calTpl&&
 function calDaysBetween(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);}
 function calSteps(proj,c){if(calTipoN(c.tipo)==='WhatsApp')return[];const m=(proj&&proj.calPrep)||{};const st=(m[c.id]&&m[c.id].steps)||[];return st.slice().sort((a,b)=>b.off-a.off);}
 function calPatch(id,patch){if(!SB.configured())return;fetch(`${SB.url}/rest/v1/contenido_editorial?id=eq.${id}`,{method:'PATCH',headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({...patch,updated_at:new Date().toISOString()})}).then(()=>calNotify()).catch(()=>{});}
+function ClientComments({cardId}){
+  const[list,setList]=React.useState(null);
+  React.useEffect(()=>{
+    let off=false;setList(null);
+    const load=()=>{if(!SB.configured())return;fetch(`${SB.url}/rest/v1/calendario_comentarios?card_id=eq.${encodeURIComponent(cardId)}&order=created_at.asc&select=id,autor,texto,created_at`,{headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}}).then(r=>r.ok?r.json():null).then(d=>{if(!off&&Array.isArray(d))setList(d);}).catch(()=>{});};
+    load();const iv=setInterval(load,60000);window.addEventListener('focus',load);
+    return()=>{off=true;clearInterval(iv);window.removeEventListener('focus',load);};
+  },[cardId]);
+  const fm=t=>{const d=new Date(t);return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});};
+  return e('div',null,
+    e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',margin:'12px 0 5px',letterSpacing:'.04em',textTransform:'uppercase'}},'Comentarios del cliente'),
+    list===null?e('div',{style:{fontSize:12,color:'var(--text4)'}},'Cargando…'):
+    list.length===0?e('div',{style:{fontSize:12,color:'var(--text4)'}},'Aún no hay comentarios del cliente.'):
+    list.map(c=>e('div',{key:c.id,className:'ec-cmt'},e('small',null,(c.autor||'Cliente')+' · '+fm(c.created_at)),c.texto)));
+}
 function calNotify(){try{window.dispatchEvent(new Event('cal-changed'));}catch(x){}}
 function calShort(k){return k?Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase():'';}
 function CalDrop({label,value,options,onChange}){
@@ -12865,10 +12881,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
               e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',marginBottom:5,letterSpacing:'.04em',textTransform:'uppercase'}},'Guion / notas · lo ve el cliente'),
               e('textarea',{key:panelCard.id,className:'ec-cli',rows:5,placeholder:'Escribe aquí el guion o de qué trata este contenido. Se muestra en el calendario que compartes con tu cliente.',defaultValue:cliSplit(panelCard.body).cli,onBlur:ev=>saveClient(panelCard,ev.target.value)})
             ),
-            cliSplit(panelCard.body).int&&e('div',null,
-              e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',margin:'12px 0 5px',letterSpacing:'.04em',textTransform:'uppercase'}},'Notas internas (no las ve el cliente)'),
-              e('div',{className:'ec-panel-body-text'},cliSplit(panelCard.body).int)
-            ),
+            e(ClientComments,{cardId:panelCard.id}),
             (panelCard.tags&&panelCard.tags.length>0)&&e('div',null,
               e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',marginBottom:5,letterSpacing:'.04em',textTransform:'uppercase'}},'Etiquetas'),
               e('div',{className:'ec-panel-tags'},

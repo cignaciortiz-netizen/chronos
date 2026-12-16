@@ -421,3 +421,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - La página `calendario.html` ya no muestra series ni textos explicativos de la etapa. Cada tarjeta muestra su etapa (con su color) tal como está en Chronos; si no tiene etapa elegida, el estado de la tarjeta (Borrador / Listo / Publicado). Publicado manda sobre la etapa, igual que en Chronos.
 - La función `calendario-cliente` (v2) lee solo el nombre y color de las etapas de la cuenta y la etapa elegida por tarjeta.
 - Probado con el enlace real de la función: 8 tarjetas, texto «Cliente:» reflejado, estado «Borrador» mientras no se elige etapa.
+
+## 12-16 · Comentarios del cliente (calendario compartido)
+- El cliente puede escribir comentarios por tarjeta en la página compartida (con límites: 2000 caracteres, 6 por minuto, 300 por tarjeta).
+- En el panel de cada tarjeta de Chronos, «Notas internas» se reemplaza por «Comentarios del cliente» (solo lectura, con fecha y hora). El texto interno sigue guardado, solo no se muestra.
+- «Guion / notas · lo ve el cliente» sigue editable por Tristan.

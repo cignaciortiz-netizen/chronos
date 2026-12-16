@@ -40,6 +40,11 @@ h1{font-size:20px;margin:0 0 4px;font-weight:600}h1 b{color:var(--g)}
 .x{float:right;background:none;border:0;color:var(--t2);font-size:22px;cursor:pointer;line-height:1}
 .bl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);margin:14px 0 4px}
 .bt{color:var(--tx);font-size:14px}
+.cm{background:var(--c2);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:13px;white-space:pre-wrap;word-break:break-word}.cm small{display:block;color:var(--t3);font-size:11px;margin-bottom:2px}
+.ta{width:100%;min-height:70px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font:inherit;padding:8px;resize:vertical}
+.ta:focus{outline:0;border-color:var(--g)}
+.sd{margin-top:6px;background:var(--g);color:#1a1405;border:0;border-radius:8px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}.sd:disabled{opacity:.5}
+.ms{font-size:12px;margin-left:10px;color:var(--t2)}
 .st{display:inline-block;background:rgba(232,196,106,.12);color:var(--g);border-radius:8px;padding:3px 10px;font-size:12.5px}
 @media(max-width:700px){.gr{display:none}.ag{display:block}.nav b{min-width:0;flex:1}}
 </style>
@@ -60,6 +65,16 @@ function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 var COL={Reel:"#8d93bd",Story:"#b9976f",Stories:"#b9976f",Feed:"#8d93bd",Video:"#8d93bd",Serie:"#c08fb8"};function col(c){return COL[c.k]||"#e8c46a"}
 var Y=new Date().getFullYear(),M=new Date().getMonth();
 function key(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function cms(c){return (c.c||[]).map(function(x){var d=new Date(x.at);return '<div class="cm"><small>'+esc(x.a||'Tú')+' · '+d.toLocaleDateString('es-CL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})+'</small>'+esc(x.x)+'</div>'}).join('')||'<div class="em" style="font-size:12.5px;margin-bottom:6px">Aún no hay comentarios.</div>'}
+function send(c){
+  var t=document.getElementById("cmt").value.trim(),b=document.getElementById("cms"),m=document.getElementById("cmm");
+  if(!t){m.textContent="Escribe algo primero.";return}
+  b.disabled=true;m.textContent="Enviando…";
+  fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:TK,card:c.id,texto:t,autor:document.getElementById("cma").value})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})}).then(function(){
+    (c.c=c.c||[]).push({a:document.getElementById("cma").value.trim(),x:t,at:new Date().toISOString()});
+    document.getElementById("cml").innerHTML=cms(c);document.getElementById("cmt").value="";m.textContent="¡Enviado! Gracias.";b.disabled=false;
+  }).catch(function(e){m.textContent=(e&&e.error)||"No se pudo enviar. Intenta de nuevo.";b.disabled=false});
+}
 function show(i){
   var c=D[i];
   var dt=+c.f.slice(8)+" de "+MS[+c.f.slice(5,7)-1].toLowerCase()+" de "+c.f.slice(0,4);
@@ -67,8 +82,13 @@ function show(i){
    '<button class="x" id="cl" aria-label="Cerrar">×</button><h2>'+esc(c.t)+'</h2>'+
    '<div class="mt" style="--cc:'+col(c)+'"><span class="pl">'+esc(c.k||"Contenido")+'</span><span>Publicación: '+dt+'</span></div>'+
    (c.d?'<div class="bl">De qué trata</div><div class="bt" style="white-space:pre-wrap">'+esc(c.d)+'</div>':'')+
-   (c.e?'<div class="bl">Etapa</div><div class="bt"><span class="st" style="'+(c.ec?'color:'+esc(c.ec)+';background:'+esc(c.ec)+'22':'')+'">'+esc(c.e)+'</span></div>':'');
+   (c.e?'<div class="bl">Etapa</div><div class="bt"><span class="st" style="'+(c.ec?'color:'+esc(c.ec)+';background:'+esc(c.ec)+'22':'')+'">'+esc(c.e)+'</span></div>':'')+
+   '<div class="bl">Comentarios</div><div id="cml">'+cms(c)+'</div>'+
+   '<textarea class="ta" id="cmt" maxlength="2000" placeholder="Escribe aquí tu comentario sobre este video…"></textarea>'+
+   '<input class="ta" id="cma" maxlength="60" placeholder="Tu nombre (opcional)" style="min-height:0;margin-top:6px">'+
+   '<button class="sd" id="cms">Enviar comentario</button><span class="ms" id="cmm"></span>';
   document.getElementById("ov").classList.add("on");
+  document.getElementById("cms").onclick=function(){send(c)};
   document.getElementById("cl").onclick=function(){document.getElementById("ov").classList.remove("on")};
 }
 document.getElementById("ov").onclick=function(e){if(e.target.id==="ov")this.classList.remove("on")};
