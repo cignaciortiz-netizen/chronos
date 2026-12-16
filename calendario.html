@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendario de contenidos</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#0e0f12;--c1:#16181d;--c2:#1d2026;--bd:#2a2d35;--tx:#e8e9ec;--t2:#a0a4ae;--t3:#6d717c;--g:#e8c46a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:26px 16px 60px}
+h1{font-size:20px;margin:0 0 4px;font-weight:600}h1 b{color:var(--g)}
+.sub{color:var(--t2);font-size:13px;margin-bottom:18px;max-width:640px}
+.ser{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:20px}
+.sc{background:var(--c1);border:1px solid var(--bd);border-left:3px solid var(--cc);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--t2)}
+.sc b{display:block;color:var(--tx);font-size:13px;margin-bottom:2px;font-weight:600}
+.nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.nav b{font-size:16px;min-width:160px;text-align:center}
+.nav button{background:var(--c2);border:1px solid var(--bd);color:var(--tx);border-radius:8px;width:34px;height:34px;font-size:18px;cursor:pointer}
+.nav button:hover{border-color:var(--g)}
+.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dw{font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:4px 0}
+.d{min-height:104px;background:var(--c1);border:1px solid var(--bd);border-radius:8px;padding:5px;min-width:0}
+.d.o{opacity:.3}
+.d .n{font-size:11px;color:var(--t3);margin-bottom:3px}
+.cd{display:block;width:100%;text-align:left;background:var(--c2);border:0;border-left:3px solid var(--cc);border-radius:5px;color:var(--tx);font:inherit;font-size:11.5px;line-height:1.3;padding:5px 6px;margin-bottom:3px;cursor:pointer}
+.cd:hover{background:#262a32}
+.cd small{display:block;color:var(--t3);font-size:10px;margin-bottom:1px}
+.ag{display:none}
+.it{display:block;width:100%;text-align:left;background:var(--c1);border:1px solid var(--bd);border-left:3px solid var(--cc);border-radius:10px;color:var(--tx);font:inherit;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.it b{display:block;font-weight:500;margin-top:2px}.it small{color:var(--t2);font-size:12px}
+.em{color:var(--t3)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.md{background:var(--c1);border:1px solid var(--bd);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+.md h2{margin:4px 0 10px;font-size:19px;font-weight:600;line-height:1.3}
+.mt{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin-bottom:14px}
+.pl{border:1px solid var(--cc);color:var(--cc);border-radius:99px;padding:1px 10px}
+.x{float:right;background:none;border:0;color:var(--t2);font-size:22px;cursor:pointer;line-height:1}
+.bl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);margin:14px 0 4px}
+.bt{color:var(--tx);font-size:14px}
+.st{display:inline-block;background:rgba(232,196,106,.12);color:var(--g);border-radius:8px;padding:3px 10px;font-size:12.5px}
+@media(max-width:700px){.gr{display:none}.ag{display:block}.nav b{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Calendario de contenidos · <b id="ti"></b></h1>
+  <div class="sub">Estos son los videos que vamos a publicar y en qué fecha. Toca cada tarjeta para ver de qué trata y en qué etapa está.</div>
+  <div class="ser" id="ser"></div>
+  <div class="nav"><button id="p" aria-label="Mes anterior">‹</button><b id="m"></b><button id="n" aria-label="Mes siguiente">›</button></div>
+  <div class="gr" id="gr"></div>
+  <div class="ag" id="ag"></div>
+</div>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<script>
+var SERIES={
+  "Lo que casi nadie te explica":{c:"#8d93bd",d:"Videos cortos que explican, en simple, las dudas más comunes al pedir un crédito hipotecario: lo que normalmente nadie te cuenta."},
+  "Testimoniales":{c:"#e8c46a",d:"Historias reales de clientes que lograron su crédito hipotecario, contadas por ellos mismos."}
+};
+var STAGE={
+  "Guion listo":"El guion está escrito y listo para revisar y aprobar antes de grabar.",
+  "Guion en preparación":"Estamos escribiendo el guion de este video.",
+  "Por coordinar":"Estamos coordinando con el cliente para poder grabar su testimonio.",
+  "Listo para publicar":"El video está terminado y listo para salir en su fecha.",
+  "Publicado":"Este video ya fue publicado.",
+  "En preparación":"Estamos trabajando en este video."
+};
+var D=[],FN='https://eymfvofgxfkwjyeulmqv.supabase.co/functions/v1/calendario-cliente',TK=new URLSearchParams(location.search).get('t')||'';
+var MS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],DW=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function col(c){return (SERIES[c.s]||{c:"#e8c46a"}).c}
+var Y=new Date().getFullYear(),M=new Date().getMonth();
+function renderSeries(){var h="",seen={};D.forEach(function(c){seen[c.s]=1});Object.keys(SERIES).forEach(function(k){if(seen[k])h+='<div class="sc" style="--cc:'+SERIES[k].c+'"><b>'+esc(k)+'</b>'+esc(SERIES[k].d)+'</div>'});document.getElementById("ser").innerHTML=h}
+function key(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function show(i){
+  var c=D[i],sr=SERIES[c.s]||{d:""};
+  var dt=+c.f.slice(8)+" de "+MS[+c.f.slice(5,7)-1].toLowerCase()+" de "+c.f.slice(0,4);
+  document.getElementById("md").innerHTML=
+   '<button class="x" id="cl" aria-label="Cerrar">×</button><h2>'+esc(c.t)+'</h2>'+
+   '<div class="mt" style="--cc:'+col(c)+'"><span class="pl">Reel</span><span>Publicación: '+dt+'</span></div>'+
+   (c.d?'<div class="bl">De qué trata</div><div class="bt" style="white-space:pre-wrap">'+esc(c.d)+'</div>':'')+(c.s?'<div class="bl">Serie</div><div class="bt"><b>'+esc(c.s)+'</b>'+(sr.d?'<br><span style="color:var(--t2)">'+esc(sr.d)+'</span>':'')+'</div>':'')+
+   '<div class="bl">En qué etapa está</div><div class="bt"><span class="st">'+esc(c.e)+'</span><div style="color:var(--t2);margin-top:6px">'+esc(STAGE[c.e]||"")+'</div></div>';
+  document.getElementById("ov").classList.add("on");
+  document.getElementById("cl").onclick=function(){document.getElementById("ov").classList.remove("on")};
+}
+document.getElementById("ov").onclick=function(e){if(e.target.id==="ov")this.classList.remove("on")};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")document.getElementById("ov").classList.remove("on")});
+function draw(){
+  document.getElementById("m").textContent=MS[M]+" "+Y;
+  var first=(new Date(Y,M,1).getDay()+6)%7,dim=new Date(Y,M+1,0).getDate(),g="";
+  DW.forEach(function(w){g+='<div class="dw">'+w+'</div>'});
+  for(var i=0;i<first;i++)g+='<div class="d o"></div>';
+  for(var d=1;d<=dim;d++){
+    var k=key(Y,M,d),h="";
+    D.forEach(function(c,ix){if(c.f===k)h+='<button class="cd" style="--cc:'+col(c)+'" onclick="show('+ix+')"><small>'+esc(c.k)+'</small>'+esc(c.t)+'</button>'});
+    g+='<div class="d"><div class="n">'+d+'</div>'+h+'</div>';
+  }
+  document.getElementById("gr").innerHTML=g;
+  var a="",pre=key(Y,M,1).slice(0,7);
+  D.forEach(function(c,ix){if(c.f.slice(0,7)===pre)a+='<button class="it" style="--cc:'+col(c)+'" onclick="show('+ix+')"><small>'+(+c.f.slice(8))+" de "+MS[M].toLowerCase()+' · '+esc(c.k)+'</small><b>'+esc(c.t)+'</b></button>'});
+  document.getElementById("ag").innerHTML=a||'<div class="em">Sin videos este mes.</div>';
+}
+document.getElementById("p").onclick=function(){M--;if(M<0){M=11;Y--}draw()};
+document.getElementById("n").onclick=function(){M++;if(M>11){M=0;Y++}draw()};
+function load(first){
+  if(!TK){document.getElementById("ag").style.display="block";document.getElementById("ag").innerHTML='<div class="em">Este enlace no es válido. Pídele uno nuevo a quien te lo envió.</div>';return}
+  fetch(FN+"?t="+encodeURIComponent(TK)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    D=j.cards||[];document.getElementById("ti").textContent=j.titulo||"";document.title="Calendario de contenidos · "+(j.titulo||"");
+    if(first&&D.length){var t=new Date(),pre=key(t.getFullYear(),t.getMonth(),1),f=D.filter(function(c){return c.f>=pre})[0]||D[D.length-1];Y=+f.f.slice(0,4);M=+f.f.slice(5,7)-1}
+    renderSeries();draw();
+  }).catch(function(){if(first){document.getElementById("ag").style.display="block";document.getElementById("ag").innerHTML='<div class="em">Este enlace no es válido o fue desactivado. Pídele uno nuevo a quien te lo envió.</div>'}});
+}
+load(true);setInterval(function(){if(!document.hidden)load(false)},60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)load(false)});
+</script>
+</body>
+</html>

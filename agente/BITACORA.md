@@ -407,3 +407,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-16 · Calendario: botón «Limpiar acciones»
 - Nuevo botón «Limpiar acciones» junto a las flechas del mes: quita las acciones de trabajo guardadas de las tarjetas del mes visible (respeta el filtro de tipo), con confirmación que dice cuántas. Las tarjetas no se borran.
 - Probado en la copia simulada: una tarjeta con 2 acciones queda con 0 y la tarjeta sigue; consola limpia. No se tocaron datos reales.
+
+## 2026-12-16 · Calendario para clientes (solo lectura, en vivo)
+- Nueva página `calendario.html`: muestra el calendario de una cuenta en solo lectura, con navegación por mes, series, etapa y «De qué trata». Se abre con un enlace que lleva un código (`?t=…`); sin código válido muestra un aviso. Se actualiza sola cada minuto. La página no contiene claves ni datos.
+- Los datos salen de una función de Supabase (`calendario-cliente`, sin JWT) que recibe el código y devuelve solo las tarjetas de esa cuenta (título, tipo, fecha, serie, etapa y texto escrito después de «Cliente:» en la descripción). Los códigos viven en la tabla `calendario_compartido` (sin acceso para la clave pública); borrar o desactivar la fila corta el enlace.
+- Las notas internas de la descripción no se muestran; la etapa se deduce del estado y de esas notas.
