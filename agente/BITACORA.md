@@ -398,3 +398,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-16 · Misiones de hoy: cambiar el nombre de tareas y hábitos
 - Doble clic sobre el nombre, o clic derecho → «Cambiar nombre», edita en el lugar (Enter guarda, Esc cancela). En una tarea el cambio se guarda en su fase del proyecto; en un hábito, en el hábito.
 - Probado en la copia simulada: el nombre cambia en los datos de la tarea; consola limpia.
+
+## 2026-12-16 · Calendario: las acciones de trabajo ya no se cargan solas
+- Las tarjetas nuevas (y las que no tengan acciones propias) ya no traen las acciones prepicadas de grabar/editar/programar. Se agregan a mano en el panel de la tarjeta, o con el botón «Aplicar plantilla» si se quieren las de siempre.
+- Las acciones que ya estaban guardadas en una tarjeta (editadas, movidas o marcadas) se conservan.
+- Probado en la copia simulada: una tarjeta Reel sin acciones propias no genera misiones; consola limpia.

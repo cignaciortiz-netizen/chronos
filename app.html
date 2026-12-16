@@ -12482,7 +12482,7 @@ function calAccColor(l,p){const x=calStates(p).find(a=>a.label===l);return x?x.c
 const CAL_TPL0={Reel:[['Grabar audio',4],['Grabar video',3],['Editar video',2],['Programado',1]],Serie:[['Grabar audio',5],['Grabar video',4],['Editar video',2],['Programado',1]],Story:[['Programado',1]],WhatsApp:[['Listo',1]],'Música':[['Grabar audio',4],['Editar video',2],['Programado',1]]};
 function calDefaultPrep(t,proj){const k=calTipoN(t);const tp=proj&&proj.calTpl&&proj.calTpl[k];const m=tp||CAL_TPL0[k]||[];return m.map((x,i)=>({id:'d'+i,label:x[0],off:x[1],done:false}));}
 function calDaysBetween(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);}
-function calSteps(proj,c){if(calTipoN(c.tipo)==='WhatsApp')return[];const m=(proj&&proj.calPrep)||{};const st=(m[c.id]&&m[c.id].steps)||calDefaultPrep(c.tipo,proj);return st.slice().sort((a,b)=>b.off-a.off);}
+function calSteps(proj,c){if(calTipoN(c.tipo)==='WhatsApp')return[];const m=(proj&&proj.calPrep)||{};const st=(m[c.id]&&m[c.id].steps)||[];return st.slice().sort((a,b)=>b.off-a.off);}
 function calPatch(id,patch){if(!SB.configured())return;fetch(`${SB.url}/rest/v1/contenido_editorial?id=eq.${id}`,{method:'PATCH',headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({...patch,updated_at:new Date().toISOString()})}).then(()=>calNotify()).catch(()=>{});}
 function calNotify(){try{window.dispatchEvent(new Event('cal-changed'));}catch(x){}}
 function calShort(k){return k?Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase():'';}
