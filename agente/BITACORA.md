@@ -381,3 +381,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Las acciones de preparación de las tarjetas del calendario (p. ej. «Grabar audio de pista original 1») salen en Misiones de hoy el día que tocan, sea cual sea el tipo de la tarjeta (WhatsApp sigue sin acciones). Antes se perdían si el tipo no era WhatsApp/Story/Reel/Serie.
 - La fila «Publicar» sigue saliendo solo para tarjetas Story, Reel y Serie.
 - Probado con una tarjeta de tipo «Cover» y una «Stories» inventadas: sale la acción de la primera; la segunda sigue oculta.
+
+## 2026-12-16 · Editar bloques de hábitos (nombre, hábitos, días)
+- Los bloques de hábitos (los que se repiten y los de solo hoy) se editan desde el ✎ del grupo en Misiones de hoy o desde el horario: cambiar nombre, ver cuántos hábitos tiene y marcar/desmarcar cuáles incluye, y cambiar los días si se repite.
+- Probado en la copia simulada: renombrar, quitar un hábito y un día; el grupo y el lote se actualizan.

@@ -15078,9 +15078,12 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
     else{const b=blocks[d.id];if(!b)return;
       if(d.moved)onSet(day,d.id,{...b,s:d.s,e:d.e});
       else if(rows)setOpenId(o=>o===d.id?null:d.id);
-      else setDraft({id:d.id,s:b.s,e:b.e,p:b.p||'',k:(b.k||[]).slice()});}
+      else setDraft(editDraft(d.id,b));}
   };
   const onCancel=()=>{dragRef.current=null;setDrag(null);};
+  const editDraft=(id,b)=>({id,s:b.s,e:b.e,p:b.p||'',k:(b.k||[]).slice(),...(Array.isArray(b.hs)?{hs:b.hs.slice(),bn:b.n||'',rep:!!b.rep,rd:(b.days||[]).slice()}:{})});
+  const blocksRef=useRef(blocks);blocksRef.current=blocks;
+  useEffect(()=>{const h=ev=>{const id=ev.detail,b=blocksRef.current[id];if(!b)return;setOpenId(null);setDraft(editDraft(id,b));setTimeout(()=>{try{grid.current&&grid.current.scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}},60);};window.addEventListener('jg-edit-block',h);return()=>window.removeEventListener('jg-edit-block',h);},[]);
   const[dz,setDz]=useState(false);
   const dropAt=ev=>{
     setDz(false);let data=null;try{data=JSON.parse(ev.dataTransfer.getData('text/cronos'));}catch(_){}
@@ -15098,6 +15101,7 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
   const canHab=!!(onPatchHabit&&onCreateHabit);
   const dueH=h=>habitOccursOn(h,dateFromDayKey(day));
   const habPick=draft&&!draft.id&&canHab?(habits||[]).filter(h=>live.some(x=>x.id===h.projectId)&&!(h.fixed&&h.time)&&dueH(h)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es')):[];
+  const editPick=draft&&draft.id&&draft.hs?(habits||[]).filter(h=>live.some(x=>x.id===h.projectId)&&(!(h.fixed&&h.time)||draft.hs.includes(h.id))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es')):[];
   const togHab=h=>setDraft(d=>({...d,hs:(d.hs||[]).includes(h.id)?(d.hs||[]).filter(x=>x!==h.id):[...(d.hs||[]),h.id]}));
   const makeBlock=()=>{const hs=(draft.hs||[]).slice();if(!hs.length)return;const ps=[...new Set(hs.map(id=>((habits||[]).find(x=>x.id===id)||{}).projectId))];
     const nm=(draft.bn||'').trim()||'Rutina',rd=(draft.rd||[]).slice().sort();
@@ -15111,7 +15115,13 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
     const hid=uid();onCreateHabit({id:hid,projectId:pid,name:nm,recurrence:{type:'daily',interval:1},reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null});
     setNhn('');setDraft(d=>({...d,hs:[...(d.hs||[]),hid]}));
   };
+  const saveBlk=()=>{if(!draft||draft.e<=draft.s||!(draft.hs||[]).length)return;
+    const nm=(draft.bn||'').trim()||'Rutina',hs=draft.hs.slice();
+    if(draft.rep){const rd=(draft.rd||[]).slice().sort();if(!rd.length||!onSaveLote)return;onSaveLote({id:String(draft.id).slice(1),name:nm,habitIds:hs,s:draft.s,dur:Math.max(15,draft.e-draft.s),days:rd});}
+    else onSet(day,draft.id,{...(blocks[draft.id]||{}),s:draft.s,e:draft.e,n:nm,hs,k:hs.map(id=>'h'+id)});
+    setDraft(null);};
   const save=()=>{
+    if(draft&&draft.hs)return saveBlk();
     if(!draft||!draft.p||draft.e<=draft.s)return;
     onSet(day,draft.id||uid(),{...((draft.id&&blocks[draft.id])||{}),s:draft.s,e:draft.e,p:draft.p,k:draft.k});
     setDraft(null);
@@ -15145,6 +15155,12 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
       :e('div',null,e('div',{className:'jg-bfq'},wkHm(draft.s)+' – '+wkHm(draft.e)+' · ¿A qué cuenta?'),
         e('div',{className:'jg-chips'},accs.map(a=>{const c=hex(a.color);return e('button',{key:a.id,className:'jg-chip'+(draft.p===a.id?' on':''),style:c?{borderColor:c+'88'}:undefined,onClick:()=>saveWith(a.id)},c&&e('i',{style:{background:c}}),a.name);})),
         canHab&&e('button',{className:'jg-lk',onClick:()=>setPm('hab')},'Elegir un hábito')))
+    :draft.hs?e('div',null,
+        e('input',{className:'jg-ni',style:{marginBottom:6},placeholder:'Nombre del bloque',value:draft.bn||'',onChange:ev=>{const v=ev.target.value;setDraft(d=>({...d,bn:v}));}}),
+        e('div',{className:'jg-bfq',style:{fontSize:11,color:'var(--text3)',fontWeight:400}},(draft.hs.length)+(draft.hs.length===1?' hábito en este bloque':' hábitos en este bloque')+' · toca para quitar o añadir'),
+        e('div',{className:'jg-hl'},editPick.map(h=>{const pr=live.find(x=>x.id===h.projectId),on=draft.hs.includes(h.id);return e('button',{key:h.id,className:'jg-hi'+(on?' on':''),onClick:()=>togHab(h)},e('span',null,(on?'✓ ':'')+h.name),e('small',null,(pr?pr.name:'')+(dueH(h)?'':' · hoy no toca')));})),
+        draft.rep&&e('div',{className:'jg-bfq',style:{fontSize:11,color:'var(--text3)',fontWeight:400,marginTop:8}},'Días en que se repite'),
+        draft.rep&&e('div',{className:'jg-rd'},[[1,'L'],[2,'M'],[3,'X'],[4,'J'],[5,'V'],[6,'S'],[7,'D']].map(([n,l])=>e('button',{key:n,className:'jg-dy'+((draft.rd||[]).includes(n)?' on':''),onClick:()=>togDay(n)},l))))
     :e('select',{className:'jg-sel',value:draft.p,onChange:ev=>{const pid=ev.target.value;setDraft(d=>({...d,p:pid}));}},
       !draft.p&&e('option',{value:''},'Elegir cuenta'),accs.map(a=>e('option',{key:a.id,value:a.id},a.name))),
     e('div',{className:'jg-bfr'},
@@ -15171,7 +15187,7 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
   });
   const ob=openId&&blocks&&blocks[openId]?{id:openId,...blocks[openId]}:null,obr=ob?blockRows(ob):null,obp=ob&&live.find(x=>x.id===ob.p);
   const drawer=ob&&obr&&!draft&&e('div',{className:'jg-bx'},
-    e('div',{className:'jg-bxh'},e('b',null,ob.n||(obp?obp.name:'Bloque')),e('span',null,wkHm(ob.s)+'–'+wkHm(ob.e)),e('em',null,obr.filter(rok).length+'/'+obr.length),e('button',{title:'Editar el bloque',onClick:()=>setDraft({id:ob.id,s:ob.s,e:ob.e,p:ob.p||'',k:(ob.k||[]).slice()})},'✎'),e('button',{title:'Cerrar',onClick:()=>setOpenId(null)},'×')),
+    e('div',{className:'jg-bxh'},e('b',null,ob.n||(obp?obp.name:'Bloque')),e('span',null,wkHm(ob.s)+'–'+wkHm(ob.e)),e('em',null,obr.filter(rok).length+'/'+obr.length),e('button',{title:'Editar el bloque',onClick:()=>setDraft(editDraft(ob.id,ob))},'✎'),e('button',{title:'Cerrar',onClick:()=>setOpenId(null)},'×')),
     e('div',{className:'jg-bxb'},e('i',{style:{width:(obr.length?obr.filter(rok).length/obr.length*100:0)+'%'}})),
     obr.length===0?e('div',{className:'jg-bxe'},'Este bloque no tiene tareas.'):obr.map(i=>e('div',{key:i.k,className:'jg-bxr'+(rok(i)?' dn':'')},e(PopCheck,{done:!!rok(i),onToggle:()=>onToggleRow&&onToggleRow(i)}),e('span',null,i.name))));
   const gh=drag&&drag.mode==='new'&&drag.moved?drag:(draft&&!draft.id?draft:null);
@@ -17259,10 +17275,10 @@ function HomePanel(P){
   (lotes||[]).forEach(l=>{if((l.days||[]).includes(dowH))(l.habitIds||[]).forEach(id=>{if(!loteOfH.has(id))loteOfH.set(id,l);});});
   const blkOfH=new Map();Object.keys((dayBlocks&&dayBlocks[day])||{}).forEach(bid=>{const b=dayBlocks[day][bid];(b&&b.hs||[]).forEach(id=>{if(!blkOfH.has(id))blkOfH.set(id,{id:bid,n:b.n||'Rutina',s:b.s});});});
   const grp=new Map();shown.forEach(i=>{const bk=i.type==='hab'?blkOfH.get(i.h.id):null,lt=!bk&&i.type==='hab'?loteOfH.get(i.h.id):null,gk=bk?'B'+bk.id:lt?'L'+lt.id:i.proj.id;
-    if(!grp.has(gk))grp.set(gk,{proj:bk?{id:gk,name:bk.n,color:'#e8c46a',icon:i.proj.icon}:lt?{id:gk,name:lt.name,color:'#e8c46a',icon:i.proj.icon}:i.proj,lote:bk?{s:bk.s,dur:0,blk:1}:lt||null,l:[]});grp.get(gk).l.push(i);});
+    if(!grp.has(gk))grp.set(gk,{proj:bk?{id:gk,name:bk.n,color:'#e8c46a',icon:i.proj.icon}:lt?{id:gk,name:lt.name,color:'#e8c46a',icon:i.proj.icon}:i.proj,lote:bk?{s:bk.s,dur:0,blk:1}:lt||null,eid:bk?bk.id:lt?'L'+lt.id:null,l:[]});grp.get(gk).l.push(i);});
   const pendKeys=pid=>items.filter(i=>i.proj.id===pid&&!ok(i)).map(i=>i.k);
   const timesOf=pid=>Object.values((dayBlocks&&dayBlocks[day])||{}).filter(b=>b.p===pid&&typeof b.s==='number').sort((a,b)=>a.s-b.s).map(b=>wkHm(b.s)+'–'+wkHm(b.e)).join(' · ');
-  const grpAll=[...grp.values()].map(g=>({proj:g.proj,lote:g.lote,l:g.l,pend:g.l.filter(i=>!ok(i)),fin:g.l.filter(i=>ok(i))})).sort((a,b)=>(b.pend.length>0)-(a.pend.length>0)||(a.lote?a.lote.s:1e5)-(b.lote?b.lote.s:1e5));
+  const grpAll=[...grp.values()].map(g=>({proj:g.proj,lote:g.lote,eid:g.eid,l:g.l,pend:g.l.filter(i=>!ok(i)),fin:g.l.filter(i=>ok(i))})).sort((a,b)=>(b.pend.length>0)-(a.pend.length>0)||(a.lote?a.lote.s:1e5)-(b.lote?b.lote.s:1e5));
   const finN=items.filter(ok).length;
   const addRow=pr=>adding===pr.id
     ?e('div',{className:'hp-nm1 on'},e('span',null,'＋'),e('input',{autoFocus:true,value:addTx,placeholder:'Nueva misión para hoy… (Enter)',onChange:ev=>setAddTx(ev.target.value),
@@ -17280,6 +17296,7 @@ function HomePanel(P){
         !LT&&(pn>0||inSch)&&e('span',{className:'hp-sch'+(inSch?' on':''),title:inSch?'Ya está en tu horario de hoy':'Aún sin hora en tu horario de hoy'},
           e('svg',{width:13,height:13,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('circle',{cx:12,cy:12,r:9}),e('path',{d:inSch?'M8 12.5l3 3 5-6':'M12 7v5l3 2'}))),
         e('span',{className:'ct'+(pn?'':' z'),title:pn?pn+(pn===1?' pendiente':' pendientes'):'Todo al día'},pn||'✓'),
+        LT&&g.eid&&e('button',{className:'hp-nm2',title:'Editar el bloque (nombre, hábitos, días)',onClick:ev=>{ev.stopPropagation();window.dispatchEvent(new CustomEvent('jg-edit-block',{detail:g.eid}));}},'✎'),
         onAddReminder&&!LT&&e('button',{className:'hp-nm2',title:'Añadir una misión a '+g.proj.name,onClick:ev=>{ev.stopPropagation();setCl(q=>({...q,[pid]:false}));setAdding(pid);setAddTx('');}},'＋'),
         e('span',{className:'cv'},vis.length?(closed?'▸':'▾'):'')),
       !closed&&e('div',{className:'hp-gl'},vis.map(row),onAddReminder&&!LT&&addRow(g.proj)));};
@@ -17322,7 +17339,7 @@ function HomePanel(P){
     else{const ov={};Object.keys(h.timeOv||{}).forEach(k=>{if(k<day)ov[k]=h.timeOv[k];});onPatchHabit(hid,{time,durMin,timeOv:ov});}};
   // bloques que se repiten (lotes) que tocan hoy: salen en el horario como los demás
   const loteBlk={};(lotes||[]).forEach(l=>{if(!(l.days||[]).includes(dowH))return;if(!(l.habitIds||[]).some(id=>{const h=(habits||[]).find(x=>x.id===id);return h&&habitOccursOn(h,dateFromDayKey(day));}))return;
-    loteBlk['L'+l.id]={s:l.s,e:Math.min(1440,l.s+l.dur),p:'',n:l.name,hs:l.habitIds,k:(l.habitIds||[]).map(id=>'h'+id),rep:1};});
+    loteBlk['L'+l.id]={s:l.s,e:Math.min(1440,l.s+l.dur),p:'',n:l.name,hs:l.habitIds,k:(l.habitIds||[]).map(id=>'h'+id),rep:1,days:l.days};});
   const onSetBlk=(d,id,b)=>{const l=String(id).charAt(0)==='L'?(lotes||[]).find(x=>'L'+x.id===id):null;
     if(!l)return onSetDayBlock&&onSetDayBlock(d,id,b);
     if(b===null){if(window.confirm('Este bloque se repite. ¿Quitarlo de todos los días?')&&onDeleteLote)onDeleteLote(l.id);}
