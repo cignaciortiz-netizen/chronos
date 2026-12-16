@@ -340,3 +340,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-16 · Misión nocturna: «¡Día completo!» en Misiones de hoy
 - Al completar todas las misiones del día aparece junto al contador un «¡Día completo!» dorado con una entrada suave (sin animación si el sistema pide menos movimiento).
 - Probado en la copia simulada con datos inventados: 0/7 sin cartel, 7/7 con cartel; 390 px sin desborde; consola sin errores.
+
+## 2026-12-16 · Misiones de hoy: Pomodoro por actividad
+- Cada misión (tarea, hábito, recordatorio, publicación) tiene su botón ▶ para iniciar el Pomodoro sobre esa actividad. El botón de la cabecera de la cuenta se quitó.
+- Tarea y hábito registran el tiempo sobre ellos; recordatorio y publicación lo registran en su cuenta. Mientras corre, el ▶ de esa fila se vuelve dorado (■) y detiene el tiempo.
+- Probado en la copia simulada: 7 botones, el modal de Pomodoro abre, queda activa 1 fila, 390 px sin desborde, consola limpia.

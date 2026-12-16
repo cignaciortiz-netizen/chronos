@@ -1505,6 +1505,8 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 @keyframes hpSheen{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
 .hp-all{margin-left:10px;font-size:11px;font-weight:600;letter-spacing:.04em;color:#e8c46a;animation:hpAll .7s ease-out}
 @keyframes hpAll{0%{opacity:0;transform:translateY(4px) scale(.9)}100%{opacity:1;transform:none}}
+.hp-rp{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--bd,rgba(255,255,255,.12));background:none;color:var(--text3);font-size:9px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 0 1px;transition:color .2s,border-color .2s,background .2s}
+.hp-rp:hover{color:#e8c46a;border-color:#e8c46a}.hp-rp.on{color:#16130a;background:#e8c46a;border-color:#e8c46a;padding:0}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17223,7 +17225,6 @@ function HomePanel(P){
           e('svg',{width:13,height:13,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},e('circle',{cx:12,cy:12,r:9}),e('path',{d:inSch?'M8 12.5l3 3 5-6':'M12 7v5l3 2'}))),
         e('span',{className:'ct'+(pn?'':' z'),title:pn?pn+(pn===1?' pendiente':' pendientes'):'Todo al día'},pn||'✓'),
         onAddReminder&&e('button',{className:'hp-nm2',title:'Añadir una misión a '+g.proj.name,onClick:ev=>{ev.stopPropagation();setCl(q=>({...q,[pid]:false}));setAdding(pid);setAddTx('');}},'＋'),
-        onPlayProject&&e('button',{className:'task-play-btn hp-pl'+(on2?' stop':''),title:on2?'Detener el tiempo':'Iniciar Pomodoro en esta cuenta',onClick:ev=>{ev.stopPropagation();playUI('click');if(on2){onFinishTask&&onFinishTask();}else onPlayProject(pid);}},on2?e('span',{style:{width:8,height:8,background:'currentColor',borderRadius:1,display:'block'}}):e(PlayIcon,null)),
         e('span',{className:'cv'},vis.length?(closed?'▸':'▾'):'')),
       !closed&&e('div',{className:'hp-gl'},vis.map(row),onAddReminder&&addRow(g.proj)));};
   const toggle=i=>{playUI('click');if(!i.done&&i.type!=='rem'&&onSyncRem)onSyncRem(i.proj.id,[i.name,i.card&&i.card.title].filter(Boolean),day);if(i.type==='cal')onToggleCal&&onToggleCal(i);else if(i.type==='sub')onToggleSub(i.t.id,i.st.id,i.x.id);else if(i.type==='rem')onToggleReminder(i.r.id);else onToggleHabitLog(i.h.id,day);};
@@ -17240,6 +17241,9 @@ function HomePanel(P){
     if(i.type==='sub'){const t=(tasks||[]).find(x=>x.id===i.t.id);if(!t)return;onUpdateTaskSteps(t.id,(t.steps||[]).map(st=>st.id!==i.st.id?st:{...st,subtasks:(st.subtasks||[]).filter(x=>x.id!==i.x.id)}));}
     else if(i.type==='rem')onDeleteReminder(i.r.id);
   };
+  const canPlay=i=>!i.done&&!i.skipped&&!!(i.type==='sub'&&onPlayTask||i.type==='hab'&&onPlayHabit||(i.type==='rem'||i.type==='cal')&&onPlayProject);
+  const playOn=i=>tState!=='idle'&&!!activeSess&&(i.type==='sub'?activeSess.taskId===i.t.id:i.type==='hab'?activeSess.habitId===i.h.id:false);
+  const playItem=i=>{if(i.type==='sub')onPlayTask(i.t.id);else if(i.type==='hab')onPlayHabit(i.h.id);else onPlayProject(i.proj.id);};
   const openMenu=(ev,i)=>{ev.preventDefault();ev.stopPropagation();const r=ev.currentTarget.getBoundingClientRect(),x=ev.clientX||r.right-20,y=ev.clientY||r.bottom;setCm({i,x:Math.min(x,window.innerWidth-220),y:Math.min(y,window.innerHeight-130)});};
   const row=i=>{const multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate&&!i.skipped,lb=i.type==='cal'?i.label:i.type==='sub'?i.t.name:i.type==='hab'?'Hábito':'Recordatorio';
     return e('div',{key:i.k,className:'hp-tk'+(i.skipped?' sk':i.done?' dn':i.handled?' wk':''),onContextMenu:ev=>openMenu(ev,i),title:i.type==='sub'?i.st.name:''},
@@ -17252,6 +17256,7 @@ function HomePanel(P){
       e('span',{className:'hp-n'},i.name),
       multi&&e(DaySeg,{x:i.x,day}),
       e('span',{className:'hp-pj'},i.skipped?'no cumplida':lb),
+      canPlay(i)&&e('button',{className:'hp-rp'+(playOn(i)?' on':''),title:playOn(i)?'Detener el tiempo':'Iniciar Pomodoro en «'+i.name+'»',onClick:ev=>{ev.stopPropagation();playUI('click');if(playOn(i)){onFinishTask&&onFinishTask();}else playItem(i);}},playOn(i)?e('span',{style:{width:8,height:8,background:'currentColor',borderRadius:2,display:'block'}}):'▶'),
       e('button',{className:'hp-dots',title:'Más opciones',onClick:ev=>openMenu(ev,i)},'⋯'));};
   const closedD=!!((juego||{}).closed||{})[day];
   useEffect(()=>{if(!isToday||!tot||dn<tot||closedD)return;const k='chr_ds_auto_'+day;try{if(sessionStorage.getItem(k))return;}catch(x){return;}
