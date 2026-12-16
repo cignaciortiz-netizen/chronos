@@ -366,3 +366,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Misiones de hoy ya no agrupa por «lotes» antiguos (de ahí salía «Tareas rutinarias»); esos hábitos vuelven a su cuenta. Solo aparecen como grupo los bloques que se crean en el horario de hoy, con el nombre elegido.
 - El icono de esos grupos es un rayo dorado.
 - Probado en la copia simulada con un lote sembrado: no aparece como grupo; el bloque nuevo sí, con su nombre.
+
+## 2026-12-16 · Bloques: solo hábitos que tocan hoy
+- El selector de hábitos del bloque nuevo y el grupo en Misiones de hoy muestran solo los hábitos que tocan hoy según su repetición; los de otros días no aparecen aunque estuvieran en el bloque.
+- Probado con un hábito semanal de otro día: no sale en el selector ni en el grupo.

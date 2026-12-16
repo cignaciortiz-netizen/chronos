@@ -15096,7 +15096,7 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSa
   const opts=[];for(let m=JG_H0*60;m<=JG_H1*60;m+=15)opts.push(m);
   const canHab=!!(onPatchHabit&&onCreateHabit);
   const dueH=h=>habitOccursOn(h,dateFromDayKey(day));
-  const habPick=draft&&!draft.id&&canHab?(habits||[]).filter(h=>live.some(x=>x.id===h.projectId)&&!(h.fixed&&h.time)).sort((a,b)=>(dueH(b)?1:0)-(dueH(a)?1:0)||String(a.name).localeCompare(String(b.name),'es')):[];
+  const habPick=draft&&!draft.id&&canHab?(habits||[]).filter(h=>live.some(x=>x.id===h.projectId)&&!(h.fixed&&h.time)&&dueH(h)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es')):[];
   const togHab=h=>setDraft(d=>({...d,hs:(d.hs||[]).includes(h.id)?(d.hs||[]).filter(x=>x!==h.id):[...(d.hs||[]),h.id]}));
   const makeBlock=()=>{const hs=(draft.hs||[]).slice();if(!hs.length)return;const ps=[...new Set(hs.map(id=>((habits||[]).find(x=>x.id===id)||{}).projectId))];
     onSet(day,uid(),{s:draft.s,e:draft.e,p:ps.length===1&&ps[0]?ps[0]:'',n:(draft.bn||'').trim()||'Rutina',hs,k:hs.map(id=>'h'+id)});setDraft(null);};
@@ -15127,8 +15127,8 @@ function JgHorario({day,blocks,onSet,live,items,rows,onToggleRow,fixed,onFixedSa
     !draft.id?(canHab&&pm==='hab'
       ?e('div',null,e('div',{className:'jg-bfq'},wkHm(draft.s)+' – '+wkHm(draft.e)+' · Nuevo bloque'),
         e('input',{className:'jg-ni',style:{marginBottom:6},placeholder:'Nombre del bloque (ej. Rutina matutina)',value:draft.bn||'',onChange:ev=>{const v=ev.target.value;setDraft(d=>({...d,bn:v}));}}),
-        e('div',{className:'jg-bfq',style:{fontSize:11,color:'var(--text3)',fontWeight:400}},'¿Qué hábitos van aquí? Elige los que quieras.'),
-        habPick.length>0&&e('div',{className:'jg-hl'},habPick.map(h=>{const pr=live.find(x=>x.id===h.projectId),on=(draft.hs||[]).includes(h.id);return e('button',{key:h.id,className:'jg-hi'+(on?' on':''),onClick:()=>togHab(h)},e('span',null,(on?'✓ ':'')+h.name),e('small',null,(pr?pr.name:'')+(dueH(h)?'':' · hoy no toca')));})),
+        e('div',{className:'jg-bfq',style:{fontSize:11,color:'var(--text3)',fontWeight:400}},'¿Qué hábitos van aquí? Solo salen los que tocan hoy.'),
+        habPick.length>0&&e('div',{className:'jg-hl'},habPick.map(h=>{const pr=live.find(x=>x.id===h.projectId),on=(draft.hs||[]).includes(h.id);return e('button',{key:h.id,className:'jg-hi'+(on?' on':''),onClick:()=>togHab(h)},e('span',null,(on?'✓ ':'')+h.name),e('small',null,(pr?pr.name:'')));})),
         e('div',{className:'jg-nh'},
           e('input',{className:'jg-ni',placeholder:'＋ Hábito nuevo…',value:nhn,onChange:ev=>setNhn(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')newHab();}}),
           nhn.trim()&&e('select',{className:'jg-sel',value:nhp||draft.p||(accs[0]&&accs[0].id)||'',onChange:ev=>setNhp(ev.target.value)},accs.map(a=>e('option',{key:a.id,value:a.id},a.name))),
@@ -17230,7 +17230,7 @@ function HomePanel(P){
   const items0=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
   // Hábitos con hora fija o dentro de un lote no salen en wkData.items (van como bloques del horario); también cuentan como pendientes del día
   const items1=(()=>{const inLote=new Set(),inBlk=new Set();(lotes||[]).forEach(l=>(l.habitIds||[]).forEach(id=>inLote.add(id)));Object.values((dayBlocks&&dayBlocks[day])||{}).forEach(b=>(b&&b.hs||[]).forEach(id=>inBlk.add(id)));const have=new Set(items0.map(i=>i.k));const ex=[];
-    (habits||[]).forEach(h=>{const k='h'+h.id;if(have.has(k))return;if(!(inLote.has(h.id)||inBlk.has(h.id)||(h.fixed&&h.time)))return;if(!inBlk.has(h.id)&&!habitOccursOn(h,dateFromDayKey(day)))return;
+    (habits||[]).forEach(h=>{const k='h'+h.id;if(have.has(k))return;if(!(inLote.has(h.id)||inBlk.has(h.id)||(h.fixed&&h.time)))return;if(!habitOccursOn(h,dateFromDayKey(day)))return;
       const proj=live.find(x=>x.id===h.projectId);if(!proj)return;const done=(h.log||[]).includes(day),skipped=!done&&(h.skipLog||[]).includes(day);
       ex.push({k,type:'hab',h,proj,name:h.name,done,handled:done||skipped,skipped,due:day});});
     return ex.length?items0.concat(ex):items0;})();
