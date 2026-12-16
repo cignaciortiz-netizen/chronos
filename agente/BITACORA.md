@@ -361,3 +361,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - En el horario, «Nuevo bloque» ahora pide un nombre (ej. «Rutina matutina») y deja marcar varios hábitos (incluidos los que hoy no tocan, avisando «hoy no toca»), o crear uno nuevo ahí mismo. Ya no convierte el hábito en uno fijo a esa hora.
 - El bloque aparece en el horario con su nombre y, en Misiones de hoy, como un grupo con ese nombre y sus hábitos; esos hábitos ya no salen bajo su cuenta. Se quitó la hora que mostraba el grupo de lote.
 - Probado en la copia simulada: bloque con 2 hábitos, grupo propio en Misiones de hoy, 390 px sin desborde, consola limpia.
+
+## 2026-12-16 · Misiones de hoy: solo bloques propios, con icono de rayo
+- Misiones de hoy ya no agrupa por «lotes» antiguos (de ahí salía «Tareas rutinarias»); esos hábitos vuelven a su cuenta. Solo aparecen como grupo los bloques que se crean en el horario de hoy, con el nombre elegido.
+- El icono de esos grupos es un rayo dorado.
+- Probado en la copia simulada con un lote sembrado: no aparece como grupo; el bloque nuevo sí, con su nombre.
