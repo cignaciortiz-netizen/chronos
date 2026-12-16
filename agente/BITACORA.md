@@ -430,3 +430,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-16 · Comentarios: visto bueno y borrar
 - Cada comentario tiene un botón ✓ (revisado/corregido, se ve tachado y atenuado) y un botón para borrar; funciona tanto en la página del cliente como en el panel de Chronos, y el estado se comparte.
 - Base: columna `resuelto` en `calendario_comentarios`; la función del cliente acepta acciones de marcar y borrar solo dentro de su proyecto.
+
+## 12-16 · Calendario: tarjetas editables, sin «Limpiar acciones»
+- Se quitó el botón «Limpiar acciones».
+- En el panel de la tarjeta ahora se edita el nombre, la fecha y el tipo (antes solo se podía ver). Se guarda al instante.

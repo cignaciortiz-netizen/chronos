@@ -1520,6 +1520,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hp-ren{flex:1;min-width:0;background:var(--bg2);border:1px solid #e8c46a;border-radius:6px;color:var(--text0);font:inherit;padding:3px 8px;outline:none}
 .ec-cli{width:100%;resize:vertical;min-height:90px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text0);font:inherit;font-size:12.5px;line-height:1.5;padding:8px 10px;outline:none}.ec-cli:focus{border-color:#e8c46a}
 .ec-cmt{background:var(--bg3,#1d2026);border-radius:8px;padding:7px 10px;margin-bottom:6px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;user-select:text}.ec-cmt{display:flex;gap:8px;align-items:flex-start}.ec-cmt.ok{opacity:.6}.ec-cmt.ok .ct{text-decoration:line-through}.ec-cmb{background:none;border:1px solid var(--border,#2a2d35);color:var(--text3,#a0a4ae);border-radius:6px;width:26px;height:26px;cursor:pointer;flex:none;font-size:12px}.ec-cmb:hover{border-color:var(--gold,#e8c46a)}.ec-cmt.ok .ck{background:#4fbf8f;border-color:#4fbf8f;color:#08130e}
+.ec-tin{background:transparent;border:1px solid transparent;border-radius:6px;width:100%;font-family:inherit;padding:2px 4px;margin-left:-4px}.ec-tin:hover,.ec-tin:focus{border-color:var(--border);outline:0;background:var(--bg2,#1d2026)}
 .ec-cmt small{display:block;color:var(--text4);font-size:10.5px;margin-bottom:2px}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
@@ -12725,6 +12726,11 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     setPanelCard(c=>c&&c.id===item.id?{...c,body:nb}:c);
     calPatch(item.id,{body:nb});
   }
+  function editCard(item,patch){
+    setItems(prev=>prev.map(it=>it.id===item.id?{...it,...patch}:it));
+    setPanelCard(c=>c&&c.id===item.id?{...c,...patch}:c);
+    calPatch(item.id,patch);
+  }
   // ── delete ──
   function deleteItem(item){
     setItems(prev=>prev.filter(it=>it.id!==item.id));
@@ -12811,7 +12817,6 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     e('div',{className:'ec-toolbar'},
       e('span',{className:'ec-title'},'Calendario Editorial'),
       loading&&e('span',{style:{fontSize:10,color:'var(--text4)',marginLeft:4}},'sincronizando…'),
-      showWork&&e('button',{className:'ec-nav-btn ec-clr',title:'Quitar las acciones de trabajo (grabar, editar…) de las tarjetas de este mes. Las tarjetas no se borran.',onClick:clearWork},'Limpiar acciones'),
       e('div',{className:'ec-month-nav'},
         e('button',{className:'ec-nav-btn',onClick:prevMo},'‹'),
         e('span',{className:'ec-month-lbl'},`${MONTHS_ES[mo]} ${yr}`),
@@ -12847,15 +12852,18 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
           e('div',{className:'ec-panel-hdr'},
             e('div',{style:{display:'flex',flexDirection:'column',gap:5,flex:1,minWidth:0}},
               e('span',{className:'ec-panel-badge'},calTipoN(panelCard.tipo)||'General'),
-              e('h3',{className:'ec-panel-title'},panelCard.title)
+              e('input',{key:'t'+panelCard.id,className:'ec-panel-title ec-tin',defaultValue:panelCard.title,title:'Edita el nombre',onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();},onBlur:ev=>{const v=ev.target.value.trim();if(v&&v!==panelCard.title)editCard(panelCard,{title:v});else ev.target.value=panelCard.title;}})
             ),
             e('button',{className:'ec-panel-close',onClick:()=>setPanelCard(null)},'✕')
           ),
           e('div',{className:'ec-panel-body'},
             e('div',{className:'ec-panel-row'},
               e('span',{className:'ec-panel-row-lbl'},'Fecha'),
-              e('span',{className:'ec-panel-row-val'},panelCard.fecha||'—')
+              e('span',{className:'ec-panel-row-val'},e('input',{type:'date',className:'ec-pdi',value:panelCard.fecha||'',onChange:ev=>{if(ev.target.value)editCard(panelCard,{fecha:ev.target.value});}}))
             ),
+            e('div',{className:'ec-panel-row'},
+              e('span',{className:'ec-panel-row-lbl'},'Tipo'),
+              e('span',{className:'ec-panel-row-val ec-etapas'},CAL_TIPOS.map(t=>e('button',{key:t,className:'ec-etb'+(calTipoN(panelCard.tipo)===t?' on':''),style:{'--c':tipoColor(t)},onClick:()=>editCard(panelCard,{tipo:t})},t)))),
             e('div',{className:'ec-panel-row'},
               e('span',{className:'ec-panel-row-lbl'},'Estado'),
               e('span',{className:'ec-panel-row-val'},
