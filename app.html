@@ -1557,9 +1557,16 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .calv .ec-pub{order:-1;margin-left:auto}
 .calv .ec-ghost{padding:5px 9px;font-size:11.5px}
 .calv .ec-ghost .ec-card-text{font-size:11.5px}
-.calv .ec-panel{width:320px;border:1px solid var(--border);border-radius:14px;position:sticky;top:8px;max-height:calc(100vh - 120px);overflow:hidden}
-.calv .ec-panel.ec-panel-hidden{width:0;border:0}
-.calv .ec-panel-body{overflow-y:auto}
+.calv .ec-ov{position:fixed!important;inset:0!important;z-index:150!important;background:rgba(6,7,10,.62)!important;backdrop-filter:blur(3px)}
+.calv .ec-panel{position:fixed;z-index:160;top:50%;left:50%;transform:translate(-50%,-50%);width:min(760px,92vw)!important;max-height:88vh;border:1px solid var(--border3,var(--border));border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);background:var(--bg1);overflow:hidden;transition:none}
+.calv .ec-panel.ec-panel-hidden{display:none}
+.calv .ec-panel-hdr{padding:20px 26px 14px}
+.calv .ec-panel-title,.calv .ec-tin{font-size:20px;line-height:1.3}
+.calv .ec-panel-body{overflow-y:auto;padding:18px 26px 24px;font-size:13.5px}
+.calv .ec-panel-row-lbl{font-size:12px}
+.calv .ec-cli{min-height:170px;font-size:14px;line-height:1.55}
+.calv .ec-cmt{font-size:13.5px}
+.calv .ec-etb,.calv .ec-panel-body .ec-status-chip{font-size:12px;padding:3px 12px}
 }
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
@@ -12872,7 +12879,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     // layout con panel
     e('div',{className:'ec-layout'},
       // overlay para cerrar panel en móvil al tocar fuera
-      panelVisible&&e('div',{
+      panelVisible&&e('div',{className:'ec-ov',
         style:{position:'absolute',inset:0,zIndex:19,background:'transparent'},
         onClick:()=>setPanelCard(null)
       }),

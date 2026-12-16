@@ -446,3 +446,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 12-16 · Calendario: ocultar tarjetas de tipo «Producción»
 - Las tarjetas de tipo «Producción» (9 en la base, creadas el 12-12 por una carga masiva, no por Cron OS) ya no se muestran en el calendario: duplican las acciones de trabajo prepicadas. No se borró nada; para volver a verlas, quitar el filtro `producci[oó]n` en `visibleItems`.
+
+## 12-16 · Rediseño del calendario publicado + tarjeta en cuadro central
+- Rediseño visual publicado en index.html (pedido por Tristan). Se eliminó vista-previa.html.
+- Al abrir una tarjeta ya no se abre al costado: aparece como cuadro centrado tipo Notion (ancho ~760 px, fondo oscurecido; al tocar fuera se cierra). Solo CSS en escritorio; en celular sigue como antes.
+- Volver atrás: `agente/respaldo/app-antes-rediseno-calendario.html`.
