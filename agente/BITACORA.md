@@ -345,3 +345,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Cada misión (tarea, hábito, recordatorio, publicación) tiene su botón ▶ para iniciar el Pomodoro sobre esa actividad. El botón de la cabecera de la cuenta se quitó.
 - Tarea y hábito registran el tiempo sobre ellos; recordatorio y publicación lo registran en su cuenta. Mientras corre, el ▶ de esa fila se vuelve dorado (■) y detiene el tiempo.
 - Probado en la copia simulada: 7 botones, el modal de Pomodoro abre, queda activa 1 fila, 390 px sin desborde, consola limpia.
+
+## 2026-12-16 · Panel «Tus logros» y bloques de hábitos en Misiones de hoy
+- Nuevo panel «Tus logros» en Inicio, bajo el resumen: pestañas Semana / Mes / Año con misiones logradas, XP, tiempo de foco y días activos (con ▲ si superas el período anterior; nunca se muestra una baja), gráfico de barras, las 3 habilidades que más crecieron y el mejor día. Se calcula con el libro de XP y las sesiones ya guardadas.
+- Los hábitos de un lote (bloque de hábitos del horario) que toca hoy salen juntos en Misiones de hoy bajo el nombre del lote, con su hora, y ya no bajo su cuenta. En esas filas se lee el nombre de la cuenta.
+- Probado en la copia simulada con datos inventados: lote con 2 hábitos fuera de su cuenta, pestañas con números distintos, 390 px sin desborde, consola limpia. El año se calcula como 360 días.
