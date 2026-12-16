@@ -444,3 +444,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Las acciones de trabajo de las tarjetas (grabar audio, editar…) salen en Misiones de hoy únicamente el día que les corresponde; ya no arrastran días atrasados.
 - Se amplió el rango de tarjetas que lee Inicio (hasta 150 días adelante) para que acciones con mucha anticipación también aparezcan su día.
 - index.html se construyó SIN el rediseño del calendario (sigue en revisión en vista-previa.html).
+
+## 12-16 · Rediseño del calendario publicado en la app normal
+- Tristan pidió publicarlo directamente. Volver atrás: restaurar app.html desde `agente/respaldo/app-antes-rediseno-calendario.html` (o quitar el bloque CSS «Rediseño visual del calendario») y reconstruir.
