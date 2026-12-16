@@ -12705,6 +12705,15 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
   }
 
   const visibleItems=filterTipo==='Todos'?items:items.filter(it=>calTipoN(it.tipo)===filterTipo);
+  function clearWork(){
+    const pre=yr+'-'+String(mo+1).padStart(2,'0'),prep=project.calPrep||{};
+    const hit=visibleItems.filter(it=>it.fecha&&it.fecha.slice(0,7)===pre&&((prep[it.id]&&prep[it.id].steps)||[]).length);
+    if(!hit.length){window.alert('No hay acciones de trabajo guardadas en las tarjetas de este mes'+(filterTipo!=='Todos'?' ('+filterTipo+')':'')+'.');return;}
+    const nAc=hit.reduce((a,it)=>a+prep[it.id].steps.length,0);
+    if(!window.confirm('¿Quitar '+nAc+(nAc===1?' acción':' acciones')+' de trabajo de '+hit.length+(hit.length===1?' tarjeta':' tarjetas')+' de '+MONTHS_ES[mo]+' '+yr+(filterTipo!=='Todos'?' (solo '+filterTipo+')':'')+'? Las tarjetas no se borran.'))return;
+    const np={...prep};hit.forEach(it=>{np[it.id]={steps:[]};});
+    onPatchProject&&onPatchProject({calPrep:np});playUI('click');
+  }
   const TIPOS=['Todos',...CAL_TIPOS];
 
   // ── render ──
@@ -12769,6 +12778,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     e('div',{className:'ec-toolbar'},
       e('span',{className:'ec-title'},'Calendario Editorial'),
       loading&&e('span',{style:{fontSize:10,color:'var(--text4)',marginLeft:4}},'sincronizando…'),
+      showWork&&e('button',{className:'ec-nav-btn ec-clr',title:'Quitar las acciones de trabajo (grabar, editar…) de las tarjetas de este mes. Las tarjetas no se borran.',onClick:clearWork},'Limpiar acciones'),
       e('div',{className:'ec-month-nav'},
         e('button',{className:'ec-nav-btn',onClick:prevMo},'‹'),
         e('span',{className:'ec-month-lbl'},`${MONTHS_ES[mo]} ${yr}`),

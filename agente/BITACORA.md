@@ -403,3 +403,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Las tarjetas nuevas (y las que no tengan acciones propias) ya no traen las acciones prepicadas de grabar/editar/programar. Se agregan a mano en el panel de la tarjeta, o con el botón «Aplicar plantilla» si se quieren las de siempre.
 - Las acciones que ya estaban guardadas en una tarjeta (editadas, movidas o marcadas) se conservan.
 - Probado en la copia simulada: una tarjeta Reel sin acciones propias no genera misiones; consola limpia.
+
+## 2026-12-16 · Calendario: botón «Limpiar acciones»
+- Nuevo botón «Limpiar acciones» junto a las flechas del mes: quita las acciones de trabajo guardadas de las tarjetas del mes visible (respeta el filtro de tipo), con confirmación que dice cuántas. Las tarjetas no se borran.
+- Probado en la copia simulada: una tarjeta con 2 acciones queda con 0 y la tarjeta sigue; consola limpia. No se tocaron datos reales.
