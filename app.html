@@ -5946,7 +5946,7 @@ function App(){
   const forceSync=()=>{ sbUrgentRef.current=true; };
   // Acciones del horario: las comparten «Inicio» y «Mi semana»
   const[calItems,setCalItems]=useState([]);
-  useEffect(()=>{const load=()=>{if(!SB.configured())return;const t=dayKey(),from=addDaysToDateKey(t,-6),to=addDaysToDateKey(t,150);
+  useEffect(()=>{const load=()=>{if(!SB.configured())return;const t=dayKey(),from=addDaysToDateKey(t,-6),to=addDaysToDateKey(t,20);
       fetch(`${SB.url}/rest/v1/contenido_editorial?fecha=gte.${from}&fecha=lte.${to}&order=fecha.asc`,{headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))setCalItems(d);}).catch(()=>{});};
     load();const iv=setInterval(load,300000);window.addEventListener('cal-changed',load);window.addEventListener('focus',load);
     return()=>{clearInterval(iv);window.removeEventListener('cal-changed',load);window.removeEventListener('focus',load);};},[]);
@@ -17353,7 +17353,7 @@ function HomePanel(P){
   const items=(()=>{const out=[],lo=addDaysToDateKey(day,-3);
     (calItems||[]).forEach(c=>{const proj=live.find(x=>x.id===c.project_id);if(!proj||!c.fecha)return;const showPub=c.tipo!=='WhatsApp'&&CAL_TIPOS.includes(calTipoN(c.tipo));const pd=c.status==='publicado';
       if(showPub&&(c.fecha===day||(isToday&&!pd&&c.fecha<day&&c.fecha>=lo)))out.push({k:'ce'+c.id,type:'cal',card:c,proj,name:c.title,done:pd,handled:pd,due:c.fecha,label:'Publicar · '+(c.tipo||'')});
-      if(!pd)calSteps(proj,c).forEach(st=>{const d=addDaysToDateKey(c.fecha,-st.off);if(d===c.fecha)return;if(d===day)out.push({k:'ce'+c.id+':'+st.id,type:'cal',card:c,step:st,proj,name:st.label+' · '+c.title,done:!!st.done,handled:!!st.done,due:d,label:st.label+' · '+(c.tipo||'')});});});
+      if(!pd)calSteps(proj,c).forEach(st=>{const d=addDaysToDateKey(c.fecha,-st.off);if(d===c.fecha)return;if(d===day||(isToday&&!st.done&&d<day&&d>=lo))out.push({k:'ce'+c.id+':'+st.id,type:'cal',card:c,step:st,proj,name:st.label+' · '+c.title,done:!!st.done,handled:!!st.done,due:d,label:st.label+' · '+(c.tipo||'')});});});
     return out.length?items1.concat(out):items1;})();
   const ok=i=>i.done||i.handled;
   const metaOf=i=>{if(i.type!=='sub')return null;{const mo=META_OPTS.find(o=>o.ref===i.t.metaId);if(mo)return mo.name;}for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
