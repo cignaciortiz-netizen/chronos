@@ -1503,7 +1503,9 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hp-pb.full{height:6px;box-shadow:0 0 14px rgba(232,196,106,.45);transition:height .4s,box-shadow .6s}
 .hp-pb.full i{background:linear-gradient(90deg,#e8c46a,#fff1c2,#e8c46a)}
 @keyframes hpSheen{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
-@media(prefers-reduced-motion:reduce){.hp-pb i::after{animation:none}}
+.hp-all{margin-left:10px;font-size:11px;font-weight:600;letter-spacing:.04em;color:#e8c46a;animation:hpAll .7s ease-out}
+@keyframes hpAll{0%{opacity:0;transform:translateY(4px) scale(.9)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .rs-s.lv{animation:rsLv 2.2s ease-out}
@@ -17267,7 +17269,7 @@ function HomePanel(P){
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card hp-mis'},
-        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot)),
+        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!')),
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
         tot===0&&nsk===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):grpAll.map(group),
         finN>0&&e('button',{className:'hp-more',onClick:()=>setSd(v=>!v)},sd?'Ocultar hechas':'Ver hechas ('+finN+')'),

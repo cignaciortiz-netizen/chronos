@@ -22,3 +22,4 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 - Cada corrida nocturna propone o implementa al menos una mejora en esta dirección, respetando: recompensas celebratorias (nunca castigo), grafito con acento dorado, sin ruido visual, cambios grandes solo como maqueta.
 - [x] (dirección permanente) Destello y «¡Nivel N!» al subir de nivel una habilidad (hecho 2026-12-15).
 - [ ] (dirección permanente) Siguiente: pequeño recuento de hitos del día (misiones, foco, XP) al cerrar el día, con números que ruedan.
+- [x] (dirección permanente) Cartel «¡Día completo!» al cerrar todas las misiones (hecho 2026-12-16).

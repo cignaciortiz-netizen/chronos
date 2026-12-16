@@ -336,3 +336,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-15 · Misiones de hoy: sin tarjetas WhatsApp ni de tipo desconocido
 - Las tarjetas del calendario de tipo WhatsApp o con un tipo que el calendario no reconoce (p. ej. «Stories») ya no aparecen en Misiones de hoy. Antes aparecían ahí aunque el calendario con filtro no las mostraba.
 - No se probó con datos reales; es un filtro simple sobre el tipo.
+
+## 2026-12-16 · Misión nocturna: «¡Día completo!» en Misiones de hoy
+- Al completar todas las misiones del día aparece junto al contador un «¡Día completo!» dorado con una entrada suave (sin animación si el sistema pide menos movimiento).
+- Probado en la copia simulada con datos inventados: 0/7 sin cartel, 7/7 con cartel; 390 px sin desborde; consola sin errores.
