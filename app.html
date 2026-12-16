@@ -12782,7 +12782,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     }
   }
 
-  const visibleItems=filterTipo==='Todos'?items:items.filter(it=>calTipoN(it.tipo)===filterTipo);
+  const visibleItems=(filterTipo==='Todos'?items:items.filter(it=>calTipoN(it.tipo)===filterTipo)).filter(it=>!/^producci[oó]n$/i.test(String(it.tipo||'').trim())); // las tarjetas de «Producción» no se muestran: ya están como acciones de trabajo
   function clearWork(){
     const pre=yr+'-'+String(mo+1).padStart(2,'0'),prep=project.calPrep||{};
     const hit=visibleItems.filter(it=>it.fecha&&it.fecha.slice(0,7)===pre&&((prep[it.id]&&prep[it.id].steps)||[]).length);

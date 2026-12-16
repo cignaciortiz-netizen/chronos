@@ -443,3 +443,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-16 · Vuelta atrás: acciones del calendario en Misiones de hoy
 - Tristan no quiso ese cambio (acciones solo en su día / rango de 150 días): se restauró el comportamiento anterior. Las acciones prepicadas no deben verse como tarjetas nuevas ni duplicar ruido.
 - El rediseño del calendario sigue SOLO en vista-previa.html (index.html sin él).
+
+## 12-16 · Calendario: ocultar tarjetas de tipo «Producción»
+- Las tarjetas de tipo «Producción» (9 en la base, creadas el 12-12 por una carga masiva, no por Cron OS) ya no se muestran en el calendario: duplican las acciones de trabajo prepicadas. No se borró nada; para volver a verlas, quitar el filtro `producci[oó]n` en `visibleItems`.
