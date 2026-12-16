@@ -389,3 +389,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-16 · «Dejar sin fecha (para después)» en Misiones de hoy
 - Clic derecho (o ⋯) en una tarea de Misiones de hoy → «Dejar sin fecha (para después)»: le quita la fecha sin borrarla; sale de hoy y queda en su proyecto para revisarla luego.
 - Probado en la copia simulada: la tarea queda «sin fecha», sale de la lista y las demás no cambian; consola limpia.
+
+## 2026-12-16 · Misiones de hoy: ordenar arrastrando y Pomodoro solo en la fila elegida
+- Cada misión pendiente tiene un asa ⋮⋮ a la izquierda (visible al pasar el mouse, siempre en pantallas táctiles). Se arrastra hacia arriba o abajo: la tarjeta sigue el puntero con sombra y las demás se apartan con una transición suave. El orden se guarda en el juego (`ord`) y se sincroniza.
+- Corregido: al iniciar un Pomodoro desde una fila, solo esa fila queda activa (■ dorado). Antes se marcaban todas las de la misma tarea porque el tiempo se registra por tarea; ahora la sesión recuerda la fila.
+- Probado en la copia simulada: arrastre guarda el orden y se mantiene; una sola fila activa; consola limpia. No se probó con dedo real en móvil.

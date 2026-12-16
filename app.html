@@ -1515,6 +1515,8 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .ms-rf{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--text3)}.ms-rf>span:last-child{color:#e8c46a}.ms-a{display:flex;align-items:center;gap:6px;min-width:0}.ms-dot{width:7px;height:7px;border-radius:50%;flex:none}
 .jg-hi.on{border-color:#e8c46a;background:rgba(232,196,106,.1);color:#e8c46a}
 .jg-rd{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.jg-dy{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:11px;cursor:pointer}.jg-dy.on{border-color:#e8c46a;background:rgba(232,196,106,.14);color:#e8c46a}
+.hp-gr{flex:none;width:14px;margin:0 -6px 0 -4px;text-align:center;color:var(--text4);font-size:12px;letter-spacing:-2px;cursor:grab;touch-action:none;user-select:none;opacity:.35;transition:opacity .15s}.hp-tk:hover .hp-gr,.hp-tk.drg .hp-gr{opacity:1;color:#e8c46a}@media(hover:none){.hp-gr{opacity:.7}}
+.hp-tk.drg{user-select:none}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -6319,7 +6321,7 @@ function App(){
     if(auto)showNotif('Límite alcanzado. Sesión guardada.');
   }
 
-  function doStart(projId,taskId,mode,habitId){
+  function doStart(projId,taskId,mode,habitId,subKey){
     if(tState!=='idle')doStop(false,null,true);
     const now=Date.now();
     sessStartTs.current=now;
@@ -6329,7 +6331,7 @@ function App(){
     breakStartTs.current=null;
     pomoPhaseStartTs.current=now;
     sessCheckpointId.current=uid();
-    setActiveSess({projectId:projId,taskId:taskId||null,habitId:habitId||null,startAt:nowTs(),mode});
+    setActiveSess({projectId:projId,taskId:taskId||null,habitId:habitId||null,subKey:subKey||null,startAt:nowTs(),mode});
     setElapsed(0);setWorkElapsed(0);setPomoElapsed(0);setPomoPhase('work');setPomoCount(0);setPomoPhaseDone(false);pomoPhaseDoneRef.current=false;setTState('running');
     if(taskId)setTasks(ts=>ts.map(t=>t.id===taskId?{...t,status:'inprog'}:t));
     showNotif('Sesión iniciada');
@@ -6581,7 +6583,7 @@ function App(){
             onCreateTask:(pid,name,deadline,metaId,status)=>{setTasks(ts=>[...ts,{id:uid(),projectId:pid,name,status:status||'pending',priority:'mid',createdAt:Date.now(),steps:[],recurrence:null,dueDate:null,sysTemplateId:null,datesBizOnly:false,deadline:deadline||null,metaId:metaId||null}]);forceSync();},
             onSetCur:(a,id,v)=>setJuego(P=>({...P,metr:{...(P.metr||{}),[a]:v&&v.__del?metList((P.metr||{})[a]).filter(x=>x.id!==id):id==null?[...metList((P.metr||{})[a]),{name:'',start:'',cur:'',target:'',...v}]:metList((P.metr||{})[a]).map(x=>x.id===id?{...x,...(v&&typeof v==='object'?v:{cur:v})}:x)}})),
             onLinkTask:(id,mid)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,metaId:mid||''}:t));forceSync();},onLinkAccount:(pid,mid)=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,metaId:mid||null}:p));forceSync();},
-            onLinkHabit:(id,mid)=>{setHabits(hs=>hs.map(h=>h.id===id?{...h,metaId:mid||null}:h));forceSync();},onPlayHabit:hid=>{const h=habits.find(x=>x.id===hid);if(h)setStartFlow({projId:h.projectId,mode:'pomo',habitId:hid,taskName:h.name});},onPlayProject:pid=>setStartFlow({projId:pid,mode:'pomo'}),onPlayTask:tid=>{const t=tasks.find(x=>x.id===tid);if(t)setStartFlow({projId:t.projectId,mode:'pomo',taskId:tid,taskName:t.name});},onFinishTask:handleStop,onUpdateTaskSteps:(id,steps)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,steps}:t));forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},templates,onAddTemplate:tpl=>{setTemplates(ts=>[...ts,tpl]);forceSync();},onUpdateTemplate:(id,patch)=>{setTemplates(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},onDeleteTemplate:id=>{setTemplates(ts=>ts.filter(t=>t.id!==id));forceSync();},
+            onLinkHabit:(id,mid)=>{setHabits(hs=>hs.map(h=>h.id===id?{...h,metaId:mid||null}:h));forceSync();},onPlayHabit:hid=>{const h=habits.find(x=>x.id===hid);if(h)setStartFlow({projId:h.projectId,mode:'pomo',habitId:hid,taskName:h.name});},onPlayProject:pid=>setStartFlow({projId:pid,mode:'pomo'}),onPlayTask:(tid,subKey)=>{const t=tasks.find(x=>x.id===tid);if(t)setStartFlow({projId:t.projectId,mode:'pomo',taskId:tid,taskName:t.name,subKey:subKey||null});},onFinishTask:handleStop,onUpdateTaskSteps:(id,steps)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,steps}:t));forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},templates,onAddTemplate:tpl=>{setTemplates(ts=>[...ts,tpl]);forceSync();},onUpdateTemplate:(id,patch)=>{setTemplates(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},onDeleteTemplate:id=>{setTemplates(ts=>ts.filter(t=>t.id!==id));forceSync();},
             ...dayActions,
             lotes,
             onSaveLote:l=>{setLotes(ls=>ls.some(x=>x.id===l.id)?ls.map(x=>x.id===l.id?l:x):[...ls,l]);forceSync();},
@@ -7016,7 +7018,7 @@ function App(){
         }
         let finalTid=tid;
         if(!finalTid&&tName&&tName.trim()){finalTid=uid();setTasks(ts=>[...ts,{id:finalTid,projectId:startFlow.projId,name:tName.trim(),status:'pending',priority:'mid',createdAt:Date.now()}]);}
-        doStart(startFlow.projId,finalTid||null,resolvedMode||startFlow.mode);setStartFlow(null);
+        doStart(startFlow.projId,finalTid||null,resolvedMode||startFlow.mode,undefined,startFlow.subKey||null);setStartFlow(null);
       }
     }),
     showCtxModal&&e(CtxModal,{session:showCtxModal,project:projects.find(p=>p.id===showCtxModal.projectId),onSave:handleSaveCtx,onSkip:()=>setShowCtxModal(null)}),
@@ -17268,7 +17270,28 @@ function HomePanel(P){
   const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
   const pomos=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.pomos||0),0);
   const dn=items.filter(i=>ok(i)&&!i.skipped).length,tot=items.length,nsk=items.filter(i=>i.skipped).length; // lo no cumplido cuenta en el total: el día no llega a 100%
-  const sorted=items.slice().sort((a,b)=>(ok(a)?1:0)-(ok(b)?1:0)||(a.type==='hab'?1:0)-(b.type==='hab'?1:0));
+  // orden elegido a mano (arrastrando): lista de claves guardada en el juego
+  const ordIx=new Map(((juego&&juego.ord)||[]).map((k,n)=>[k,n]));const oi=i=>ordIx.has(i.k)?ordIx.get(i.k):1e6;
+  const sorted=items.slice().sort((a,b)=>(ok(a)?1:0)-(ok(b)?1:0)||(a.type==='hab'?1:0)-(b.type==='hab'?1:0)||oi(a)-oi(b));
+  const[dr,setDr]=useState(null);const drRef=useRef(null);
+  const dragStart=(ev,i)=>{
+    if(ev.button!==undefined&&ev.button!==0)return;
+    const box=ev.currentTarget.closest('.hp-gl');if(!box)return;ev.preventDefault();ev.stopPropagation();
+    const rs=[...box.querySelectorAll('.hp-tk[data-k][data-pd="1"]')].map(el=>{const r=el.getBoundingClientRect();return{k:el.getAttribute('data-k'),top:r.top,h:r.height};});
+    const from=rs.findIndex(x=>x.k===i.k);if(from<0||rs.length<2)return;
+    const y0=ev.clientY;drRef.current={k:i.k,rs,from,over:from,dy:0,y0};setDr(drRef.current);
+    const mv=e2=>{const d=drRef.current;if(!d)return;const dy=e2.clientY-d.y0,me=d.rs[d.from],c=me.top+me.h/2+dy;
+      let over=d.from;d.rs.forEach((r,j)=>{if(j<d.from&&c<r.top+r.h/2)over=Math.min(over,j);if(j>d.from&&c>r.top+r.h/2)over=Math.max(over===d.from?d.from:over,j);});
+      drRef.current={...d,dy,over};setDr(drRef.current);};
+    const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+      const d=drRef.current;drRef.current=null;setDr(null);if(!d||d.over===d.from)return;
+      const ks=d.rs.map(x=>x.k);const [m]=ks.splice(d.from,1);ks.splice(d.over,0,m);playUI('click');
+      onJuegoUpdate&&onJuegoUpdate(j=>({...j,ord:[...ks,...((j&&j.ord)||[]).filter(k=>!ks.includes(k))].slice(0,500)}));};
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);};
+  const dragStyle=i=>{if(!dr)return undefined;const j=dr.rs.findIndex(x=>x.k===i.k);if(j<0)return undefined;
+    if(i.k===dr.k)return{transform:'translateY('+dr.dy+'px)',zIndex:6,position:'relative',boxShadow:'0 10px 28px rgba(0,0,0,.5)',borderColor:'rgba(232,196,106,.5)',transition:'box-shadow .15s',cursor:'grabbing'};
+    const sh=dr.rs[dr.from].h+6;let t=0;if(dr.from<dr.over&&j>dr.from&&j<=dr.over)t=-sh;else if(dr.from>dr.over&&j>=dr.over&&j<dr.from)t=sh;
+    return{transform:t?'translateY('+t+'px)':'none',transition:'transform .2s cubic-bezier(.2,.8,.2,1)'};};
   const shown=sorted;
   // Los hábitos de un lote (bloque de hábitos del horario) que toca hoy salen juntos bajo el nombre del lote, no bajo su cuenta
   const dowH=((dateFromDayKey(day).getUTCDay()+6)%7)+1,loteOfH=new Map();
@@ -17316,11 +17339,13 @@ function HomePanel(P){
     else if(i.type==='rem')onDeleteReminder(i.r.id);
   };
   const canPlay=i=>!i.done&&!i.skipped&&!!(i.type==='sub'&&onPlayTask||i.type==='hab'&&onPlayHabit||(i.type==='rem'||i.type==='cal')&&onPlayProject);
-  const playOn=i=>tState!=='idle'&&!!activeSess&&(i.type==='sub'?activeSess.taskId===i.t.id:i.type==='hab'?activeSess.habitId===i.h.id:false);
-  const playItem=i=>{if(i.type==='sub')onPlayTask(i.t.id);else if(i.type==='hab')onPlayHabit(i.h.id);else onPlayProject(i.proj.id);};
+  const playOn=i=>tState!=='idle'&&!!activeSess&&(i.type==='sub'?activeSess.taskId===i.t.id&&activeSess.subKey===i.k:i.type==='hab'?activeSess.habitId===i.h.id:false);
+  const playItem=i=>{if(i.type==='sub')onPlayTask(i.t.id,i.k);else if(i.type==='hab')onPlayHabit(i.h.id);else onPlayProject(i.proj.id);};
   const openMenu=(ev,i)=>{ev.preventDefault();ev.stopPropagation();const r=ev.currentTarget.getBoundingClientRect(),x=ev.clientX||r.right-20,y=ev.clientY||r.bottom;setCm({i,x:Math.min(x,window.innerWidth-220),y:Math.min(y,window.innerHeight-130)});};
-  const row=i=>{const multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate&&!i.skipped,lb=i.type==='cal'?i.label:i.type==='sub'?i.t.name:i.type==='hab'?(i.proj&&i.proj.name||'Hábito'):'Recordatorio';
-    return e('div',{key:i.k,className:'hp-tk'+(i.skipped?' sk':i.done?' dn':i.handled?' wk':''),onContextMenu:ev=>openMenu(ev,i),title:i.type==='sub'?i.st.name:''},
+  const row=(i,_x,arr)=>{const multi=i.type==='sub'&&onSubAct&&i.x.startDate&&i.x.startDate<i.x.dueDate&&!i.skipped,lb=i.type==='cal'?i.label:i.type==='sub'?i.t.name:i.type==='hab'?(i.proj&&i.proj.name||'Hábito'):'Recordatorio';
+    const pd=!ok(i)&&!i.skipped&&arr&&arr.filter(x=>!ok(x)&&!x.skipped).length>1;
+    return e('div',{key:i.k,'data-k':i.k,'data-pd':pd?'1':undefined,className:'hp-tk'+(i.skipped?' sk':i.done?' dn':i.handled?' wk':'')+(dr&&dr.k===i.k?' drg':''),style:dragStyle(i),onContextMenu:ev=>openMenu(ev,i),title:i.type==='sub'?i.st.name:''},
+      pd&&e('span',{className:'hp-gr',title:'Arrastra para ordenar',onPointerDown:ev=>dragStart(ev,i)},'⋮⋮'),
       i.skipped?e('span',{className:'hp-x',title:'No cumplida'},'✕')
       :multi?e(MultiCheck,{x:i.x,day,done:!!i.done,
         onAdv:v=>onSubAct(i.t.id,i.st.id,i.x.id,day,v),
