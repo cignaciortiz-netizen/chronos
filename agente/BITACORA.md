@@ -434,3 +434,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-16 · Calendario: tarjetas editables, sin «Limpiar acciones»
 - Se quitó el botón «Limpiar acciones».
 - En el panel de la tarjeta ahora se edita el nombre, la fecha y el tipo (antes solo se podía ver). Se guarda al instante.
+
+## 12-16 · Rediseño visual del calendario (EN REVISIÓN, no publicado en index.html)
+- Respaldo del estado anterior: `agente/respaldo/app-antes-rediseno-calendario.html` (y commit 88dc74a en main).
+- Solo cambia el aspecto (CSS en app.html, bloque «Rediseño visual del calendario»): calendario centrado, mes grande, botones más grandes y distribuidos, días como cajas con aire, tarjetas con «tipo · etapa» arriba y título completo, panel flotante redondeado.
+- Se prueba en `vista-previa.html`. `index.html` sigue con el diseño anterior hasta que Tristan apruebe. Si no le gusta: borrar el bloque CSS y `vista-previa.html`.
