@@ -1549,11 +1549,14 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .calv .ec-cell.ec-other-month{opacity:.38}
 .calv .ec-day-num{font-size:12px;width:24px;height:24px;color:var(--text3)}
 .calv .ec-cell.ec-today{border-color:var(--accent-border);box-shadow:0 0 18px rgba(232,196,106,.08)}
-.calv .ec-cards{gap:6px;overflow:visible}
-.calv .ec-card{flex-wrap:wrap;align-items:center;gap:3px 6px;padding:8px 10px;border-radius:9px;border-left-width:3px;background:var(--bg3);white-space:normal;overflow:visible;font-size:12.5px;line-height:1.35}
-.calv .ec-card-tag{display:inline-block;order:-2;background:transparent;padding:0;font-size:10.5px;color:var(--text3)}
+.calv .ec-cards{gap:4px;overflow:visible}
+.cal-seg{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:11px;background:var(--bg2)}
+.cal-sg{border:0;background:transparent;color:var(--text3);font:inherit;font-size:12.5px;padding:6px 13px;border-radius:8px;cursor:pointer}
+.cal-sg:hover{color:var(--text0)}.cal-sg.on{background:var(--accent-bg);color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent-border)}
+.calv .ec-card{flex-wrap:wrap;align-items:center;gap:1px 6px;padding:4px 8px;border-radius:8px;border-left-width:3px;background:var(--bg3);white-space:normal;overflow:visible;font-size:12px;line-height:1.3}
+.calv .ec-card-tag{display:inline-block;order:-2;background:transparent;padding:0;font-size:9.5px;color:var(--text4)}
 .calv .ec-card .ec-et{order:-1;font-size:10px;padding:1px 7px}
-.calv .ec-card-text{order:0;flex:1 0 100%;font-size:12.5px;font-weight:500;color:var(--text0);white-space:normal;overflow-wrap:anywhere}
+.calv .ec-card-text{order:0;flex:1 0 100%;font-size:12px;font-weight:500;color:var(--text0);white-space:normal;overflow-wrap:anywhere}
 .calv .ec-pub{order:-1;margin-left:auto}
 .calv .ec-ghost{padding:5px 9px;font-size:11.5px}
 .calv .ec-ghost .ec-card-text{font-size:11.5px}
@@ -12584,17 +12587,17 @@ function CalendarioView({projects,onPatchProject}){
   const def=()=>{const w=projects.find(p=>/wolf/i.test(p.name||''));return (w||projects[0]||{}).id;};
   const[pid,setPid]=React.useState(def);
   const[tipo,setTipo]=React.useState('Todos');
-  const[showWork,setShowWork]=React.useState(true);
+  const[vista,setVista]=React.useState('ambos');const showWork=vista!=='pub',soloTrab=vista==='trabajo';
   const proj=projects.find(p=>p.id===pid)||projects.find(p=>p.id===def());
   if(!proj)return e('div',{className:'dashboard-view'},e('div',{className:'empty'},'Aún no tienes cuentas. Crea una para usar el calendario.'));
   return e('div',{className:'dashboard-view calv',style:{padding:0,overflow:'hidden',display:'flex',flexDirection:'column',height:'100%'}},
     e('div',{className:'calv-h'},
       e(CalDrop,{label:'Cuenta',value:proj.id,options:projects.map(p=>[p.id,p.name]),onChange:setPid}),
       e(CalDrop,{label:'Tipo',value:tipo,options:[['Todos','Todos'],...CAL_TIPOS.map(t=>[t,t])],onChange:setTipo}),
-      e('button',{className:'cdd-b cal-tg'+(showWork?' on':''),onClick:()=>{playUI('click');setShowWork(v=>!v);}},e('span',{className:'cdd-v'},'Días de trabajo'))),
-    e('div',{className:'calv-b'},e(EditorialCalendar,{key:proj.id,project:proj,tipo,showWork,hideFilters:true,onPatchProject:patch=>onPatchProject(proj.id,patch)})));
+      e('div',{className:'cal-seg'},[['ambos','Días de trabajo'],['trabajo','Solo días de trabajo'],['pub','Solo publicaciones']].map(([k,l])=>e('button',{key:k,className:'cal-sg'+(vista===k?' on':''),onClick:()=>{playUI('click');setVista(k);}},l)))),
+    e('div',{className:'calv-b'},e(EditorialCalendar,{key:proj.id,project:proj,tipo,showWork,soloTrab,hideFilters:true,onPatchProject:patch=>onPatchProject(proj.id,patch)})));
 }
-function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=true}){
+function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=true,soloTrab=false}){
   const MONTHS_ES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const TIPO_COLORS={...CAL_COL,'Proyecto':project.color||'var(--accent2)'};
   function tipoColor(tipo){return TIPO_COLORS[tipo]||project.color||'var(--accent2)';}
@@ -12819,7 +12822,7 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     else{day=i-fd+1;month=mo;year=yr;}
     const dateStr=cellDateStr(day,month,year);
     const isToday=day===todayD.getDate()&&month===todayD.getMonth()&&year===todayD.getFullYear();
-    const cellCards=visibleItems.filter(it=>it.fecha===dateStr);
+    const cellCards=soloTrab?[]:visibleItems.filter(it=>it.fecha===dateStr);
     const MAX=3,cellGh=ghostMap[dateStr]||[];
     cells.push(e('div',{
       key:i,'data-date':dateStr,

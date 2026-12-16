@@ -451,3 +451,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Rediseño visual publicado en index.html (pedido por Tristan). Se eliminó vista-previa.html.
 - Al abrir una tarjeta ya no se abre al costado: aparece como cuadro centrado tipo Notion (ancho ~760 px, fondo oscurecido; al tocar fuera se cierra). Solo CSS en escritorio; en celular sigue como antes.
 - Volver atrás: `agente/respaldo/app-antes-rediseno-calendario.html`.
+
+## 12-16 · Calendario: tarjetas más delgadas y tres vistas
+- Tarjetas con menos alto (menos ruido visual).
+- El botón «Días de trabajo» pasó a un selector de 3 vistas: «Días de trabajo» (todo, como estaba), «Solo días de trabajo» (solo las acciones prepicadas) y «Solo publicaciones» (solo el contenido final: reels, stories…).
