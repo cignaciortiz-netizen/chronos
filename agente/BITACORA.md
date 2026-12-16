@@ -416,3 +416,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-16 · Calendario: casilla «Guion / notas · lo ve el cliente»
 - En el panel de cada tarjeta hay una casilla editable «Guion / notas · lo ve el cliente». Lo escrito se guarda al salir de la casilla, dentro de la descripción después de «Cliente:» (sin cambiar el esquema), y aparece como «De qué trata» en el calendario compartido. Lo que ya había en la descripción queda aparte como «Notas internas» y no se muestra al cliente.
 - Probado en la copia simulada: se conserva el texto interno y se agrega la línea «Cliente: …»; consola limpia.
+
+## 2026-12-16 · Calendario compartido: sin serie ni descripciones de etapa; etapa = la de Chronos
+- La página `calendario.html` ya no muestra series ni textos explicativos de la etapa. Cada tarjeta muestra su etapa (con su color) tal como está en Chronos; si no tiene etapa elegida, el estado de la tarjeta (Borrador / Listo / Publicado). Publicado manda sobre la etapa, igual que en Chronos.
+- La función `calendario-cliente` (v2) lee solo el nombre y color de las etapas de la cuenta y la etapa elegida por tarjeta.
+- Probado con el enlace real de la función: 8 tarjetas, texto «Cliente:» reflejado, estado «Borrador» mientras no se elige etapa.

@@ -48,40 +48,26 @@ h1{font-size:20px;margin:0 0 4px;font-weight:600}h1 b{color:var(--g)}
 <div class="w">
   <h1>Calendario de contenidos · <b id="ti"></b></h1>
   <div class="sub">Estos son los videos que vamos a publicar y en qué fecha. Toca cada tarjeta para ver de qué trata y en qué etapa está.</div>
-  <div class="ser" id="ser"></div>
   <div class="nav"><button id="p" aria-label="Mes anterior">‹</button><b id="m"></b><button id="n" aria-label="Mes siguiente">›</button></div>
   <div class="gr" id="gr"></div>
   <div class="ag" id="ag"></div>
 </div>
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
 <script>
-var SERIES={
-  "Lo que casi nadie te explica":{c:"#8d93bd",d:"Videos cortos que explican, en simple, las dudas más comunes al pedir un crédito hipotecario: lo que normalmente nadie te cuenta."},
-  "Testimoniales":{c:"#e8c46a",d:"Historias reales de clientes que lograron su crédito hipotecario, contadas por ellos mismos."}
-};
-var STAGE={
-  "Guion listo":"El guion está escrito y listo para revisar y aprobar antes de grabar.",
-  "Guion en preparación":"Estamos escribiendo el guion de este video.",
-  "Por coordinar":"Estamos coordinando con el cliente para poder grabar su testimonio.",
-  "Listo para publicar":"El video está terminado y listo para salir en su fecha.",
-  "Publicado":"Este video ya fue publicado.",
-  "En preparación":"Estamos trabajando en este video."
-};
 var D=[],FN='https://eymfvofgxfkwjyeulmqv.supabase.co/functions/v1/calendario-cliente',TK=new URLSearchParams(location.search).get('t')||'';
 var MS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],DW=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function col(c){return (SERIES[c.s]||{c:"#e8c46a"}).c}
+var COL={Reel:"#8d93bd",Story:"#b9976f",Stories:"#b9976f",Feed:"#8d93bd",Video:"#8d93bd",Serie:"#c08fb8"};function col(c){return COL[c.k]||"#e8c46a"}
 var Y=new Date().getFullYear(),M=new Date().getMonth();
-function renderSeries(){var h="",seen={};D.forEach(function(c){seen[c.s]=1});Object.keys(SERIES).forEach(function(k){if(seen[k])h+='<div class="sc" style="--cc:'+SERIES[k].c+'"><b>'+esc(k)+'</b>'+esc(SERIES[k].d)+'</div>'});document.getElementById("ser").innerHTML=h}
 function key(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
 function show(i){
-  var c=D[i],sr=SERIES[c.s]||{d:""};
+  var c=D[i];
   var dt=+c.f.slice(8)+" de "+MS[+c.f.slice(5,7)-1].toLowerCase()+" de "+c.f.slice(0,4);
   document.getElementById("md").innerHTML=
    '<button class="x" id="cl" aria-label="Cerrar">×</button><h2>'+esc(c.t)+'</h2>'+
-   '<div class="mt" style="--cc:'+col(c)+'"><span class="pl">Reel</span><span>Publicación: '+dt+'</span></div>'+
-   (c.d?'<div class="bl">De qué trata</div><div class="bt" style="white-space:pre-wrap">'+esc(c.d)+'</div>':'')+(c.s?'<div class="bl">Serie</div><div class="bt"><b>'+esc(c.s)+'</b>'+(sr.d?'<br><span style="color:var(--t2)">'+esc(sr.d)+'</span>':'')+'</div>':'')+
-   '<div class="bl">En qué etapa está</div><div class="bt"><span class="st">'+esc(c.e)+'</span><div style="color:var(--t2);margin-top:6px">'+esc(STAGE[c.e]||"")+'</div></div>';
+   '<div class="mt" style="--cc:'+col(c)+'"><span class="pl">'+esc(c.k||"Contenido")+'</span><span>Publicación: '+dt+'</span></div>'+
+   (c.d?'<div class="bl">De qué trata</div><div class="bt" style="white-space:pre-wrap">'+esc(c.d)+'</div>':'')+
+   (c.e?'<div class="bl">Etapa</div><div class="bt"><span class="st" style="'+(c.ec?'color:'+esc(c.ec)+';background:'+esc(c.ec)+'22':'')+'">'+esc(c.e)+'</span></div>':'');
   document.getElementById("ov").classList.add("on");
   document.getElementById("cl").onclick=function(){document.getElementById("ov").classList.remove("on")};
 }
@@ -94,12 +80,12 @@ function draw(){
   for(var i=0;i<first;i++)g+='<div class="d o"></div>';
   for(var d=1;d<=dim;d++){
     var k=key(Y,M,d),h="";
-    D.forEach(function(c,ix){if(c.f===k)h+='<button class="cd" style="--cc:'+col(c)+'" onclick="show('+ix+')"><small>'+esc(c.k)+'</small>'+esc(c.t)+'</button>'});
+    D.forEach(function(c,ix){if(c.f===k)h+='<button class="cd" style="--cc:'+col(c)+'" onclick="show('+ix+')"><small>'+esc(c.k)+(c.e?' · '+esc(c.e):'')+'</small>'+esc(c.t)+'</button>'});
     g+='<div class="d"><div class="n">'+d+'</div>'+h+'</div>';
   }
   document.getElementById("gr").innerHTML=g;
   var a="",pre=key(Y,M,1).slice(0,7);
-  D.forEach(function(c,ix){if(c.f.slice(0,7)===pre)a+='<button class="it" style="--cc:'+col(c)+'" onclick="show('+ix+')"><small>'+(+c.f.slice(8))+" de "+MS[M].toLowerCase()+' · '+esc(c.k)+'</small><b>'+esc(c.t)+'</b></button>'});
+  D.forEach(function(c,ix){if(c.f.slice(0,7)===pre)a+='<button class="it" style="--cc:'+col(c)+'" onclick="show('+ix+')"><small>'+(+c.f.slice(8))+" de "+MS[M].toLowerCase()+' · '+esc(c.k)+(c.e?' · '+esc(c.e):'')+'</small><b>'+esc(c.t)+'</b></button>'});
   document.getElementById("ag").innerHTML=a||'<div class="em">Sin videos este mes.</div>';
 }
 document.getElementById("p").onclick=function(){M--;if(M<0){M=11;Y--}draw()};
@@ -109,7 +95,7 @@ function load(first){
   fetch(FN+"?t="+encodeURIComponent(TK)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
     D=j.cards||[];document.getElementById("ti").textContent=j.titulo||"";document.title="Calendario de contenidos · "+(j.titulo||"");
     if(first&&D.length){var t=new Date(),pre=key(t.getFullYear(),t.getMonth(),1),f=D.filter(function(c){return c.f>=pre})[0]||D[D.length-1];Y=+f.f.slice(0,4);M=+f.f.slice(5,7)-1}
-    renderSeries();draw();
+    draw();
   }).catch(function(){if(first){document.getElementById("ag").style.display="block";document.getElementById("ag").innerHTML='<div class="em">Este enlace no es válido o fue desactivado. Pídele uno nuevo a quien te lo envió.</div>'}});
 }
 load(true);setInterval(function(){if(!document.hidden)load(false)},60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)load(false)});
