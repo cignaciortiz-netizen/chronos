@@ -356,3 +356,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - «Tu mes» muestra, con flechas para ver meses anteriores: proyectos terminados en el mes, proyectos que avanzaron, días con avance, la lista de terminados (con cuenta y fecha) y el avance de cada proyecto en marcha con barra (gris lo que ya había, dorado lo ganado ese mes). Tocar un avance abre su cuenta. Sin XP ni foco como protagonistas.
 - El avance del mes sale de las tareas con XP registrado ese mes; las marcadas sin registro de XP no cuentan.
 - Probado en la copia simulada con datos inventados; 390 px sin desborde; consola limpia.
+
+## 2026-12-16 · Bloques de hábitos creados en el horario de hoy
+- En el horario, «Nuevo bloque» ahora pide un nombre (ej. «Rutina matutina») y deja marcar varios hábitos (incluidos los que hoy no tocan, avisando «hoy no toca»), o crear uno nuevo ahí mismo. Ya no convierte el hábito en uno fijo a esa hora.
+- El bloque aparece en el horario con su nombre y, en Misiones de hoy, como un grupo con ese nombre y sus hábitos; esos hábitos ya no salen bajo su cuenta. Se quitó la hora que mostraba el grupo de lote.
+- Probado en la copia simulada: bloque con 2 hábitos, grupo propio en Misiones de hoy, 390 px sin desborde, consola limpia.
