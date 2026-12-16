@@ -439,3 +439,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Respaldo del estado anterior: `agente/respaldo/app-antes-rediseno-calendario.html` (y commit 88dc74a en main).
 - Solo cambia el aspecto (CSS en app.html, bloque «Rediseño visual del calendario»): calendario centrado, mes grande, botones más grandes y distribuidos, días como cajas con aire, tarjetas con «tipo · etapa» arriba y título completo, panel flotante redondeado.
 - Se prueba en `vista-previa.html`. `index.html` sigue con el diseño anterior hasta que Tristan apruebe. Si no le gusta: borrar el bloque CSS y `vista-previa.html`.
+
+## 12-16 · Acciones del calendario en Misiones de hoy solo en su día
+- Las acciones de trabajo de las tarjetas (grabar audio, editar…) salen en Misiones de hoy únicamente el día que les corresponde; ya no arrastran días atrasados.
+- Se amplió el rango de tarjetas que lee Inicio (hasta 150 días adelante) para que acciones con mucha anticipación también aparezcan su día.
+- index.html se construyó SIN el rediseño del calendario (sigue en revisión en vista-previa.html).
