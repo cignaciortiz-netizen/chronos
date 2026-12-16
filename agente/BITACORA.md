@@ -350,3 +350,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Nuevo panel «Tus logros» en Inicio, bajo el resumen: pestañas Semana / Mes / Año con misiones logradas, XP, tiempo de foco y días activos (con ▲ si superas el período anterior; nunca se muestra una baja), gráfico de barras, las 3 habilidades que más crecieron y el mejor día. Se calcula con el libro de XP y las sesiones ya guardadas.
 - Los hábitos de un lote (bloque de hábitos del horario) que toca hoy salen juntos en Misiones de hoy bajo el nombre del lote, con su hora, y ya no bajo su cuenta. En esas filas se lee el nombre de la cuenta.
 - Probado en la copia simulada con datos inventados: lote con 2 hábitos fuera de su cuenta, pestañas con números distintos, 390 px sin desborde, consola limpia. El año se calcula como 360 días.
+
+## 2026-12-16 · «Tu mes»: panel de proyectos terminados y avance
+- Se quitó el panel «Tus logros» de Inicio (no era lo pedido). En su lugar hay un segundo botón junto al trofeo del encabezado (icono de calendario) que abre «Tu mes».
+- «Tu mes» muestra, con flechas para ver meses anteriores: proyectos terminados en el mes, proyectos que avanzaron, días con avance, la lista de terminados (con cuenta y fecha) y el avance de cada proyecto en marcha con barra (gris lo que ya había, dorado lo ganado ese mes). Tocar un avance abre su cuenta. Sin XP ni foco como protagonistas.
+- El avance del mes sale de las tareas con XP registrado ese mes; las marcadas sin registro de XP no cuentan.
+- Probado en la copia simulada con datos inventados; 390 px sin desborde; consola limpia.
