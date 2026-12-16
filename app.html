@@ -1518,6 +1518,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hp-gr{flex:none;width:14px;margin:0 -6px 0 -4px;text-align:center;color:var(--text4);font-size:12px;letter-spacing:-2px;cursor:grab;touch-action:none;user-select:none;opacity:.35;transition:opacity .15s}.hp-tk:hover .hp-gr,.hp-tk.drg .hp-gr{opacity:1;color:#e8c46a}@media(hover:none){.hp-gr{opacity:.7}}
 .hp-tk.drg{user-select:none}
 .hp-ren{flex:1;min-width:0;background:var(--bg2);border:1px solid #e8c46a;border-radius:6px;color:var(--text0);font:inherit;padding:3px 8px;outline:none}
+.ec-cli{width:100%;resize:vertical;min-height:90px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text0);font:inherit;font-size:12.5px;line-height:1.5;padding:8px 10px;outline:none}.ec-cli:focus{border-color:#e8c46a}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -12692,6 +12693,15 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
     }
   }
 
+  // texto «para el cliente»: vive al final de la descripción, después de «Cliente:» (lo muestra el calendario compartido)
+  const cliSplit=b=>{const m=/(^|\n)[ \t]*cliente[ \t]*:[ \t]*([\s\S]*)$/i.exec(b||'');return m?{int:(b||'').slice(0,m.index).trimEnd(),cli:m[2].trim()}:{int:(b||'').trim(),cli:''};};
+  function saveClient(item,text){
+    const sp=cliSplit(item.body),t=String(text||'').trim();if(t===sp.cli)return;
+    const nb=(sp.int?sp.int+(t?'\n':''):'')+(t?'Cliente: '+t:'');
+    setItems(prev=>prev.map(it=>it.id===item.id?{...it,body:nb}:it));
+    setPanelCard(c=>c&&c.id===item.id?{...c,body:nb}:c);
+    calPatch(item.id,{body:nb});
+  }
   // ── delete ──
   function deleteItem(item){
     setItems(prev=>prev.filter(it=>it.id!==item.id));
@@ -12850,12 +12860,14 @@ function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=tru
                     e('button',{className:'ec-px',onClick:()=>upd(steps.filter(x=>x.id!==st.id))},'✕'))),
                   e(CalPrepAdd,{fecha:panelCard.fecha,states:calStates(project),onAdd:(label,off)=>upd(steps.concat({id:uid(),label,off,done:false}))}),
                   e('div',{className:'ec-tpl'},e('button',{onClick:()=>{const k=calTipoN(panelCard.tipo);onPatchProject&&onPatchProject({calTpl:{...(project.calTpl||{}),[k]:steps.map(x=>[x.label,x.off])}});}},'Guardar como plantilla de '+calTipoN(panelCard.tipo)),e('button',{onClick:()=>upd(calDefaultPrep(panelCard.tipo,project))},'Aplicar plantilla')));})()),
-            panelCard.body&&e(React.Fragment,null,
-              e('div',{className:'ec-panel-divider'}),
-              e('div',null,
-                e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',marginBottom:5,letterSpacing:'.04em',textTransform:'uppercase'}},'Contenido'),
-                e('div',{className:'ec-panel-body-text'},panelCard.body)
-              )
+            e('div',{className:'ec-panel-divider'}),
+            e('div',null,
+              e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',marginBottom:5,letterSpacing:'.04em',textTransform:'uppercase'}},'Guion / notas · lo ve el cliente'),
+              e('textarea',{key:panelCard.id,className:'ec-cli',rows:5,placeholder:'Escribe aquí el guion o de qué trata este contenido. Se muestra en el calendario que compartes con tu cliente.',defaultValue:cliSplit(panelCard.body).cli,onBlur:ev=>saveClient(panelCard,ev.target.value)})
+            ),
+            cliSplit(panelCard.body).int&&e('div',null,
+              e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',margin:'12px 0 5px',letterSpacing:'.04em',textTransform:'uppercase'}},'Notas internas (no las ve el cliente)'),
+              e('div',{className:'ec-panel-body-text'},cliSplit(panelCard.body).int)
             ),
             (panelCard.tags&&panelCard.tags.length>0)&&e('div',null,
               e('div',{style:{fontSize:10,fontWeight:600,color:'var(--text4)',marginBottom:5,letterSpacing:'.04em',textTransform:'uppercase'}},'Etiquetas'),

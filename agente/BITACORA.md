@@ -412,3 +412,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Nueva página `calendario.html`: muestra el calendario de una cuenta en solo lectura, con navegación por mes, series, etapa y «De qué trata». Se abre con un enlace que lleva un código (`?t=…`); sin código válido muestra un aviso. Se actualiza sola cada minuto. La página no contiene claves ni datos.
 - Los datos salen de una función de Supabase (`calendario-cliente`, sin JWT) que recibe el código y devuelve solo las tarjetas de esa cuenta (título, tipo, fecha, serie, etapa y texto escrito después de «Cliente:» en la descripción). Los códigos viven en la tabla `calendario_compartido` (sin acceso para la clave pública); borrar o desactivar la fila corta el enlace.
 - Las notas internas de la descripción no se muestran; la etapa se deduce del estado y de esas notas.
+
+## 2026-12-16 · Calendario: casilla «Guion / notas · lo ve el cliente»
+- En el panel de cada tarjeta hay una casilla editable «Guion / notas · lo ve el cliente». Lo escrito se guarda al salir de la casilla, dentro de la descripción después de «Cliente:» (sin cambiar el esquema), y aparece como «De qué trata» en el calendario compartido. Lo que ya había en la descripción queda aparte como «Notas internas» y no se muestra al cliente.
+- Probado en la copia simulada: se conserva el texto interno y se agrega la línea «Cliente: …»; consola limpia.
