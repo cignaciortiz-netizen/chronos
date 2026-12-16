@@ -455,3 +455,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-16 · Calendario: tarjetas más delgadas y tres vistas
 - Tarjetas con menos alto (menos ruido visual).
 - El botón «Días de trabajo» pasó a un selector de 3 vistas: «Días de trabajo» (todo, como estaba), «Solo días de trabajo» (solo las acciones prepicadas) y «Solo publicaciones» (solo el contenido final: reels, stories…).
+
+## 12-16 · Calendario: dos vistas; acciones de tarjetas lejanas en Misiones de hoy
+- Selector de vista con 2 botones: «Solo días de trabajo» y «Solo publicaciones» (por defecto, publicaciones).
+- Causa de que una acción de hoy no saliera en Misiones de hoy: Inicio solo leía tarjetas hasta 20 días adelante, y los reels de enero/febrero quedaban fuera aunque su acción cayera hoy. Rango ampliado a 200 días. (No se tocó nada más del comportamiento.)

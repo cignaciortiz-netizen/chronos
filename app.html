@@ -5956,7 +5956,7 @@ function App(){
   const forceSync=()=>{ sbUrgentRef.current=true; };
   // Acciones del horario: las comparten «Inicio» y «Mi semana»
   const[calItems,setCalItems]=useState([]);
-  useEffect(()=>{const load=()=>{if(!SB.configured())return;const t=dayKey(),from=addDaysToDateKey(t,-6),to=addDaysToDateKey(t,20);
+  useEffect(()=>{const load=()=>{if(!SB.configured())return;const t=dayKey(),from=addDaysToDateKey(t,-6),to=addDaysToDateKey(t,200);
       fetch(`${SB.url}/rest/v1/contenido_editorial?fecha=gte.${from}&fecha=lte.${to}&order=fecha.asc`,{headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))setCalItems(d);}).catch(()=>{});};
     load();const iv=setInterval(load,300000);window.addEventListener('cal-changed',load);window.addEventListener('focus',load);
     return()=>{clearInterval(iv);window.removeEventListener('cal-changed',load);window.removeEventListener('focus',load);};},[]);
@@ -12587,14 +12587,14 @@ function CalendarioView({projects,onPatchProject}){
   const def=()=>{const w=projects.find(p=>/wolf/i.test(p.name||''));return (w||projects[0]||{}).id;};
   const[pid,setPid]=React.useState(def);
   const[tipo,setTipo]=React.useState('Todos');
-  const[vista,setVista]=React.useState('ambos');const showWork=vista!=='pub',soloTrab=vista==='trabajo';
+  const[vista,setVista]=React.useState('pub');const showWork=vista==='trabajo',soloTrab=vista==='trabajo';
   const proj=projects.find(p=>p.id===pid)||projects.find(p=>p.id===def());
   if(!proj)return e('div',{className:'dashboard-view'},e('div',{className:'empty'},'Aún no tienes cuentas. Crea una para usar el calendario.'));
   return e('div',{className:'dashboard-view calv',style:{padding:0,overflow:'hidden',display:'flex',flexDirection:'column',height:'100%'}},
     e('div',{className:'calv-h'},
       e(CalDrop,{label:'Cuenta',value:proj.id,options:projects.map(p=>[p.id,p.name]),onChange:setPid}),
       e(CalDrop,{label:'Tipo',value:tipo,options:[['Todos','Todos'],...CAL_TIPOS.map(t=>[t,t])],onChange:setTipo}),
-      e('div',{className:'cal-seg'},[['ambos','Días de trabajo'],['trabajo','Solo días de trabajo'],['pub','Solo publicaciones']].map(([k,l])=>e('button',{key:k,className:'cal-sg'+(vista===k?' on':''),onClick:()=>{playUI('click');setVista(k);}},l)))),
+      e('div',{className:'cal-seg'},[['trabajo','Solo días de trabajo'],['pub','Solo publicaciones']].map(([k,l])=>e('button',{key:k,className:'cal-sg'+(vista===k?' on':''),onClick:()=>{playUI('click');setVista(k);}},l)))),
     e('div',{className:'calv-b'},e(EditorialCalendar,{key:proj.id,project:proj,tipo,showWork,soloTrab,hideFilters:true,onPatchProject:patch=>onPatchProject(proj.id,patch)})));
 }
 function EditorialCalendar({project,onPatchProject,tipo,hideFilters,showWork=true,soloTrab=false}){
