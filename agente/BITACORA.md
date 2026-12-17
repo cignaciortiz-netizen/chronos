@@ -463,3 +463,10 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-17 · Misión nocturna: recuento del día completo
 - Al cerrar todas las misiones, junto al «¡Día completo!» aparece un pequeño recuento con números que ruedan: misiones cumplidas y minutos de foco del día (si hubo). Sin castigo ni ruido; respeta «reducir movimiento».
 - Probado en copia simulada con datos inventados (escritorio y 390 px), consola sin errores nuevos. No probé con minutos de foco reales.
+
+## 12-17 · Nuevo centro de Notas con carpetas
+- Nueva vista «Notas» en la barra lateral (componente `NotasHub`): árbol de carpetas con subcarpetas, arrastrar notas a carpetas (mover; con Alt = dejarla también donde estaba), carpetas arrastrables entre sí, renombrar, color, borrar carpeta sin borrar notas.
+- Una misma nota puede estar en varias carpetas y vincularse con otras notas («Relacionadas», con vínculo visible desde ambos lados). Búsqueda, fijadas, tarjetas con carpetas, editor completo (el mismo de la Libreta).
+- Botón «Traer mis notas de las libretas»: copia (no mueve ni borra) las entradas de las libretas de cuenta y proyecto a carpetas por cuenta/proyecto.
+- Datos en `nbk` ({folders,notes}); se guarda en localStorage `chr4_nbk` y se sincroniza en el mismo blob (`nbk`). Móvil: carpetas en cajón, editor a pantalla completa.
+- Probado en copia simulada con datos inventados (escritorio y 390 px), consola sin errores nuevos.
