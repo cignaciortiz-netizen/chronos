@@ -475,3 +475,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Las notas que ya existen en cada cuenta y proyecto (Libreta) aparecen solas en el centro de Notas, en «Cuentas» (una carpeta por cuenta y subcarpeta por proyecto). Son las MISMAS notas (no copias): editarlas o borrarlas desde Notas cambia la Libreta, y una nota nueva creada dentro de una cuenta queda en la Libreta de esa cuenta. Se quitó el botón de importar.
 - «Mis carpetas»: carpetas propias; cualquier nota (también las de cuenta) puede enlazarse a varias carpetas propias y a otras notas. La organización de notas de cuenta se guarda aparte en `nbk.meta`.
 - Interfaz simplificada: sin título «Notas» duplicado, un solo botón «Nueva nota», sin panel vacío con botón repetido, sin textos de ayuda sobrantes.
+
+## 12-17 · Notas: una sola vista que se navega por capas
+- Se eliminaron los 3 paneles. «Notas» es ahora una sola pantalla: raíz con «Mis carpetas», «Cuentas» (tarjetas) y «Recientes»; al tocar una carpeta o cuenta se entra (animación de deslizamiento) y se ve su contenido; al tocar una nota se abre a pantalla completa. Navegación con flecha atrás y ruta clicable (también se pueden soltar notas sobre la ruta).
+- Armar paquetes: carpetas y subcarpetas propias, botón «＋ Agregar notas» (selector con casillas para meter notas existentes), arrastrar notas sobre tarjetas de carpeta (Alt = dejar también donde estaba), carpetas chips dentro de cada nota, notas relacionadas.
+- Las notas de cuentas y proyectos siguen siendo las mismas de la Libreta (sin copias).

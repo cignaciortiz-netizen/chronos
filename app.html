@@ -1572,104 +1572,86 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .calv .ec-cmt{font-size:13.5px}
 .calv .ec-etb,.calv .ec-panel-body .ec-status-chip{font-size:12px;padding:3px 12px}
 }
-/* ── Notas: centro con carpetas ── */
-.nh{position:relative;display:grid;grid-template-columns:250px 340px 1fr;height:100%;min-height:0;background:var(--bg0);overflow:hidden}
-.nh-side{border-right:1px solid var(--border);background:var(--bg1);display:flex;flex-direction:column;min-height:0;padding:14px 8px 10px;overflow:hidden}
-.nh-side-h{display:flex;align-items:center;justify-content:space-between;padding:0 8px 12px}
-.nh-title{font-size:17px;font-weight:700;color:var(--text0);letter-spacing:-.3px}
-.nh-add,.nh-new{border:1px solid var(--accent-border);background:var(--accent-bg);color:var(--accent2);font:inherit;font-size:12px;font-weight:600;border-radius:9px;padding:6px 11px;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
-.nh-add:hover,.nh-new:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(232,196,106,.14)}
-.nh-new{background:var(--accent);color:#1a0a02;border-color:transparent}
-.nh-tree{flex:1;overflow-y:auto;min-height:0;padding-bottom:8px}
-.nh-fr{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;color:var(--text2);font-size:13px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;position:relative;user-select:none}
-.nh-fr:hover{background:var(--bg2);color:var(--text0)}
-.nh-fr.on{background:var(--accent-bg);color:var(--accent2);box-shadow:inset 2px 0 0 var(--accent)}
-.nh-fr.over,.nh-tile.over{background:color-mix(in srgb,var(--accent2) 22%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--accent2);transform:scale(1.02)}
-.nh-sp{padding-left:8px;margin-bottom:2px}
-.nh-fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nh-ct{font-size:11px;color:var(--text4);font-variant-numeric:tabular-nums}
-.nh-chev{width:12px;flex:none;font-size:14px;line-height:1;color:var(--text3);transition:transform .22s cubic-bezier(.4,0,.2,1);text-align:center}
-.nh-chev.open{transform:rotate(90deg)}.nh-chev.none{opacity:0}
-.nh-dot{width:9px;height:9px;border-radius:50%;flex:none;transition:transform .2s}.nh-dot:hover{transform:scale(1.5)}
-.nh-fa{display:none;gap:2px}
-.nh-fr:hover .nh-fa{display:flex}.nh-fr:hover .nh-ct{display:none}
-.nh-fa button{border:0;background:transparent;color:var(--text3);cursor:pointer;font-size:12px;padding:0 3px;border-radius:5px}
-.nh-fa button:hover{color:var(--accent2);background:var(--bg3)}
-.nh-ren{flex:1;min-width:0;font:inherit;font-size:13px;color:var(--text0);background:var(--bg3);border:1px solid var(--accent-border);border-radius:6px;padding:1px 6px;outline:0}
-.nh-kids{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1)}
-.nh-kids.open{grid-template-rows:1fr}.nh-kin{overflow:hidden;min-height:0}
-.nh-sep{height:1px;background:var(--border);margin:8px 6px}
-.nh-hint{font-size:12px;line-height:1.5;color:var(--text4);padding:8px 10px}
-.nh-imp{margin-top:6px;border:1px dashed var(--border3);background:transparent;color:var(--text3);font:inherit;font-size:11.5px;border-radius:9px;padding:8px;cursor:pointer;transition:all .2s}
-.nh-imp:hover{color:var(--accent2);border-color:var(--accent-border);background:var(--accent-bg)}
-.nh-list{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--border);background:var(--bg0)}
-.nh-list-h{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}
-.nh-crumbs{flex:1;min-width:0;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;overflow:hidden;white-space:nowrap}
-.nh-cr{color:var(--text3);cursor:pointer;transition:color .15s}.nh-cr:hover{color:var(--text0)}.nh-cr.cur{color:var(--text0)}.nh-cs{color:var(--text4)}
-.nh-tbtn,.nh-back{display:none;border:1px solid var(--border);background:var(--bg2);color:var(--text1);font:inherit;font-size:12px;border-radius:8px;padding:5px 9px;cursor:pointer}
-.nh-search{padding:0 14px 10px}
-.nh-search input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--text0);background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;outline:0;transition:border-color .2s,box-shadow .2s}
-.nh-search input:focus{border-color:var(--accent-border);box-shadow:0 0 0 3px rgba(232,196,106,.08)}
-.nh-scroll{flex:1;overflow-y:auto;padding:2px 12px 24px;min-height:0}
-.nh-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
-.nh-tile{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--c);cursor:pointer;animation:nhIn .3s both;transition:transform .18s,border-color .2s,background .2s}
-.nh-tile:hover{transform:translateY(-2px);background:var(--bg3)}.nh-tile b{font-size:13px;color:var(--text0);font-weight:600}.nh-tile small{color:var(--text4);font-size:11px}
-.nh-tdot{display:none}
-.nh-card{padding:10px 12px;border-radius:12px;border:1px solid transparent;background:var(--bg1);margin-bottom:6px;cursor:pointer;animation:nhIn .32s both;transition:transform .18s,background .2s,border-color .2s,box-shadow .2s,opacity .2s}
-.nh-card:hover{background:var(--bg2);transform:translateX(2px)}
-.nh-card.on{background:var(--accent-bg);border-color:var(--accent-border);box-shadow:0 0 18px rgba(232,196,106,.07)}
-.nh-card.drag{opacity:.4;transform:scale(.97)}
-.nh-ct1{display:flex;align-items:center;gap:6px}.nh-ct1 b{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--text0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh-ct1 b.untitled{color:var(--text3);font-weight:400;font-style:italic}
-.nh-pin{color:var(--accent2);font-size:11px}.nh-dt{font-size:10.5px;color:var(--text4);flex:none}
-.nh-sn{margin-top:3px;font-size:12px;line-height:1.45;color:var(--text3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nh-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-.nh-chip{font-size:10.5px;padding:1px 8px;border-radius:99px;color:var(--c,var(--text3));background:color-mix(in srgb,var(--c,#888) 14%,transparent);border:1px solid color-mix(in srgb,var(--c,#888) 30%,transparent);white-space:nowrap}
-.nh-empty{padding:34px 16px;text-align:center;font-size:13px;line-height:1.6;color:var(--text4)}
-.nh-tip{margin-top:10px;text-align:center;font-size:10.5px;color:var(--text4)}
-.nh-ed{min-width:0;min-height:0;overflow-y:auto;background:var(--bg0)}
-.nh-ed-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--text4);font-size:14px}
-.nh-ed-ico{font-size:34px;color:var(--accent2);opacity:.7;animation:nhFloat 3s ease-in-out infinite}
-.nh-page{max-width:780px;margin:0 auto;padding:22px 40px 80px;animation:nhIn .3s both}
-.nh-ptop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.nh-meta{font-size:11px;color:var(--text4)}
-.nh-pa{margin-left:auto;display:flex;gap:4px}
-.nh-ab{border:1px solid var(--border);background:var(--bg2);color:var(--text3);width:30px;height:30px;border-radius:8px;cursor:pointer;transition:all .2s}
+/* ── Notas: una sola vista que se navega por capas ── */
+.nh{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bg0);overflow:hidden}
+.nh-top{display:flex;align-items:center;gap:10px;padding:14px 28px;border-bottom:1px solid var(--border);flex:none;min-height:30px}
+.nh-bk{border:1px solid var(--border);background:var(--bg2);color:var(--text1);width:34px;height:34px;border-radius:10px;font-size:20px;line-height:1;cursor:pointer;transition:all .18s;flex:none}
+.nh-bk:hover{border-color:var(--accent-border);color:var(--accent2);transform:translateX(-2px)}
+.nh-crumbs{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:13.5px;overflow:hidden;white-space:nowrap}
+.nh-cr{color:var(--text3);cursor:pointer;padding:3px 7px;border-radius:7px;transition:all .15s;overflow:hidden;text-overflow:ellipsis}.nh-cr:hover{color:var(--text0);background:var(--bg2)}.nh-cr.cur{color:var(--text0);font-weight:600}.nh-cr.over{background:color-mix(in srgb,var(--accent2) 25%,transparent);color:var(--accent2)}
+.nh-cs{color:var(--text4)}
+.nh-acts{display:flex;align-items:center;gap:6px;flex:none}
+.nh-new{border:0;background:var(--accent);color:#1a0a02;font:inherit;font-size:12.5px;font-weight:600;border-radius:10px;padding:8px 14px;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.nh-new:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(232,196,106,.22)}.nh-new:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.nh-ghost{border:1px solid var(--border);background:transparent;color:var(--text2);font:inherit;font-size:12px;border-radius:9px;padding:7px 11px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.nh-ghost:hover{border-color:var(--accent-border);color:var(--accent2);background:var(--accent-bg)}.nh-ghost.danger:hover{border-color:#e06a6a55;color:#e06a6a;background:#e06a6a14}
+.nh-ab{border:1px solid var(--border);background:var(--bg2);color:var(--text3);width:34px;height:34px;border-radius:9px;cursor:pointer;transition:all .2s}
 .nh-ab:hover,.nh-ab.on{color:var(--accent2);border-color:var(--accent-border);background:var(--accent-bg)}.nh-ab.danger:hover{color:#e06a6a;border-color:#e06a6a55;background:#e06a6a14}
-.nh-ti{width:100%;box-sizing:border-box;background:transparent;border:0;outline:0;color:var(--text0);font:inherit;font-size:28px;font-weight:700;letter-spacing:-.5px;padding:0;margin-bottom:2px}
-.nh-su{width:100%;box-sizing:border-box;background:transparent;border:0;outline:0;color:var(--text2);font:inherit;font-size:14px;padding:0;margin-bottom:14px}
+.nh-body{flex:1;min-height:0;position:relative;overflow:hidden}
+.nh-view{position:absolute;inset:0;overflow-y:auto;padding:26px 28px 60px}
+.nh-view.f{animation:nhFwd .34s cubic-bezier(.2,.8,.2,1) both}.nh-view.b{animation:nhBack .34s cubic-bezier(.2,.8,.2,1) both}
+.nh-wrap{max-width:980px;margin:0 auto}
+.nh-h1{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:30px;font-weight:700;letter-spacing:-.6px;color:var(--text0)}
+.nh-hdot{width:14px;height:14px;border-radius:50%;flex:none}
+.nh-ren.big{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:30px;font-weight:700;letter-spacing:-.6px;color:var(--text0);background:transparent;border:0;border-bottom:2px solid var(--accent-border);outline:0;padding:0 0 4px;margin:0 0 14px}
+.nh-search input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:var(--text0);background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:11px 15px;outline:0;transition:border-color .2s,box-shadow .2s}
+.nh-search input:focus{border-color:var(--accent-border);box-shadow:0 0 0 3px rgba(232,196,106,.08)}
+.nh-search{margin-bottom:6px}
+.nh-sec{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--text4)}
+.nh-more{border:0;background:transparent;color:var(--text3);font:inherit;font-size:12px;letter-spacing:0;text-transform:none;cursor:pointer}.nh-more:hover{color:var(--accent2)}
+.nh-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:0 0 6px}
+.nh-tile{position:relative;display:flex;flex-direction:column;gap:3px;padding:16px;border-radius:16px;background:var(--bg1);border:1px solid var(--border);cursor:pointer;animation:nhIn .35s both;transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,background .2s,box-shadow .2s;overflow:hidden}
+.nh-tile::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:var(--c)}
+.nh-tile:hover{transform:translateY(-3px);background:var(--bg2);border-color:var(--border3);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.nh-tile.over{background:color-mix(in srgb,var(--accent2) 18%,var(--bg2));border-color:var(--accent2);transform:scale(1.03)}
+.nh-ficon{color:var(--c);margin-bottom:6px;opacity:.95}
+.nh-tile b{font-size:14.5px;font-weight:600;color:var(--text0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh-tile small{font-size:12px;color:var(--text4)}
+.nh-tile.ghost{background:transparent;border-style:dashed;border-color:var(--border3);align-items:flex-start;justify-content:center}.nh-tile.ghost::before{display:none}.nh-tile.ghost:hover{border-color:var(--accent-border);background:var(--accent-bg)}
+.nh-plusbig{font-size:22px;color:var(--accent2);line-height:1;margin-bottom:6px}
+.nh-card{padding:13px 15px;border-radius:14px;border:1px solid var(--border);background:var(--bg1);margin-bottom:8px;cursor:pointer;animation:nhIn .34s both;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,box-shadow .2s,opacity .2s}
+.nh-card:hover{background:var(--bg2);border-color:var(--border3);transform:translateX(3px)}
+.nh-card.drag{opacity:.4;transform:scale(.97)}
+.nh-ct1{display:flex;align-items:center;gap:7px}.nh-ct1 b{flex:1;min-width:0;font-size:14.5px;font-weight:600;color:var(--text0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nh-ct1 b.untitled{color:var(--text3);font-weight:400;font-style:italic}
+.nh-pin{color:var(--accent2);font-size:12px}.nh-dt{font-size:11px;color:var(--text4);flex:none}
+.nh-sn{margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--text3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nh-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.nh-chip{font-size:10.5px;padding:1px 8px;border-radius:99px;color:var(--c,var(--text3));background:color-mix(in srgb,var(--c,#888) 14%,transparent);border:1px solid color-mix(in srgb,var(--c,#888) 30%,transparent);white-space:nowrap}
+.nh-empty{padding:44px 16px;text-align:center;font-size:13.5px;line-height:1.6;color:var(--text4);max-width:420px;margin:0 auto}
+.nh-page{max-width:780px;margin:0 auto}
+.nh-ti{width:100%;box-sizing:border-box;background:transparent;border:0;outline:0;color:var(--text0);font:inherit;font-size:30px;font-weight:700;letter-spacing:-.5px;padding:0;margin-bottom:2px}
+.nh-su{width:100%;box-sizing:border-box;background:transparent;border:0;outline:0;color:var(--text2);font:inherit;font-size:14.5px;padding:0;margin-bottom:16px}
 .nh-ti::placeholder,.nh-su::placeholder{color:var(--text4)}
-.nh-rel{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg1);margin-bottom:18px}
+.nh-rel{position:relative;display:flex;flex-direction:column;gap:9px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--bg1);margin-bottom:20px}
 .nh-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.nh-lbl{width:88px;flex:none;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text4)}
+.nh-lbl{width:92px;flex:none;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text4)}
 .nh-none{font-size:12px;color:var(--text4)}
 .nh-chip.big{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 4px 2px 10px;animation:nhIn .25s both}
 .nh-chip.big i{font-style:normal;cursor:pointer}.nh-chip.big.link{--c:#8d93bd}
 .nh-chip.big button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:14px;line-height:1;opacity:.6;padding:0 4px;border-radius:50%}.nh-chip.big button:hover{opacity:1}
-.nh-plus{border:1px dashed var(--border3);background:transparent;color:var(--text3);font:inherit;font-size:11.5px;border-radius:99px;padding:2px 10px;cursor:pointer;transition:all .2s}
-.nh-plus:hover{color:var(--accent2);border-color:var(--accent-border)}
-.nh-pop{position:absolute;left:100px;top:100%;z-index:30;width:300px;margin-top:4px;background:var(--bg2);border:1px solid var(--border3);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:8px;animation:nhIn .18s both}
-.nh-pop input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--text0);background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:7px 10px;outline:0;margin-bottom:6px}
+.nh-plus{border:1px dashed var(--border3);background:transparent;color:var(--text3);font:inherit;font-size:11.5px;border-radius:99px;padding:2px 10px;cursor:pointer;transition:all .2s}.nh-plus:hover{color:var(--accent2);border-color:var(--accent-border)}
+.nh-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.nh-pop{position:absolute;left:104px;top:100%;z-index:30;width:300px;margin-top:4px;background:var(--bg2);border:1px solid var(--border3);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:8px;animation:nhIn .18s both}
+.nh-pop input,.nh-mbox input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--text0);background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:8px 10px;outline:0;margin-bottom:6px}
 .nh-pl{max-height:220px;overflow-y:auto}.nh-pi{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;font-size:13px;color:var(--text1);cursor:pointer}.nh-pi:hover{background:var(--accent-bg);color:var(--accent2)}
-.nh-toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--accent-border);color:var(--accent2);font-size:12.5px;padding:8px 16px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:nhToast .25s both;z-index:40;max-width:90%}
-@keyframes nhIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.nh-modal{position:absolute;inset:0;z-index:60;background:rgba(6,7,10,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:nhFade .2s both}
+.nh-mbox{width:min(520px,100%);max-height:80vh;display:flex;flex-direction:column;background:var(--bg1);border:1px solid var(--border3);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);padding:18px;animation:nhIn .25s both}
+.nh-mh{font-size:16px;font-weight:700;color:var(--text0);margin-bottom:10px}
+.nh-ml{flex:1;overflow-y:auto;min-height:120px;margin-bottom:10px}
+.nh-mi{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .15s}.nh-mi:hover{background:var(--bg2)}.nh-mi.on{background:var(--accent-bg)}
+.nh-ck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border3);display:flex;align-items:center;justify-content:center;font-size:12px;color:#1a0a02;flex:none;transition:all .15s}.nh-mi.on .nh-ck{background:var(--accent);border-color:var(--accent)}
+.nh-mt{font-size:13.5px;color:var(--text0);font-weight:500;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}.nh-mi small{flex:1;min-width:0;color:var(--text4);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nh-mf{display:flex;justify-content:flex-end;gap:8px}
+.nh-toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--accent-border);color:var(--accent2);font-size:12.5px;padding:8px 16px;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:nhToast .25s both;z-index:70;max-width:90%}
+@keyframes nhIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes nhFwd{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes nhBack{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes nhFade{from{opacity:0}to{opacity:1}}
 @keyframes nhToast{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes nhFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@media(max-width:1100px){.nh{grid-template-columns:220px 300px 1fr}}
-@media(max-width:800px){
-.nh{grid-template-columns:1fr}
-.nh-side{position:absolute;inset:0 22% 0 0;z-index:50;transform:translateX(-102%);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:8px 0 40px rgba(0,0,0,.5)}
-.nh.tree-open .nh-side{transform:none}
-.nh-tbtn,.nh-back{display:inline-block}
-.nh-ed{position:absolute;inset:0;z-index:40;transform:translateX(102%);transition:transform .28s cubic-bezier(.4,0,.2,1)}
-.nh.ed-open .nh-ed{transform:none}
-.nh-page{padding:16px 16px 80px}.nh-lbl{width:100%}.nh-pop{left:12px;right:12px;width:auto}
-.nh-fa{display:flex}.nh-fr:hover .nh-ct{display:inline}
+@media(max-width:700px){
+.nh-top{padding:10px 12px;flex-wrap:wrap}.nh-acts{flex-wrap:wrap}.nh-view{padding:16px 14px 60px}.nh-h1,.nh-ren.big,.nh-ti{font-size:24px}
+.nh-tiles{grid-template-columns:repeat(2,1fr)}.nh-lbl{width:100%}.nh-pop{left:8px;right:8px;width:auto}
 }
 @media(prefers-reduced-motion:reduce){.nh *{animation:none!important;transition:none!important}}
-.nh-side{padding-top:10px}.nh-lab{display:flex;align-items:center;justify-content:space-between;margin:12px 8px 4px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text4)}
-.nh-addf{border:1px solid var(--accent-border);background:var(--accent-bg);color:var(--accent2);width:22px;height:22px;border-radius:7px;cursor:pointer;font-size:13px;line-height:1;transition:transform .15s}.nh-addf:hover{transform:scale(1.1)}
-.nh-list-h .nh-crumbs{font-size:17px;font-weight:700}.nh-cr.cur{color:var(--text0)}
-.nh-tbtn{font-size:15px;padding:4px 10px}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -21221,17 +21203,17 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
   const folders=[...autoF,...hubFolders];
   const notes=[...hubNotes.map(n=>({...n,_k:'hub',folders:n.folders||[],links:n.links||[]})),...vnotes];
   const isAuto=id=>/^(acc|tk):/.test(id);
-  const[sel,setSel]=useState('all');
+  const[sel,setSel]=useState('root');
+  const[dir,setDir]=useState('f');
+  const[addOpen,setAddOpen]=useState(false);
+  const[addSel,setAddSel]=useState([]);
   const[noteId,setNoteId]=useState(null);
   const[q,setQ]=useState('');
-  const[open,setOpen]=useState(()=>{try{return JSON.parse(localStorage.getItem('chr4_nhopen')||'{}');}catch{return{};}});
   const[renId,setRenId]=useState(null);
   const[over,setOver]=useState(null);
   const[toast,setToast]=useState('');
   const[pick,setPick]=useState(null);
   const[pq,setPq]=useState('');
-  const[mob,setMob]=useState(false);
-  const[tree,setTree]=useState(false);
   const tref=useRef(null);
   const upd=fn=>setNbk(d=>{const b=d&&typeof d==='object'?d:{};return fn({folders:b.folders||[],notes:b.notes||[],meta:b.meta||{}});});
   const say=t=>{setToast(t);clearTimeout(tref.current);tref.current=setTimeout(()=>setToast(''),2200);};
@@ -21241,15 +21223,13 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
   const path=id=>{const out=[];let c=byId(id),g=0;while(c&&g++<20){out.unshift(c.name);c=c.parent?byId(c.parent):null;}return out.join(' / ');};
   const descendants=id=>{const out=new Set();const walk=x=>kids(x).forEach(k=>{if(!out.has(k.id)){out.add(k.id);walk(k.id);}});walk(id);return out;};
   const countIn=id=>notes.filter(n=>n.folders.includes(id)).length;
-  const toggleOpen=id=>{setOpen(o=>{const n={...o,[id]:!o[id]};try{localStorage.setItem('chr4_nhopen',JSON.stringify(n));}catch{}return n;});};
   const fmt=ts=>new Date(ts).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
 
   // ── carpetas propias ──
   function addFolder(parent){
     const id=uid();
     upd(d=>({...d,folders:[...d.folders,{id,name:'Nueva carpeta',parent:parent||null,color:NH_COLORS[d.folders.length%NH_COLORS.length]}]}));
-    if(parent)setOpen(o=>({...o,[parent]:true}));
-    setRenId(id);setSel(id);setTree(false);
+    setRenId(id);setDir('f');setSel(id);setNoteId(null);
   }
   function renameFolder(id,name){const v=String(name||'').trim()||'Carpeta';upd(d=>({...d,folders:d.folders.map(f=>f.id===id?{...f,name:v}:f)}));setRenId(null);}
   function recolor(id){upd(d=>({...d,folders:d.folders.map(f=>f.id===id?{...f,color:NH_COLORS[(NH_COLORS.indexOf(f.color)+1)%NH_COLORS.length]}:f)}));}
@@ -21265,7 +21245,6 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
     if(target&&isAuto(target))return say('Las carpetas de cuenta no se pueden anidar aquí');
     if(target&&descendants(id).has(target))return say('No se puede meter una carpeta dentro de sí misma');
     upd(d=>({...d,folders:d.folders.map(f=>f.id===id?{...f,parent:target||null}:f)}));
-    if(target)setOpen(o=>({...o,[target]:true}));
     say('Carpeta movida');
   }
   // ── notas (propias o de cuenta/proyecto) ──
@@ -21284,9 +21263,9 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
   }
   function addNote(){
     const now=Date.now(),base={id:uid(),title:'',subtitle:'',text:'',createdAt:now,updatedAt:now,pinned:false};
-    if(sel.startsWith('acc:')){const p=(projects||[]).find(x=>'acc:'+x.id===sel);if(p){onPatchProject(p.id,{notebook:[base,...(p.notebook||[])]});setNoteId('acc:'+p.id+':'+base.id);setMob(true);return;}}
-    if(sel.startsWith('tk:')){const t=(tasks||[]).find(x=>'tk:'+x.id===sel);if(t){onUpdateTask(t.id,{notebook:[base,...(t.notebook||[])]});setNoteId('tk:'+t.id+':'+base.id);setMob(true);return;}}
-    upd(d=>({...d,notes:[{...base,folders:byId(sel)?[sel]:[],links:[]},...d.notes]}));setNoteId(base.id);setMob(true);
+    if(sel.startsWith('acc:')){const p=(projects||[]).find(x=>'acc:'+x.id===sel);if(p){onPatchProject(p.id,{notebook:[base,...(p.notebook||[])]});setNoteId('acc:'+p.id+':'+base.id);setDir('f');return;}}
+    if(sel.startsWith('tk:')){const t=(tasks||[]).find(x=>'tk:'+x.id===sel);if(t){onUpdateTask(t.id,{notebook:[base,...(t.notebook||[])]});setNoteId('tk:'+t.id+':'+base.id);setDir('f');return;}}
+    upd(d=>({...d,notes:[{...base,folders:byId(sel)?[sel]:[],links:[]},...d.notes]}));setNoteId(base.id);setDir('f');
   }
   function delNote(n){
     if(!window.confirm('¿Eliminar esta nota? No se puede deshacer.'))return;
@@ -21294,7 +21273,7 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
     else if(n._k==='task'){const t=(tasks||[]).find(x=>x.id===n._tid);if(t)onUpdateTask(t.id,{notebook:(t.notebook||[]).filter(x=>x.id!==n._oid)});}
     upd(d=>{const meta2={};Object.entries(d.meta).forEach(([k,m])=>{if(k!==n.id)meta2[k]=(m.links||[]).includes(n.id)?{...m,links:m.links.filter(l=>l!==n.id)}:m;});
       return{...d,notes:(n._k==='hub'?d.notes.filter(x=>x.id!==n.id):d.notes).map(x=>(x.links||[]).includes(n.id)?{...x,links:x.links.filter(l=>l!==n.id)}:x),meta:meta2};});
-    setNoteId(null);setMob(false);
+    setNoteId(null);setDir('b');
   }
   function dropNote(id,target,keep){
     const n=notes.find(x=>x.id===id);if(!n||!target)return;
@@ -21307,43 +21286,33 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
     say((keep||!cur?'Agregada a «':'Movida a «')+byId(target).name+'»');
   }
 
+  const go=id=>{setDir('f');setSel(id);setNoteId(null);setQ('');setPick(null);};
+  const goUp=()=>{setDir('b');if(noteId){setNoteId(null);setPick(null);return;}const f=byId(sel);setSel(f&&f.parent?f.parent:'root');setQ('');};
+  const openNote=id=>{setDir('f');setNoteId(id);setPick(null);};
+  const deep=id=>{const ids=new Set([id,...descendants(id)]);return notes.filter(n=>n.folders.some(f=>ids.has(f))).length;};
   const qq=q.trim().toLowerCase();
-  const vis=notes.filter(n=>{
-    if(sel==='none'){if(n.folders.length)return false;}
-    else if(sel!=='all'){if(!n.folders.includes(sel))return false;}
-    if(!qq)return true;
-    return ((n.title||'')+' '+(n.subtitle||'')+' '+nhPlain(n)).toLowerCase().includes(qq);
-  }).sort((a,b)=>(!!b.pinned-!!a.pinned)||((b.updatedAt||0)-(a.updatedAt||0)));
+  const matches=n=>((n.title||'')+' '+(n.subtitle||'')+' '+nhPlain(n)).toLowerCase().includes(qq);
+  const sortN=(a,b)=>(!!b.pinned-!!a.pinned)||((b.updatedAt||0)-(a.updatedAt||0));
+  const inFolder=sel!=='root'&&sel!=='all'&&byId(sel);
+  const vis=(qq?notes.filter(matches):sel==='root'?[...notes].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,6):sel==='all'?notes:notes.filter(n=>n.folders.includes(sel))).slice().sort(sortN);
   const active=notes.find(n=>n.id===noteId)||null;
-  const subTiles=byId(sel)&&!qq?kids(sel):[];
   const crumbs=[];{let c=byId(sel),g=0;while(c&&g++<20){crumbs.unshift(c);c=c.parent?byId(c.parent):null;}}
-  const selName=sel==='all'?'Todas las notas':sel==='none'?'Sin carpeta':(byId(sel)||{}).name||'';
-
-  const renderFolder=(f,depth)=>{
-    const ch=kids(f.id),isOpen=!!open[f.id],on=sel===f.id,au=!!f.auto;
-    return e('div',{key:f.id,className:'nh-fw'},
-      e('div',{className:'nh-fr'+(on?' on':'')+(over===f.id?' over':''),style:{paddingLeft:8+depth*14},draggable:!au&&renId!==f.id,
-        onDragStart:ev=>{ev.dataTransfer.setData('text/nh-folder',f.id);ev.dataTransfer.effectAllowed='move';},
-        onDragOver:ev=>{ev.preventDefault();if(over!==f.id)setOver(f.id);},
-        onDragLeave:()=>setOver(o=>o===f.id?null:o),
-        onDrop:ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note'),fid=ev.dataTransfer.getData('text/nh-folder');if(nid)dropNote(nid,f.id,ev.altKey||ev.ctrlKey);else if(fid)moveFolder(fid,f.id);},
-        onClick:()=>{setSel(f.id);setTree(false);if(ch.length&&!isOpen)toggleOpen(f.id);},
-        onDoubleClick:()=>{if(!au)setRenId(f.id);}},
-        e('span',{className:'nh-chev'+(isOpen?' open':'')+(ch.length?'':' none'),onClick:ev=>{ev.stopPropagation();toggleOpen(f.id);}},'›'),
-        e('span',{className:'nh-dot',style:{background:f.color||'var(--accent2)',cursor:au?'default':'pointer'},title:au?'':'Cambiar color',onClick:ev=>{ev.stopPropagation();if(!au)recolor(f.id);}}),
-        renId===f.id
-          ?e('input',{className:'nh-ren',autoFocus:true,defaultValue:f.name,onClick:ev=>ev.stopPropagation(),onFocus:ev=>ev.target.select(),onBlur:ev=>renameFolder(f.id,ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();if(ev.key==='Escape')setRenId(null);}})
-          :e('span',{className:'nh-fn'},f.name),
-        renId!==f.id&&e('span',{className:'nh-ct'},countIn(f.id)||''),
-        renId!==f.id&&!au&&e('span',{className:'nh-fa'},
-          e('button',{title:'Nueva subcarpeta',onClick:ev=>{ev.stopPropagation();addFolder(f.id);}},'＋'),
-          e('button',{title:'Renombrar',onClick:ev=>{ev.stopPropagation();setRenId(f.id);}},'✎'),
-          e('button',{title:'Eliminar carpeta',onClick:ev=>{ev.stopPropagation();delFolder(f);}},'✕'))
-      ),
-      e('div',{className:'nh-kids'+(isOpen&&ch.length?' open':'')},e('div',{className:'nh-kin'},ch.map(k=>renderFolder(k,depth+1))))
-    );
-  };
-
+  const curF=byId(sel);
+  const tiles=qq?[]:sel==='root'?[]:inFolder?kids(sel):[];
+  const Tile=(f,i)=>e('div',{key:f.id,className:'nh-tile'+(over==='t'+f.id?' over':''),style:{'--c':f.color||'var(--accent2)',animationDelay:Math.min(i,10)*28+'ms'},draggable:!f.auto,
+    onDragStart:ev=>{ev.dataTransfer.setData('text/nh-folder',f.id);ev.dataTransfer.effectAllowed='move';},
+    onClick:()=>go(f.id),
+    onDragOver:ev=>{ev.preventDefault();setOver('t'+f.id);},onDragLeave:()=>setOver(o=>o==='t'+f.id?null:o),
+    onDrop:ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note'),fid=ev.dataTransfer.getData('text/nh-folder');if(nid)dropNote(nid,f.id,ev.altKey||ev.ctrlKey);else if(fid)moveFolder(fid,f.id);}},
+    e('span',{className:'nh-ficon'},e('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'currentColor'},e('path',{d:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'}))),
+    e('b',null,f.name),e('small',null,deep(f.id)?deep(f.id)+(deep(f.id)===1?' nota':' notas'):'Vacía'));
+  const NoteCard=(n,i)=>e('div',{key:n.id,className:'nh-card',style:{animationDelay:Math.min(i,12)*25+'ms'},draggable:true,
+    onDragStart:ev=>{ev.dataTransfer.setData('text/nh-note',n.id);ev.dataTransfer.effectAllowed='copyMove';ev.currentTarget.classList.add('drag');},
+    onDragEnd:ev=>ev.currentTarget.classList.remove('drag'),
+    onClick:()=>openNote(n.id)},
+    e('div',{className:'nh-ct1'},n.pinned&&e('span',{className:'nh-pin'},'★'),e('b',{className:n.title?'':'untitled'},n.title||'Sin título'),e('span',{className:'nh-dt'},fmt(n.updatedAt||n.createdAt||Date.now()))),
+    e('div',{className:'nh-sn'},n.subtitle||nhPlain(n).slice(0,120)||'Nota vacía'),
+    n.folders.filter(fid=>fid!==sel&&byId(fid)).length>0&&e('div',{className:'nh-chips'},n.folders.filter(fid=>fid!==sel&&byId(fid)).slice(0,3).map(fid=>e('span',{key:fid,className:'nh-chip',style:{'--c':byId(fid).color||'var(--accent2)'}},byId(fid).name))));
   const linked=active?[...new Set([...active.links,...notes.filter(n=>n.links.includes(active.id)).map(n=>n.id)])].map(id=>notes.find(n=>n.id===id)).filter(Boolean):[];
   const pickList=pick==='folder'
     ?hubFolders.filter(f=>active&&!active.folders.includes(f.id)&&path(f.id).toLowerCase().includes(pq.toLowerCase())).map(f=>({id:f.id,label:path(f.id),color:f.color}))
@@ -21359,75 +21328,79 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
     if(active.links.includes(l.id))patchNote(active,{links:active.links.filter(x=>x!==l.id)},false);
     else patchNote(l,{links:l.links.filter(x=>x!==active.id)},false);
   }
+  const addCands=addOpen&&inFolder?notes.filter(n=>!n.folders.includes(sel)&&(!pq||matches2(n,pq))).sort(sortN):[];
+  function matches2(n,t){return ((n.title||'')+' '+nhPlain(n)).toLowerCase().includes(t.toLowerCase());}
+  function confirmAdd(){
+    addSel.forEach(id=>{const n=notes.find(x=>x.id===id);if(n)patchNote(n,{folders:[...n.folders.filter(f=>!isAuto(f)),sel]},false);});
+    say(addSel.length+(addSel.length===1?' nota agregada':' notas agregadas')+' a «'+curF.name+'»');
+    setAddOpen(false);setAddSel([]);setPq('');
+  }
+  const crumbDrop=fid=>ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note');if(nid&&fid!=='root')dropNote(nid,fid,ev.altKey||ev.ctrlKey);};
+  const title=noteId?'':sel==='root'?'Notas':sel==='all'?'Todas las notas':(curF||{}).name||'';
+  const viewKey=noteId||sel+(qq?'q':'');
 
-  return e('div',{className:'nh'+(mob&&active?' ed-open':'')+(tree?' tree-open':'')},
-    e('aside',{className:'nh-side'},
-      e('div',{className:'nh-fr nh-sp'+(sel==='all'?' on':''),onClick:()=>{setSel('all');setTree(false);}},e('span',{className:'nh-chev none'},'›'),e('span',{className:'nh-fn'},'Todas las notas'),e('span',{className:'nh-ct'},notes.length||'')),
-      e('div',{className:'nh-fr nh-sp'+(sel==='none'?' on':'')+(over==='none'?' over':''),
-        onDragOver:ev=>{ev.preventDefault();setOver('none');},onDragLeave:()=>setOver(o=>o==='none'?null:o),
-        onDrop:ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note'),fid=ev.dataTransfer.getData('text/nh-folder');if(nid){const n=notes.find(x=>x.id===nid);if(n){patchNote(n,{folders:[]},false);say('Sacada de «Mis carpetas»');}}else if(fid)moveFolder(fid,null);},
-        onClick:()=>{setSel('none');setTree(false);}},e('span',{className:'nh-chev none'},'›'),e('span',{className:'nh-fn'},'Sin carpeta'),e('span',{className:'nh-ct'},notes.filter(n=>!n.folders.length).length||'')),
-      e('div',{className:'nh-tree'},
-        e('div',{className:'nh-lab'},'Cuentas'),
-        kids(null).filter(f=>f.auto).map(f=>renderFolder(f,0)),
-        e('div',{className:'nh-lab'},'Mis carpetas',e('button',{className:'nh-addf',onClick:()=>addFolder(null),title:'Nueva carpeta'},'＋')),
-        hubFolders.length===0&&e('div',{className:'nh-hint'},'Crea carpetas con ＋ y arrastra notas adentro. Una misma nota puede estar en varias.'),
-        kids(null).filter(f=>!f.auto).map(f=>renderFolder(f,0)))
-    ),
-    e('section',{className:'nh-list'},
-      e('div',{className:'nh-list-h'},
-        e('button',{className:'nh-tbtn',onClick:()=>setTree(v=>!v)},'☰'),
-        e('div',{className:'nh-crumbs'},
-          crumbs.length>1&&crumbs.slice(0,-1).map(c=>e(React.Fragment,{key:c.id},e('span',{className:'nh-cr',onClick:()=>setSel(c.id)},c.name),e('span',{className:'nh-cs'},'›'))),
-          e('span',{className:'nh-cr cur'},selName)),
+  return e('div',{className:'nh'},
+    e('div',{className:'nh-top'},
+      (noteId||sel!=='root')&&e('button',{className:'nh-bk',onClick:goUp,title:'Atrás'},'‹'),
+      e('div',{className:'nh-crumbs'},
+        (sel!=='root'||noteId)&&e('span',{className:'nh-cr',onClick:()=>go('root')},'Notas'),
+        sel==='all'&&e(React.Fragment,null,e('span',{className:'nh-cs'},'›'),e('span',{className:'nh-cr cur'},'Todas')),
+        crumbs.map(c=>e(React.Fragment,{key:c.id},e('span',{className:'nh-cs'},'›'),e('span',{className:'nh-cr'+(c.id===sel&&!noteId?' cur':'')+(over==='c'+c.id?' over':''),onClick:()=>go(c.id),onDragOver:ev=>{ev.preventDefault();setOver('c'+c.id);},onDragLeave:()=>setOver(o=>o==='c'+c.id?null:o),onDrop:crumbDrop(c.id)},c.name))),
+        noteId&&active&&e(React.Fragment,null,e('span',{className:'nh-cs'},'›'),e('span',{className:'nh-cr cur'},active.title||'Sin título'))),
+      !noteId&&e('div',{className:'nh-acts'},
+        inFolder&&!curF.auto&&e('button',{className:'nh-ghost',onClick:()=>setRenId(sel)},'✎ Renombrar'),
+        inFolder&&!curF.auto&&e('button',{className:'nh-ghost',onClick:()=>recolor(sel)},'● Color'),
+        inFolder&&!curF.auto&&e('button',{className:'nh-ghost danger',onClick:()=>delFolder(curF)},'✕ Eliminar'),
+        (sel==='root'||(inFolder&&!curF.auto))&&e('button',{className:'nh-ghost',onClick:()=>addFolder(inFolder?sel:null)},'＋ '+(inFolder?'Subcarpeta':'Carpeta')),
+        inFolder&&!curF.auto&&e('button',{className:'nh-ghost',onClick:()=>{setAddOpen(true);setPq('');setAddSel([]);}},'＋ Agregar notas'),
         e('button',{className:'nh-new',onClick:addNote},'＋ Nueva nota')),
-      e('div',{className:'nh-search'},e('input',{value:q,onChange:ev=>setQ(ev.target.value),placeholder:'Buscar…'})),
-      e('div',{className:'nh-scroll'},
-        subTiles.length>0&&e('div',{className:'nh-tiles'},subTiles.map((f,i)=>e('div',{key:f.id,className:'nh-tile'+(over==='t'+f.id?' over':''),style:{'--c':f.color||'var(--accent2)',animationDelay:(i*30)+'ms'},
-          onClick:()=>setSel(f.id),
-          onDragOver:ev=>{ev.preventDefault();setOver('t'+f.id);},onDragLeave:()=>setOver(o=>o==='t'+f.id?null:o),
-          onDrop:ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note'),fid=ev.dataTransfer.getData('text/nh-folder');if(nid)dropNote(nid,f.id,ev.altKey||ev.ctrlKey);else if(fid)moveFolder(fid,f.id);}},
-          e('b',null,f.name),e('small',null,countIn(f.id)?countIn(f.id)+(countIn(f.id)===1?' nota':' notas'):'Vacía')))),
-        vis.length===0&&e('div',{className:'nh-empty'},
-          qq?'Ninguna nota coincide con tu búsqueda.':(sel==='all'?'Aún no tienes notas. Crea la primera con «Nueva nota».':'Aquí no hay notas todavía. Crea una o arrastra una desde otra carpeta.')),
-        vis.map((n,i)=>e('div',{key:n.id,className:'nh-card'+(n.id===noteId?' on':''),style:{animationDelay:Math.min(i,12)*25+'ms'},draggable:true,
-          onDragStart:ev=>{ev.dataTransfer.setData('text/nh-note',n.id);ev.dataTransfer.effectAllowed='copyMove';ev.currentTarget.classList.add('drag');},
-          onDragEnd:ev=>ev.currentTarget.classList.remove('drag'),
-          onClick:()=>{setNoteId(n.id);setMob(true);setPick(null);}},
-          e('div',{className:'nh-ct1'},n.pinned&&e('span',{className:'nh-pin'},'★'),e('b',{className:n.title?'':'untitled'},n.title||'Sin título'),e('span',{className:'nh-dt'},fmt(n.updatedAt||n.createdAt||Date.now()))),
-          e('div',{className:'nh-sn'},n.subtitle||nhPlain(n).slice(0,110)||'Nota vacía'),
-          n.folders.filter(fid=>fid!==sel&&byId(fid)).length>0&&e('div',{className:'nh-chips'},n.folders.filter(fid=>fid!==sel&&byId(fid)).slice(0,3).map(fid=>e('span',{key:fid,className:'nh-chip',style:{'--c':byId(fid).color||'var(--accent2)'}},byId(fid).name)))
-        ))
+      noteId&&active&&e('div',{className:'nh-acts'},
+        e('button',{className:'nh-ab'+(active.pinned?' on':''),title:active.pinned?'Quitar de fijadas':'Fijar arriba',onClick:()=>patchNote(active,{pinned:!active.pinned},false)},'★'),
+        e('button',{className:'nh-ab danger',title:'Eliminar nota',onClick:()=>delNote(active)},'🗑'))),
+    e('div',{className:'nh-body'},
+      e('div',{className:'nh-view '+dir,key:viewKey},
+        !noteId&&e('div',{className:'nh-wrap'},
+          renId&&renId===sel&&inFolder&&e('input',{className:'nh-ren big',autoFocus:true,defaultValue:curF.name,onFocus:ev=>ev.target.select(),onBlur:ev=>renameFolder(sel,ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();if(ev.key==='Escape')setRenId(null);}}),
+          !(renId&&renId===sel&&inFolder)&&e('h1',{className:'nh-h1'},inFolder&&e('i',{className:'nh-hdot',style:{background:curF.color||'var(--accent2)'}}),title),
+          e('div',{className:'nh-search'},e('input',{value:q,onChange:ev=>setQ(ev.target.value),placeholder:sel==='root'?'Buscar en todas tus notas…':'Buscar en todas tus notas…'})),
+          qq&&e('div',{className:'nh-sec'},vis.length+(vis.length===1?' resultado':' resultados')),
+          sel==='root'&&!qq&&e(React.Fragment,null,
+            e('div',{className:'nh-sec'},'Mis carpetas'),
+            e('div',{className:'nh-tiles'},kids(null).filter(f=>!f.auto).map(Tile),
+              e('div',{className:'nh-tile ghost',onClick:()=>addFolder(null)},e('span',{className:'nh-plusbig'},'＋'),e('b',null,'Nueva carpeta'),e('small',null,'Agrupa notas a tu manera'))),
+            e('div',{className:'nh-sec'},'Cuentas'),
+            e('div',{className:'nh-tiles'},kids(null).filter(f=>f.auto).map(Tile)),
+            e('div',{className:'nh-sec'},'Recientes',e('button',{className:'nh-more',onClick:()=>go('all')},'Ver todas ›'))),
+          tiles.length>0&&e('div',{className:'nh-tiles'},tiles.map(Tile)),
+          vis.map(NoteCard),
+          vis.length===0&&e('div',{className:'nh-empty'},qq?'Ninguna nota coincide con tu búsqueda.':sel==='root'?'Aún no tienes notas. Crea la primera con «＋ Nueva nota».':'Esta carpeta está vacía. Crea una nota'+(inFolder&&!curF.auto?', agrega notas que ya tengas con «＋ Agregar notas» o arrastra una aquí.':'.'))),
+        noteId&&active&&e('div',{className:'nh-page'},
+          e('input',{className:'nh-ti',value:active.title||'',placeholder:'Sin título',autoFocus:!active.title&&!active.html,onChange:ev=>patchNote(active,{title:ev.target.value})}),
+          e('input',{className:'nh-su',value:active.subtitle||'',placeholder:'Agregar un subtítulo…',onChange:ev=>patchNote(active,{subtitle:ev.target.value})}),
+          e('div',{className:'nh-rel'},
+            e('div',{className:'nh-row'},e('span',{className:'nh-lbl'},'Carpetas'),
+              active.folders.map(fid=>byId(fid)&&e('span',{key:fid,className:'nh-chip big',style:{'--c':byId(fid).color||'var(--accent2)'}},e('i',{onClick:()=>go(fid)},path(fid)),!isAuto(fid)&&e('button',{title:'Quitar de esta carpeta',onClick:()=>patchNote(active,{folders:active.folders.filter(x=>x!==fid)},false)},'×'),isAuto(fid)&&e('span',{style:{width:6}}))),
+              active.folders.length===0&&e('span',{className:'nh-none'},'Sin carpeta'),
+              e('span',{className:'nh-pk'},e('button',{className:'nh-plus',onClick:()=>{setPick(pick==='folder'?null:'folder');setPq('');}},'＋ Carpeta'))),
+            e('div',{className:'nh-row'},e('span',{className:'nh-lbl'},'Relacionadas'),
+              linked.map(l=>e('span',{key:l.id,className:'nh-chip big link'},e('i',{onClick:()=>openNote(l.id)},l.title||'Sin título'),e('button',{title:'Quitar el vínculo',onClick:()=>unlink(l)},'×'))),
+              linked.length===0&&e('span',{className:'nh-none'},'Ninguna'),
+              e('span',{className:'nh-pk'},e('button',{className:'nh-plus',onClick:()=>{setPick(pick==='link'?null:'link');setPq('');}},'＋ Vincular nota'))),
+            pick&&e('div',{className:'nh-pop'},
+              e('input',{autoFocus:true,value:pq,onChange:ev=>setPq(ev.target.value),placeholder:pick==='folder'?'Buscar carpeta…':'Buscar nota…',onKeyDown:ev=>{if(ev.key==='Escape')setPick(null);}}),
+              e('div',{className:'nh-pl'},pickList.length===0&&e('div',{className:'nh-none',style:{padding:8}},pick==='folder'&&hubFolders.length===0?'Primero crea una carpeta en «Notas»':'Sin resultados'),
+                pickList.map(it=>e('div',{key:it.id,className:'nh-pi',onClick:()=>choose(it.id)},it.color&&e('span',{className:'nh-dot',style:{background:it.color}}),it.label))))
+          ),
+          e(NotebookBlockEditor,{key:active.id,blocks:active.blocks,html:active.html,legacyText:active.text,onChange:(blocks,html)=>patchNote(active,{blocks,html})})
+        )
       )
     ),
-    e('section',{className:'nh-ed'},
-      !active&&e('div',{className:'nh-ed-empty'},e('div',{className:'nh-ed-ico'},'✎'),e('div',null,'Elige una nota para verla aquí')),
-      active&&e('div',{className:'nh-page',key:active.id},
-        e('div',{className:'nh-ptop'},
-          e('button',{className:'nh-back',onClick:()=>setMob(false)},'‹ Notas'),
-          e('span',{className:'nh-meta'},'Editada '+fmt(active.updatedAt||active.createdAt||Date.now())),
-          e('div',{className:'nh-pa'},
-            e('button',{className:'nh-ab'+(active.pinned?' on':''),title:active.pinned?'Quitar de fijadas':'Fijar arriba',onClick:()=>patchNote(active,{pinned:!active.pinned},false)},'★'),
-            e('button',{className:'nh-ab danger',title:'Eliminar nota',onClick:()=>delNote(active)},'🗑'))),
-        e('input',{className:'nh-ti',value:active.title||'',placeholder:'Sin título',autoFocus:!active.title&&!active.html,onChange:ev=>patchNote(active,{title:ev.target.value})}),
-        e('input',{className:'nh-su',value:active.subtitle||'',placeholder:'Agregar un subtítulo…',onChange:ev=>patchNote(active,{subtitle:ev.target.value})}),
-        e('div',{className:'nh-rel'},
-          e('div',{className:'nh-row'},e('span',{className:'nh-lbl'},'Carpetas'),
-            active.folders.map(fid=>byId(fid)&&e('span',{key:fid,className:'nh-chip big',style:{'--c':byId(fid).color||'var(--accent2)'}},e('i',{onClick:()=>{setSel(fid);}},path(fid)),!isAuto(fid)&&e('button',{title:'Quitar de esta carpeta',onClick:()=>patchNote(active,{folders:active.folders.filter(x=>x!==fid)},false)},'×'),isAuto(fid)&&e('span',{style:{width:6}}))),
-            active.folders.length===0&&e('span',{className:'nh-none'},'Sin carpeta'),
-            e('span',{className:'nh-pk'},e('button',{className:'nh-plus',onClick:()=>{setPick(pick==='folder'?null:'folder');setPq('');}},'＋ Carpeta'))),
-          e('div',{className:'nh-row'},e('span',{className:'nh-lbl'},'Relacionadas'),
-            linked.map(l=>e('span',{key:l.id,className:'nh-chip big link'},e('i',{onClick:()=>{setNoteId(l.id);}},l.title||'Sin título'),e('button',{title:'Quitar el vínculo',onClick:()=>unlink(l)},'×'))),
-            linked.length===0&&e('span',{className:'nh-none'},'Ninguna'),
-            e('span',{className:'nh-pk'},e('button',{className:'nh-plus',onClick:()=>{setPick(pick==='link'?null:'link');setPq('');}},'＋ Vincular nota'))),
-          pick&&e('div',{className:'nh-pop'},
-            e('input',{autoFocus:true,value:pq,onChange:ev=>setPq(ev.target.value),placeholder:pick==='folder'?'Buscar carpeta…':'Buscar nota…',onKeyDown:ev=>{if(ev.key==='Escape')setPick(null);}}),
-            e('div',{className:'nh-pl'},pickList.length===0&&e('div',{className:'nh-none',style:{padding:8}},pick==='folder'&&hubFolders.length===0?'Primero crea una carpeta en «Mis carpetas»':'Sin resultados'),
-              pickList.map(it=>e('div',{key:it.id,className:'nh-pi',onClick:()=>choose(it.id)},it.color&&e('span',{className:'nh-dot',style:{background:it.color}}),it.label))))
-        ),
-        e(NotebookBlockEditor,{key:active.id,blocks:active.blocks,html:active.html,legacyText:active.text,onChange:(blocks,html)=>patchNote(active,{blocks,html})})
-      )
-    ),
+    addOpen&&inFolder&&e('div',{className:'nh-modal',onClick:()=>setAddOpen(false)},e('div',{className:'nh-mbox',onClick:ev=>ev.stopPropagation()},
+      e('div',{className:'nh-mh'},'Agregar notas a «'+curF.name+'»'),
+      e('input',{autoFocus:true,value:pq,onChange:ev=>setPq(ev.target.value),placeholder:'Buscar nota…'}),
+      e('div',{className:'nh-ml'},addCands.length===0&&e('div',{className:'nh-none',style:{padding:12}},'No hay más notas para agregar.'),
+        addCands.map(n=>{const on=addSel.includes(n.id);return e('div',{key:n.id,className:'nh-mi'+(on?' on':''),onClick:()=>setAddSel(a=>on?a.filter(x=>x!==n.id):[...a,n.id])},e('span',{className:'nh-ck'},on?'✓':''),e('span',{className:'nh-mt'},n.title||'Sin título'),e('small',null,nhPlain(n).slice(0,60)));})),
+      e('div',{className:'nh-mf'},e('button',{className:'nh-ghost',onClick:()=>setAddOpen(false)},'Cancelar'),e('button',{className:'nh-new',disabled:!addSel.length,onClick:confirmAdd},'Agregar'+(addSel.length?' ('+addSel.length+')':''))))),
     toast&&e('div',{className:'nh-toast'},toast)
   );
 }
