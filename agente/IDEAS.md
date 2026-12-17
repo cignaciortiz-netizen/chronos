@@ -23,3 +23,7 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 - [x] (dirección permanente) Destello y «¡Nivel N!» al subir de nivel una habilidad (hecho 2026-12-15).
 - [x] (dirección permanente) Recuento de hitos del día (misiones y foco) al cerrar el día, con números que ruedan (hecho 2026-12-17). Siguiente: sumar XP ganada hoy y el hito más grande del día.
 - [x] (dirección permanente) Cartel «¡Día completo!» al cerrar todas las misiones (hecho 2026-12-16).
+
+## Caza de bugs (tarea permanente de cada corrida nocturna)
+- Cada noche, antes de las mejoras: buscar y reparar bugs en los flujos más usados (Inicio, cronómetro, calendario, cuentas, proyectos, hábitos, horario), en escritorio y móvil, con pruebas sobre datos inventados.
+- [ ] Cronómetro de arriba a la izquierda: al terminar el foco (25 min) y pasar al descanso (5 min), el play del descanso o el reinicio del siguiente ciclo no responde. Reproducir y arreglar (foco → descanso → foco, pausar/reanudar, saltar).
