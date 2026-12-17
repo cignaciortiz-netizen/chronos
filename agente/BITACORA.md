@@ -480,3 +480,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Se eliminaron los 3 paneles. «Notas» es ahora una sola pantalla: raíz con «Mis carpetas», «Cuentas» (tarjetas) y «Recientes»; al tocar una carpeta o cuenta se entra (animación de deslizamiento) y se ve su contenido; al tocar una nota se abre a pantalla completa. Navegación con flecha atrás y ruta clicable (también se pueden soltar notas sobre la ruta).
 - Armar paquetes: carpetas y subcarpetas propias, botón «＋ Agregar notas» (selector con casillas para meter notas existentes), arrastrar notas sobre tarjetas de carpeta (Alt = dejar también donde estaba), carpetas chips dentro de cada nota, notas relacionadas.
 - Las notas de cuentas y proyectos siguen siendo las mismas de la Libreta (sin copias).
+
+## 12-17 · Notas: carpetas dentro de cada cuenta
+- Dentro de una cuenta (y de sus proyectos) ahora se pueden crear carpetas propias («paquetes de información»): botón «＋ Nueva carpeta» arriba y tarjeta «＋ Nueva carpeta» en la vista. Se pueden renombrar, colorear, eliminar y llenar con notas nuevas, notas existentes («＋ Agregar notas») o arrastrando.
+- Las carpetas propias cuelgan de la cuenta (`parent:'acc:<id>'`); si la cuenta se archiva o borra, la carpeta pasa a la raíz en vez de perderse.

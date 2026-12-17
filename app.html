@@ -21218,7 +21218,7 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
   const upd=fn=>setNbk(d=>{const b=d&&typeof d==='object'?d:{};return fn({folders:b.folders||[],notes:b.notes||[],meta:b.meta||{}});});
   const say=t=>{setToast(t);clearTimeout(tref.current);tref.current=setTimeout(()=>setToast(''),2200);};
   useEffect(()=>()=>clearTimeout(tref.current),[]);
-  const kids=pid=>folders.filter(f=>(f.parent||null)===(pid||null));
+  const kids=pid=>folders.filter(f=>pid?f.parent===pid:(!f.parent||!folders.some(x=>x.id===f.parent)));
   const byId=id=>folders.find(f=>f.id===id);
   const path=id=>{const out=[];let c=byId(id),g=0;while(c&&g++<20){out.unshift(c.name);c=c.parent?byId(c.parent):null;}return out.join(' / ');};
   const descendants=id=>{const out=new Set();const walk=x=>kids(x).forEach(k=>{if(!out.has(k.id)){out.add(k.id);walk(k.id);}});walk(id);return out;};
@@ -21242,7 +21242,6 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
   }
   function moveFolder(id,target){
     if(id===target||isAuto(id))return;
-    if(target&&isAuto(target))return say('Las carpetas de cuenta no se pueden anidar aquí');
     if(target&&descendants(id).has(target))return say('No se puede meter una carpeta dentro de sí misma');
     upd(d=>({...d,folders:d.folders.map(f=>f.id===id?{...f,parent:target||null}:f)}));
     say('Carpeta movida');
@@ -21351,7 +21350,7 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
         inFolder&&!curF.auto&&e('button',{className:'nh-ghost',onClick:()=>setRenId(sel)},'✎ Renombrar'),
         inFolder&&!curF.auto&&e('button',{className:'nh-ghost',onClick:()=>recolor(sel)},'● Color'),
         inFolder&&!curF.auto&&e('button',{className:'nh-ghost danger',onClick:()=>delFolder(curF)},'✕ Eliminar'),
-        (sel==='root'||(inFolder&&!curF.auto))&&e('button',{className:'nh-ghost',onClick:()=>addFolder(inFolder?sel:null)},'＋ '+(inFolder?'Subcarpeta':'Carpeta')),
+        (sel==='root'||inFolder)&&e('button',{className:'nh-ghost',onClick:()=>addFolder(inFolder?sel:null)},'＋ '+(inFolder?'Nueva carpeta':'Carpeta')),
         inFolder&&!curF.auto&&e('button',{className:'nh-ghost',onClick:()=>{setAddOpen(true);setPq('');setAddSel([]);}},'＋ Agregar notas'),
         e('button',{className:'nh-new',onClick:addNote},'＋ Nueva nota')),
       noteId&&active&&e('div',{className:'nh-acts'},
@@ -21371,7 +21370,7 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
             e('div',{className:'nh-sec'},'Cuentas'),
             e('div',{className:'nh-tiles'},kids(null).filter(f=>f.auto).map(Tile)),
             e('div',{className:'nh-sec'},'Recientes',e('button',{className:'nh-more',onClick:()=>go('all')},'Ver todas ›'))),
-          tiles.length>0&&e('div',{className:'nh-tiles'},tiles.map(Tile)),
+          (tiles.length>0||inFolder)&&e('div',{className:'nh-tiles'},tiles.map(Tile),inFolder&&!qq&&e('div',{className:'nh-tile ghost slim',onClick:()=>addFolder(sel)},e('span',{className:'nh-plusbig'},'＋'),e('b',null,'Nueva carpeta'),e('small',null,'Dentro de «'+curF.name+'»'))),
           vis.map(NoteCard),
           vis.length===0&&e('div',{className:'nh-empty'},qq?'Ninguna nota coincide con tu búsqueda.':sel==='root'?'Aún no tienes notas. Crea la primera con «＋ Nueva nota».':'Esta carpeta está vacía. Crea una nota'+(inFolder&&!curF.auto?', agrega notas que ya tengas con «＋ Agregar notas» o arrastra una aquí.':'.'))),
         noteId&&active&&e('div',{className:'nh-page'},
