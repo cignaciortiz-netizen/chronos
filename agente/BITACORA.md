@@ -470,3 +470,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Botón «Traer mis notas de las libretas»: copia (no mueve ni borra) las entradas de las libretas de cuenta y proyecto a carpetas por cuenta/proyecto.
 - Datos en `nbk` ({folders,notes}); se guarda en localStorage `chr4_nbk` y se sincroniza en el mismo blob (`nbk`). Móvil: carpetas en cajón, editor a pantalla completa.
 - Probado en copia simulada con datos inventados (escritorio y 390 px), consola sin errores nuevos.
+
+## 12-17 · Notas: unificado con las notas de cada cuenta y más simple
+- Las notas que ya existen en cada cuenta y proyecto (Libreta) aparecen solas en el centro de Notas, en «Cuentas» (una carpeta por cuenta y subcarpeta por proyecto). Son las MISMAS notas (no copias): editarlas o borrarlas desde Notas cambia la Libreta, y una nota nueva creada dentro de una cuenta queda en la Libreta de esa cuenta. Se quitó el botón de importar.
+- «Mis carpetas»: carpetas propias; cualquier nota (también las de cuenta) puede enlazarse a varias carpetas propias y a otras notas. La organización de notas de cuenta se guarda aparte en `nbk.meta`.
+- Interfaz simplificada: sin título «Notas» duplicado, un solo botón «Nueva nota», sin panel vacío con botón repetido, sin textos de ayuda sobrantes.

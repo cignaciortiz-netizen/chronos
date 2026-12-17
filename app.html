@@ -1666,6 +1666,10 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .nh-fa{display:flex}.nh-fr:hover .nh-ct{display:inline}
 }
 @media(prefers-reduced-motion:reduce){.nh *{animation:none!important;transition:none!important}}
+.nh-side{padding-top:10px}.nh-lab{display:flex;align-items:center;justify-content:space-between;margin:12px 8px 4px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text4)}
+.nh-addf{border:1px solid var(--accent-border);background:var(--accent-bg);color:var(--accent2);width:22px;height:22px;border-radius:7px;cursor:pointer;font-size:13px;line-height:1;transition:transform .15s}.nh-addf:hover{transform:scale(1.1)}
+.nh-list-h .nh-crumbs{font-size:17px;font-weight:700}.nh-cr.cur{color:var(--text0)}
+.nh-tbtn{font-size:15px;padding:4px 10px}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -7010,7 +7014,7 @@ function App(){
             fmtWhen,pStats
           })
         :view==='notas'
-        ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},e(NotasHub,{nbk,setNbk,projects:projects.filter(p=>p.status!=='archived'),tasks}))
+        ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},e(NotasHub,{nbk,setNbk,projects:projects.filter(p=>p.status!=='archived'),tasks,onPatchProject:(pid,patch)=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,...patch}:p));forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();}}))
         :view==='finanzas'
         ?e('div',{className:'dashboard-view'},e(FinanzasView,null))
         :view==='calendario'
@@ -21199,34 +21203,48 @@ function TaskNotebookPanel({task,onUpdateTask}){
 // Una nota puede estar en varias carpetas a la vez (enlace) y vincularse con otras notas.
 // ═══════════════════════════════════════════
 const NH_COLORS=['#e8c46a','#5ad8f0','#a080e0','#2fb87a','#e0734a','#e87aa0','#8d93bd'];
+const NH_CONTENT=['title','subtitle','blocks','html','text','pinned'];
 function nhPlain(n){return String(n.html||n.text||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&[a-z]+;/g,' ').replace(/\s+/g,' ').trim();}
-function NotasHub({nbk,setNbk,projects,tasks}){
-  const data=nbk&&typeof nbk==='object'?nbk:{folders:[],notes:[]};
-  const folders=data.folders||[],notes=data.notes||[];
-  const[sel,setSel]=useState('all'); // 'all' | 'none' | folderId
+function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
+  const data=nbk&&typeof nbk==='object'?nbk:{};
+  const hubFolders=data.folders||[],hubNotes=data.notes||[],meta=data.meta||{};
+  // Las notas que ya tienes en cada cuenta y proyecto aparecen solas (son las mismas, no copias)
+  const autoF=[],vnotes=[];
+  (projects||[]).forEach(p=>{
+    autoF.push({id:'acc:'+p.id,name:p.name||'Cuenta',parent:null,color:p.color,auto:true});
+    (p.notebook||[]).forEach(n=>{const id='acc:'+p.id+':'+n.id,m=meta[id]||{};vnotes.push({...n,id,_k:'acc',_pid:p.id,_oid:n.id,folders:['acc:'+p.id,...(m.folders||[])],links:m.links||[]});});
+    (tasks||[]).filter(t=>t.projectId===p.id&&(t.notebook||[]).length).forEach(t=>{
+      autoF.push({id:'tk:'+t.id,name:t.name||'Proyecto',parent:'acc:'+p.id,color:p.color,auto:true});
+      t.notebook.forEach(n=>{const id='tk:'+t.id+':'+n.id,m=meta[id]||{};vnotes.push({...n,id,_k:'task',_tid:t.id,_oid:n.id,folders:['tk:'+t.id,...(m.folders||[])],links:m.links||[]});});
+    });
+  });
+  const folders=[...autoF,...hubFolders];
+  const notes=[...hubNotes.map(n=>({...n,_k:'hub',folders:n.folders||[],links:n.links||[]})),...vnotes];
+  const isAuto=id=>/^(acc|tk):/.test(id);
+  const[sel,setSel]=useState('all');
   const[noteId,setNoteId]=useState(null);
   const[q,setQ]=useState('');
   const[open,setOpen]=useState(()=>{try{return JSON.parse(localStorage.getItem('chr4_nhopen')||'{}');}catch{return{};}});
   const[renId,setRenId]=useState(null);
   const[over,setOver]=useState(null);
   const[toast,setToast]=useState('');
-  const[pick,setPick]=useState(null); // 'folder' | 'link'
+  const[pick,setPick]=useState(null);
   const[pq,setPq]=useState('');
-  const[mob,setMob]=useState(false); // móvil: editor abierto
-  const[tree,setTree]=useState(false); // móvil: árbol de carpetas abierto
+  const[mob,setMob]=useState(false);
+  const[tree,setTree]=useState(false);
   const tref=useRef(null);
-  const upd=fn=>setNbk(d=>{const b=d&&typeof d==='object'?d:{folders:[],notes:[]};return fn({folders:b.folders||[],notes:b.notes||[]});});
+  const upd=fn=>setNbk(d=>{const b=d&&typeof d==='object'?d:{};return fn({folders:b.folders||[],notes:b.notes||[],meta:b.meta||{}});});
   const say=t=>{setToast(t);clearTimeout(tref.current);tref.current=setTimeout(()=>setToast(''),2200);};
   useEffect(()=>()=>clearTimeout(tref.current),[]);
   const kids=pid=>folders.filter(f=>(f.parent||null)===(pid||null));
   const byId=id=>folders.find(f=>f.id===id);
   const path=id=>{const out=[];let c=byId(id),g=0;while(c&&g++<20){out.unshift(c.name);c=c.parent?byId(c.parent):null;}return out.join(' / ');};
   const descendants=id=>{const out=new Set();const walk=x=>kids(x).forEach(k=>{if(!out.has(k.id)){out.add(k.id);walk(k.id);}});walk(id);return out;};
-  const countIn=id=>notes.filter(n=>(n.folders||[]).includes(id)).length;
+  const countIn=id=>notes.filter(n=>n.folders.includes(id)).length;
   const toggleOpen=id=>{setOpen(o=>{const n={...o,[id]:!o[id]};try{localStorage.setItem('chr4_nhopen',JSON.stringify(n));}catch{}return n;});};
   const fmt=ts=>new Date(ts).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
 
-  // ── carpetas ──
+  // ── carpetas propias ──
   function addFolder(parent){
     const id=uid();
     upd(d=>({...d,folders:[...d.folders,{id,name:'Nueva carpeta',parent:parent||null,color:NH_COLORS[d.folders.length%NH_COLORS.length]}]}));
@@ -21236,84 +21254,88 @@ function NotasHub({nbk,setNbk,projects,tasks}){
   function renameFolder(id,name){const v=String(name||'').trim()||'Carpeta';upd(d=>({...d,folders:d.folders.map(f=>f.id===id?{...f,name:v}:f)}));setRenId(null);}
   function recolor(id){upd(d=>({...d,folders:d.folders.map(f=>f.id===id?{...f,color:NH_COLORS[(NH_COLORS.indexOf(f.color)+1)%NH_COLORS.length]}:f)}));}
   function delFolder(f){
-    if(!window.confirm('¿Eliminar la carpeta «'+f.name+'»? Las notas NO se borran: quedan en sus otras carpetas o en «Sin carpeta».'))return;
-    upd(d=>({folders:d.folders.filter(x=>x.id!==f.id).map(x=>x.parent===f.id?{...x,parent:f.parent||null}:x),notes:d.notes.map(n=>(n.folders||[]).includes(f.id)?{...n,folders:n.folders.filter(x=>x!==f.id)}:n)}));
+    if(!window.confirm('¿Eliminar la carpeta «'+f.name+'»? Las notas NO se borran: quedan en sus otras carpetas o en su cuenta.'))return;
+    upd(d=>({...d,folders:d.folders.filter(x=>x.id!==f.id).map(x=>x.parent===f.id?{...x,parent:f.parent||null}:x),
+      notes:d.notes.map(n=>(n.folders||[]).includes(f.id)?{...n,folders:n.folders.filter(x=>x!==f.id)}:n),
+      meta:Object.fromEntries(Object.entries(d.meta).map(([k,m])=>[k,(m.folders||[]).includes(f.id)?{...m,folders:m.folders.filter(x=>x!==f.id)}:m]))}));
     if(sel===f.id)setSel(f.parent||'all');
   }
   function moveFolder(id,target){
-    if(id===target)return;
+    if(id===target||isAuto(id))return;
+    if(target&&isAuto(target))return say('Las carpetas de cuenta no se pueden anidar aquí');
     if(target&&descendants(id).has(target))return say('No se puede meter una carpeta dentro de sí misma');
     upd(d=>({...d,folders:d.folders.map(f=>f.id===id?{...f,parent:target||null}:f)}));
     if(target)setOpen(o=>({...o,[target]:true}));
     say('Carpeta movida');
   }
-  // ── notas ──
-  function addNote(){
-    const now=Date.now(),n={id:uid(),title:'',subtitle:'',text:'',createdAt:now,updatedAt:now,pinned:false,folders:byId(sel)?[sel]:[],links:[]};
-    upd(d=>({...d,notes:[n,...d.notes]}));setNoteId(n.id);setMob(true);
+  // ── notas (propias o de cuenta/proyecto) ──
+  function patchNote(n,patch,touch=true){
+    if(!n)return;
+    const now=Date.now();
+    if(n._k==='hub'){upd(d=>({...d,notes:d.notes.map(x=>x.id===n.id?{...x,...patch,...(touch?{updatedAt:now}:{})}:x)}));return;}
+    const cont={},org={};
+    Object.keys(patch).forEach(k=>{(NH_CONTENT.includes(k)?cont:org)[k]=patch[k];});
+    if(Object.keys(cont).length){
+      const fix=l=>(l||[]).map(x=>x.id===n._oid?{...x,...cont,...(touch?{updatedAt:now}:{})}:x);
+      if(n._k==='acc'){const p=(projects||[]).find(x=>x.id===n._pid);if(p)onPatchProject(p.id,{notebook:fix(p.notebook)});}
+      else{const t=(tasks||[]).find(x=>x.id===n._tid);if(t)onUpdateTask(t.id,{notebook:fix(t.notebook)});}
+    }
+    if(Object.keys(org).length)upd(d=>{const m={...(d.meta[n.id]||{})};if(org.folders)m.folders=org.folders.filter(f=>!isAuto(f));if(org.links)m.links=org.links;return{...d,meta:{...d.meta,[n.id]:m}};});
   }
-  function patchNote(id,patch,touch=true){upd(d=>({...d,notes:d.notes.map(n=>n.id===id?{...n,...patch,...(touch?{updatedAt:Date.now()}:{})}:n)}));}
+  function addNote(){
+    const now=Date.now(),base={id:uid(),title:'',subtitle:'',text:'',createdAt:now,updatedAt:now,pinned:false};
+    if(sel.startsWith('acc:')){const p=(projects||[]).find(x=>'acc:'+x.id===sel);if(p){onPatchProject(p.id,{notebook:[base,...(p.notebook||[])]});setNoteId('acc:'+p.id+':'+base.id);setMob(true);return;}}
+    if(sel.startsWith('tk:')){const t=(tasks||[]).find(x=>'tk:'+x.id===sel);if(t){onUpdateTask(t.id,{notebook:[base,...(t.notebook||[])]});setNoteId('tk:'+t.id+':'+base.id);setMob(true);return;}}
+    upd(d=>({...d,notes:[{...base,folders:byId(sel)?[sel]:[],links:[]},...d.notes]}));setNoteId(base.id);setMob(true);
+  }
   function delNote(n){
     if(!window.confirm('¿Eliminar esta nota? No se puede deshacer.'))return;
-    upd(d=>({...d,notes:d.notes.filter(x=>x.id!==n.id).map(x=>(x.links||[]).includes(n.id)?{...x,links:x.links.filter(l=>l!==n.id)}:x)}));
+    if(n._k==='acc'){const p=(projects||[]).find(x=>x.id===n._pid);if(p)onPatchProject(p.id,{notebook:(p.notebook||[]).filter(x=>x.id!==n._oid)});}
+    else if(n._k==='task'){const t=(tasks||[]).find(x=>x.id===n._tid);if(t)onUpdateTask(t.id,{notebook:(t.notebook||[]).filter(x=>x.id!==n._oid)});}
+    upd(d=>{const meta2={};Object.entries(d.meta).forEach(([k,m])=>{if(k!==n.id)meta2[k]=(m.links||[]).includes(n.id)?{...m,links:m.links.filter(l=>l!==n.id)}:m;});
+      return{...d,notes:(n._k==='hub'?d.notes.filter(x=>x.id!==n.id):d.notes).map(x=>(x.links||[]).includes(n.id)?{...x,links:x.links.filter(l=>l!==n.id)}:x),meta:meta2};});
     setNoteId(null);setMob(false);
   }
   function dropNote(id,target,keep){
     const n=notes.find(x=>x.id===id);if(!n||!target)return;
-    const cur=byId(sel)?sel:null;
-    let fs=(n.folders||[]).slice();
+    if(isAuto(target))return say('Esa es una carpeta de cuenta: ahí ya viven sus notas. Arrástrala a una de «Mis carpetas».');
+    const cur=byId(sel)&&!isAuto(sel)?sel:null;
+    let fs=n.folders.filter(x=>!isAuto(x));
     if(!keep&&cur&&cur!==target)fs=fs.filter(x=>x!==cur);
     if(!fs.includes(target))fs.push(target);
-    patchNote(id,{folders:fs},false);
-    say((keep?'Enlazada también en «':'Movida a «')+byId(target).name+'»');
-  }
-  function importOld(){
-    const have=new Set(notes.map(n=>n.srcId).filter(Boolean));
-    const nf=[],nn=[];let fcount=folders.length;
-    const mkF=(name,parent)=>{const ex=[...folders,...nf].find(f=>f.name===name&&(f.parent||null)===(parent||null));if(ex)return ex.id;const f={id:uid(),name,parent:parent||null,color:NH_COLORS[(fcount++)%NH_COLORS.length]};nf.push(f);return f.id;};
-    const mkN=(en,fid)=>{if(have.has(en.id))return;have.add(en.id);const now=Date.now();nn.push({id:uid(),title:en.title||'',subtitle:en.subtitle||'',text:en.text||'',blocks:en.blocks,html:en.html,createdAt:en.createdAt||now,updatedAt:en.updatedAt||now,pinned:!!en.pinned,folders:[fid],links:[],srcId:en.id});};
-    (projects||[]).forEach(p=>{
-      const pe=p.notebook||[],te=(tasks||[]).filter(t=>t.projectId===p.id&&(t.notebook||[]).length);
-      if(!pe.length&&!te.length)return;
-      const fa=mkF(p.name||'Cuenta');
-      pe.forEach(en=>mkN(en,fa));
-      te.forEach(t=>{const ft=mkF(t.name||'Proyecto',fa);t.notebook.forEach(en=>mkN(en,ft));});
-    });
-    if(!nn.length)return say('No hay notas antiguas nuevas para traer');
-    upd(d=>({folders:[...d.folders,...nf],notes:[...nn,...d.notes]}));
-    say('Copié '+nn.length+(nn.length===1?' nota antigua':' notas antiguas')+' (las originales siguen donde estaban)');
+    patchNote(n,{folders:fs},false);
+    say((keep||!cur?'Agregada a «':'Movida a «')+byId(target).name+'»');
   }
 
-  // ── lista visible ──
   const qq=q.trim().toLowerCase();
   const vis=notes.filter(n=>{
-    if(sel==='none'){if((n.folders||[]).length)return false;}
-    else if(sel!=='all'){if(!(n.folders||[]).includes(sel))return false;}
+    if(sel==='none'){if(n.folders.length)return false;}
+    else if(sel!=='all'){if(!n.folders.includes(sel))return false;}
     if(!qq)return true;
     return ((n.title||'')+' '+(n.subtitle||'')+' '+nhPlain(n)).toLowerCase().includes(qq);
-  }).sort((a,b)=>(!!b.pinned-!!a.pinned)||(b.updatedAt-a.updatedAt));
+  }).sort((a,b)=>(!!b.pinned-!!a.pinned)||((b.updatedAt||0)-(a.updatedAt||0)));
   const active=notes.find(n=>n.id===noteId)||null;
   const subTiles=byId(sel)&&!qq?kids(sel):[];
   const crumbs=[];{let c=byId(sel),g=0;while(c&&g++<20){crumbs.unshift(c);c=c.parent?byId(c.parent):null;}}
   const selName=sel==='all'?'Todas las notas':sel==='none'?'Sin carpeta':(byId(sel)||{}).name||'';
 
   const renderFolder=(f,depth)=>{
-    const ch=kids(f.id),isOpen=!!open[f.id],on=sel===f.id;
+    const ch=kids(f.id),isOpen=!!open[f.id],on=sel===f.id,au=!!f.auto;
     return e('div',{key:f.id,className:'nh-fw'},
-      e('div',{className:'nh-fr'+(on?' on':'')+(over===f.id?' over':''),style:{paddingLeft:8+depth*14},draggable:renId!==f.id,
+      e('div',{className:'nh-fr'+(on?' on':'')+(over===f.id?' over':''),style:{paddingLeft:8+depth*14},draggable:!au&&renId!==f.id,
         onDragStart:ev=>{ev.dataTransfer.setData('text/nh-folder',f.id);ev.dataTransfer.effectAllowed='move';},
         onDragOver:ev=>{ev.preventDefault();if(over!==f.id)setOver(f.id);},
         onDragLeave:()=>setOver(o=>o===f.id?null:o),
         onDrop:ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note'),fid=ev.dataTransfer.getData('text/nh-folder');if(nid)dropNote(nid,f.id,ev.altKey||ev.ctrlKey);else if(fid)moveFolder(fid,f.id);},
         onClick:()=>{setSel(f.id);setTree(false);if(ch.length&&!isOpen)toggleOpen(f.id);},
-        onDoubleClick:()=>setRenId(f.id)},
+        onDoubleClick:()=>{if(!au)setRenId(f.id);}},
         e('span',{className:'nh-chev'+(isOpen?' open':'')+(ch.length?'':' none'),onClick:ev=>{ev.stopPropagation();toggleOpen(f.id);}},'›'),
-        e('span',{className:'nh-dot',style:{background:f.color||'var(--accent2)'},title:'Cambiar color',onClick:ev=>{ev.stopPropagation();recolor(f.id);}}),
+        e('span',{className:'nh-dot',style:{background:f.color||'var(--accent2)',cursor:au?'default':'pointer'},title:au?'':'Cambiar color',onClick:ev=>{ev.stopPropagation();if(!au)recolor(f.id);}}),
         renId===f.id
           ?e('input',{className:'nh-ren',autoFocus:true,defaultValue:f.name,onClick:ev=>ev.stopPropagation(),onFocus:ev=>ev.target.select(),onBlur:ev=>renameFolder(f.id,ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();if(ev.key==='Escape')setRenId(null);}})
           :e('span',{className:'nh-fn'},f.name),
         renId!==f.id&&e('span',{className:'nh-ct'},countIn(f.id)||''),
-        renId!==f.id&&e('span',{className:'nh-fa'},
+        renId!==f.id&&!au&&e('span',{className:'nh-fa'},
           e('button',{title:'Nueva subcarpeta',onClick:ev=>{ev.stopPropagation();addFolder(f.id);}},'＋'),
           e('button',{title:'Renombrar',onClick:ev=>{ev.stopPropagation();setRenId(f.id);}},'✎'),
           e('button',{title:'Eliminar carpeta',onClick:ev=>{ev.stopPropagation();delFolder(f);}},'✕'))
@@ -21322,82 +21344,77 @@ function NotasHub({nbk,setNbk,projects,tasks}){
     );
   };
 
-  const linked=active?[...new Set([...(active.links||[]),...notes.filter(n=>(n.links||[]).includes(active.id)).map(n=>n.id)])].map(id=>notes.find(n=>n.id===id)).filter(Boolean):[];
+  const linked=active?[...new Set([...active.links,...notes.filter(n=>n.links.includes(active.id)).map(n=>n.id)])].map(id=>notes.find(n=>n.id===id)).filter(Boolean):[];
   const pickList=pick==='folder'
-    ?folders.filter(f=>active&&!(active.folders||[]).includes(f.id)&&path(f.id).toLowerCase().includes(pq.toLowerCase())).map(f=>({id:f.id,label:path(f.id),color:f.color}))
+    ?hubFolders.filter(f=>active&&!active.folders.includes(f.id)&&path(f.id).toLowerCase().includes(pq.toLowerCase())).map(f=>({id:f.id,label:path(f.id),color:f.color}))
     :pick==='link'
     ?notes.filter(n=>active&&n.id!==active.id&&!linked.some(l=>l.id===n.id)&&((n.title||'Sin título')+' '+nhPlain(n)).toLowerCase().includes(pq.toLowerCase())).slice(0,30).map(n=>({id:n.id,label:n.title||'Sin título'}))
     :[];
   function choose(id){
-    if(pick==='folder')patchNote(active.id,{folders:[...(active.folders||[]),id]},false);
-    else patchNote(active.id,{links:[...(active.links||[]),id]},false);
+    if(pick==='folder')patchNote(active,{folders:[...active.folders,id]},false);
+    else patchNote(active,{links:[...active.links,id]},false);
     setPick(null);setPq('');
   }
   function unlink(l){
-    if((active.links||[]).includes(l.id))patchNote(active.id,{links:active.links.filter(x=>x!==l.id)},false);
-    else patchNote(l.id,{links:(l.links||[]).filter(x=>x!==active.id)},false);
+    if(active.links.includes(l.id))patchNote(active,{links:active.links.filter(x=>x!==l.id)},false);
+    else patchNote(l,{links:l.links.filter(x=>x!==active.id)},false);
   }
 
   return e('div',{className:'nh'+(mob&&active?' ed-open':'')+(tree?' tree-open':'')},
-    // ── árbol ──
     e('aside',{className:'nh-side'},
-      e('div',{className:'nh-side-h'},e('span',{className:'nh-title'},'Notas'),e('button',{className:'nh-add',onClick:()=>addFolder(null),title:'Nueva carpeta'},'＋ Carpeta')),
       e('div',{className:'nh-fr nh-sp'+(sel==='all'?' on':''),onClick:()=>{setSel('all');setTree(false);}},e('span',{className:'nh-chev none'},'›'),e('span',{className:'nh-fn'},'Todas las notas'),e('span',{className:'nh-ct'},notes.length||'')),
       e('div',{className:'nh-fr nh-sp'+(sel==='none'?' on':'')+(over==='none'?' over':''),
         onDragOver:ev=>{ev.preventDefault();setOver('none');},onDragLeave:()=>setOver(o=>o==='none'?null:o),
-        onDrop:ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note'),fid=ev.dataTransfer.getData('text/nh-folder');if(nid){patchNote(nid,{folders:[]},false);say('Sacada de todas las carpetas');}else if(fid)moveFolder(fid,null);},
-        onClick:()=>{setSel('none');setTree(false);}},e('span',{className:'nh-chev none'},'›'),e('span',{className:'nh-fn'},'Sin carpeta'),e('span',{className:'nh-ct'},notes.filter(n=>!(n.folders||[]).length).length||'')),
-      e('div',{className:'nh-sep'}),
+        onDrop:ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note'),fid=ev.dataTransfer.getData('text/nh-folder');if(nid){const n=notes.find(x=>x.id===nid);if(n){patchNote(n,{folders:[]},false);say('Sacada de «Mis carpetas»');}}else if(fid)moveFolder(fid,null);},
+        onClick:()=>{setSel('none');setTree(false);}},e('span',{className:'nh-chev none'},'›'),e('span',{className:'nh-fn'},'Sin carpeta'),e('span',{className:'nh-ct'},notes.filter(n=>!n.folders.length).length||'')),
       e('div',{className:'nh-tree'},
-        folders.length===0&&e('div',{className:'nh-hint'},'Crea carpetas y arrastra tus notas adentro. Una misma nota puede vivir en varias carpetas.'),
-        kids(null).map(f=>renderFolder(f,0))),
-      e('button',{className:'nh-imp',onClick:importOld,title:'Copia las entradas de las libretas de cuenta y proyecto a este centro (no borra nada)'},'↧ Traer mis notas de las libretas')
+        e('div',{className:'nh-lab'},'Cuentas'),
+        kids(null).filter(f=>f.auto).map(f=>renderFolder(f,0)),
+        e('div',{className:'nh-lab'},'Mis carpetas',e('button',{className:'nh-addf',onClick:()=>addFolder(null),title:'Nueva carpeta'},'＋')),
+        hubFolders.length===0&&e('div',{className:'nh-hint'},'Crea carpetas con ＋ y arrastra notas adentro. Una misma nota puede estar en varias.'),
+        kids(null).filter(f=>!f.auto).map(f=>renderFolder(f,0)))
     ),
-    // ── lista ──
     e('section',{className:'nh-list'},
       e('div',{className:'nh-list-h'},
-        e('button',{className:'nh-tbtn',onClick:()=>setTree(v=>!v)},'☰ Carpetas'),
+        e('button',{className:'nh-tbtn',onClick:()=>setTree(v=>!v)},'☰'),
         e('div',{className:'nh-crumbs'},
-          e('span',{className:'nh-cr',onClick:()=>setSel('all')},'Notas'),
-          sel!=='all'&&sel!=='none'&&crumbs.map(c=>e(React.Fragment,{key:c.id},e('span',{className:'nh-cs'},'›'),e('span',{className:'nh-cr'+(c.id===sel?' cur':''),onClick:()=>setSel(c.id)},c.name))),
-          sel==='none'&&e(React.Fragment,null,e('span',{className:'nh-cs'},'›'),e('span',{className:'nh-cr cur'},'Sin carpeta'))),
+          crumbs.length>1&&crumbs.slice(0,-1).map(c=>e(React.Fragment,{key:c.id},e('span',{className:'nh-cr',onClick:()=>setSel(c.id)},c.name),e('span',{className:'nh-cs'},'›'))),
+          e('span',{className:'nh-cr cur'},selName)),
         e('button',{className:'nh-new',onClick:addNote},'＋ Nueva nota')),
-      e('div',{className:'nh-search'},e('input',{value:q,onChange:ev=>setQ(ev.target.value),placeholder:'Buscar en '+selName.toLowerCase()+'…'})),
+      e('div',{className:'nh-search'},e('input',{value:q,onChange:ev=>setQ(ev.target.value),placeholder:'Buscar…'})),
       e('div',{className:'nh-scroll'},
         subTiles.length>0&&e('div',{className:'nh-tiles'},subTiles.map((f,i)=>e('div',{key:f.id,className:'nh-tile'+(over==='t'+f.id?' over':''),style:{'--c':f.color||'var(--accent2)',animationDelay:(i*30)+'ms'},
           onClick:()=>setSel(f.id),
           onDragOver:ev=>{ev.preventDefault();setOver('t'+f.id);},onDragLeave:()=>setOver(o=>o==='t'+f.id?null:o),
           onDrop:ev=>{ev.preventDefault();setOver(null);const nid=ev.dataTransfer.getData('text/nh-note'),fid=ev.dataTransfer.getData('text/nh-folder');if(nid)dropNote(nid,f.id,ev.altKey||ev.ctrlKey);else if(fid)moveFolder(fid,f.id);}},
-          e('span',{className:'nh-tdot'}),e('b',null,f.name),e('small',null,(countIn(f.id)||'Vacía')+(countIn(f.id)?(countIn(f.id)===1?' nota':' notas'):''))))),
+          e('b',null,f.name),e('small',null,countIn(f.id)?countIn(f.id)+(countIn(f.id)===1?' nota':' notas'):'Vacía')))),
         vis.length===0&&e('div',{className:'nh-empty'},
-          qq?'Ninguna nota coincide con tu búsqueda.':(notes.length===0?'Aún no tienes notas. Crea la primera o trae las de tus libretas.':'Esta carpeta está vacía. Crea una nota o arrastra una aquí.')),
+          qq?'Ninguna nota coincide con tu búsqueda.':(sel==='all'?'Aún no tienes notas. Crea la primera con «Nueva nota».':'Aquí no hay notas todavía. Crea una o arrastra una desde otra carpeta.')),
         vis.map((n,i)=>e('div',{key:n.id,className:'nh-card'+(n.id===noteId?' on':''),style:{animationDelay:Math.min(i,12)*25+'ms'},draggable:true,
           onDragStart:ev=>{ev.dataTransfer.setData('text/nh-note',n.id);ev.dataTransfer.effectAllowed='copyMove';ev.currentTarget.classList.add('drag');},
           onDragEnd:ev=>ev.currentTarget.classList.remove('drag'),
           onClick:()=>{setNoteId(n.id);setMob(true);setPick(null);}},
-          e('div',{className:'nh-ct1'},n.pinned&&e('span',{className:'nh-pin'},'★'),e('b',{className:n.title?'':'untitled'},n.title||'Sin título'),e('span',{className:'nh-dt'},fmt(n.updatedAt))),
+          e('div',{className:'nh-ct1'},n.pinned&&e('span',{className:'nh-pin'},'★'),e('b',{className:n.title?'':'untitled'},n.title||'Sin título'),e('span',{className:'nh-dt'},fmt(n.updatedAt||n.createdAt||Date.now()))),
           e('div',{className:'nh-sn'},n.subtitle||nhPlain(n).slice(0,110)||'Nota vacía'),
-          (n.folders||[]).length>0&&e('div',{className:'nh-chips'},n.folders.slice(0,3).map(fid=>byId(fid)&&e('span',{key:fid,className:'nh-chip',style:{'--c':byId(fid).color||'var(--accent2)'}},byId(fid).name)),n.folders.length>3&&e('span',{className:'nh-chip'},'+'+(n.folders.length-3)))
-        )),
-        vis.length>0&&e('div',{className:'nh-tip'},'Arrastra una nota a una carpeta para moverla · mantén Alt para dejarla también donde estaba')
+          n.folders.filter(fid=>fid!==sel&&byId(fid)).length>0&&e('div',{className:'nh-chips'},n.folders.filter(fid=>fid!==sel&&byId(fid)).slice(0,3).map(fid=>e('span',{key:fid,className:'nh-chip',style:{'--c':byId(fid).color||'var(--accent2)'}},byId(fid).name)))
+        ))
       )
     ),
-    // ── editor ──
     e('section',{className:'nh-ed'},
-      !active&&e('div',{className:'nh-ed-empty'},e('div',{className:'nh-ed-ico'},'✎'),e('div',null,'Elige una nota o crea una nueva'),e('button',{className:'nh-new',onClick:addNote},'＋ Nueva nota')),
+      !active&&e('div',{className:'nh-ed-empty'},e('div',{className:'nh-ed-ico'},'✎'),e('div',null,'Elige una nota para verla aquí')),
       active&&e('div',{className:'nh-page',key:active.id},
         e('div',{className:'nh-ptop'},
           e('button',{className:'nh-back',onClick:()=>setMob(false)},'‹ Notas'),
-          e('span',{className:'nh-meta'},'Editada '+fmt(active.updatedAt)),
+          e('span',{className:'nh-meta'},'Editada '+fmt(active.updatedAt||active.createdAt||Date.now())),
           e('div',{className:'nh-pa'},
-            e('button',{className:'nh-ab'+(active.pinned?' on':''),title:active.pinned?'Quitar de fijadas':'Fijar arriba',onClick:()=>patchNote(active.id,{pinned:!active.pinned},false)},'★'),
+            e('button',{className:'nh-ab'+(active.pinned?' on':''),title:active.pinned?'Quitar de fijadas':'Fijar arriba',onClick:()=>patchNote(active,{pinned:!active.pinned},false)},'★'),
             e('button',{className:'nh-ab danger',title:'Eliminar nota',onClick:()=>delNote(active)},'🗑'))),
-        e('input',{className:'nh-ti',value:active.title||'',placeholder:'Sin título',autoFocus:!active.title&&!active.html,onChange:ev=>patchNote(active.id,{title:ev.target.value})}),
-        e('input',{className:'nh-su',value:active.subtitle||'',placeholder:'Agregar un subtítulo…',onChange:ev=>patchNote(active.id,{subtitle:ev.target.value})}),
+        e('input',{className:'nh-ti',value:active.title||'',placeholder:'Sin título',autoFocus:!active.title&&!active.html,onChange:ev=>patchNote(active,{title:ev.target.value})}),
+        e('input',{className:'nh-su',value:active.subtitle||'',placeholder:'Agregar un subtítulo…',onChange:ev=>patchNote(active,{subtitle:ev.target.value})}),
         e('div',{className:'nh-rel'},
           e('div',{className:'nh-row'},e('span',{className:'nh-lbl'},'Carpetas'),
-            (active.folders||[]).map(fid=>byId(fid)&&e('span',{key:fid,className:'nh-chip big',style:{'--c':byId(fid).color||'var(--accent2)'}},e('i',{onClick:()=>{setSel(fid);}},path(fid)),e('button',{title:'Quitar de esta carpeta',onClick:()=>patchNote(active.id,{folders:active.folders.filter(x=>x!==fid)},false)},'×'))),
-            (active.folders||[]).length===0&&e('span',{className:'nh-none'},'Sin carpeta'),
+            active.folders.map(fid=>byId(fid)&&e('span',{key:fid,className:'nh-chip big',style:{'--c':byId(fid).color||'var(--accent2)'}},e('i',{onClick:()=>{setSel(fid);}},path(fid)),!isAuto(fid)&&e('button',{title:'Quitar de esta carpeta',onClick:()=>patchNote(active,{folders:active.folders.filter(x=>x!==fid)},false)},'×'),isAuto(fid)&&e('span',{style:{width:6}}))),
+            active.folders.length===0&&e('span',{className:'nh-none'},'Sin carpeta'),
             e('span',{className:'nh-pk'},e('button',{className:'nh-plus',onClick:()=>{setPick(pick==='folder'?null:'folder');setPq('');}},'＋ Carpeta'))),
           e('div',{className:'nh-row'},e('span',{className:'nh-lbl'},'Relacionadas'),
             linked.map(l=>e('span',{key:l.id,className:'nh-chip big link'},e('i',{onClick:()=>{setNoteId(l.id);}},l.title||'Sin título'),e('button',{title:'Quitar el vínculo',onClick:()=>unlink(l)},'×'))),
@@ -21405,10 +21422,10 @@ function NotasHub({nbk,setNbk,projects,tasks}){
             e('span',{className:'nh-pk'},e('button',{className:'nh-plus',onClick:()=>{setPick(pick==='link'?null:'link');setPq('');}},'＋ Vincular nota'))),
           pick&&e('div',{className:'nh-pop'},
             e('input',{autoFocus:true,value:pq,onChange:ev=>setPq(ev.target.value),placeholder:pick==='folder'?'Buscar carpeta…':'Buscar nota…',onKeyDown:ev=>{if(ev.key==='Escape')setPick(null);}}),
-            e('div',{className:'nh-pl'},pickList.length===0&&e('div',{className:'nh-none',style:{padding:8}},pick==='folder'&&folders.length===0?'Primero crea una carpeta':'Sin resultados'),
+            e('div',{className:'nh-pl'},pickList.length===0&&e('div',{className:'nh-none',style:{padding:8}},pick==='folder'&&hubFolders.length===0?'Primero crea una carpeta en «Mis carpetas»':'Sin resultados'),
               pickList.map(it=>e('div',{key:it.id,className:'nh-pi',onClick:()=>choose(it.id)},it.color&&e('span',{className:'nh-dot',style:{background:it.color}}),it.label))))
         ),
-        e(NotebookBlockEditor,{key:active.id,blocks:active.blocks,html:active.html,legacyText:active.text,onChange:(blocks,html)=>patchNote(active.id,{blocks,html})})
+        e(NotebookBlockEditor,{key:active.id,blocks:active.blocks,html:active.html,legacyText:active.text,onChange:(blocks,html)=>patchNote(active,{blocks,html})})
       )
     ),
     toast&&e('div',{className:'nh-toast'},toast)
