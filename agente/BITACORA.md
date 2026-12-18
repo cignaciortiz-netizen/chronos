@@ -484,3 +484,10 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-17 · Notas: carpetas dentro de cada cuenta
 - Dentro de una cuenta (y de sus proyectos) ahora se pueden crear carpetas propias («paquetes de información»): botón «＋ Nueva carpeta» arriba y tarjeta «＋ Nueva carpeta» en la vista. Se pueden renombrar, colorear, eliminar y llenar con notas nuevas, notas existentes («＋ Agregar notas») o arrastrando.
 - Las carpetas propias cuelgan de la cuenta (`parent:'acc:<id>'`); si la cuenta se archiva o borra, la carpeta pasa a la raíz en vez de perderse.
+
+## 12-18 · Misión nocturna: caza de bugs del cronómetro + recuento con pomodoros
+- Bugs encontrados y reparados (cronómetro/Pomodoro):
+  1. Pausar durante un descanso (o un foco) NO detenía el reloj de la fase: al reanudar, el descanso/foco terminaba antes de tiempo (una pausa de 10 min dentro de un descanso de 5 lo cerraba al reanudar). Ahora reanudar corre la fase el tiempo pausado (`handlePause`).
+  2. El tiempo pausado dentro de un descanso se restaba DOS veces del tiempo de trabajo (el trabajo bajaba, p. ej. 25:00 → 14:56). Ahora las pausas dentro del descanso no se descuentan dos veces (`breakPauseBase`).
+- Reproducido con Playwright (reloj simulado, 25/5) y verificado: foco→descanso→foco→descanso→foco sin pausas sigue funcionando (el caso del botón play que Tristan reportó NO se pudo reproducir sin pausas; si vuelve a ocurrir, anotar los pasos exactos), y con pausas el trabajo se mantiene 25:00 y el segundo foco termina a los 50:00.
+- Gamificación: el recuento de «¡Día completo!» suma también los pomodoros del día (número que rueda).

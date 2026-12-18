@@ -6169,7 +6169,7 @@ function App(){
     const as=activeSessRef.current;
     const nowMs=Date.now();
     const totalElapsed=Math.floor((nowMs-sessStartTs.current-pausedAccum.current)/1000);
-    const currentBreakSecs=breakStartTs.current?Math.floor((nowMs-breakStartTs.current)/1000):0;
+    const currentBreakSecs=breakStartTs.current?Math.max(0,Math.floor((nowMs-breakStartTs.current)/1000)-Math.floor((pausedAccum.current-breakPauseBase.current)/1000)):0;
     const realDur=Math.max(0,totalElapsed-breakAccum.current-currentBreakSecs);
     return{id:sessCheckpointId.current,projectId:as.projectId,taskId:as.taskId,startAt:as.startAt,endAt:nowTs(),duration:Math.max(0,realDur),mode:as.mode,pomos:pomoCount,day:dayKey()};
   }
@@ -6317,6 +6317,7 @@ function App(){
   const pausedAt=useRef(null);       // Date.now() when paused
   const pausedAccum=useRef(0);       // accumulated paused ms
   const pomoPhaseStartTs=useRef(null); // Date.now() when current pomo phase started
+  const breakPauseBase=useRef(0);      // pausedAccum al empezar el descanso: las pausas dentro del descanso no se restan dos veces del trabajo
   const breakAccum=useRef(0);          // accumulated break seconds (not counted as work)
   const breakStartTs=useRef(null);     // Date.now() when current break phase started
   const sessCheckpointId=useRef(null); // stable id used to checkpoint the running session to Supabase
@@ -6330,7 +6331,7 @@ function App(){
         setElapsed(realElapsed);
 
         // Work elapsed = real elapsed minus accumulated break time
-        const currentBreakSecs=breakStartTs.current?Math.floor((now-breakStartTs.current)/1000):0;
+        const currentBreakSecs=breakStartTs.current?Math.max(0,Math.floor((now-breakStartTs.current)/1000)-Math.floor((pausedAccum.current-breakPauseBase.current)/1000)):0;
         const realWorkElapsed=Math.max(0,realElapsed-breakAccum.current-currentBreakSecs);
         setWorkElapsed(realWorkElapsed);
 
@@ -6444,14 +6445,14 @@ function App(){
     // Compute real work duration (excluding break time)
     const nowMs=Date.now();
     const totalElapsed=dur!==null?dur:Math.floor((nowMs-sessStartTs.current-pausedAccum.current)/1000);
-    const currentBreakSecs=breakStartTs.current?Math.floor((nowMs-breakStartTs.current)/1000):0;
+    const currentBreakSecs=breakStartTs.current?Math.max(0,Math.floor((nowMs-breakStartTs.current)/1000)-Math.floor((pausedAccum.current-breakPauseBase.current)/1000)):0;
     const realDur=Math.max(0,totalElapsed-breakAccum.current-currentBreakSecs);
     const now=nowTs();
     const ns={id:uid(),projectId:activeSess.projectId,taskId:activeSess.taskId,habitId:activeSess.habitId||null,startAt:activeSess.startAt,endAt:now,duration:Math.max(0,realDur),mode:activeSess.mode,pomos:pomoCount,day:dayKey()};
     setSessions(s=>[...s,ns]);
     const cap=ns;
     setTState('idle');setElapsed(0);setWorkElapsed(0);setPomoElapsed(0);setPomoCount(0);setPomoPhaseDone(false);pomoPhaseDoneRef.current=false;setActiveSess(null);
-    sessStartTs.current=null;pausedAt.current=null;pausedAccum.current=0;pomoPhaseStartTs.current=null;breakAccum.current=0;breakStartTs.current=null;
+    sessStartTs.current=null;pausedAt.current=null;pausedAccum.current=0;pomoPhaseStartTs.current=null;breakAccum.current=0;breakStartTs.current=null;breakPauseBase.current=0;
     // La sesión terminó limpiamente — el checkpoint de respaldo en Supabase ya no
     // sirve (quedaría duplicando esta sesión si el navegador se cerrara después).
     if(sessCheckpointId.current&&sbStatus==='connected'){
@@ -6469,7 +6470,7 @@ function App(){
     sessStartTs.current=now;
     pausedAt.current=null;
     pausedAccum.current=0;
-    breakAccum.current=0;
+    breakAccum.current=0;breakPauseBase.current=0;
     breakStartTs.current=null;
     pomoPhaseStartTs.current=now;
     sessCheckpointId.current=uid();
@@ -6488,7 +6489,7 @@ function App(){
       setTState('paused');
     } else if(tState==='paused'){
       // accumulate paused duration
-      if(pausedAt.current) pausedAccum.current+=Date.now()-pausedAt.current;
+      if(pausedAt.current){const dp=Date.now()-pausedAt.current;pausedAccum.current+=dp;if(pomoPhaseStartTs.current)pomoPhaseStartTs.current+=dp;} // la pausa no gasta tiempo de la fase (foco o descanso)
       pausedAt.current=null;
       setTState('running');
     }
@@ -6506,6 +6507,7 @@ function App(){
     // ese rato de espera se sumaba TAMBIÉN como si hubiera sido descanso,
     // restando ese tiempo extra del total trabajado.
     const phaseEndTs=pausedAt.current||now;
+    const pausedInBreak=Math.max(0,pausedAccum.current-breakPauseBase.current); // pausas hechas DENTRO del descanso que termina
     // the time spent "stuck" on the finished phase (since it auto-paused) doesn't count toward the new phase
     if(pausedAt.current) pausedAccum.current+=now-pausedAt.current;
     pausedAt.current=null;
@@ -6513,12 +6515,12 @@ function App(){
     const nextPhase=pomoPhase==='work'?'break':'work';
     // If transitioning back to work, accumulate break time — usando el fin real del descanso
     if(nextPhase==='work'&&breakStartTs.current){
-      breakAccum.current+=Math.floor((phaseEndTs-breakStartTs.current)/1000);
+      breakAccum.current+=Math.max(0,Math.floor((phaseEndTs-breakStartTs.current)/1000)-Math.floor(pausedInBreak/1000));
       breakStartTs.current=null;
     }
     // If transitioning to break, start tracking break time
     if(nextPhase==='break'){
-      breakStartTs.current=now;
+      breakStartTs.current=now;breakPauseBase.current=pausedAccum.current;
     }
     setPomoElapsed(0);
     setPomoPhaseDone(false);pomoPhaseDoneRef.current=false;
@@ -17577,7 +17579,7 @@ function HomePanel(P){
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card hp-mis'},
-        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!'),tot>0&&dn>=tot&&e('span',{className:'hp-sum'},e(AnimNum,{v:dn}),' misiones'+(secs>0?' · ':''),secs>0&&e(AnimNum,{v:Math.round(secs/60)}),secs>0&&' min de foco')),
+        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!'),tot>0&&dn>=tot&&e('span',{className:'hp-sum'},e(AnimNum,{v:dn}),' misiones'+(secs>0?' · ':''),secs>0&&e(AnimNum,{v:Math.round(secs/60)}),secs>0&&' min de foco',pomos>0&&' · ',pomos>0&&e(AnimNum,{v:pomos}),pomos>0&&(pomos===1?' pomodoro':' pomodoros'))),
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
         tot===0&&nsk===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):grpAll.map(group),
         finN>0&&e('button',{className:'hp-more',onClick:()=>setSd(v=>!v)},sd?'Ocultar hechas':'Ver hechas ('+finN+')'),

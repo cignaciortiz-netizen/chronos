@@ -26,4 +26,4 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 
 ## Caza de bugs (tarea permanente de cada corrida nocturna)
 - Cada noche, antes de las mejoras: buscar y reparar bugs en los flujos más usados (Inicio, cronómetro, calendario, cuentas, proyectos, hábitos, horario), en escritorio y móvil, con pruebas sobre datos inventados.
-- [ ] Cronómetro de arriba a la izquierda: al terminar el foco (25 min) y pasar al descanso (5 min), el play del descanso o el reinicio del siguiente ciclo no responde. Reproducir y arreglar (foco → descanso → foco, pausar/reanudar, saltar).
+- [x] Cronómetro: reparadas las pausas dentro de foco/descanso (2026-12-18). El caso «play del descanso/siguiente ciclo no responde» no se reprodujo sin pausas; vigilar y pedir pasos exactos si reaparece.
