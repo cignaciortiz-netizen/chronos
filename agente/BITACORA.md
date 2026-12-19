@@ -503,3 +503,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 12-19 · Orden visual revertido
 - A Tristán no le gustó la tarjeta de estado ni la vista Ahora/Todo, y además contaba como «atrasadas» cosas ya marcadas en Misiones de hoy (la marca vive en `actLog`/`subHandled`, no en `done`). Se revirtió todo (commit de reversa). Si se retoma: usar `subHandled` para no contar lo ya atendido y repensar el diseño con él.
+
+## 12-19 · Cierre del día con «lo que sigue»
+- Tras revertir la tarjeta de orden (contaba como atrasado lo marcado en Misiones de hoy), se pasó a lo que Tristán describió: al terminar los pendientes no sabe si va al día ni qué viene. En «Cerrar el día» (DaySummary) hay un bloque nuevo: «✓ Hoy no te queda nada pendiente» (o «Te quedan N cosas para hoy») y «Lo que sigue»: las 3 próximas cosas con fecha futura (proyecto y «mañana»/fecha). No usa el cálculo de atrasados.
+- Probado en copia simulada (datos inventados), consola sin errores nuevos.

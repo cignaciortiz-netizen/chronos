@@ -1652,6 +1652,9 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .nh-tiles{grid-template-columns:repeat(2,1fr)}.nh-lbl{width:100%}.nh-pop{left:8px;right:8px;width:auto}
 }
 @media(prefers-reduced-motion:reduce){.nh *{animation:none!important;transition:none!important}}
+.dz-nx{margin:10px 0 2px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);text-align:left}
+.dz-nxh{font-size:13px;font-weight:600;color:#f3d98a}.dz-nxt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:8px 0 4px}
+.dz-nxr{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.dz-nxr span{width:7px;height:7px;border-radius:50%;flex:none}.dz-nxr b{font-weight:500;color:var(--text1);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dz-nxr small{color:var(--text3);font-size:11px;flex:none}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17303,6 +17306,11 @@ function MonthSummary({juego,tasks,projects,day,onClose,onOpenProject}){
           e('div',{className:'ms-rh'},e('b',null,x.t.name),e('span',null,x.now+'%')),
           e('div',{className:'ms-bar'},e('i',{className:'b',style:{width:(x.now-x.g)+'%'}}),e('i',{className:'g',style:{width:x.g+'%'}})),
           e('div',{className:'ms-rf'},e('span',{className:'ms-a'},pr(x.t.projectId)&&e('span',{className:'ms-dot',style:{background:pr(x.t.projectId).color||'#e8c46a'}}),pr(x.t.projectId)?pr(x.t.projectId).name:''),e('span',null,'+'+x.g+'% este mes · '+x.n+(x.n===1?' tarea':' tareas'))))))));}
+function proxFechas(tasks,projects,day,n){
+  const live=new Set((projects||[]).filter(p=>p.status!=='archived').map(p=>p.id)),out=[];
+  (tasks||[]).forEach(t=>{if(t.status==='done'||!live.has(t.projectId))return;(t.steps||[]).forEach(st=>{if(st.done)return;const sb=st.subtasks||[];const add=(d,nm)=>{if(d&&d>day)out.push({d,n:nm,pid:t.projectId});};if(sb.length)sb.forEach(x=>{if(!x.done)add(x.dueDate,x.name);});else add(st.dueDate,st.name);});});
+  out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);return out.slice(0,n);
+}
 function DaySummary({mode,juego,day,items,tasks,projects,secs,pomos,dn,tot,nsk,closed,onClose,onUpdateTask,onJuegoUpdate,onOpenBoveda}){
   const st=reinoStats(juego,day),sk=jgStreak(juego,day),ch=st.ch,lvB=jgLv(st.total-st.hoy,jgCn),lvUp=ch.l>lvB.l,full=tot>0&&dn>=tot;
   const[go,setGo]=useState(false),[det,setDet]=useState(false);
@@ -17354,6 +17362,9 @@ function DaySummary({mode,juego,day,items,tasks,projects,secs,pomos,dn,tot,nsk,c
           e('div',{className:'dz-nm'},t.name),
           xp>0&&e('div',{className:'dz-xp'},'+'+xp+' XP'),
           e(GainChips,{ids:t.gains,suggest:INT_SUG[areaOf(pr)]||[],small:true,icons:true,onChange:g=>onUpdateTask&&onUpdateTask(t.id,{gains:g})}));})),
+      e('div',{className:'dz-nx'},
+        e('div',{className:'dz-nxh'},tot-dn-nsk<=0?'✓ Hoy no te queda nada pendiente':'Te quedan '+(tot-dn-nsk)+(tot-dn-nsk===1?' cosa':' cosas')+' para hoy'),
+        (()=>{const nx=proxFechas(tasks,projects,day,3);return nx.length>0?e(React.Fragment,null,e('div',{className:'dz-nxt'},'Lo que sigue'),nx.map((x,i)=>{const p=(projects||[]).find(q=>q.id===x.pid),man=x.d===addDaysToDateKey(day,1),dd=Number(x.d.slice(8))+' '+MONTHS_SHORT[Number(x.d.slice(5,7))-1].toLowerCase();return e('div',{key:i,className:'dz-nxr'},e('span',{style:{background:(p&&p.color)||'#7fb5ff'}}),e('b',null,x.n),e('small',null,(p?p.name+' · ':'')+(man?'mañana':dd)));})):e('div',{className:'dz-nxt'},'Nada con fecha por delante: puedes descansar.');})()),
       e('div',{className:'dz-foot'},
         e('button',{className:'dz-col',onClick:()=>{onClose();onOpenBoveda&&onOpenBoveda();},title:'Mis intangibles (colección)'},e(Ic,{d:IC.star,s:18,w:1.9})),
         closed?e('button',{className:'dz-claim ok',onClick:onClose},'Reclamado ✓'):view?e('button',{className:'dz-claim',onClick:onClose},'Seguir'):e('button',{className:'dz-claim',onClick:reclamar},'Reclamar'))));}
