@@ -1124,6 +1124,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .hp .hm-ct::before{content:'';width:5px;height:5px;background:#e8c46a;transform:rotate(45deg);margin-right:9px;flex:none}
 .hp .hm-ct button,.hp .hm-ct .hm-tab{text-transform:none;letter-spacing:0;font-weight:400}
 .hp .hm-tabs{gap:18px}.hp .hm-tab{font-size:12.5px;letter-spacing:.02em;text-transform:none}
+.hm-tabonly{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0;padding-bottom:0!important;margin-bottom:-14px}.hm-tabonly .hm-ct{margin-bottom:0!important}.hp-joined{border-top-left-radius:0;border-top-right-radius:0;border-top:0;padding-top:6px!important}.hp-joined>.hm-ct:empty{display:none}
 .hp-cnt{margin-left:auto;font-size:11.5px;letter-spacing:0;color:var(--text3);font-weight:500;text-transform:none}
 .hp-pb{height:4px;border-radius:99px;background:var(--bg4);overflow:hidden;margin:-4px 0 12px}.hp-pb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#e8c46a);transition:width .6s}
 .hp-gh .ct{min-width:22px;text-align:center;font-size:11.5px;color:var(--text1);background:var(--bg3);border-radius:99px;padding:1px 7px}.hp-gh .ct.z{color:var(--accent2);background:transparent}
@@ -1655,12 +1656,6 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .dz-nx{margin:10px 0 2px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);text-align:left}
 .dz-nxh{font-size:13px;font-weight:600;color:#f3d98a}.dz-nxt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:8px 0 4px}
 .dz-nxr{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.dz-nxr span{width:7px;height:7px;border-radius:50%;flex:none}.dz-nxr b{font-weight:500;color:var(--text1);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dz-nxr small{color:var(--text3);font-size:11px;flex:none}
-.cal-strip{display:flex;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:9px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--text2)}
-.cal-strip .cs-i{display:flex;align-items:center;gap:8px;padding:2px 16px;border-left:1px solid var(--border);min-width:0}.cal-strip .cs-i:first-child{border:0;padding-left:0}
-.cal-strip svg{color:var(--text3);flex:none}.cal-strip b{font-weight:600;color:var(--text1)}.cal-strip .cs-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cs-p{display:flex;gap:3px}.cs-p i{width:14px;height:5px;border-radius:9px;background:var(--bg4,#2c2f36);transition:background .4s}.cs-p i.on{background:#e8c46a}
-.cal-strip.fin{border-color:rgba(232,196,106,.45);box-shadow:0 0 16px rgba(232,196,106,.07)}.cal-strip.fin svg{color:#e8c46a}.cal-strip b.ok{color:#f3d98a}
-@media(max-width:700px){.cal-strip{flex-direction:column;align-items:stretch;gap:6px}.cal-strip .cs-i{border:0;padding:0}}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17007,10 +17002,10 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
           ok&&e('span',null,'/ '+cp(tg)),
           ok&&fr>0&&!done&&e('i',{className:'mt-p '+(good?'ok':'lag'),title:good?'Vas por delante del ritmo del año':'Vas por detrás del ritmo del año'},(good?'▲ ':'▼ ')+cp(gap))),
         ok&&e('div',{className:'mt-trk',title:'Avance, hitos trimestrales y dónde deberías ir hoy'},e('i',{className:'f',style:{width:(pg>0?Math.max(4,Math.min(100,pg)):0)+'%'}}),e('u',{style:{left:'25%'}}),e('u',{style:{left:'50%'}}),e('u',{style:{left:'75%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'}}))));};
-  return e('div',{className:'hm-card'},
-    tabs?e('div',{className:'hm-ct hm-tabs'},[['metas','Metas'],['proy','Proyectos activos']].map(x=>e('span',{key:x[0],className:'hm-tab'+(tabs.tab===x[0]?' on':''),onClick:()=>tabs.setTab(x[0])},x[1])))
+  return e('div',{className:'hm-card'+(tabs&&tabs.tab==='mis'?' hm-tabonly':'')},
+    tabs?e('div',{className:'hm-ct hm-tabs'},[['metas','Metas'],['proy','Proyectos activos'],['mis','Misiones de hoy'+(tabs.mis||'')]].map(x=>e('span',{key:x[0],className:'hm-tab'+(tabs.tab===x[0]?' on':''),onClick:()=>tabs.setTab(x[0])},x[1])))
     :e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
-    e('div',{className:'hp-ar'},AR.map(x=>{const a=x[0],l=by[a],all=open[a],list=all?l:l.slice(0,4);
+    tabs&&tabs.tab==='mis'?null:e('div',{className:'hp-ar'},AR.map(x=>{const a=x[0],l=by[a],all=open[a],list=all?l:l.slice(0,4);
       const mets=metList((J.metr||{})[a]).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a);
       return e('div',{key:a,className:'hp-acol'},
         part!=='proyectos'&&(()=>{const ml=metList((J.metr||{})[a]),avg=ml.length?Math.round(ml.reduce((t,m)=>t+metPct(a,m,tasks,habits),0)/ml.length):null;
@@ -17393,15 +17388,6 @@ function Boveda({juego,tasks,projects,onClose,onUpdateTask}){
         list.map(t=>{const pr=(projects||[]).find(p=>p.id===t.projectId);return e('div',{key:t.id,className:'ds-pj'},
           e('div',{className:'ds-pn'},e('span',{className:'ds-ck'},e(Ic,{d:IC.check,s:12,w:2.6})),e('b',null,t.name),e('small',null,(pr?pr.name+' · ':'')+fd(cd[t.id]))),
           e(GainChips,{ids:t.gains,suggest:INT_SUG[areaOf(pr)]||[],small:true,onChange:g=>onUpdateTask&&onUpdateTask(t.id,{gains:g})}));}))));}
-function HomeCalma({juego,tasks,projects,day,dn,tot,nsk,closed}){
-  const pend=Math.max(0,tot-dn-nsk),fin=closed||(tot>0&&pend===0),sk=jgStreak(juego,day),nx=proxFechas(tasks,projects,day,1)[0];
-  const man=nx&&nx.d===addDaysToDateKey(day,1),lbl=nx?(man?'Mañana':Number(nx.d.slice(8))+' '+MONTHS_SHORT[Number(nx.d.slice(5,7))-1].toLowerCase())+': '+nx.n:'Nada con fecha por delante';
-  const pips=Math.min(tot,8);
-  return e('div',{className:'cal-strip'+(fin?' fin':'')},
-    e('div',{className:'cs-i'},e(Ic,{d:IC.check,s:15,w:2}),tot===0?e('b',null,'Sin misiones hoy'):fin?e('b',{className:'ok'},'Hoy cerrado'):e('b',null,dn+' de '+tot),tot>0&&e('span',{className:'cs-p'},Array.from({length:pips},(_,i)=>e('i',{key:i,className:i<Math.round(dn/tot*pips)?'on':''})))),
-    e('div',{className:'cs-i'},e(Ic,{d:IC.flag,s:15,w:2}),e('span',{className:'cs-n'},lbl)),
-    sk>0&&e('div',{className:'cs-i'},e(Ic,{d:IC.flame,s:15,w:2}),e('b',null,sk+(sk===1?' día':' días'))));
-}
 function HomeHud({juego,day,closed,onOpenDay,onOpenBoveda,onOpenMes,nInt}){
   const[fly,setFly]=useState(null),[lvU,setLvU]=useState(0),prev=useRef(null);
   const vals=Object.values((juego&&juego.led)||{}),total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn),st=reinoStats(juego,day),sk=jgStreak(juego,day);
@@ -17465,7 +17451,8 @@ function HomePanel(P){
   const closeMeta=()=>{const k=selMeta;setSelMeta(null);if(!k)return;const a=k.split(':')[0],id=k.slice(a.length+1),m=metList(((juego||{}).metr||{})[a]).find(x=>x.id===id);
     const blank=v=>v==null||String(v).trim()==='';
     if(m&&blank(m.name)&&blank(m.start)&&blank(m.cur)&&blank(m.target)&&!(m.krs||[]).length&&!(tasks||[]).some(t=>t.metaId===k)&&!(habits||[]).some(h=>h.metaId===k)&&!(projects||[]).some(p=>p.metaId===k))onSetCur(a,id,{__del:true});};
-  const[mp,setMp]=useState('metas');
+  const[mp,setMpS]=useState(()=>{try{const v=localStorage.getItem('chr4_hptab');return ['metas','proy','mis'].includes(v)?v:'mis';}catch(_){return 'mis';}});
+  const setMp=v=>{setMpS(v);try{localStorage.setItem('chr4_hptab',v);}catch(_){}};
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});const[sd,setSd]=useState(false);const[cm,setCm]=useState(null);
   useEffect(()=>{if(!cm)return;const c=()=>setCm(null),k=ev=>{if(ev.key==='Escape')setCm(null);};window.addEventListener('click',c);window.addEventListener('keydown',k);window.addEventListener('scroll',c,true);window.addEventListener('blur',c);return()=>{window.removeEventListener('click',c);window.removeEventListener('keydown',k);window.removeEventListener('scroll',c,true);window.removeEventListener('blur',c);};},[cm]);
   const today=dayKey(),isToday=day===today;
@@ -17601,13 +17588,12 @@ function HomePanel(P){
     dsO&&e(DaySummary,{mode:dsO,juego,day,items,tasks,projects,secs,pomos,dn,tot,nsk,closed:closedD,onClose:()=>setDsO(false),onUpdateTask,onJuegoUpdate,onOpenBoveda:()=>setBvO(true)}),
     bvO&&e(Boveda,{juego,tasks,projects,onClose:()=>setBvO(false),onUpdateTask}),
     e('div',{className:'hp-col'},
-      e(HomeCalma,{juego,tasks,projects,day,dn,tot,nsk,closed:closedD}),
       e(HomeHud,{juego,day,closed:!!((juego||{}).closed||{})[day],onOpenDay:()=>setDsO('close'),onOpenBoveda:()=>setDsO('view'),onOpenMes:()=>setMsO(true),nInt:(tasks||[]).reduce((a,t)=>a+(t.status==='done'?(t.gains||[]).length:0),0)}),
       e(HomeMinis,{juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}),
-      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
+      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp,mis:tot>0?' '+dn+'/'+tot:''}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
-      e('div',{className:'hm-card hp-mis'},
-        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!'),tot>0&&dn>=tot&&e('span',{className:'hp-sum'},e(AnimNum,{v:dn}),' misiones'+(secs>0?' · ':''),secs>0&&e(AnimNum,{v:Math.round(secs/60)}),secs>0&&' min de foco',pomos>0&&' · ',pomos>0&&e(AnimNum,{v:pomos}),pomos>0&&(pomos===1?' pomodoro':' pomodoros'),xpHoy>0&&' · +',xpHoy>0&&e(AnimNum,{v:xpHoy}),xpHoy>0&&' XP')),
+      mp==='mis'&&e('div',{className:'hm-card hp-mis hp-joined'},
+        e('div',{className:'hm-ct'},e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!'),tot>0&&dn>=tot&&e('span',{className:'hp-sum'},e(AnimNum,{v:dn}),' misiones'+(secs>0?' · ':''),secs>0&&e(AnimNum,{v:Math.round(secs/60)}),secs>0&&' min de foco',pomos>0&&' · ',pomos>0&&e(AnimNum,{v:pomos}),pomos>0&&(pomos===1?' pomodoro':' pomodoros'),xpHoy>0&&' · +',xpHoy>0&&e(AnimNum,{v:xpHoy}),xpHoy>0&&' XP')),
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
         tot===0&&nsk===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):grpAll.map(group),
         finN>0&&e('button',{className:'hp-more',onClick:()=>setSd(v=>!v)},sd?'Ocultar hechas':'Ver hechas ('+finN+')'),

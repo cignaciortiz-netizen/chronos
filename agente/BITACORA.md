@@ -511,3 +511,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-19 · Franja de calma en Inicio
 - Tras la maqueta aprobada («primera opción, con iconos o minimalista»): `HomeCalma`, una línea delgada arriba de Inicio con tres datos: misiones de hoy (N de M, con barritas que se llenan; al terminar o cerrar el día dice «Hoy cerrado» y se pone dorada), la próxima cosa con fecha («Mañana: …») y la racha. Sin rojos ni conteo de atrasados. En móvil se apila.
 - Probado en copia simulada (datos inventados), consola sin errores nuevos.
+
+## 12-19 · Inicio: Metas, Proyectos activos y Misiones de hoy en un mismo recuadro
+- Se quitó la franja de calma (sumaba información de más). Ahora las tres cosas viven bajo pestañas en un mismo recuadro: «Metas · Proyectos activos · Misiones de hoy N/M». La pestaña elegida se recuerda (`chr4_hptab`, por defecto Misiones de hoy). El bloque «Misiones de hoy» sigue siendo el mismo componente, ahora pegado a la barra de pestañas.
+- Probado en copia simulada (escritorio), consola sin errores nuevos. Móvil no verificado visualmente.
