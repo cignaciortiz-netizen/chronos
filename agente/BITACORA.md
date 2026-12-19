@@ -500,3 +500,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Inicio: nueva tarjeta de estado (`HomeOrden`) bajo el nivel: anillo con % bajo control, frase («Todo en orden» / «1 cosa atrasada: resuélvela primero»), conteo al día / por vencer (48 h) / atrasadas, línea «Mañana: …» y botón «Resolver →» que abre el proyecto de la cosa atrasada más antigua. Cuenta subtareas (o fases sin subtareas) con fecha de proyectos activos no terminados. Con todo en orden el anillo y el borde se ponen dorados.
 - Proyectos de una cuenta: selector «Ahora / Todo» (se recuerda en `chr4_ahora`). «Ahora» muestra lo atrasado, lo de los próximos 3 días, lo en curso, lo creado hace menos de 3 días y lo activo; el resto queda plegado con aviso «N proyectos más sin urgencia, ninguno atrasado · ver todo».
 - Probado en copia simulada con datos inventados (escritorio; móvil solo por CSS responsivo, sin captura útil), consola sin errores nuevos. Falta probar con datos reales.
+
+## 12-19 · Orden visual revertido
+- A Tristán no le gustó la tarjeta de estado ni la vista Ahora/Todo, y además contaba como «atrasadas» cosas ya marcadas en Misiones de hoy (la marca vive en `actLog`/`subHandled`, no en `done`). Se revirtió todo (commit de reversa). Si se retoma: usar `subHandled` para no contar lo ya atendido y repensar el diseño con él.
