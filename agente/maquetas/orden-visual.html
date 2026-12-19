@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta · Orden visual</title>
+<style>
+:root{--bg:#121316;--c:#1b1d22;--c2:#23262c;--b:#2c2f36;--t:#e8e6e1;--t2:#9a9ca3;--g:#e8c46a;--ok:#5fbf8f;--wa:#e0a040;--ba:#d9695f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 system-ui,sans-serif;padding:24px;max-width:980px;margin:auto}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin:34px 0 10px}
+p.s{color:var(--t2);margin:0 0 12px}.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:16px}
+.why{border-left:3px solid var(--g)}.why b{color:var(--g)}
+.state{display:flex;align-items:center;gap:14px}.ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--g) 0 80%,var(--c2) 0);display:grid;place-items:center;flex:none}
+.ring i{width:50px;height:50px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal;font-weight:700}
+.state p{margin:0}.state small{color:var(--t2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{padding:3px 10px;border-radius:99px;background:var(--c2);font-size:12px}
+.chip.ok{color:var(--ok)}.chip.wa{color:var(--wa)}.chip.ba{color:var(--ba)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pj{position:relative}.pj h3{margin:0 0 6px;font-size:15px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.bar{height:6px;border-radius:9px;background:var(--c2);overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#b8923a,var(--g))}
+.pj small{color:var(--t2)}.next{margin-top:8px;font-size:12px;color:var(--t)}.next span{color:var(--t2)}
+.fold{margin-top:10px;padding:8px 12px;border:1px dashed var(--b);border-radius:10px;color:var(--t2);font-size:12px;cursor:pointer}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--b)}.row:first-of-type{border-top:0}
+.row .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--t2);flex:none}.row small{margin-left:auto;color:var(--t2)}
+.hint{font-size:12px;color:var(--t2);margin-top:8px}
+.tab{display:flex;gap:8px;margin-bottom:12px}.tab span{padding:5px 12px;border-radius:99px;background:var(--c2);font-size:12px}.tab .on{background:var(--g);color:#1a1a1a;font-weight:600}
+</style></head><body>
+<h1>Orden visual · maqueta</h1><p class="s">Datos inventados. Nada de esto está en la app todavía.</p>
+
+<div class="card why"><b>Por qué se siente «despelotado» (hipótesis, para que me corrijas)</b>
+<p>1) <b>Mucho a la vista a la vez.</b> Abrir un proyecto muestra todas sus tareas juntas; el cerebro no distingue «lo que importa hoy» de «lo que viene en meses» y todo pesa igual.<br>
+2) <b>Falta un cierre.</b> Cumples cosas, pero no hay un lugar que diga «estás al día»; sin esa señal, la mente sigue vigilando por si se olvida algo.<br>
+3) <b>Cada proyecto es un mundo.</b> Hay que entrar a cada uno para saber cómo va; no hay una vista única del conjunto.<br>
+La idea: que la app te diga <i>«todo está bajo control»</i> con una sola mirada, y que solo veas lo necesario ahora.</p></div>
+
+<h2>1 · Estado general en Inicio</h2>
+<p class="s">Una frase y un anillo. Es lo primero que ves.</p>
+<div class="card"><div class="state"><div class="ring"><i>80%</i></div><div><p><b>Vas al día.</b> 12 de 15 cosas bajo control.</p><small>Sin atrasos graves · lo próximo vence mañana</small></div></div>
+<div class="chips"><span class="chip ok">● 12 al día</span><span class="chip wa">● 2 por vencer (48 h)</span><span class="chip ba">● 1 atrasada</span></div>
+<p class="hint">Si todo está bien, el anillo se completa en dorado y dice «Todo en orden». Si hay un atraso, no regaña: te muestra cuál es y un botón «Resolver».</p></div>
+
+<h2>2 · Salud de cada proyecto, sin abrirlo</h2>
+<p class="s">Punto de color + barra + «qué sigue». Un semáforo suave, no alarmante.</p>
+<div class="grid">
+<div class="card pj"><h3><span class="dot" style="background:var(--ok)"></span>Banda Norte</h3><div class="bar"><i style="width:72%"></i></div><small>72% · al día</small><div class="next"><span>Sigue:</span> Revisar mezcla final</div></div>
+<div class="card pj"><h3><span class="dot" style="background:var(--wa)"></span>Estudio Lumen</h3><div class="bar"><i style="width:40%"></i></div><small>40% · 1 por vencer</small><div class="next"><span>Sigue:</span> Subir recibos</div></div>
+<div class="card pj"><h3><span class="dot" style="background:var(--ba)"></span>Casa</h3><div class="bar"><i style="width:15%"></i></div><small>15% · 1 atrasada</small><div class="next"><span>Sigue:</span> Pagar cuota</div></div>
+<div class="card pj"><h3><span class="dot" style="background:var(--t2)"></span>Curso de diseño</h3><div class="bar"><i style="width:55%"></i></div><small>55% · en pausa 9 días</small><div class="next"><span>Sigue:</span> Grabar módulo 3</div></div></div>
+
+<h2>3 · Al abrir un proyecto: solo lo de ahora</h2>
+<p class="s">Hoy y lo próximo a la vista; el resto plegado pero contado, para que sepas que no se perdió.</p>
+<div class="card"><div class="tab"><span class="on">Ahora</span><span>Todo</span><span>Hecho</span></div>
+<div class="row"><span class="ck"></span>Subir recibos<small>hoy</small></div>
+<div class="row"><span class="ck"></span>Cotizar impresión<small>mañana</small></div>
+<div class="row"><span class="ck"></span>Enviar propuesta<small>vie</small></div>
+<div class="fold">▸ 9 tareas más, todas con fecha futura (nada atrasado)</div>
+<p class="hint">El texto del pliegue es la clave: te confirma que el resto está ordenado y no te pide atención.</p></div>
+
+<h2>Mi recomendación</h2>
+<p class="s">Empezar por el 1 (estado en Inicio) y el 3 (vista «Ahora» al abrir proyectos), que atacan directo la sensación de desorden. El 2 se suma después. Cada paso se puede quitar si no te sirve.</p>
+</body></html>
