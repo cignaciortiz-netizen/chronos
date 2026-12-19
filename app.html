@@ -1652,15 +1652,6 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .nh-tiles{grid-template-columns:repeat(2,1fr)}.nh-lbl{width:100%}.nh-pop{left:8px;right:8px;width:auto}
 }
 @media(prefers-reduced-motion:reduce){.nh *{animation:none!important;transition:none!important}}
-.ord{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0 0 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-md,12px)}
-.ord.ok{border-color:rgba(232,196,106,.4);box-shadow:0 0 18px rgba(232,196,106,.07)}
-.ord-r{width:54px;height:54px;flex:none}.ord-r .t{fill:none;stroke:var(--bg4,#2c2f36);stroke-width:4}.ord-r .v{fill:none;stroke:#e8c46a;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .9s ease}.ord-r text{fill:var(--text1);font-size:11px;font-weight:700}
-.ord-b{flex:1;min-width:0}.ord-t{font-size:14px;font-weight:600;color:var(--text1)}.ord.ok .ord-t{color:#f3d98a}.ord-s{font-size:12px;color:var(--text3);margin-top:1px}
-.ord-c{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11.5px}.ord-c .ok{color:#5fbf8f}.ord-c .wa{color:#dba14a}.ord-c .ba{color:#d9695f}.ord-c .mn{color:var(--text3)}
-.ord-go{flex:none;border:1px solid #d9695f;background:transparent;color:var(--text1);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer}.ord-go:hover{background:rgba(217,105,95,.12)}
-@media(max-width:700px){.ord{flex-wrap:wrap}.ord-go{width:100%}}
-.ah-tabs{display:flex;gap:6px;padding:8px 12px 2px}.ah-tabs button{border:0;background:var(--bg3);color:var(--text3);border-radius:99px;padding:4px 12px;font-size:11.5px;cursor:pointer}.ah-tabs button.on{background:#e8c46a;color:#1a1a1a;font-weight:600}
-.ah-fold{margin:8px 12px 10px;padding:8px 12px;border:1px dashed var(--border2,var(--border));border-radius:10px;color:var(--text3);font-size:12px;cursor:pointer}.ah-fold:hover{color:var(--text1)}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17385,26 +17376,6 @@ function Boveda({juego,tasks,projects,onClose,onUpdateTask}){
         list.map(t=>{const pr=(projects||[]).find(p=>p.id===t.projectId);return e('div',{key:t.id,className:'ds-pj'},
           e('div',{className:'ds-pn'},e('span',{className:'ds-ck'},e(Ic,{d:IC.check,s:12,w:2.6})),e('b',null,t.name),e('small',null,(pr?pr.name+' · ':'')+fd(cd[t.id]))),
           e(GainChips,{ids:t.gains,suggest:INT_SUG[areaOf(pr)]||[],small:true,onChange:g=>onUpdateTask&&onUpdateTask(t.id,{gains:g})}));}))));}
-// ── Orden visual: cuántas cosas con fecha están al día, por vencer o atrasadas ──
-function ordenFechas(t){const out=[];(t.steps||[]).forEach(st=>{if(st.done)return;const sb=st.subtasks||[];if(sb.length)sb.forEach(x=>{if(!x.done&&x.dueDate)out.push({d:x.dueDate,n:x.name});});else if(st.dueDate)out.push({d:st.dueDate,n:st.name});});return out;}
-function ordenStats(tasks,projects,day){
-  const live=new Set((projects||[]).filter(p=>p.status!=='archived').map(p=>p.id)),lim=addDaysToDateKey(day,2),man=addDaysToDateKey(day,1);
-  let n=0,late=0,soon=0,first=null,mn=0,mf=null;
-  (tasks||[]).forEach(t=>{if(t.status==='done'||!live.has(t.projectId))return;ordenFechas(t).forEach(x=>{n++;if(x.d<day){late++;if(!first||x.d<first.d)first={d:x.d,n:x.n,pid:t.projectId,tn:t.name};}else if(x.d<=lim)soon++;if(x.d===man){mn++;if(!mf)mf=x.n;}});});
-  return{n,late,soon,ok:n-late-soon,first,mn,mf};
-}
-function ordenUrg(t,day){const lim=addDaysToDateKey(day,3);let late=0,near=0;ordenFechas(t).forEach(x=>{if(x.d<day)late++;else if(x.d<=lim)near++;});return{late,near};}
-function HomeOrden({tasks,projects,day,onOpenProject}){
-  const o=ordenStats(tasks,projects,day),bien=o.n-o.late,frac=o.n?bien/o.n:1,C=2*Math.PI*21;
-  const all=o.n>0&&o.late===0,tit=o.n===0?'Nada con fecha pendiente.':o.late>0?(o.late===1?'1 cosa atrasada: resuélvela primero.':o.late+' cosas atrasadas: resuelve primero la más antigua.'):'Todo en orden.';
-  const sub=o.n===0?'Cuando pongas fechas a tus fases, aquí verás cómo vas.':bien+' de '+o.n+' bajo control'+(o.soon?' · '+o.soon+' por vencer en 48 h':'');
-  return e('div',{className:'ord'+(all?' ok':'')},
-    e('svg',{className:'ord-r',viewBox:'0 0 50 50'},e('circle',{cx:25,cy:25,r:21,className:'t'}),e('circle',{cx:25,cy:25,r:21,className:'v',strokeDasharray:C,strokeDashoffset:C*(1-frac),transform:'rotate(-90 25 25)'}),e('text',{x:25,y:29,textAnchor:'middle'},o.n?Math.round(frac*100)+'%':'—')),
-    e('div',{className:'ord-b'},e('div',{className:'ord-t'},tit),e('div',{className:'ord-s'},sub),
-      e('div',{className:'ord-c'},o.ok>0&&e('span',{className:'ok'},'● '+o.ok+' al día'),o.soon>0&&e('span',{className:'wa'},'● '+o.soon+' por vencer'),o.late>0&&e('span',{className:'ba'},'● '+o.late+' atrasada'+(o.late>1?'s':'')),
-        o.mn>0&&e('span',{className:'mn'},'Mañana: '+o.mn+(o.mn>1?' cosas · primero: ':' cosa · ')+(o.mf||'')))),
-    o.first&&onOpenProject&&e('button',{className:'ord-go',onClick:()=>{playUI('click');onOpenProject(o.first.pid);},title:o.first.n+' · '+o.first.tn},'Resolver →'));
-}
 function HomeHud({juego,day,closed,onOpenDay,onOpenBoveda,onOpenMes,nInt}){
   const[fly,setFly]=useState(null),[lvU,setLvU]=useState(0),prev=useRef(null);
   const vals=Object.values((juego&&juego.led)||{}),total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn),st=reinoStats(juego,day),sk=jgStreak(juego,day);
@@ -17605,7 +17576,6 @@ function HomePanel(P){
     bvO&&e(Boveda,{juego,tasks,projects,onClose:()=>setBvO(false),onUpdateTask}),
     e('div',{className:'hp-col'},
       e(HomeHud,{juego,day,closed:!!((juego||{}).closed||{})[day],onOpenDay:()=>setDsO('close'),onOpenBoveda:()=>setDsO('view'),onOpenMes:()=>setMsO(true),nInt:(tasks||[]).reduce((a,t)=>a+(t.status==='done'?(t.gains||[]).length:0),0)}),
-      e(HomeOrden,{tasks,projects,day,onOpenProject}),
       e(HomeMinis,{juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}),
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
@@ -18374,14 +18344,10 @@ function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTask
   const todayK=dayKey(),T=toTs(todayK);
   const[weeks,setWeeksRaw]=useState(()=>{try{const v=Number(localStorage.getItem('chr4_pl_weeks'));return [6,10,20].includes(v)?v:10;}catch(err){return 10;}});
   const setWeeks=v=>{setWeeksRaw(v);try{localStorage.setItem('chr4_pl_weeks',String(v));}catch(err){}};
-  const[ahora,setAhoraS]=useState(()=>{try{return localStorage.getItem('chr4_ahora')!=='todo';}catch(err){return true;}});
-  const setAhora=v=>{setAhoraS(v);try{localStorage.setItem('chr4_ahora',v?'ahora':'todo');}catch(err){}};
-  let rest=0;
   const rows=[];
   const nodate=[]; // proyectos sin ninguna fecha: se listan al final para poder marcarlos, empezarlos o borrarlos
   (tasks||[]).forEach(t=>{
     if(t.status==='done')return;
-    if(ahora){const u=ordenUrg(t,todayK),dated=ordenFechas(t).length>0;if(!(u.late>0||u.near>0||t.status==='inprog'||activeTaskId===t.id||(Date.now()-(t.createdAt||0)<3*864e5)||(!dated&&!t.paused&&(t.steps||[]).some(st=>st.startDate&&st.startDate<=todayK&&!st.done)))){rest++;return;}}
     const ks=[];
     (t.steps||[]).forEach(st=>{if(st.startDate)ks.push(st.startDate);if(st.dueDate)ks.push(st.dueDate);});
     if(t.deadline)ks.push(t.deadline);
@@ -18423,14 +18389,12 @@ function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTask
   return e('div',{className:'dash-panel pl-panel'},
     e('div',{className:'dash-panel-hdr'},
       e('span',{className:'dash-panel-title'},'Proyectos'),
-      e('span',{className:'ah-tabs'},e('button',{className:ahora?'on':'',onClick:()=>{playUI('click');setAhora(true);}},'Ahora'),e('button',{className:ahora?'':'on',onClick:()=>{playUI('click');setAhora(false);}},'Todo')),
       onAdd&&e('button',{className:'ghost-btn',onClick:onAdd,title:addTitle||'Añadir'},'＋'),
       e('span',{className:'pl-act'},active+(active===1?' activo':' activos')+(nPaused?' · '+nPaused+' en pausa':'')),
       e('div',{className:'pl-zoom',title:'Semanas visibles'},[6,10,20].map(w=>e('button',{key:w,className:weeks===w?'on':'',onClick:()=>{playUI('click');setWeeks(w);}},w)),e('span',null,'sem'))
     ),
     e('div',{className:'pl-body'},
-      !rows.length&&!nodate.length&&!rest&&e('div',{className:'empty'},'Sin proyectos aún.'),
-      !rows.length&&!nodate.length&&rest>0&&e('div',{className:'empty'},'Nada urgente por ahora.'),
+      !rows.length&&!nodate.length&&e('div',{className:'empty'},'Sin proyectos aún.'),
       (rows.length>0||nodate.length>0)&&e('div',{className:'pl-axw'},axis,e('span',{className:'pl-tdy',style:{left:pc(T)+'%'}},'hoy '+new Date(T).getDate())),
       rows.map(r=>{
         const l=pc(Math.max(r.s,w0)),rr=pc(Math.min(r.e,w1)),w=Math.max(1.2,rr-l);
@@ -18451,8 +18415,7 @@ function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTask
         e('span',{className:'pl-nm'},e('span',{className:'pl-nmt'},t.name),t.paused&&e('span',{className:'pz-chip'},e(Ic,{d:'M8 5v14M16 5v14',s:10,w:2.6}),'Pausa'),plInl(t)),
         e('span',{className:'pl-tr'},e('span',{className:'pl-nodate'},'sin fechas')),
         plActs(t)
-      )),
-      ahora&&rest>0&&e('div',{className:'ah-fold',onClick:()=>{playUI('click');setAhora(false);}},'▸ '+rest+(rest===1?' proyecto más':' proyectos más')+' sin urgencia, ninguno atrasado · ver todo')
+      ))
     ),
     cm&&e(TaskCtx,{cm,t:cm.t,onClose:()=>setCm(null),onPause,onDeleteTask})
   );
