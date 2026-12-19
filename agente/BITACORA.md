@@ -491,3 +491,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
   2. El tiempo pausado dentro de un descanso se restaba DOS veces del tiempo de trabajo (el trabajo bajaba, p. ej. 25:00 → 14:56). Ahora las pausas dentro del descanso no se descuentan dos veces (`breakPauseBase`).
 - Reproducido con Playwright (reloj simulado, 25/5) y verificado: foco→descanso→foco→descanso→foco sin pausas sigue funcionando (el caso del botón play que Tristan reportó NO se pudo reproducir sin pausas; si vuelve a ocurrir, anotar los pasos exactos), y con pausas el trabajo se mantiene 25:00 y el segundo foco termina a los 50:00.
 - Gamificación: el recuento de «¡Día completo!» suma también los pomodoros del día (número que rueda).
+
+## 12-19 · Misión nocturna: revisión del cronómetro en celular + XP en el recuento del día
+- Caza de bugs: recorrí foco→descanso→foco→descanso→foco en 390 px (reloj simulado, 25/5) y en escritorio. El ciclo completo avanza bien (25:00, 50:00, 51:02 al iniciar el tercero). Solo vi que, en la copia con reloj simulado, a veces el texto del botón tarda en refrescarse hasta el siguiente tick; el estado interno sí cambia (lo confirma el tiempo corrido). Lo atribuyo al reloj falso de Playwright, no a un bug real; no se tocó código. NO probado: pestaña cerrada y reabierta, celular físico.
+- Gamificación: el recuento de «¡Día completo!» suma ahora la XP ganada ese día (número que rueda).

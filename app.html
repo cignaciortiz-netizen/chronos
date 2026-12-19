@@ -17461,6 +17461,7 @@ function HomePanel(P){
   const metaOf=i=>{if(i.type!=='sub')return null;{const mo=META_OPTS.find(o=>o.ref===i.t.metaId);if(mo)return mo.name;}for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
   const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
   const pomos=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.pomos||0),0);
+  const xpHoy=Object.values((juego&&juego.led)||{}).reduce((a,en)=>a+(en&&en.d===day?(en.xp||0):0),0);
   const dn=items.filter(i=>ok(i)&&!i.skipped).length,tot=items.length,nsk=items.filter(i=>i.skipped).length; // lo no cumplido cuenta en el total: el día no llega a 100%
   // orden elegido a mano (arrastrando): lista de claves guardada en el juego
   const ordIx=new Map(((juego&&juego.ord)||[]).map((k,n)=>[k,n]));const oi=i=>ordIx.has(i.k)?ordIx.get(i.k):1e6;
@@ -17579,7 +17580,7 @@ function HomePanel(P){
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       e('div',{className:'hm-card hp-mis'},
-        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!'),tot>0&&dn>=tot&&e('span',{className:'hp-sum'},e(AnimNum,{v:dn}),' misiones'+(secs>0?' · ':''),secs>0&&e(AnimNum,{v:Math.round(secs/60)}),secs>0&&' min de foco',pomos>0&&' · ',pomos>0&&e(AnimNum,{v:pomos}),pomos>0&&(pomos===1?' pomodoro':' pomodoros'))),
+        e('div',{className:'hm-ct'},'Misiones de hoy',e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!'),tot>0&&dn>=tot&&e('span',{className:'hp-sum'},e(AnimNum,{v:dn}),' misiones'+(secs>0?' · ':''),secs>0&&e(AnimNum,{v:Math.round(secs/60)}),secs>0&&' min de foco',pomos>0&&' · ',pomos>0&&e(AnimNum,{v:pomos}),pomos>0&&(pomos===1?' pomodoro':' pomodoros'),xpHoy>0&&' · +',xpHoy>0&&e(AnimNum,{v:xpHoy}),xpHoy>0&&' XP')),
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
         tot===0&&nsk===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):grpAll.map(group),
         finN>0&&e('button',{className:'hp-more',onClick:()=>setSd(v=>!v)},sd?'Ocultar hechas':'Ver hechas ('+finN+')'),
