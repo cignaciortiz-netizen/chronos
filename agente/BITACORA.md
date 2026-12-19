@@ -495,3 +495,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-19 · Misión nocturna: revisión del cronómetro en celular + XP en el recuento del día
 - Caza de bugs: recorrí foco→descanso→foco→descanso→foco en 390 px (reloj simulado, 25/5) y en escritorio. El ciclo completo avanza bien (25:00, 50:00, 51:02 al iniciar el tercero). Solo vi que, en la copia con reloj simulado, a veces el texto del botón tarda en refrescarse hasta el siguiente tick; el estado interno sí cambia (lo confirma el tiempo corrido). Lo atribuyo al reloj falso de Playwright, no a un bug real; no se tocó código. NO probado: pestaña cerrada y reabierta, celular físico.
 - Gamificación: el recuento de «¡Día completo!» suma ahora la XP ganada ese día (número que rueda).
+
+## 12-19 · Orden visual (pedido de Tristán tras la maqueta)
+- Inicio: nueva tarjeta de estado (`HomeOrden`) bajo el nivel: anillo con % bajo control, frase («Todo en orden» / «1 cosa atrasada: resuélvela primero»), conteo al día / por vencer (48 h) / atrasadas, línea «Mañana: …» y botón «Resolver →» que abre el proyecto de la cosa atrasada más antigua. Cuenta subtareas (o fases sin subtareas) con fecha de proyectos activos no terminados. Con todo en orden el anillo y el borde se ponen dorados.
+- Proyectos de una cuenta: selector «Ahora / Todo» (se recuerda en `chr4_ahora`). «Ahora» muestra lo atrasado, lo de los próximos 3 días, lo en curso, lo creado hace menos de 3 días y lo activo; el resto queda plegado con aviso «N proyectos más sin urgencia, ninguno atrasado · ver todo».
+- Probado en copia simulada con datos inventados (escritorio; móvil solo por CSS responsivo, sin captura útil), consola sin errores nuevos. Falta probar con datos reales.
