@@ -1655,6 +1655,12 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .dz-nx{margin:10px 0 2px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);text-align:left}
 .dz-nxh{font-size:13px;font-weight:600;color:#f3d98a}.dz-nxt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:8px 0 4px}
 .dz-nxr{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.dz-nxr span{width:7px;height:7px;border-radius:50%;flex:none}.dz-nxr b{font-weight:500;color:var(--text1);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dz-nxr small{color:var(--text3);font-size:11px;flex:none}
+.cal-strip{display:flex;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:9px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--text2)}
+.cal-strip .cs-i{display:flex;align-items:center;gap:8px;padding:2px 16px;border-left:1px solid var(--border);min-width:0}.cal-strip .cs-i:first-child{border:0;padding-left:0}
+.cal-strip svg{color:var(--text3);flex:none}.cal-strip b{font-weight:600;color:var(--text1)}.cal-strip .cs-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-p{display:flex;gap:3px}.cs-p i{width:14px;height:5px;border-radius:9px;background:var(--bg4,#2c2f36);transition:background .4s}.cs-p i.on{background:#e8c46a}
+.cal-strip.fin{border-color:rgba(232,196,106,.45);box-shadow:0 0 16px rgba(232,196,106,.07)}.cal-strip.fin svg{color:#e8c46a}.cal-strip b.ok{color:#f3d98a}
+@media(max-width:700px){.cal-strip{flex-direction:column;align-items:stretch;gap:6px}.cal-strip .cs-i{border:0;padding:0}}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17387,6 +17393,15 @@ function Boveda({juego,tasks,projects,onClose,onUpdateTask}){
         list.map(t=>{const pr=(projects||[]).find(p=>p.id===t.projectId);return e('div',{key:t.id,className:'ds-pj'},
           e('div',{className:'ds-pn'},e('span',{className:'ds-ck'},e(Ic,{d:IC.check,s:12,w:2.6})),e('b',null,t.name),e('small',null,(pr?pr.name+' · ':'')+fd(cd[t.id]))),
           e(GainChips,{ids:t.gains,suggest:INT_SUG[areaOf(pr)]||[],small:true,onChange:g=>onUpdateTask&&onUpdateTask(t.id,{gains:g})}));}))));}
+function HomeCalma({juego,tasks,projects,day,dn,tot,nsk,closed}){
+  const pend=Math.max(0,tot-dn-nsk),fin=closed||(tot>0&&pend===0),sk=jgStreak(juego,day),nx=proxFechas(tasks,projects,day,1)[0];
+  const man=nx&&nx.d===addDaysToDateKey(day,1),lbl=nx?(man?'Mañana':Number(nx.d.slice(8))+' '+MONTHS_SHORT[Number(nx.d.slice(5,7))-1].toLowerCase())+': '+nx.n:'Nada con fecha por delante';
+  const pips=Math.min(tot,8);
+  return e('div',{className:'cal-strip'+(fin?' fin':'')},
+    e('div',{className:'cs-i'},e(Ic,{d:IC.check,s:15,w:2}),tot===0?e('b',null,'Sin misiones hoy'):fin?e('b',{className:'ok'},'Hoy cerrado'):e('b',null,dn+' de '+tot),tot>0&&e('span',{className:'cs-p'},Array.from({length:pips},(_,i)=>e('i',{key:i,className:i<Math.round(dn/tot*pips)?'on':''})))),
+    e('div',{className:'cs-i'},e(Ic,{d:IC.flag,s:15,w:2}),e('span',{className:'cs-n'},lbl)),
+    sk>0&&e('div',{className:'cs-i'},e(Ic,{d:IC.flame,s:15,w:2}),e('b',null,sk+(sk===1?' día':' días'))));
+}
 function HomeHud({juego,day,closed,onOpenDay,onOpenBoveda,onOpenMes,nInt}){
   const[fly,setFly]=useState(null),[lvU,setLvU]=useState(0),prev=useRef(null);
   const vals=Object.values((juego&&juego.led)||{}),total=vals.reduce((a,en)=>a+(en.xp||0),0),ch=jgLv(total,jgCn),st=reinoStats(juego,day),sk=jgStreak(juego,day);
@@ -17586,6 +17601,7 @@ function HomePanel(P){
     dsO&&e(DaySummary,{mode:dsO,juego,day,items,tasks,projects,secs,pomos,dn,tot,nsk,closed:closedD,onClose:()=>setDsO(false),onUpdateTask,onJuegoUpdate,onOpenBoveda:()=>setBvO(true)}),
     bvO&&e(Boveda,{juego,tasks,projects,onClose:()=>setBvO(false),onUpdateTask}),
     e('div',{className:'hp-col'},
+      e(HomeCalma,{juego,tasks,projects,day,dn,tot,nsk,closed:closedD}),
       e(HomeHud,{juego,day,closed:!!((juego||{}).closed||{})[day],onOpenDay:()=>setDsO('close'),onOpenBoveda:()=>setDsO('view'),onOpenMes:()=>setMsO(true),nInt:(tasks||[]).reduce((a,t)=>a+(t.status==='done'?(t.gains||[]).length:0),0)}),
       e(HomeMinis,{juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}),
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp}}),

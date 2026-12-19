@@ -507,3 +507,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-19 · Cierre del día con «lo que sigue»
 - Tras revertir la tarjeta de orden (contaba como atrasado lo marcado en Misiones de hoy), se pasó a lo que Tristán describió: al terminar los pendientes no sabe si va al día ni qué viene. En «Cerrar el día» (DaySummary) hay un bloque nuevo: «✓ Hoy no te queda nada pendiente» (o «Te quedan N cosas para hoy») y «Lo que sigue»: las 3 próximas cosas con fecha futura (proyecto y «mañana»/fecha). No usa el cálculo de atrasados.
 - Probado en copia simulada (datos inventados), consola sin errores nuevos.
+
+## 12-19 · Franja de calma en Inicio
+- Tras la maqueta aprobada («primera opción, con iconos o minimalista»): `HomeCalma`, una línea delgada arriba de Inicio con tres datos: misiones de hoy (N de M, con barritas que se llenan; al terminar o cerrar el día dice «Hoy cerrado» y se pone dorada), la próxima cosa con fecha («Mañana: …») y la racha. Sin rojos ni conteo de atrasados. En móvil se apila.
+- Probado en copia simulada (datos inventados), consola sin errores nuevos.
