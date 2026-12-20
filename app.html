@@ -17167,23 +17167,23 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
   const acOpen=acO==null?(mine.length+hmine.length===0||!showCam):acO,setAcO=v=>setAcO0(v);
   const saveReg=()=>{const v=parseFloat(String(rv).replace(',','.'));if(isNaN(v))return;const nl=lg.filter(x=>x.d!==today).concat([{d:today,v}]);pk({cur:v,log:nl});setRv('');};
   const SVG={W:640,H:190,L:34,R:14,T:16,B:24};
-  const camino=showCam?(()=>{const{W,H,L,R,T,B}=SVG,t0=Math.min(dm(from),dm(today),lg.length?dm(lg[0].d):Infinity),t1=dm(to),span=Math.max(1,t1-t0),vals=[s0,tg].concat(lg.map(x=>x.v),[c0]).filter(x=>!isNaN(x)),lo=Math.min(...vals),hi=Math.max(...vals),pd=(hi-lo)*.12||1,vmin=lo-pd,vmax=hi+pd;
-    const X=d=>L+(W-L-R)*Math.min(1,Math.max(0,(dm(d)-t0)/span)),Y=v=>T+(H-T-B)*(vmax-v)/(vmax-vmin);
+  const camino=showCam?(()=>{const{W,H,L,R,T,B}=SVG,t0=lg.length?dm(lg[0].d):Math.min(dm(from),dm(today)),t1=Math.max(dm(to),t0+864e5),span=Math.max(1,t1-t0),vals=[s0,tg].concat(lg.map(x=>x.v),[c0]).filter(x=>!isNaN(x)),lo=Math.min(...vals),hi=Math.max(...vals),pd=(hi-lo)*.12||1,vmin=lo-pd,vmax=hi+pd;
+    const X=d=>L+(W-L-R)*Math.min(1.02,(dm(d)-t0)/span),Y=v=>T+(H-T-B)*(vmax-v)/(vmax-vmin);
     const f0=dm(from),fs=Math.max(1,t1-f0),pl=[[from,s0]].concat(nodes.map(n=>[new Date(f0+fs*n.q/4).toISOString().slice(0,10),n.v])),pp=pl.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
-    const rl=lg.slice();if(!rl.length&&!isNaN(c0)&&c0!==s0)rl.push({d:today,v:c0});if(rl.length&&rl[0].d>from&&!isNaN(st))rl.unshift({d:from,v:st});
+    const rl=lg.slice();if(!rl.length&&!isNaN(c0)&&c0!==s0)rl.push({d:today,v:c0});
     const rp=rl.map(p=>X(p.d).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
     const ticks=[0,1,2,3].map(i=>vmin+(vmax-vmin)*i/3);
-    const hoyx=X(today<from?from:today>to?to:today);
+    const hoyx=X(today>to?to:today);
     const last=lg.slice(allLog?-200:-4).reverse(),vs=lg.map(x=>x.v),best=vs.length?(up?Math.max(...vs):Math.min(...vs)):null,worst=vs.length?(up?Math.min(...vs):Math.max(...vs)):null,lo30=addDaysToDateKey(today,-30),r30=lg.filter(x=>x.d>=lo30).map(x=>x.v),av30=r30.length?r30.reduce((a,b)=>a+b,0)/r30.length:null,pr30=lg.filter(x=>x.d<lo30&&x.d>=addDaysToDateKey(today,-60)).map(x=>x.v),avp=pr30.length?pr30.reduce((a,b)=>a+b,0)/pr30.length:null;
     return e('div',{className:'mcm'},
       e('div',{className:'mcm-h'},'El camino',e('small',null,' plan (punteado) contra lo que realmente mediste')),
       e('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',className:'mcm-svg',role:'img','aria-label':'Plan contra real'},
         ticks.map((v,i)=>e('g',{key:i},e('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--bg4)'}),e('text',{x:L-6,y:Y(v)+3,textAnchor:'end',fill:'var(--text4)',fontSize:10},nf(v)))),
         e('line',{x1:hoyx,x2:hoyx,y1:T,y2:H-B,stroke:'var(--text4)',strokeDasharray:'3 4',opacity:.6}),e('text',{x:hoyx,y:H-6,textAnchor:'middle',fill:'var(--text3)',fontSize:10},'hoy'),
-        e('polyline',{points:pp,fill:'none',stroke:'var(--text3)',strokeWidth:1.3,strokeDasharray:'5 5'}),
+        e('defs',null,e('clipPath',{id:'mcmclip'},e('rect',{x:L-2,y:0,width:W-L-R+4,height:H}))),e('g',{clipPath:'url(#mcmclip)'},e('polyline',{points:pp,fill:'none',stroke:'var(--text3)',strokeWidth:1.3,strokeDasharray:'5 5'})),
         rl.length>0&&e('polyline',{points:rp,fill:'none',stroke:'#e8c46a',strokeWidth:1.8,strokeLinejoin:'round'}),
         rl.map((p,i)=>e('circle',{key:i,cx:X(p.d),cy:Y(p.v),r:2.6,fill:'#e8c46a'})),
-        pl.slice(1).map((p,i)=>{const x=X(p[0]),y=Y(p[1]),ht=nodes[i].hit,col=ht?'#e8c46a':'var(--text3)';return e('g',{key:'h'+i},e('line',{x1:x,x2:x,y1:y,y2:y-17,stroke:col,strokeWidth:1.4}),e('path',{d:'M'+x+' '+(y-17)+' L'+(x+12)+' '+(y-12.5)+' L'+x+' '+(y-8)+' Z',fill:ht?col:'none',stroke:col,strokeWidth:1.2,strokeLinejoin:'round'}),e('circle',{cx:x,cy:y,r:2.2,fill:col}),e('text',{x:x+(i===3?-4:4),y:y+14,textAnchor:i===3?'end':'start',fill:'var(--text4)',fontSize:9.5},'T'+(i+1)));}),
+        pl.slice(1).map((p,i)=>{if(dm(p[0])<t0)return null;const x=X(p[0]),y=Y(p[1]),ht=nodes[i].hit,col=ht?'#e8c46a':'var(--text3)';return e('g',{key:'h'+i},e('line',{x1:x,x2:x,y1:y,y2:y-17,stroke:col,strokeWidth:1.4}),e('path',{d:'M'+x+' '+(y-17)+' L'+(x+12)+' '+(y-12.5)+' L'+x+' '+(y-8)+' Z',fill:ht?col:'none',stroke:col,strokeWidth:1.2,strokeLinejoin:'round'}),e('circle',{cx:x,cy:y,r:2.2,fill:col}),e('text',{x:x+(i===3?-4:4),y:y+14,textAnchor:i===3?'end':'start',fill:'var(--text4)',fontSize:9.5},'T'+(i+1)));}),
         !isNaN(c0)&&e('g',null,e('circle',{cx:hoyx,cy:Y(c0),r:7,fill:'none',stroke:'#e8c46a',strokeOpacity:.35,strokeWidth:2}),e('circle',{cx:hoyx,cy:Y(c0),r:3.6,fill:'#e8c46a'}),e('text',{x:hoyx+(hoyx>W-90?-10:10),y:Y(c0)-9,textAnchor:hoyx>W-90?'end':'start',fill:'#e8c46a',fontSize:11,fontWeight:600},'Hoy '+nf(c0))),
         e('text',{x:L,y:H-6,fill:'var(--text4)',fontSize:10},fd(new Date(t0).toISOString().slice(0,10))),e('text',{x:W-R,y:H-6,textAnchor:'end',fill:'var(--text4)',fontSize:10},fd(to))),
       lg.length>0&&e('div',{className:'mcm-st'},
