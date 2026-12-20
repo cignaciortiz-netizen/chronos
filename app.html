@@ -4431,6 +4431,13 @@ const THEMES=[
     '--accent':'#3fd8ee','--accent2':'#7ce9f8','--accentd':'#1b8fa3','--accent-bg':'#3fd8ee14','--accent-border':'#3fd8ee40',
     '--r-sm':'8px','--r-md':'11px','--r-lg':'15px','--r-xl':'20px',
   }},
+  {id:'medianoche',base:'sobrio',label:'Medianoche',desc:'Negro tinta con superficies de cristal, esquinas amplias y un único acento dorado. Moderno y muy oscuro.',vars:{
+    '--bg0':'#07080b','--bg1':'#0b0c10','--bg2':'#101218','--bg3':'#161920','--bg4':'#1e2129','--bg5':'#282c36',
+    '--border':'#ffffff0d','--border2':'#ffffff17','--border3':'#ffffff26','--border-neutral2':'#ffffff0d','--border-neutral3':'#ffffff17',
+    '--text0':'#ece9e2','--text1':'#bdbfc6','--text2':'#8c909a','--text3':'#666a75','--text4':'#484c56',
+    '--accent':'#e8c46a','--accent2':'#f3d98a','--accentd':'#b8923a','--accent-bg':'#e8c46a14','--accent-border':'#e8c46a40',
+    '--r-sm':'9px','--r-md':'13px','--r-lg':'17px','--r-xl':'24px',
+  }},
   {id:'aurora',base:'sobrio',label:'Aurora',desc:'Azul noche con resplandor suave, tarjetas de cristal, esquinas redondas y ámbar como acento.',vars:{
     '--bg0':'#0b0d15','--bg1':'#11131d','--bg2':'#161927','--bg3':'#1c2030','--bg4':'#252a3d','--bg5':'#2e3449',
     '--border':'#ffffff12','--border2':'#ffffff1c','--border3':'#ffffff2a','--border-neutral2':'#ffffff10','--border-neutral3':'#ffffff1a',
@@ -5290,7 +5297,7 @@ function App(){
   const[ctxs,setCtxs]=useState(()=>load('chr4_ctxs',INIT_CTXS));
   const[pomoCfg,setPomoCfg]=useState(()=>load('chr4_pomo',{work:25,brk:5,mode:'25/5'}));
   const[soundCfg,setSoundCfg]=useState(()=>load('chr4_sound',INIT_SOUND_CFG));
-  const[themeCfg,setThemeCfg]=useState(()=>{const c=load('chr4_theme',{themeId:'aurora',blockOpacity:0.45,blockStyle:'stripe',realStyle:'solid'});try{if(!localStorage.getItem('chr4_theme_aurora_v1')){localStorage.setItem('chr4_theme_aurora_v1','1');return{...c,themeId:'aurora'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_cronos_v1')){localStorage.setItem('chr4_theme_cronos_v1','1');return{...c,themeId:'cronos'};}}catch(err){}return c;});
+  const[themeCfg,setThemeCfg]=useState(()=>{const c=load('chr4_theme',{themeId:'aurora',blockOpacity:0.45,blockStyle:'stripe',realStyle:'solid'});try{if(!localStorage.getItem('chr4_theme_aurora_v1')){localStorage.setItem('chr4_theme_aurora_v1','1');return{...c,themeId:'aurora'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_cronos_v1')){localStorage.setItem('chr4_theme_cronos_v1','1');return{...c,themeId:'cronos'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_medianoche_v1')){localStorage.setItem('chr4_theme_medianoche_v1','1');return{...c,themeId:'medianoche'};}}catch(err){}return c;});
   const[tlZoom,setTlZoom]=useState(0.5);
   const[selectedDay,setSelectedDay]=useState(()=>dayKey());
 

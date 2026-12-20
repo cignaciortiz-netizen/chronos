@@ -541,3 +541,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-20 · Inicio v2 (parte 1, maqueta aprobada)
 - El hexágono de nivel pasó a un anillo dorado con el número grande y el progreso de XP (el anillo se llena con la XP del nivel), tarjetas del Inicio con esquinas más suaves y degradado sutil, barra de XP más fina con brillo, título de rango más discreto. Solo estilos y un SVG en `HomeHud`; la lógica no cambió.
 - Pendiente de la maqueta: comparaciones «vs ayer» en las tarjetas de cifras y mini-tendencias con más historial, bloques de horario más sobrios. Probado en copia simulada (escritorio), consola sin errores nuevos; móvil no verificado visualmente.
+
+## 12-20 · Tema «Medianoche» (negro tinta + dorado)
+- Nuevo tema `medianoche` (base sobrio): fondos casi negros, bordes finos, esquinas más amplias y el dorado como único acento. Se activa una sola vez por migración (`chr4_theme_medianoche_v1`); se puede cambiar en Ajustes → tema. Probado en copia simulada, consola sin errores nuevos.
