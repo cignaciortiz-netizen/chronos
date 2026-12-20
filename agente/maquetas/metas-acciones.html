@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta · Metas con acciones</title>
+<style>
+:root{--bg:#121316;--c:#1b1d22;--c2:#23262c;--b:#2c2f36;--t:#e8e6e1;--t2:#9a9ca3;--g:#e8c46a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 system-ui,sans-serif;padding:24px;max-width:760px;margin:auto}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin:30px 0 10px}p.s{color:var(--t2);margin:0 0 12px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.hd{display:flex;align-items:baseline;gap:10px}.hd b{font-size:15px}.hd small{color:var(--t2);margin-left:auto}
+.res{margin-top:10px;font-size:12px;color:var(--t2)}.bar{height:6px;border-radius:9px;background:var(--c2);overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--g);border-radius:9px}
+.bar.mute i{background:#6f6a58}
+.row{display:flex;justify-content:space-between;font-size:12px}.row b{color:var(--t)}
+.acc{margin-top:14px;padding-top:12px;border-top:1px solid var(--b)}.acc h4{margin:0 0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);font-weight:500}
+.a{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px}.a .dots{display:flex;gap:3px;margin-left:auto}.a .dots i{width:10px;height:10px;border-radius:50%;background:var(--c2)}.a .dots i.on{background:var(--g)}
+.a small{color:var(--t2);min-width:70px;text-align:right}
+.add{margin-top:8px;font-size:12px;color:var(--g);border:1px dashed var(--b);border-radius:9px;padding:6px 10px;display:inline-block}
+.up{color:var(--g);font-weight:600}
+</style></head><body>
+<h1>Metas con acciones · maqueta</h1><p class="s">Datos inventados. Cada meta de resultado muestra lo que haces por ella, y esa parte es la que se mueve día a día.</p>
+
+<h2>Meta de resultado</h2>
+<div class="card">
+ <div class="hd"><b>Aumentar mis ingresos</b><small>meta: 2.500.000</small></div>
+ <div class="res"><div class="row"><span>Resultado (lo actualizas tú, 1 vez al mes)</span><b>1.800.000</b></div><div class="bar mute"><i style="width:72%"></i></div></div>
+ <div class="acc"><h4>Lo que hago por esta meta · <span class="up">+2 esta semana</span></h4>
+  <div class="a">Enviar 2 propuestas por semana<span class="dots"><i class="on"></i><i class="on"></i></span><small>2 de 2 ✓</small></div>
+  <div class="a">Terminar el curso de ventas<div class="bar" style="flex:0 0 90px;margin:0 0 0 auto"><i style="width:40%"></i></div><small>2 de 5</small></div>
+  <div class="add">＋ Conectar un proyecto o hábito</div>
+ </div>
+</div>
+
+<h2>Meta de acción</h2>
+<div class="card">
+ <div class="hd"><b>Leer 4 libros</b><small>meta: 4</small></div>
+ <div class="res"><div class="row"><span>Avance (se mueve solo al terminar cada libro)</span><b>1 de 4</b></div><div class="bar"><i style="width:25%"></i></div></div>
+ <div class="acc"><h4>Conectado a</h4><div class="a">Proyecto «Libro 2»<div class="bar" style="flex:0 0 90px;margin:0 0 0 auto"><i style="width:60%"></i></div><small>60%</small></div></div>
+</div>
+
+<h2>Cómo se siente</h2>
+<p class="s">El número grande (ingresos) puede tardar. La parte dorada «Lo que hago por esta meta» sube cada vez que cumples una acción conectada, y es la que te da la sensación de avance.</p>
+</body></html>
