@@ -519,3 +519,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-20 · Se ve durante el día lo que ya llevas
 - En «Misiones de hoy» la línea de recuento ya no espera al final del día: apenas hay una hecha aparece «N hechas hoy · min de foco · pomodoros · +XP» (números que ruedan) a la izquierda del encabezado; al completar todo sigue diciendo «¡Día completo!». Primer paso del cierre del día; el «mañana, elige hasta 3» queda para después.
 - Probado en copia simulada (datos inventados), consola sin errores nuevos.
+
+## 12-20 · Misión nocturna: caza de bugs (recarga en pleno foco) + propuesta
+- Bugs: ninguno nuevo. Probé recargar la página con el foco corriendo (10 min simulados): el temporizador no se reanuda (queda en reposo, por diseño) pero el tiempo trabajado se guarda como sesión (≈9 de 10 min: el respaldo local es cada minuto, se puede perder hasta ~1 min). No se tocó código. NO probado: pestaña oculta por horas, celular físico, el recuadro con pestañas de Inicio en móvil (la captura salió con el menú lateral abierto).
+- Gamificación: sin cambios nuevos a propósito; Tristán pidió minimalismo y menos información en el panel. Propuesta pendiente de su visto bueno: en «Cerrar el día», «Hoy lograste…» y «Mañana, elige hasta 3».
