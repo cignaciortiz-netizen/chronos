@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta · Inicio v3 minimal</title>
+<style>
+:root{--bg:#08090c;--l1:#0e1014;--l2:#14171c;--l3:#1b1f26;--t1:#e9e7e1;--t2:#9a9ea8;--t3:#5f636d;--g:#e8c46a}
+*{box-sizing:border-box}body{margin:0;background:#050608;color:var(--t1);font:14px/1.5 Inter,system-ui,-apple-system,sans-serif;padding:26px;-webkit-font-smoothing:antialiased}
+.note{max-width:1120px;margin:0 auto 16px;color:var(--t2)}.note b{color:var(--g);font-weight:600}
+.lbl{max-width:1120px;margin:26px auto 10px;color:var(--t3);font-size:12px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.app{max-width:1120px;margin:0 auto;background:var(--bg);border-radius:20px;display:grid;grid-template-columns:200px minmax(0,1fr) 300px;min-height:640px;overflow:hidden}
+.nav{padding:22px 14px;display:flex;flex-direction:column;gap:2px;font-size:13.5px}.nav .brand{padding:0 10px 18px;font-weight:600;letter-spacing:.01em}.nav .brand span{color:var(--g)}
+.nav a{padding:8px 10px;border-radius:8px;color:var(--t2)}.nav a.on{background:var(--l2);color:var(--t1)}.nav .sp{flex:1}.nav small{padding:14px 10px 4px;color:var(--t3);font-size:11px}
+.main{padding:28px 30px;display:flex;flex-direction:column;gap:26px}
+.top{display:flex;align-items:baseline;gap:14px}.top h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}.top .d{color:var(--t3);font-size:13px}
+.lv{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--t2);font-size:13px}.lv b{color:var(--t1)}.lv .xp{width:90px;height:3px;background:var(--l3);border-radius:9px;overflow:hidden}.lv .xp i{display:block;height:100%;width:62%;background:var(--g)}
+.sum{display:flex;gap:34px;color:var(--t3);font-size:13px}.sum b{display:block;font-size:22px;color:var(--t1);font-weight:500;margin-top:2px}.sum b small{font-size:13px;color:var(--t3);font-weight:400}.sum .g b{color:var(--g)}
+h3{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--t2);display:flex;gap:10px;align-items:baseline}h3 small{color:var(--t3);font-weight:400}h3 a{margin-left:auto;color:var(--t3);font-size:12px;font-weight:400}
+.mis{background:var(--l1);border-radius:16px;padding:6px 6px}
+.row{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:12px}.row:hover{background:var(--l2)}
+.ck{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--t3);flex:none;display:grid;place-items:center}.ck.on{background:var(--g);border-color:var(--g);color:#1a1405;font-size:12px;font-weight:700}
+.row span.n{flex:1}.row.done .n{color:var(--t3);text-decoration:line-through}.row small{color:var(--t3);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.next{padding:11px 14px 8px;color:var(--t3);font-size:12px;border-top:1px solid var(--l2);margin-top:4px}.next b{color:var(--t2);font-weight:500}
+.metas{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.m .r{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px}.m .r b{font-weight:500}.m .r small{color:var(--t3)}
+.bar{height:2px;background:var(--l3);margin:9px 0 7px;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#7d7656}
+.ac{font-size:12px;color:var(--t3);display:flex;justify-content:space-between}.ac em{font-style:normal;color:var(--g)}
+.fold{color:var(--t3);font-size:12.5px;padding:2px 0}
+.side{padding:28px 22px 22px 6px}.tl{position:relative;height:420px;margin-top:6px}.hr{height:52px;border-top:1px solid var(--l2);font-size:11px;color:var(--t3);padding-top:3px}
+.ev{position:absolute;left:44px;right:0;border-radius:10px;padding:7px 11px;font-size:12.5px;background:var(--l2)}.ev small{display:block;color:var(--t3);font-size:11px}
+.now{position:absolute;left:36px;right:0;height:1px;background:var(--g)}.now::before{content:'';position:absolute;left:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--g)}
+.phone{width:390px;margin:0 auto;background:var(--bg);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:22px}
+.phone .sum{gap:22px}.phone .metas{grid-template-columns:1fr;gap:18px}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.nav,.side{display:none}.metas{grid-template-columns:1fr}}
+</style></head><body>
+<div class="note"><b>Inicio v3 · maqueta.</b> Datos inventados. Menos cosas a la vez: lo principal es «Hoy». Sin bordes ni brillos; se separa con capas de gris y espacio. El dorado solo marca avance y logros. Habilidades y comparaciones quedan plegadas.</div>
+<div class="lbl">Escritorio</div>
+<div class="app">
+ <div class="nav"><div class="brand">Cron <span>OS</span></div><a class="on">Inicio</a><a>Calendario</a><a>Notas</a><a>Cuentas</a><small>Cuentas</small><a>Música</a><a>Profesional</a><a>Personal</a><div class="sp"></div><a>Más</a><a>Ajustes</a></div>
+ <div class="main">
+  <div class="top"><h1>Hola, Tristán</h1><span class="d">domingo 20 de diciembre</span><div class="lv"><span>Nivel <b>3</b></span><div class="xp"><i></i></div><span class="mono">186/300</span></div></div>
+  <div class="sum"><div class="g"><span>Hoy</span><b class="mono">3<small> / 5</small></b></div><div><span>Foco</span><b class="mono">1 h 25</b></div><div><span>XP semana</span><b class="mono">+142</b></div><div><span>Racha</span><b class="mono">4 <small>días</small></b></div></div>
+  <div><h3>Hoy <small>3 de 5</small><a>Cerrar el día</a></h3>
+   <div class="mis">
+    <div class="row done"><span class="ck on">✓</span><span class="n">Entrenamiento de voz</span><small>09:00</small></div>
+    <div class="row done"><span class="ck on">✓</span><span class="n">Revisar mezcla final</span><span class="dot" style="background:#5ad8f0"></span></div>
+    <div class="row done"><span class="ck on">✓</span><span class="n">Enviar 2 propuestas</span><span class="dot" style="background:#e0a040"></span></div>
+    <div class="row"><span class="ck"></span><span class="n">Grabar contenido</span><small>11:00 · 2 h</small></div>
+    <div class="row"><span class="ck"></span><span class="n">Leer 20 páginas</span><span class="dot" style="background:#a080e0"></span></div>
+    <div class="next">Mañana · <b>Subir recibos</b> · Cotizar impresión</div>
+   </div></div>
+  <div><h3>Metas <small>lo que hago por cada una</small><a>Ver todas</a></h3>
+   <div class="metas">
+    <div class="m"><div class="r"><b>Aumentar ingresos</b><small class="mono">1,8M / 2,5M</small></div><div class="bar"><i style="width:72%"></i></div><div class="ac"><span>Propuestas enviadas</span><em class="mono">+2 esta semana</em></div></div>
+    <div class="m"><div class="r"><b>Lanzar 3 singles</b><small class="mono">1 / 3</small></div><div class="bar"><i style="width:33%"></i></div><div class="ac"><span>Single dos</span><em class="mono">2/8</em></div></div>
+    <div class="m"><div class="r"><b>Leer 4 libros</b><small class="mono">1 / 4</small></div><div class="bar"><i style="width:25%"></i></div><div class="ac"><span>Libro 2</span><em class="mono">60%</em></div></div>
+   </div></div>
+  <div class="fold">▸ Habilidades · 6 &nbsp;&nbsp; ▸ Proyectos activos · 4</div>
+ </div>
+ <div class="side"><h3>Horario <small>hoy</small></h3><div class="tl">
+  <div class="hr">09</div><div class="hr">10</div><div class="hr">11</div><div class="hr">12</div><div class="hr">13</div><div class="hr">14</div><div class="hr">15</div><div class="hr">16</div>
+  <div class="ev" style="top:6px;height:42px">Entrenamiento de voz<small>09:00</small></div>
+  <div class="ev" style="top:110px;height:94px">Grabar contenido<small>11:00 – 13:00</small></div>
+  <div class="now" style="top:186px"></div></div></div>
+</div>
+
+<div class="lbl">Celular</div>
+<div class="phone">
+ <div class="top"><h1 style="font-size:22px">Hola, Tristán</h1><div class="lv" style="margin-left:auto"><span>Nv <b>3</b></span></div></div>
+ <div class="sum"><div class="g"><span>Hoy</span><b class="mono">3<small>/5</small></b></div><div><span>Foco</span><b class="mono">1h25</b></div><div><span>XP</span><b class="mono">+142</b></div><div><span>Racha</span><b class="mono">4</b></div></div>
+ <div><h3>Hoy <small>3 de 5</small></h3><div class="mis"><div class="row done"><span class="ck on">✓</span><span class="n">Entrenamiento de voz</span></div><div class="row"><span class="ck"></span><span class="n">Grabar contenido</span><small>11:00</small></div><div class="row"><span class="ck"></span><span class="n">Leer 20 páginas</span></div><div class="next">Mañana · <b>Subir recibos</b></div></div></div>
+ <div><h3>Metas</h3><div class="metas"><div class="m"><div class="r"><b>Aumentar ingresos</b><small class="mono">1,8M / 2,5M</small></div><div class="bar"><i style="width:72%"></i></div><div class="ac"><span>Propuestas enviadas</span><em class="mono">+2 sem</em></div></div></div></div>
+</div>
+</body></html>
