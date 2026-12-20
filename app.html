@@ -1657,6 +1657,8 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .dz-nxh{font-size:13px;font-weight:600;color:#f3d98a}.dz-nxt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:8px 0 4px}
 .dz-nxr{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.dz-nxr span{width:7px;height:7px;border-radius:50%;flex:none}.dz-nxr b{font-weight:500;color:var(--text1);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dz-nxr small{color:var(--text3);font-size:11px;flex:none}
 .hp-joined>.hm-ct{display:flex;align-items:center;gap:8px}.hp-joined .hp-sum{order:-1;margin-left:0;font-size:12px}.hp-joined .hp-all{order:-2;margin-left:0}
+.mt-res .f{background:#8a8366}.mt-ac{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:10.5px;color:var(--text3)}.mt-ac .mt-at{flex:1;height:4px;border-radius:3px;background:var(--bg4);overflow:hidden;min-width:20px}.mt-ac .mt-at i{display:block;height:100%;border-radius:3px;background:#e8c46a;transition:width .8s}.mt-ac b{color:#f3d98a;font-weight:600;font-variant-numeric:tabular-nums}.mt-ac small{color:var(--text3);font-size:10px}
+.mt-cn{color:var(--text4);cursor:pointer}.mt-cn:hover{color:#e8c46a}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -15219,6 +15221,13 @@ function metEffCur(a,m,tasks,habits){const ref=a+':'+m.id;
 function metS(st,cu,tg){const a=isNaN(st)?0:st;return !isNaN(tg)&&tg>a?0:a;}
 function metPct1(s0,c,t){const st=parseFloat(s0),tg=parseFloat(t),cu=parseFloat(c);if(isNaN(tg))return 0;const a=metS(st,cu,tg),b=isNaN(cu)?a:cu;return tg===a?0:Math.min(100,Math.max(0,(b-a)/(tg-a)*100));}
 function metPct(a,m,tasks,habits){const r=[metPct1(m.start,metEffCur(a,m,tasks,habits),m.target)].concat((m.krs||[]).map(k=>metPct1(k.start,k.cur,k.target)));return r.reduce((x,y)=>x+y,0)/r.length;}
+// «Lo que hago por esta meta»: avance de las fases/tareas de los proyectos conectados (y hábitos de la semana). Se mueve solo al cumplir lo conectado.
+function metAcc(ref,tasks,habits,projects){
+  const acct=new Set((projects||[]).filter(p=>p.metaId===ref).map(p=>p.id)),ts=(tasks||[]).filter(t=>t.metaId===ref||acct.has(t.projectId));
+  let uT=0,uD=0;ts.forEach(t=>(t.steps||[]).forEach(st=>{const sb=st.subtasks||[];if(sb.length)sb.forEach(x=>{uT++;if(x.done||st.done||t.status==='done')uD++;});else{uT++;if(st.done||t.status==='done')uD++;}}));
+  const hs=(habits||[]).filter(h=>h.metaId===ref),lo=addDaysToDateKey(dayKey(),-6);let wk=0;hs.forEach(h=>(h.log||[]).forEach(d=>{if(d>=lo)wk++;}));
+  return{n:ts.length,h:hs.length,pct:uT?Math.round(uD/uT*100):null,wk,uT,uD};
+}
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
 function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixed,onFixedSave,habits,onPatchHabit,onCreateHabit}){
@@ -16996,13 +17005,15 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
     const s0=metS(st,cu,tg),c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
     const fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),pg=metPct(a,m,tasks,habits);
     const ok=!isNaN(tg)&&tg!==s0,up=tg>s0,exp=s0+(tg-s0)*fr,good=ok&&fr>0&&(up?c0>=exp:c0<=exp),gap=ok?Math.abs(c0-exp):0,done=pg>=100,noCur=isNaN(cu)&&m.kind!=='proy'&&m.kind!=='hab';
+    const ac=(m.kind==='proy'||m.kind==='hab')?null:metAcc(a+':'+m.id,tasks,habits,projects),hasAc=!!ac&&(ac.n>0||ac.h>0);
+    const acEl=hasAc?e('div',{className:'mt-ac',title:'Lo que haces por esta meta: avance de los proyectos conectados'+(ac.h?' · '+ac.wk+' hábito(s) esta semana':'')},e('span',null,'Lo que hago'),e('div',{className:'mt-at'},e('i',{style:{width:(ac.pct||0)+'%'}})),e('b',null,ac.pct!=null?ac.pct+'%':'—'),ac.h>0&&e('small',null,'+'+ac.wk+' esta semana')):(ac?e('div',{className:'mt-ac mt-cn',title:'Abre la meta y conecta los proyectos y hábitos que la empujan'},'＋ Conectar lo que hago'):null);
     return e('div',{key:'m'+m.id,className:'mt'+(done?' done':'')+(ok&&fr>0&&!good?' lag':''),title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
       e('div',{className:'mt-b'},
         e('div',{className:'mt-n'+(m.name?'':' em')},m.name||'Meta sin nombre'),
         e('div',{className:'mt-v'},e('b',null,cp(c0)),
           ok&&e('span',null,'/ '+cp(tg)),
           ok&&fr>0&&!done&&e('i',{className:'mt-p '+(good?'ok':'lag'),title:good?'Vas por delante del ritmo del año':'Vas por detrás del ritmo del año'},(good?'▲ ':'▼ ')+cp(gap))),
-        ok&&e('div',{className:'mt-trk',title:'Avance, hitos trimestrales y dónde deberías ir hoy'},e('i',{className:'f',style:{width:(pg>0?Math.max(4,Math.min(100,pg)):0)+'%'}}),e('u',{style:{left:'25%'}}),e('u',{style:{left:'50%'}}),e('u',{style:{left:'75%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'}}))));};
+        ok&&e('div',{className:'mt-trk'+(hasAc?' mt-res':''),title:'Avance, hitos trimestrales y dónde deberías ir hoy'},e('i',{className:'f',style:{width:(pg>0?Math.max(4,Math.min(100,pg)):0)+'%'}}),e('u',{style:{left:'25%'}}),e('u',{style:{left:'50%'}}),e('u',{style:{left:'75%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'}})),acEl));};
   return e('div',{className:'hm-card'+(tabs&&tabs.tab==='mis'?' hm-tabonly':'')},
     tabs?e('div',{className:'hm-ct hm-tabs'},[['metas','Metas'],['proy','Proyectos activos'],['mis','Misiones de hoy'+(tabs.mis||'')]].map(x=>e('span',{key:x[0],className:'hm-tab'+(tabs.tab===x[0]?' on':''),onClick:()=>tabs.setTab(x[0])},x[1])))
     :e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
@@ -17094,6 +17105,7 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
     e('div',{className:'mh-chips'},
       chip(IC.hour,days>=0?days+' d':'−'+(-days)+' d',days<0?'lag':'','Días que faltan'),
       ok&&fr>0&&!done&&chip(IC.trend,(good?'▲ ':'▼ ')+cp(Math.abs(c0-exp)),good?'ok':'lag',good?'Vas por delante del ritmo del año':'Vas por detrás del ritmo del año'),
+      (()=>{const ac=m.kind==='proy'||m.kind==='hab'?null:metAcc(refK,tasks,habits,projects);return ac&&(ac.n>0||ac.h>0)&&chip(IC.target,'Lo que hago '+(ac.pct!=null?ac.pct+'%':'—')+(ac.h?' · +'+ac.wk+' esta semana':''),'ok','Avance de los proyectos y hábitos conectados a esta meta');})(),
       done&&chip(IC.trophy,'',  'gold','Completada')),
     e('div',{className:'mh-set'},
       e('label',{className:'mh-chip',title:'Fecha límite'},e(Ic,{d:IC.cal,s:13}),e('input',{className:'pk-dt',type:'date',value:to,onChange:ev=>{if(ev.target.value)pk({to:ev.target.value});}})),
@@ -17450,7 +17462,7 @@ function HomePanel(P){
   const[selMeta,setSelMeta]=useState(null);
   const[dsO,setDsO]=useState(false),[bvO,setBvO]=useState(false),[msO,setMsO]=useState(false);
   // Historial de metas: una foto por día del avance (%) de cada meta, para poder mostrar tendencia. Solo guarda cuando el valor de hoy cambia.
-  const mhSnap=(()=>{const J=juego||{},o={};['Musical','Profesional','Personal'].forEach(a=>metList((J.metr||{})[a]).forEach(m=>{o[a+':'+m.id]=Math.round(metPct(a,m,tasks,habits)*10)/10;}));(J.metas||[]).forEach(m=>{const hs=m.hitos||[];if(m.id)o['h:'+m.id]=hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*1000)/10:0;});return o;})();
+  const mhSnap=(()=>{const J=juego||{},o={};['Musical','Profesional','Personal'].forEach(a=>metList((J.metr||{})[a]).forEach(m=>{o[a+':'+m.id]=Math.round(metPct(a,m,tasks,habits)*10)/10;}));['Musical','Profesional','Personal'].forEach(a=>metList((J.metr||{})[a]).forEach(m=>{const q=metAcc(a+':'+m.id,tasks,habits,projects);if(q.pct!=null)o['a:'+a+':'+m.id]=q.pct;}));(J.metas||[]).forEach(m=>{const hs=m.hitos||[];if(m.id)o['h:'+m.id]=hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*1000)/10:0;});return o;})();
   const mhKey=JSON.stringify(mhSnap);
   useEffect(()=>{
     if(!onJuegoUpdate||!juego||!(tasks||[]).length&&!Object.keys(mhSnap).length)return;

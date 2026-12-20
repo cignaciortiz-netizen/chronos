@@ -528,3 +528,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Hallazgos (código): las metas de número solo se mueven si se edita `cur` a mano; las de hábitos cuentan solo entre `from`/`to` (por defecto 2027-01-01…2027-12-31, así que hoy dan 0); no existía historial de avance.
 - Nuevo: `juego.mhist` = `{día:{'Área:idMeta':%, 'h:idMeta':%}}`, una foto por día (el último valor del día), calculada en `HomePanel` y guardada solo cuando cambia; máx. 400 días. Sin cambios visibles. Se sincroniza dentro del mismo blob `juego`. Verificado en copia simulada: se crea, es estable (sin bucles de guardado) y sobrevive a la recarga; consola sin errores nuevos.
 - Siguiente (paso 2): tendencia y «esta semana +X%» por meta (maqueta primero, con las reglas de la skill dataviz). Paso 3: hábitos desde antes de 2027 y que las tareas conectadas muevan la meta.
+
+## 12-20 · Metas, paso 2: «Lo que hago por esta meta»
+- Diagnóstico (leyendo solo las metas, con permiso): las metas de acción estaban como número manual sin conexión; las de resultado dependen de factores externos. Idea: separar resultado (lo actualizas) de acciones (lo que haces, conectado).
+- Nuevo `metAcc`: avance de las fases/tareas de los proyectos (o cuentas) conectados a la meta + hábitos de la semana. En cada tarjeta de meta manual: barra de resultado atenuada y barra dorada «Lo que hago NN%» (+ «+N esta semana» si hay hábitos); sin conexiones aparece «＋ Conectar lo que hago». En el detalle de la meta, chip «Lo que hago». La foto diaria `mhist` guarda también `a:<meta>` para tendencias.
+- Probado en copia simulada (datos inventados), consola sin errores nuevos. Pendiente: tendencia/«esta semana +X%» cuando haya historial, y pasada visual más amplia con dataviz.
