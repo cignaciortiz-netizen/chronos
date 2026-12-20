@@ -533,3 +533,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Diagnóstico (leyendo solo las metas, con permiso): las metas de acción estaban como número manual sin conexión; las de resultado dependen de factores externos. Idea: separar resultado (lo actualizas) de acciones (lo que haces, conectado).
 - Nuevo `metAcc`: avance de las fases/tareas de los proyectos (o cuentas) conectados a la meta + hábitos de la semana. En cada tarjeta de meta manual: barra de resultado atenuada y barra dorada «Lo que hago NN%» (+ «+N esta semana» si hay hábitos); sin conexiones aparece «＋ Conectar lo que hago». En el detalle de la meta, chip «Lo que hago». La foto diaria `mhist` guarda también `a:<meta>` para tendencias.
 - Probado en copia simulada (datos inventados), consola sin errores nuevos. Pendiente: tendencia/«esta semana +X%» cuando haya historial, y pasada visual más amplia con dataviz.
+
+## 12-20 · Metas: más compactas y «Lo que hago» con nombre
+- Cada meta ocupa ahora una fila: nombre a la izquierda, valor a la derecha, barra fina debajo (se quitaron las marcas trimestrales de la tarjeta y se redujeron espacios). La línea dorada muestra QUÉ haces: nombre del proyecto/hábito conectado, «+N» si hay más, y su avance (p. ej. «1/3»); el detalle completo sale al pasar el cursor y el chip del detalle de la meta también lleva el nombre.
+- `metAcc` devuelve `items` (proyectos con hechas/total y hábitos con registros de la semana). Probado en copia simulada, consola sin errores nuevos.
