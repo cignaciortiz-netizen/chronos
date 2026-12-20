@@ -1663,6 +1663,18 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .mt .mt-n{-webkit-line-clamp:1;margin:0}.mt .mt-v{margin:0}.mt .mt-v b{font-size:13.5px}.mt .mt-trk{height:3px;margin-top:5px}.mt .mt-trk u{display:none}
 .mt{padding:5px 6px}.hp-am{gap:8px!important}.hp-ah{margin-bottom:10px}.hp-acol{padding-top:12px}
 .mt-ac{margin-top:5px;gap:6px}.mt-ac .mt-an{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text3)}.mt-ac .mt-an em{font-style:normal;color:var(--text4)}.mt-ac .mt-at{flex:0 0 38px;height:3px}.mt-ac.mt-cn{margin-top:4px}
+/* Inicio v2: anillo de nivel, tarjetas más suaves y sobrias (maqueta aprobada) */
+.hp .rpg-hud{border-radius:18px;padding:20px 24px;gap:22px;background:radial-gradient(420px 220px at 92% -30%,rgba(232,196,106,.14),transparent 65%),linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--bg2);overflow:hidden}
+.hp .rpg-badge{width:104px;height:104px;clip-path:none;background:none;position:relative}
+.hp .rpg-badge>div.rpg-bn{position:absolute;inset:0;width:auto;height:auto;clip-path:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hp .rpg-badge .rpg-rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hp .rpg-rg .t{fill:none;stroke:var(--bg4);stroke-width:5}.hp .rpg-rg .v{fill:none;stroke:#e8c46a;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(232,196,106,.45));transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.hp .rpg-bn b{font-size:40px;font-weight:600;color:var(--text0);line-height:1;letter-spacing:-.02em}.hp .rpg-bn small{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-top:4px}
+.hp .rpg-nm b{font-size:20px;letter-spacing:-.01em}.hp .rpg-rk{color:var(--text3);font-weight:500}
+.hp .rpg-xp{height:5px}.hp .rpg-xp i{background:linear-gradient(90deg,#b8923a,#e8c46a);box-shadow:0 0 10px rgba(232,196,106,.35)}
+.hp .hm-card{border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--bg2)}
+.hp .hm-card:hover{transform:none}
+@media(max-width:700px){.hp .rpg-hud{padding:16px}.hp .rpg-badge{width:84px;height:84px}.hp .rpg-bn b{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17418,7 +17430,7 @@ function HomeHud({juego,day,closed,onOpenDay,onOpenBoveda,onOpenMes,nInt}){
   useEffect(()=>{const p=prev.current;prev.current={t:total,l:ch.l};if(!p||total<=p.t)return;const n=total-p.t;setFly({n,id:Date.now()});const tm=setTimeout(()=>setFly(null),1900);if(ch.l>p.l){setLvU(x=>x+1);try{jgSfx('level');}catch(x){}}return()=>clearTimeout(tm);},[total]);
   const late=!closed&&new Date(new Date().toLocaleString('en-US',{timeZone:'America/Santiago'})).getHours()>=20;
   return e('div',{className:'rpg-hud'},
-    e('div',{key:'b'+lvU,className:'rpg-badge'+(lvU?' lvup':''),title:'Nivel '+ch.l},e('div',null,e('small',null,'NV'),e('b',null,ch.l)),fly&&e('span',{key:fly.id,className:'rpg-fly'},'+'+fly.n+' XP')),
+    e('div',{key:'b'+lvU,className:'rpg-badge'+(lvU?' lvup':''),title:'Nivel '+ch.l},e('svg',{className:'rpg-rg',viewBox:'0 0 120 120'},e('circle',{className:'t',cx:60,cy:60,r:54}),e('circle',{className:'v',cx:60,cy:60,r:54,strokeDasharray:339.3,strokeDashoffset:339.3*(1-(ch.need?Math.min(1,ch.rem/ch.need):0))})),e('div',{className:'rpg-bn'},e('b',null,ch.l),e('small',null,'Nivel')),fly&&e('span',{key:fly.id,className:'rpg-fly'},'+'+fly.n+' XP')),
     e('div',{className:'rpg-info'},
       e('div',{className:'rpg-nm'},e('b',null,'Tristán'),e('span',{className:'rpg-rk'},jgRank(ch.l)),
         e('button',{className:'rn-day rpg-bv',onClick:()=>onOpenBoveda&&onOpenBoveda(),title:'Lo que llevas logrado hoy'},e(Ic,{d:IC.trophy,s:13,w:1.9})),

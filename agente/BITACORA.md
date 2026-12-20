@@ -537,3 +537,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-20 · Metas: más compactas y «Lo que hago» con nombre
 - Cada meta ocupa ahora una fila: nombre a la izquierda, valor a la derecha, barra fina debajo (se quitaron las marcas trimestrales de la tarjeta y se redujeron espacios). La línea dorada muestra QUÉ haces: nombre del proyecto/hábito conectado, «+N» si hay más, y su avance (p. ej. «1/3»); el detalle completo sale al pasar el cursor y el chip del detalle de la meta también lleva el nombre.
 - `metAcc` devuelve `items` (proyectos con hechas/total y hábitos con registros de la semana). Probado en copia simulada, consola sin errores nuevos.
+
+## 12-20 · Inicio v2 (parte 1, maqueta aprobada)
+- El hexágono de nivel pasó a un anillo dorado con el número grande y el progreso de XP (el anillo se llena con la XP del nivel), tarjetas del Inicio con esquinas más suaves y degradado sutil, barra de XP más fina con brillo, título de rango más discreto. Solo estilos y un SVG en `HomeHud`; la lógica no cambió.
+- Pendiente de la maqueta: comparaciones «vs ayer» en las tarjetas de cifras y mini-tendencias con más historial, bloques de horario más sobrios. Probado en copia simulada (escritorio), consola sin errores nuevos; móvil no verificado visualmente.
