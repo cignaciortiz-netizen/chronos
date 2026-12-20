@@ -1226,6 +1226,18 @@ b.mh-num{border-bottom:0}
 .mp-r{width:22px;height:22px}
 .mp-d{display:inline-flex;border-radius:99px;background:var(--bg1);padding:2px 8px}.mp-d .pk-dt{width:112px;padding:2px 0;font-size:12px}.mp-d.soon .pk-dt{color:#e8c46a}.mp-d.late .pk-dt{color:#e5605a}
 .pk-hid svg{vertical-align:-2px}
+.mcm{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:var(--bg2);border:1px solid var(--border)}
+.mcm-h{font-size:13px;font-weight:500;color:var(--text2)}.mcm-h small{color:var(--text4);font-weight:400}
+.mcm-svg{display:block}
+.mcm-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.mcm-in{display:flex;gap:8px;margin:8px 0 6px}.mcm-in .pk-ed{flex:1;min-width:0;padding:6px 8px;border-radius:8px;background:var(--bg1);border:1px solid var(--border)}
+.mcm-btn{background:#e8c46a;color:#1a1405;border:0;border-radius:8px;padding:6px 14px;font-weight:600;font-size:13px;cursor:pointer}
+.mcm-log div{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--border);font-size:12.5px}.mcm-log b{font-weight:500;color:var(--text0);font-variant-numeric:tabular-nums}.mcm-log em{font-style:normal;color:var(--text3)}.mcm-e{font-size:12px;color:var(--text4);border:0!important}
+.mcm-hr{display:grid;grid-template-columns:26px 1fr 84px 16px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--text3)}.mcm-hr:first-of-type{border-top:0}
+.mcm-hr .pk-ed{text-align:right;padding:4px 6px;border-radius:8px;background:var(--bg1);border:1px solid var(--border);font-variant-numeric:tabular-nums}.mcm-hr b.ok{color:#e8c46a}
+.mcm-st{display:flex;flex-wrap:wrap;gap:22px;font-size:12px;color:var(--text3)}.mcm-st b{display:block;font-size:15px;color:var(--text0);font-weight:500;font-variant-numeric:tabular-nums}.mcm-st small{color:var(--text4);font-weight:400;font-size:11px}.mcm-more{background:none;border:0;color:var(--text3);font-size:12px;cursor:pointer;padding:6px 0}.mcm-log{max-height:260px;overflow-y:auto}
+.mcm-fold{margin-top:2px}.mcm-fb{background:none;border:0;color:var(--text2);font-size:13px;cursor:pointer;padding:4px 0}.mcm-fb small{color:var(--text4)}
+@media(max-width:640px){.mcm-row{grid-template-columns:1fr}}
 @media(max-width:640px){.mh{padding:14px}.mh-road{margin:24px 12px 34px}.mh-kri{grid-template-columns:minmax(0,1fr) auto 22px;row-gap:6px}.mh-krb{grid-column:1/3;grid-row:2}.mp{grid-template-columns:30px minmax(0,1fr) 22px 22px;grid-template-areas:'i b r x' 'd d d d'}.mp>.mp-i{grid-area:i}.mp>.mp-b{grid-area:b}.mp>.mp-r{grid-area:r}.mp>.hg-x{grid-area:x}.mp>.mp-d{grid-area:d;justify-self:start}}
 .rs{padding:12px 16px 12px}
 .rs-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -17068,7 +17080,7 @@ function Ic({d,s,w}){return e('svg',{width:s||14,height:s||14,viewBox:'0 0 24 24
 function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}){
   const[stepsFor,setStepsFor]=useState(null);
   const openRef=useRef({});
-  const[np,setNp]=useState(null),[nh,setNh]=useState(null),[hf,setHf]=useState(null),[menu,setMenu]=useState(null);
+  const[np,setNp]=useState(null),[nh,setNh]=useState(null),[hf,setHf]=useState(null),[menu,setMenu]=useState(null),[acO,setAcO0]=useState(null),[rv,setRv]=useState(''),[allLog,setAllLog]=useState(false);
   openRef.current={stepsFor,hf};
   useEffect(()=>{const k=ev=>{if(ev.key==='Escape'&&!openRef.current.stepsFor&&!openRef.current.hf)onBack();};window.addEventListener('keydown',k);const ob=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{window.removeEventListener('keydown',k);document.body.style.overflow=ob;};},[]);
   const ar=refK.split(':')[0],mid=refK.slice(ar.length+1);
@@ -17113,7 +17125,7 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
             list.map(x=>e('button',{key:x.id,onClick:()=>{setMenu(null);if(kind==='p')onLinkTask(x.id,refK);else onLinkHabit(x.id,refK);}},x.name+(x.metaId?'  (cambiar de meta)':'')))))));};
   const fmtD=k=>k?dateFromDayKey(k).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'UTC'}):'';
   const cp=v=>Number(v).toLocaleString('es-CL',{notation:'compact',maximumFractionDigits:1});
-  const done=pg>=100,nodes=[1,2,3,4].map(q=>{const v=s0+(tg-s0)*q/4;return{q,v,hit:ok&&(up?c0>=v:c0<=v)};}),nextN=nodes.find(n=>!n.hit),qN=Math.min(4,Math.max(1,Math.ceil(fr*4)||1));
+  const done=pg>=100,nodes=[1,2,3,4].map(q=>{const ov=m.hit&&m.hit[q],ovn=ov===''||ov==null?NaN:parseFloat(ov),v=isNaN(ovn)?s0+(tg-s0)*q/4:ovn;return{q,v,hit:ok&&(up?c0>=v:c0<=v)};}),nextN=nodes.find(n=>!n.hit),qN=Math.min(4,Math.max(1,Math.ceil(fr*4)||1));
   const kindIc=m.kind==='proy'?IC.folder:m.kind==='hab'?IC.repeat:IC.target;
   const hoyStr=String(isNaN(cu)?'':cu);
   const chip=(ic,body,cls,title)=>e('span',{className:'mh-chip'+(cls?' '+cls:''),title},e(Ic,{d:ic,s:13}),body);
@@ -17131,12 +17143,13 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
         e('b',null,cp(n.v)),e('small',null,'T'+n.q)))),
     e('div',{className:'mh-chips'},
       chip(IC.hour,days>=0?days+' d':'−'+(-days)+' d',days<0?'lag':'','Días que faltan'),
-      ok&&fr>0&&!done&&chip(IC.trend,(good?'▲ ':'▼ ')+cp(Math.abs(c0-exp)),good?'ok':'lag',good?'Vas por delante del ritmo del año':'Vas por detrás del ritmo del año'),
+      ok&&fr>0&&!done&&chip(IC.trend,(good?'▲ ':'▼ ')+cp(Math.abs(c0-exp)),good?'ok':'',good?'Vas por delante del plan':'Estás algo por debajo del plan. El progreso no es lineal: mira la tendencia.'),
       (()=>{const ac=m.kind==='proy'||m.kind==='hab'?null:metAcc(refK,tasks,habits,projects);return ac&&(ac.n>0||ac.h>0)&&chip(IC.target,'Lo que hago '+(ac.pct!=null?ac.pct+'%':'—')+(ac.items.length?' · '+ac.items[0].n+(ac.items.length>1?' +'+(ac.items.length-1):''):''),'ok',ac.items.map(x=>x.k==='p'?x.n+' · '+x.d+'/'+x.t:x.n+' · '+x.wk+' esta semana').join('\n'));})(),
       done&&chip(IC.trophy,'',  'gold','Completada')),
     e('div',{className:'mh-set'},
       e('label',{className:'mh-chip',title:'Fecha límite'},e(Ic,{d:IC.cal,s:13}),e('input',{className:'pk-dt',type:'date',value:to,onChange:ev=>{if(ev.target.value)pk({to:ev.target.value});}})),
       e('label',{className:'mh-chip',title:'Cómo avanza'},e(Ic,{d:kindIc,s:13}),e('select',{className:'pk-sel',value:m.kind||'med',onChange:ev=>pk({kind:ev.target.value})},e('option',{value:'med'},'Manual'),e('option',{value:'proy'},'Proyectos'),e('option',{value:'hab'},'Hábitos'))),
+      e('label',{className:'mh-chip',title:'Enfoque: 1er semestre = ene–jun, 2º = jul–dic'},e(Ic,{d:IC.flag,s:13}),e('select',{className:'pk-sel',value:m.foco||'',onChange:ev=>{const f=ev.target.value;pk(f==='S1'?{foco:f,from:'2027-01-01',to:'2027-06-30'}:f==='S2'?{foco:f,from:'2027-07-01',to:'2027-12-31'}:f==='A'?{foco:'',from:'2027-01-01',to:'2027-12-31'}:{foco:f});}},e('option',{value:''},'Todo el año'),e('option',{value:'S1'},'1er semestre'),e('option',{value:'S2'},'2º semestre'))),
       !auto&&e('label',{className:'mh-chip',title:'Inicio: solo importa en metas que bajan (peso)'},e(Ic,{d:IC.back,s:13}),ed(m.start,v=>pk({start:v}),{type:'number',cls:'mh-ini',k:'ms',ph:'Inicio'})),
       (projects||[]).filter(p=>p.metaId===refK&&p.status!=='archived').map(p=>e('span',{key:p.id,className:'pk-chip',title:'Cuenta completa'},p.name,e('button',{title:'Quitar esta cuenta de la meta',onClick:()=>onLinkAccount&&onLinkAccount(p.id,null)},'×'))),
       onLinkAccount&&e('select',{className:'pk-sel pk-pill',value:'',title:'Toda una cuenta responde a esta meta: sus proyectos cuentan solos',onChange:ev=>{if(ev.target.value)onLinkAccount(ev.target.value,refK);}},e('option',{value:''},'＋ Cuenta'),
@@ -17148,6 +17161,42 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
         e('span',{className:'mh-krb'},e('i',{style:{width:(p>0?Math.max(3,p):0)+'%'}})),
         e('button',{className:'hg-x',title:'Quitar este resultado clave',onClick:()=>pk({krs:krs.filter(x=>x.id!==k.id)})},'×'));}),
       e('button',{className:'pk-addrow',onClick:()=>pk({krs:[...krs,{id:uid(),name:'',start:'',cur:'',target:''}]})},'+ Resultado clave')));
+
+  const lg=(Array.isArray(m.log)?m.log:[]).filter(x=>x&&x.d&&!isNaN(parseFloat(x.v))).map(x=>({d:x.d,v:parseFloat(x.v)})).sort((a,b)=>a.d<b.d?-1:1);
+  const showCam=!auto&&!isNaN(tg)&&!isNaN(s0)&&tg!==s0;
+  const acOpen=acO==null?(mine.length+hmine.length===0||!showCam):acO,setAcO=v=>setAcO0(v);
+  const saveReg=()=>{const v=parseFloat(String(rv).replace(',','.'));if(isNaN(v))return;const nl=lg.filter(x=>x.d!==today).concat([{d:today,v}]);pk({cur:v,log:nl});setRv('');};
+  const SVG={W:640,H:190,L:34,R:14,T:16,B:24};
+  const camino=showCam?(()=>{const{W,H,L,R,T,B}=SVG,t0=Math.min(dm(from),lg.length?dm(lg[0].d):Infinity),t1=dm(to),span=Math.max(1,t1-t0),vals=[s0,tg].concat(lg.map(x=>x.v),[c0]).filter(x=>!isNaN(x)),lo=Math.min(...vals),hi=Math.max(...vals),pd=(hi-lo)*.12||1,vmin=lo-pd,vmax=hi+pd;
+    const X=d=>L+(W-L-R)*Math.min(1,Math.max(0,(dm(d)-t0)/span)),Y=v=>T+(H-T-B)*(vmax-v)/(vmax-vmin);
+    const f0=dm(from),fs=Math.max(1,t1-f0),pl=[[from,s0]].concat(nodes.map(n=>[new Date(f0+fs*n.q/4).toISOString().slice(0,10),n.v])),pp=pl.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+    const rl=lg.slice();if(!rl.length&&!isNaN(c0)&&c0!==s0)rl.push({d:today,v:c0});if(rl.length&&rl[0].d>from&&!isNaN(st))rl.unshift({d:from,v:st});
+    const rp=rl.map(p=>X(p.d).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
+    const ticks=[0,1,2,3].map(i=>vmin+(vmax-vmin)*i/3);
+    const hoyx=X(today<from?from:today>to?to:today);
+    const last=lg.slice(allLog?-200:-4).reverse(),vs=lg.map(x=>x.v),best=vs.length?(up?Math.max(...vs):Math.min(...vs)):null,worst=vs.length?(up?Math.min(...vs):Math.max(...vs)):null,lo30=addDaysToDateKey(today,-30),r30=lg.filter(x=>x.d>=lo30).map(x=>x.v),av30=r30.length?r30.reduce((a,b)=>a+b,0)/r30.length:null,pr30=lg.filter(x=>x.d<lo30&&x.d>=addDaysToDateKey(today,-60)).map(x=>x.v),avp=pr30.length?pr30.reduce((a,b)=>a+b,0)/pr30.length:null;
+    return e('div',{className:'mcm'},
+      e('div',{className:'mcm-h'},'El camino',e('small',null,' plan (punteado) contra lo que realmente mediste')),
+      e('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',className:'mcm-svg',role:'img','aria-label':'Plan contra real'},
+        ticks.map((v,i)=>e('g',{key:i},e('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--bg4)'}),e('text',{x:L-6,y:Y(v)+3,textAnchor:'end',fill:'var(--text4)',fontSize:10},nf(v)))),
+        e('line',{x1:hoyx,x2:hoyx,y1:T,y2:H-B,stroke:'var(--text4)',strokeDasharray:'3 4',opacity:.6}),
+        e('polyline',{points:pp,fill:'none',stroke:'var(--text3)',strokeWidth:1.3,strokeDasharray:'5 5'}),
+        rl.length>0&&e('polyline',{points:rp,fill:'none',stroke:'#e8c46a',strokeWidth:1.8,strokeLinejoin:'round'}),
+        rl.map((p,i)=>e('circle',{key:i,cx:X(p.d),cy:Y(p.v),r:2.6,fill:'#e8c46a'})),
+        pl.slice(1).map((p,i)=>e('circle',{key:'h'+i,cx:X(p[0]),cy:Y(p[1]),r:4,fill:'var(--bg2)',stroke:'var(--text3)',strokeWidth:1.2})),
+        e('text',{x:L,y:H-6,fill:'var(--text4)',fontSize:10},fd(new Date(t0).toISOString().slice(0,10))),e('text',{x:W-R,y:H-6,textAnchor:'end',fill:'var(--text4)',fontSize:10},fd(to))),
+      lg.length>0&&e('div',{className:'mcm-st'},
+        e('span',null,'Mejor',e('b',null,nf(best))),e('span',null,'Más difícil',e('b',null,nf(worst))),e('span',null,'Mediciones',e('b',null,lg.length)),
+        av30!=null&&e('span',null,'Promedio 30 d',e('b',null,nf(av30),avp!=null&&Math.abs(av30-avp)>0&&e('small',null,(((up?av30>avp:av30<avp))?' ▲':' ▼')+' vs. los 30 d antes')))),
+      e('div',{className:'mcm-row'},
+        e('div',{className:'mcm-reg'},e('div',{className:'mcm-h'},'Registrar avance',e('small',null,' un número y listo')),
+          e('div',{className:'mcm-in'},e('input',{className:'pk-ed',type:'text',inputMode:'decimal',placeholder:'Hoy medí…',value:rv,onChange:ev=>setRv(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter')saveReg();}}),e('button',{className:'mcm-btn',onClick:saveReg},'Guardar')),
+          e('div',{className:'mcm-log'},last.map((x,i)=>{const pv=lg[lg.length-1-i-1];return e('div',{key:x.d},e('b',null,nf(x.v)),e('em',null,fd(x.d)+(pv?' · '+(x.v-pv.v>0?'+':'−')+nf(Math.abs(x.v-pv.v)):'')));}),last.length===0&&e('div',{className:'mcm-e'},'Aún sin mediciones: tu primer número aparece aquí.'),lg.length>4&&e('button',{className:'mcm-more',onClick:()=>setAllLog(!allLog)},allLog?'Ver menos':'Ver todo el historial ('+lg.length+')'),e('div',{className:'mcm-e'},'Un mes malo no cambia el camino: lo que cuenta es la tendencia.'))),
+        e('div',{className:'mcm-hit'},e('div',{className:'mcm-h'},'Hitos',e('small',null,' editables · el plan se redibuja')),
+          nodes.map(n=>e('div',{key:n.q,className:'mcm-hr'},e('span',null,'T'+n.q),e('em',null,fd(new Date(dm(from)+Math.max(1,dm(to)-dm(from))*n.q/4).toISOString().slice(0,10))),
+            e('input',{className:'pk-ed',type:'number',step:'any',defaultValue:nf(n.v).replace(/\./g,'').replace(',','.'),key:'hn'+n.q+':'+n.v,onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();},onBlur:ev=>{const v=ev.target.value;pk({hit:{...(m.hit||{}),[n.q]:v===''?null:v}});}}),
+            e('b',{className:n.hit?'ok':''},n.hit?'✓':'')))))
+    );})():null;
   const row=(l,v)=>e('div',{className:'pk-r'},e('span',{className:'pk-l'},l),e('span',{className:'pk-v'},v));
   const num=k=>e('input',{className:'pk-in',type:'number',step:'any',value:m[k]==null?'':m[k],disabled:true});
   return shell(e(React.Fragment,null,
@@ -17164,7 +17213,9 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
           e('button',{onClick:()=>{setMenu(null);delMeta();}},'Eliminar meta'),
           e('button',{onClick:onBack},'Cerrar')))),
     hero,
-    e('div',null,secHead('Proyectos','p'),
+    camino,
+    e('div',{className:'mcm-fold'},e('button',{className:'mcm-fb',onClick:()=>setAcO(!acOpen)},(acOpen?'▾ ':'▸ ')+'Lo que hago',e('small',null,' '+(mine.length+hmine.length?(mine.length+' proyectos · '+hmine.length+' hábitos'):'nada conectado todavía')))),
+    acOpen&&e('div',null,secHead('Proyectos','p'),
       e('div',{className:'mp-l'},
         np&&e('div',{className:'pk-tr pk-pj pk-draft',onBlur:rowBlur(mkProj)},
           e('input',{className:'pk-in',autoFocus:true,placeholder:'Nuevo proyecto (Enter)',value:np.name,onChange:ev=>setNp({...np,name:ev.target.value}),onKeyDown:rowKeys(mkProj,()=>setNp(null))}),
@@ -17180,7 +17231,7 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
             e('button',{className:'hg-x',title:'Quitar de esta meta',onClick:ev=>{ev.stopPropagation();onLinkTask(t.id,null);}},'×'));}),
         !np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Proyecto'),
         hid>0&&e('div',{className:'pk-hid'},e(Ic,{d:IC.check,s:11}),' '+hid))),
-    e('div',null,
+    acOpen&&e('div',null,
       e('div',{className:'pk-sh'},e('div',{className:'pk-h'},'Hábitos'),
         e('span',{style:{display:'inline-flex',alignItems:'center',gap:2,position:'relative'}},
           e('button',{className:'ghost-btn',title:'Nuevo hábito',onClick:openNH},'\uFF0B'),
@@ -17497,6 +17548,25 @@ function HomePanel(P){
     if(!Object.keys(mhSnap).length||JSON.stringify(cur)===mhKey)return;
     onJuegoUpdate(j=>{const h={...((j&&j.mhist)||{}),[td]:mhSnap},ks=Object.keys(h).sort();while(ks.length>400)delete h[ks.shift()];return{...j,mhist:h};});
   },[mhKey,JSON.stringify(((juego||{}).mhist||{})[dayKey()]||{})===mhKey]);
+  // Primer semestre: Hombros y Abdomen como metas (una sola vez) + hábitos para pesarse y revisar las metas. Las marcas viajan dentro de juego para no perderse si la nube reemplaza los datos.
+  useEffect(()=>{
+    if(!onJuegoUpdate||!juego||!juego.metr)return;
+    const pers=metList(juego.metr.Personal);if(!pers.length)return;
+    if(!juego.seed1){
+      onJuegoUpdate(j=>{if(!j||j.seed1)return j;const L=metList(((j||{}).metr||{}).Personal),nm=x=>L.some(m=>(m.name||'').toLowerCase().indexOf(x)>=0),add=[];
+        if(!nm('hombro'))add.push({id:uid(),name:'Hombros · contorno (cm)',start:'',cur:'',target:'',kind:'med',foco:'S1',from:'2027-01-01',to:'2027-06-30'});
+        if(!nm('abdomen'))add.push({id:uid(),name:'Abdomen · cintura (cm)',start:'',cur:'',target:'',kind:'med',foco:'S1',from:'2027-01-01',to:'2027-06-30'});
+        return{...j,seed1:1,metr:{...((j||{}).metr||{}),Personal:L.concat(add)}};});
+    }
+    if(!juego.seed1h&&onCreateHabit&&(projects||[]).length&&(habits||[]).length>0){
+      const pj=(projects||[]).filter(p=>p.status!=='archived'),pp=pj.find(p=>areaOf(p)==='Personal')||pj[0];
+      if(pp){
+        const gm=pers.find(m=>(m.name||'').toLowerCase().indexOf('grasa')>=0),mk=(name,time,rec,metaId)=>({id:uid(),projectId:pp.id,name,time,fixed:false,durMin:10,recurrence:rec,reminder:false,log:[],color:'#e8c46a',icon:'target',createdAt:Date.now(),lastFiredDate:null,metaId:metaId||undefined});
+        onJuegoUpdate(j=>(j&&!j.seed1h)?{...j,seed1h:1}:j);
+        if(!(habits||[]).some(h=>/revisar mis metas/i.test(h.name||'')))onCreateHabit(mk('Revisar mis metas','19:00',{type:'weekly',interval:1,days:['sun'],monthMode:'same',monthDay:1}));
+        if(gm&&!(habits||[]).some(h=>/pesarme/i.test(h.name||'')))onCreateHabit(mk('Pesarme y anotarlo','08:00',{type:'daily',interval:1},'Personal:'+gm.id));}
+    }
+  },[JSON.stringify(metList(((juego||{}).metr||{}).Personal).map(m=>m.name)),!!(juego||{}).seed1,!!(juego||{}).seed1h,(projects||[]).length,(habits||[]).length]);
   const closeMeta=()=>{const k=selMeta;setSelMeta(null);if(!k)return;const a=k.split(':')[0],id=k.slice(a.length+1),m=metList(((juego||{}).metr||{})[a]).find(x=>x.id===id);
     const blank=v=>v==null||String(v).trim()==='';
     if(m&&blank(m.name)&&blank(m.start)&&blank(m.cur)&&blank(m.target)&&!(m.krs||[]).length&&!(tasks||[]).some(t=>t.metaId===k)&&!(habits||[]).some(h=>h.metaId===k)&&!(projects||[]).some(p=>p.metaId===k))onSetCur(a,id,{__del:true});};

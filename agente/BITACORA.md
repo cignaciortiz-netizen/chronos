@@ -544,3 +544,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 12-20 · Tema «Medianoche» (negro tinta + dorado)
 - Nuevo tema `medianoche` (base sobrio): fondos casi negros, bordes finos, esquinas más amplias y el dorado como único acento. Se activa una sola vez por migración (`chr4_theme_medianoche_v1`); se puede cambiar en Ajustes → tema. Probado en copia simulada, consola sin errores nuevos.
+
+## 2026-12-20 · Panel dentro de cada meta
+- Metas manuales con número: sección «El camino» (curva plan vs real), estadísticas (mejor, más difícil, mediciones, promedio 30 d), «Registrar avance» con historial por fecha (`m.log`), 4 hitos editables (`m.hit`) y «Lo que hago» plegable. Tono neutro: un mal mes no es castigo.
+- Selector de enfoque por meta (todo el año / 1er semestre / 2º semestre) que ajusta from/to; los hitos se reparten en ese rango.
+- Una sola vez se agregan las metas «Hombros · contorno (cm)» y «Abdomen · cintura (cm)» (sin números) y los hábitos «Revisar mis metas» (domingo) y «Pesarme y anotarlo» (diario, ligado a la meta de grasa). Marcas en `juego.seed1/seed1h`.
