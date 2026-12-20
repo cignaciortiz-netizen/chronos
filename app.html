@@ -17563,8 +17563,8 @@ function HomePanel(P){
       if(pp){
         const gm=pers.find(m=>(m.name||'').toLowerCase().indexOf('grasa')>=0),mk=(name,time,rec,metaId)=>({id:uid(),projectId:pp.id,name,time,fixed:false,durMin:10,recurrence:rec,reminder:false,log:[],color:'#e8c46a',icon:'target',createdAt:Date.now(),lastFiredDate:null,metaId:metaId||undefined});
         onJuegoUpdate(j=>(j&&!j.seed1h)?{...j,seed1h:1}:j);
-        if(!(habits||[]).some(h=>/revisar mis metas/i.test(h.name||'')))onCreateHabit(mk('Revisar mis metas','19:00',{type:'weekly',interval:1,days:['sun'],monthMode:'same',monthDay:1}));
-        if(gm&&!(habits||[]).some(h=>/pesarme/i.test(h.name||'')))onCreateHabit(mk('Pesarme y anotarlo','08:00',{type:'daily',interval:1},'Personal:'+gm.id));}
+        if(!(habits||[]).some(h=>/revis\w*.*(meta|avance)|monitore\w*|medi[rd]/i.test(h.name||'')))onCreateHabit(mk('Revisar mis metas','19:00',{type:'weekly',interval:1,days:['sun'],monthMode:'same',monthDay:1}));
+        if(gm&&!(habits||[]).some(h=>/pes[ao]|pesarme|peso|monitore\w*|medi[rd]/i.test(h.name||'')))onCreateHabit(mk('Pesarme y anotarlo','08:00',{type:'daily',interval:1},'Personal:'+gm.id));}
     }
   },[JSON.stringify(metList(((juego||{}).metr||{}).Personal).map(m=>m.name)),!!(juego||{}).seed1,!!(juego||{}).seed1h,(projects||[]).length,(habits||[]).length]);
   const closeMeta=()=>{const k=selMeta;setSelMeta(null);if(!k)return;const a=k.split(':')[0],id=k.slice(a.length+1),m=metList(((juego||{}).metr||{})[a]).find(x=>x.id===id);
