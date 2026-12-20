@@ -523,3 +523,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-20 · Misión nocturna: caza de bugs (recarga en pleno foco) + propuesta
 - Bugs: ninguno nuevo. Probé recargar la página con el foco corriendo (10 min simulados): el temporizador no se reanuda (queda en reposo, por diseño) pero el tiempo trabajado se guarda como sesión (≈9 de 10 min: el respaldo local es cada minuto, se puede perder hasta ~1 min). No se tocó código. NO probado: pestaña oculta por horas, celular físico, el recuadro con pestañas de Inicio en móvil (la captura salió con el menú lateral abierto).
 - Gamificación: sin cambios nuevos a propósito; Tristán pidió minimalismo y menos información en el panel. Propuesta pendiente de su visto bueno: en «Cerrar el día», «Hoy lograste…» y «Mañana, elige hasta 3».
+
+## 12-20 · Metas, paso 1: historial de avance
+- Hallazgos (código): las metas de número solo se mueven si se edita `cur` a mano; las de hábitos cuentan solo entre `from`/`to` (por defecto 2027-01-01…2027-12-31, así que hoy dan 0); no existía historial de avance.
+- Nuevo: `juego.mhist` = `{día:{'Área:idMeta':%, 'h:idMeta':%}}`, una foto por día (el último valor del día), calculada en `HomePanel` y guardada solo cuando cambia; máx. 400 días. Sin cambios visibles. Se sincroniza dentro del mismo blob `juego`. Verificado en copia simulada: se crea, es estable (sin bucles de guardado) y sobrevive a la recarga; consola sin errores nuevos.
+- Siguiente (paso 2): tendencia y «esta semana +X%» por meta (maqueta primero, con las reglas de la skill dataviz). Paso 3: hábitos desde antes de 2027 y que las tareas conectadas muevan la meta.

@@ -17449,6 +17449,15 @@ function HomePanel(P){
   const[adding,setAdding]=useState(null),[addTx,setAddTx]=useState('');
   const[selMeta,setSelMeta]=useState(null);
   const[dsO,setDsO]=useState(false),[bvO,setBvO]=useState(false),[msO,setMsO]=useState(false);
+  // Historial de metas: una foto por día del avance (%) de cada meta, para poder mostrar tendencia. Solo guarda cuando el valor de hoy cambia.
+  const mhSnap=(()=>{const J=juego||{},o={};['Musical','Profesional','Personal'].forEach(a=>metList((J.metr||{})[a]).forEach(m=>{o[a+':'+m.id]=Math.round(metPct(a,m,tasks,habits)*10)/10;}));(J.metas||[]).forEach(m=>{const hs=m.hitos||[];if(m.id)o['h:'+m.id]=hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*1000)/10:0;});return o;})();
+  const mhKey=JSON.stringify(mhSnap);
+  useEffect(()=>{
+    if(!onJuegoUpdate||!juego||!(tasks||[]).length&&!Object.keys(mhSnap).length)return;
+    const td=dayKey(),cur=((juego.mhist||{})[td])||{};
+    if(!Object.keys(mhSnap).length||JSON.stringify(cur)===mhKey)return;
+    onJuegoUpdate(j=>{const h={...((j&&j.mhist)||{}),[td]:mhSnap},ks=Object.keys(h).sort();while(ks.length>400)delete h[ks.shift()];return{...j,mhist:h};});
+  },[mhKey,JSON.stringify(((juego||{}).mhist||{})[dayKey()]||{})===mhKey]);
   const closeMeta=()=>{const k=selMeta;setSelMeta(null);if(!k)return;const a=k.split(':')[0],id=k.slice(a.length+1),m=metList(((juego||{}).metr||{})[a]).find(x=>x.id===id);
     const blank=v=>v==null||String(v).trim()==='';
     if(m&&blank(m.name)&&blank(m.start)&&blank(m.cur)&&blank(m.target)&&!(m.krs||[]).length&&!(tasks||[]).some(t=>t.metaId===k)&&!(habits||[]).some(h=>h.metaId===k)&&!(projects||[]).some(p=>p.metaId===k))onSetCur(a,id,{__del:true});};
