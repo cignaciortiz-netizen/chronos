@@ -515,3 +515,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 12-19 · Inicio: Metas, Proyectos activos y Misiones de hoy en un mismo recuadro
 - Se quitó la franja de calma (sumaba información de más). Ahora las tres cosas viven bajo pestañas en un mismo recuadro: «Metas · Proyectos activos · Misiones de hoy N/M». La pestaña elegida se recuerda (`chr4_hptab`, por defecto Misiones de hoy). El bloque «Misiones de hoy» sigue siendo el mismo componente, ahora pegado a la barra de pestañas.
 - Probado en copia simulada (escritorio), consola sin errores nuevos. Móvil no verificado visualmente.
+
+## 12-20 · Se ve durante el día lo que ya llevas
+- En «Misiones de hoy» la línea de recuento ya no espera al final del día: apenas hay una hecha aparece «N hechas hoy · min de foco · pomodoros · +XP» (números que ruedan) a la izquierda del encabezado; al completar todo sigue diciendo «¡Día completo!». Primer paso del cierre del día; el «mañana, elige hasta 3» queda para después.
+- Probado en copia simulada (datos inventados), consola sin errores nuevos.

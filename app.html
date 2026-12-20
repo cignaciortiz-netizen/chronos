@@ -1656,6 +1656,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .dz-nx{margin:10px 0 2px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);text-align:left}
 .dz-nxh{font-size:13px;font-weight:600;color:#f3d98a}.dz-nxt{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:8px 0 4px}
 .dz-nxr{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.dz-nxr span{width:7px;height:7px;border-radius:50%;flex:none}.dz-nxr b{font-weight:500;color:var(--text1);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dz-nxr small{color:var(--text3);font-size:11px;flex:none}
+.hp-joined>.hm-ct{display:flex;align-items:center;gap:8px}.hp-joined .hp-sum{order:-1;margin-left:0;font-size:12px}.hp-joined .hp-all{order:-2;margin-left:0}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17593,7 +17594,7 @@ function HomePanel(P){
       e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mp==='proy'?'proyectos':'metas',tabs:{tab:mp,setTab:setMp,mis:tot>0?' '+dn+'/'+tot:''}}),
       selMeta&&e(HomeMetaView,{refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}),
       mp==='mis'&&e('div',{className:'hm-card hp-mis hp-joined'},
-        e('div',{className:'hm-ct'},e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!'),tot>0&&dn>=tot&&e('span',{className:'hp-sum'},e(AnimNum,{v:dn}),' misiones'+(secs>0?' · ':''),secs>0&&e(AnimNum,{v:Math.round(secs/60)}),secs>0&&' min de foco',pomos>0&&' · ',pomos>0&&e(AnimNum,{v:pomos}),pomos>0&&(pomos===1?' pomodoro':' pomodoros'),xpHoy>0&&' · +',xpHoy>0&&e(AnimNum,{v:xpHoy}),xpHoy>0&&' XP')),
+        e('div',{className:'hm-ct'},e('span',{className:'hp-cnt'},e(AnimNum,{v:dn}),' / '+tot),tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!'),dn>0&&e('span',{className:'hp-sum'},e(AnimNum,{v:dn}),(dn>=tot?' misiones':dn===1?' hecha hoy':' hechas hoy')+(secs>0?' · ':''),secs>0&&e(AnimNum,{v:Math.round(secs/60)}),secs>0&&' min de foco',pomos>0&&' · ',pomos>0&&e(AnimNum,{v:pomos}),pomos>0&&(pomos===1?' pomodoro':' pomodoros'),xpHoy>0&&' · +',xpHoy>0&&e(AnimNum,{v:xpHoy}),xpHoy>0&&' XP')),
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
         tot===0&&nsk===0?e('div',{style:{fontSize:13,color:'var(--text3)'}},'Nada para este día.'):grpAll.map(group),
         finN>0&&e('button',{className:'hp-more',onClick:()=>setSd(v=>!v)},sd?'Ocultar hechas':'Ver hechas ('+finN+')'),
