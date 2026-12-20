@@ -550,3 +550,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Selector de enfoque por meta (todo el año / 1er semestre / 2º semestre) que ajusta from/to; los hitos se reparten en ese rango.
 - Una sola vez se agregan las metas «Hombros · contorno (cm)» y «Abdomen · cintura (cm)» (sin números) y los hábitos «Revisar mis metas» (domingo) y «Pesarme y anotarlo» (diario, ligado a la meta de grasa). Marcas en `juego.seed1/seed1h`.
 - Corrección: los hábitos de pesarse/revisar no se crean si ya existe uno parecido (peso, medidas, monitorear, medir, revisar avance/metas).
+- Camino: hitos como banderines (dorado al cumplirse), marcador «Hoy + valor», eje parte desde hoy/primera medición; historial como tabla Fecha/Medida/Cambio.
