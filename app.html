@@ -1347,7 +1347,7 @@ b.mh-num{border-bottom:0}
 .dz-claim{flex:1;padding:12px;border:none;border-radius:12px;font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;background:linear-gradient(145deg,#f0d27a,#c9a13f);color:#2a2008;box-shadow:0 4px 18px -4px rgba(232,196,106,.6)}
 .dz-claim.ok{background:rgba(94,209,181,.15);color:#5ed1b5;border:1px solid rgba(94,209,181,.4);box-shadow:none}
 .task-row.pz .task-name,.task-row.pz .proj-icon-badge{opacity:.5}.task-row.pz .task-play-btn{opacity:.3;pointer-events:none}
-.pl-row.pz .pl-nmt{opacity:.5;font-style:italic}.pl-row.pz .pl-bar{opacity:.35;filter:grayscale(1)}
+.pl-nd{position:relative}.pl-grip{position:absolute;left:-14px;width:12px;text-align:center;cursor:grab;color:var(--text3);opacity:0;font-size:13px;line-height:1;user-select:none;touch-action:none}.pl-nd:hover .pl-grip{opacity:.9}.pl-grip:hover{color:var(--accent2)}@media(hover:none){.pl-grip{opacity:.6}}.pl-dnd .pl-nd{transition:transform .2s cubic-bezier(.2,.8,.2,1)}.pl-dnd .pl-nd.pl-lift{transition:box-shadow .2s;z-index:30;background:var(--bg2);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px var(--accent2,#e8c46a)}.pl-dnd,.pl-dnd *{cursor:grabbing!important}.pl-row.pz .pl-nmt{opacity:.5;font-style:italic}.pl-row.pz .pl-bar{opacity:.35;filter:grayscale(1)}
 .pz-chip{display:inline-flex;align-items:center;gap:3px;flex:none;font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:1px 6px;border-radius:8px;background:rgba(232,160,60,.14);color:var(--amber,#e8a03c);border:1px solid rgba(232,160,60,.35);margin:0 4px}
 .rec-trigger-btn.pz-btn.on{color:var(--amber,#e8a03c);border-color:rgba(232,160,60,.5);background:rgba(232,160,60,.1)}
 .dz-key{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;text-align:left}
@@ -18588,7 +18588,7 @@ function SobrioTodayPanel({tasks,day,onUpdateTaskSteps,onOpen,onUpdateTask}){
 // Una barra por proyecto activo de ESTA cuenta, con su avance dentro de la barra. Eje con fechas: el día del mes de
 // cada lunes, el mes arriba, una marca por día, "hoy" con su fecha y las fechas de inicio y fin junto a cada barra.
 // Sin conteos, sin leyendas y sin marcas de fecha límite. Clic en una barra abre las fases del proyecto.
-function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTaskStatus,onDeleteTask,onSetPriority,onAdd,addTitle,delTitle,onPause}){
+function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTaskStatus,onDeleteTask,onSetPriority,onAdd,addTitle,delTitle,onPause,onReorder}){
   const[cm,setCm]=useState(null);
   const DAY=86400000;
   const toTs=k=>new Date(k+'T00:00:00').getTime();
@@ -18609,6 +18609,42 @@ function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTask
     rows.push({t,s:toTs(ks[0]),e:toTs(ks[ks.length-1])+DAY,pct:uT?uD/uT*100:0,uD,uT});
   });
   rows.sort((a,b)=>a.s-b.s);
+  nodate.sort((a,b)=>(a.ord==null?1e9:a.ord)-(b.ord==null?1e9:b.ord)); // los sin fecha se ordenan a mano (las fechas mandan en el resto)
+  // arrastrar para ordenar los proyectos sin fecha: la fila se levanta y las demás se apartan
+  function ndDown(ev,id){
+    if(ev.button!==0||!onReorder)return;
+    ev.preventDefault();ev.stopPropagation();
+    const rowsEl=[...document.querySelectorAll('.pl-body [data-nd]')];
+    const from=rowsEl.findIndex(r=>r.getAttribute('data-nd')===id);if(from<0||rowsEl.length<2)return;
+    const body=rowsEl[0].parentNode,y0=ev.clientY;
+    const mids=rowsEl.map(r=>{const q=r.getBoundingClientRect();return q.top+q.height/2;});
+    const H=rowsEl[from].getBoundingClientRect().height;
+    const cur={moved:false,y:y0,to:from};let timer=0;
+    const apply=()=>{
+      const dy=cur.y-y0,center=mids[from]+dy;let to=0;
+      mids.forEach((m,j)=>{if(j!==from&&m<center)to++;});cur.to=to;
+      rowsEl.forEach((r,j)=>{
+        if(j===from){r.style.transform='translateY('+dy+'px) scale(1.01)';return;}
+        let sh=0;if(from<to&&j>from&&j<=to)sh=-H;else if(from>to&&j>=to&&j<from)sh=H;
+        r.style.transform=sh?'translateY('+sh+'px)':'';
+      });
+    };
+    const mv=e2=>{cur.y=e2.clientY;if(!cur.moved&&Math.abs(cur.y-y0)>=4){cur.moved=true;body.classList.add('pl-dnd');rowsEl[from].classList.add('pl-lift');document.body.style.cursor='grabbing';timer=setInterval(apply,16);}};
+    const end=drop=>{
+      window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cx);
+      clearInterval(timer);document.body.style.cursor='';
+      if(!cur.moved)return;
+      const stop=q=>{q.stopPropagation();q.preventDefault();};
+      window.addEventListener('click',stop,true);setTimeout(()=>window.removeEventListener('click',stop,true),0);
+      if(drop&&cur.to!==from){
+        const ids=rowsEl.map(r=>r.getAttribute('data-nd'));const [m]=ids.splice(from,1);ids.splice(cur.to,0,m);
+        ReactDOM.flushSync(()=>onReorder(ids));
+      }
+      body.classList.remove('pl-dnd');rowsEl.forEach(r=>{r.style.transform='';r.classList.remove('pl-lift');});
+    };
+    const up=()=>end(true),cx=()=>end(false);
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',cx);
+  }
   // ventana: desde 2 semanas antes de hoy, con el número de semanas elegido
   const w0=T-14*DAY,w1=w0+weeks*7*DAY,span=w1-w0,days=Math.round(span/DAY);
   const pc=ts=>Math.max(0,Math.min(100,(ts-w0)/span*100));
@@ -18662,8 +18698,8 @@ function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTask
           plActs(r.t)
         );
       }),
-      nodate.map(t=>e('div',{key:t.id,className:'pl-row'+(t.paused?' pz':''),onContextMenu:ev=>openTaskCtx(ev,v=>setCm(v&&{...v,t})),onClick:()=>{playUI('click');onOpen&&onOpen(t);},title:t.name+' · sin fechas'},
-        e('span',{className:'pl-nm'},e('span',{className:'pl-nmt'},t.name),t.paused&&e('span',{className:'pz-chip'},e(Ic,{d:'M8 5v14M16 5v14',s:10,w:2.6}),'Pausa'),plInl(t)),
+      nodate.map(t=>e('div',{key:t.id,'data-nd':t.id,className:'pl-row pl-nd'+(t.paused?' pz':''),onContextMenu:ev=>openTaskCtx(ev,v=>setCm(v&&{...v,t})),onClick:()=>{playUI('click');onOpen&&onOpen(t);},title:t.name+' · sin fechas'},
+        e('span',{className:'pl-nm'},nodate.length>1&&onReorder&&e('span',{className:'pl-grip',title:'Arrastra para ordenar',onPointerDown:ev=>ndDown(ev,t.id),onClick:ev=>ev.stopPropagation()},'⠿'),e('span',{className:'pl-nmt'},t.name),t.paused&&e('span',{className:'pz-chip'},e(Ic,{d:'M8 5v14M16 5v14',s:10,w:2.6}),'Pausa'),plInl(t)),
         e('span',{className:'pl-tr'},e('span',{className:'pl-nodate'},'sin fechas')),
         plActs(t)
       ))
@@ -19048,7 +19084,7 @@ function ProjectDashboard(props){
         e(StatCard,{icon:'habit',color:'#2fb87a',label:'Hábitos',value:`${pHabits.filter(h=>(h.log||[]).includes(selectedDay)).length} / ${pHabits.length||0}`,sub:pHabits.length?Math.round(pHabits.filter(h=>(h.log||[]).includes(selectedDay)).length/pHabits.length*100)+'% completados':'Sin hábitos',progress:{value:pHabits.filter(h=>(h.log||[]).includes(selectedDay)).length,max:pHabits.length||1},custom:statCfg.habitos,onChangeCustom:(icon,color)=>setStatCustom('habitos',icon,color),onResetCustom:statCfg.habitos?()=>resetStatCustom('habitos'):null})
       ),
       e('div',{className:'dash-top-row'},
-        e(ProjectsTimeline,{tasks:tasks.filter(t=>t.projectId===project.id),onOpen:setStepsForTask,activeTaskId:isRunningHere&&activeSess?activeSess.taskId:null,onPlay:onPlayTask,onFinish:onFinishTask,onCycleTaskStatus,onDeleteTask,onSetPriority:(id,pr)=>onUpdateTask(id,{priority:pr}),onPause:pauseHist(onUpdateTask),onAdd:openAddTask,addTitle:'Añadir '+taskNoun}),
+        e(ProjectsTimeline,{tasks:tasks.filter(t=>t.projectId===project.id),onOpen:setStepsForTask,activeTaskId:isRunningHere&&activeSess?activeSess.taskId:null,onPlay:onPlayTask,onFinish:onFinishTask,onCycleTaskStatus,onDeleteTask,onSetPriority:(id,pr)=>onUpdateTask(id,{priority:pr}),onPause:pauseHist(onUpdateTask),onReorder:ids=>ids.forEach((id,i)=>onUpdateTask(id,{ord:i})),onAdd:openAddTask,addTitle:'Añadir '+taskNoun}),
         e(SobrioTodayPanel,{tasks:pendingTasks,day:selectedDay,onUpdateTaskSteps,onOpen:setStepsForTask,onUpdateTask}),
         e(QuickNotesPanel,{notes,onAddNote,onDeleteNote,onToggleNoteDone,onSetNoteReminder,onEditNoteText,onOpenAll:()=>setTab('notas')}),
         e('div',{className:'dash-panel habitos-mini-panel'},
