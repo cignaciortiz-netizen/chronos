@@ -9916,10 +9916,12 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
     return()=>{clearTimeout(t);window.removeEventListener('mousedown',close);window.removeEventListener('scroll',close,true);};
   },[ctx]);
 
-  const vis=steps.filter(x=>showDoneSteps||!x.done).map(x=>({st:x,r:baseRange(x)}));
+  // fase sin fecha de entrega propia: va desde su primera tarea con fecha hasta la última (solo para mostrar; no se guarda)
+  const vsteps=steps.map(st=>{if(st.dueDate)return st;const sp=taskSpan(st);return sp?{...st,startDate:sp.s,dueDate:sp.n}:st;});
+  const vis=vsteps.filter(x=>showDoneSteps||!x.done).map(x=>({st:x,r:baseRange(x)}));
   vis.sort((a,b)=>{if(!a.r&&!b.r)return 0;if(!a.r)return 1;if(!b.r)return -1;return a.r.s<b.r.s?-1:a.r.s>b.r.s?1:0;});
   // duración mostrada: de la tarea con fecha más temprana hasta la entrega; sin tareas con fecha, se estima desde que termina la fase anterior (hoy para la primera)
-  const dated=steps.filter(x=>x.dueDate).sort((a,b)=>a.dueDate<b.dueDate?-1:a.dueDate>b.dueDate?1:0);
+  const dated=vsteps.filter(x=>x.dueDate).sort((a,b)=>a.dueDate<b.dueDate?-1:a.dueDate>b.dueDate?1:0);
   const startOf={};
   dated.forEach((x,i)=>{
     const t=taskSpan(x);let k,est=false;
@@ -9937,7 +9939,7 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
   const ks=[today];
   if(projDeadline)ks.push(projDeadline);
   Object.keys(startOf).forEach(id=>ks.push(startOf[id].k));
-  steps.forEach(st=>{const r=baseRange(st);if(r){ks.push(r.s,r.n);}const t=taskSpan(st);if(t){ks.push(t.s,t.n);}});
+  vsteps.forEach(st=>{const r=baseRange(st);if(r){ks.push(r.s,r.n);}const t=taskSpan(st);if(t){ks.push(t.s,t.n);}});
   ks.sort();
   const origin=addDaysToDateKey(ks[0],-7);
   const idx=k=>Math.round((toTs(k)-toTs(origin))/DAYMS);
@@ -10296,7 +10298,7 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
     ),
     steps.length===0&&e('div',{className:'empty',style:{padding:'14px 4px'}},'Sin fases aún. Agrega la primera abajo.'),
     ctx&&(()=>{
-      const cs=steps.find(x=>x.id===ctx.sid);if(!cs)return null;
+      const cs=vsteps.find(x=>x.id===ctx.sid);if(!cs)return null;
       const isSub=!!ctx.id;
       const top=Math.min(ctx.y,window.innerHeight-150),left=Math.min(ctx.x,window.innerWidth-230);
       const nPend=isSub?0:(cs.subtasks||[]).filter(t=>!t.done).length;
@@ -18726,7 +18728,7 @@ function ProjectsTimeline({tasks,onOpen,activeTaskId,onPlay,onFinish,onCycleTask
   (tasks||[]).forEach(t=>{
     if(t.status==='done')return;
     const ks=[];
-    (t.steps||[]).forEach(st=>{if(st.startDate)ks.push(st.startDate);if(st.dueDate)ks.push(st.dueDate);});
+    (t.steps||[]).forEach(st=>{if(st.startDate)ks.push(st.startDate);if(st.dueDate)ks.push(st.dueDate);(st.subtasks||[]).forEach(x=>{if(x.startDate)ks.push(x.startDate);if(x.dueDate)ks.push(x.dueDate);});});
     if(t.deadline)ks.push(t.deadline);
     if(!ks.length){nodate.push(t);return;}
     ks.sort();
