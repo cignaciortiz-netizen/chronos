@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta · Metas compactas</title>
+<style>
+:root{--bg:#08090c;--l1:#0e1014;--l2:#14171c;--l3:#1b1f26;--t1:#e9e7e1;--t2:#9a9ea8;--t3:#5f636d;--g:#e8c46a}
+*{box-sizing:border-box}body{margin:0;background:#050608;color:var(--t1);font:14px/1.5 Inter,system-ui,sans-serif;padding:26px;-webkit-font-smoothing:antialiased}
+.note{max-width:1000px;margin:0 auto 14px;color:var(--t2)}.note b{color:var(--g);font-weight:600}
+.lbl{max-width:1000px;margin:26px auto 8px;color:var(--t3);font-size:12px}
+.card{max-width:1000px;margin:0 auto;background:var(--bg);border-radius:18px;padding:22px 26px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:22px;font-size:13px;color:var(--t3);margin-bottom:20px}.tabs .on{color:var(--t1);border-bottom:1.5px solid var(--g);padding-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.ch{display:flex;align-items:baseline;gap:8px;font-size:11px;letter-spacing:.12em;color:var(--t3);text-transform:uppercase;margin-bottom:6px}.ch i{width:5px;height:5px;border-radius:50%;background:var(--g);align-self:center}.ch small{margin-left:auto;letter-spacing:0;text-transform:none;font-size:11.5px}
+/* A: lista con hitos */
+.a{padding:11px 0;border-top:1px solid var(--l2)}.a:first-of-type{border-top:0}
+.a .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.a .n{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a .v{font-size:13px;white-space:nowrap}.a .v b{font-weight:500}.a .v small{color:var(--t3)}
+.tk{position:relative;height:3px;background:var(--l3);border-radius:9px;margin:9px 0 5px}.tk i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--g)}.tk s{position:absolute;top:-2px;width:1px;height:7px;background:#2a2f38}.tk s.h{background:var(--g)}
+.a .m{display:flex;justify-content:space-between;font-size:11.5px;color:var(--t3)}.a .m em{font-style:normal;color:var(--g)}
+/* B: tabla densa */
+.b{display:grid;grid-template-columns:minmax(0,1fr) auto 64px 38px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--l2);font-size:13px}.b:first-of-type{border-top:0}
+.b .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b .v{color:var(--t2);white-space:nowrap}.b .v b{color:var(--t1);font-weight:500}.b .bar{height:2px;background:var(--l3);border-radius:9px;overflow:hidden}.b .bar i{display:block;height:100%;background:var(--g)}.b .p{text-align:right;color:var(--t3);font-size:12px}
+.b.low .bar i{background:#7d7656}
+</style></head><body>
+<div class="note"><b>Maqueta · metas compactas</b> (datos inventados). Dos formas de hacerlas más pequeñas y sofisticadas. Ninguna cambia lo que hace cada meta: solo cómo se ve en el Inicio.</div>
+<div class="lbl">Opción A · lista con hitos (más visual)</div>
+<div class="card"><div class="tabs"><span class="on">Metas</span><span>Proyectos activos</span><span>Misiones de hoy 9/18</span></div>
+<div class="cols">
+<div><div class="ch"><i></i>Música<small class="mono">3</small></div>
+<div class="a"><div class="r"><span class="n">54 nuevos fans en el canal</span><span class="v mono"><b>46</b> <small>/ 54</small></span></div><div class="tk"><i style="width:63%"></i><s style="left:25%" class="h"></s><s style="left:50%" class="h"></s><s style="left:75%"></s></div><div class="m"><span>Hito T3 · 12 jun</span><em>78 % lo que hago</em></div></div>
+<div class="a"><div class="r"><span class="n">Lanzar 3 singles</span><span class="v mono"><b>1</b> <small>/ 3</small></span></div><div class="tk"><i style="width:33%"></i><s style="left:25%" class="h"></s><s style="left:50%"></s><s style="left:75%"></s></div><div class="m"><span>Hito T2 · 4 jun</span></div></div>
+<div class="a"><div class="r"><span class="n">Livestreams</span><span class="v mono"><b>0</b> <small>/ 5</small></span></div><div class="tk"><i style="width:0"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></div><div class="m"><span>Hito T1 · 15 feb</span></div></div></div>
+<div><div class="ch"><i></i>Profesional<small class="mono">2</small></div>
+<div class="a"><div class="r"><span class="n">Sueldo mensual</span><span class="v mono"><b>1,2 M</b> <small>/ 2,5 M</small></span></div><div class="tk"><i style="width:48%"></i><s style="left:25%" class="h"></s><s style="left:50%"></s><s style="left:75%"></s></div><div class="m"><span>Hito T2 · 1 jul</span><em>67 % lo que hago</em></div></div>
+<div class="a"><div class="r"><span class="n">Aprender a vender</span><span class="v mono"><b>1</b> <small>/ 3</small></span></div><div class="tk"><i style="width:33%"></i><s style="left:25%" class="h"></s><s style="left:50%"></s><s style="left:75%"></s></div><div class="m"><span>Hito T2 · 1 jul</span></div></div></div>
+<div><div class="ch"><i></i>Personal<small class="mono">4</small></div>
+<div class="a"><div class="r"><span class="n">Bajar grasa corporal</span><span class="v mono"><b>23,5</b> <small>→ 19</small></span></div><div class="tk"><i style="width:22%"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></div><div class="m"><span>Hito T1 · 15 feb · 22,4</span></div></div>
+<div class="a"><div class="r"><span class="n">4 libros nuevos</span><span class="v mono"><b>1</b> <small>/ 4</small></span></div><div class="tk"><i style="width:25%"></i><s style="left:25%" class="h"></s><s style="left:50%"></s><s style="left:75%"></s></div><div class="m"><span>Hito T2 · 1 abr</span></div></div>
+<div class="a"><div class="r"><span class="n">Hombros · contorno</span><span class="v mono"><b>118</b> <small>→ 121</small></span></div><div class="tk"><i style="width:0"></i><s style="left:25%"></s><s style="left:50%"></s><s style="left:75%"></s></div><div class="m"><span>Hito T1 · 15 feb · 118,8</span></div></div></div>
+</div></div>
+<div class="lbl">Opción B · tabla densa (la más compacta)</div>
+<div class="card"><div class="tabs"><span class="on">Metas</span><span>Proyectos activos</span><span>Misiones de hoy 9/18</span></div>
+<div class="cols">
+<div><div class="ch"><i></i>Música<small class="mono">3</small></div>
+<div class="b"><span class="n">54 nuevos fans</span><span class="v mono"><b>46</b> / 54</span><span class="bar"><i style="width:85%"></i></span><span class="p mono">85%</span></div>
+<div class="b low"><span class="n">Lanzar 3 singles</span><span class="v mono"><b>1</b> / 3</span><span class="bar"><i style="width:33%"></i></span><span class="p mono">33%</span></div>
+<div class="b low"><span class="n">Livestreams</span><span class="v mono"><b>0</b> / 5</span><span class="bar"><i style="width:0"></i></span><span class="p mono">0%</span></div></div>
+<div><div class="ch"><i></i>Profesional<small class="mono">2</small></div>
+<div class="b low"><span class="n">Sueldo mensual</span><span class="v mono"><b>1,2 M</b> / 2,5 M</span><span class="bar"><i style="width:48%"></i></span><span class="p mono">48%</span></div>
+<div class="b low"><span class="n">Aprender a vender</span><span class="v mono"><b>1</b> / 3</span><span class="bar"><i style="width:33%"></i></span><span class="p mono">33%</span></div></div>
+<div><div class="ch"><i></i>Personal<small class="mono">4</small></div>
+<div class="b low"><span class="n">Bajar grasa</span><span class="v mono"><b>23,5</b> → 19</span><span class="bar"><i style="width:22%"></i></span><span class="p mono">22%</span></div>
+<div class="b low"><span class="n">4 libros nuevos</span><span class="v mono"><b>1</b> / 4</span><span class="bar"><i style="width:25%"></i></span><span class="p mono">25%</span></div>
+<div class="b low"><span class="n">Hombros</span><span class="v mono"><b>118</b> → 121</span><span class="bar"><i style="width:0"></i></span><span class="p mono">0%</span></div></div>
+</div></div>
+</body></html>
