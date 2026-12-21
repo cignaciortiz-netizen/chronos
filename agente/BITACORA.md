@@ -560,3 +560,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Metas compactas v2: nombre + valor + % en una línea y la barra debajo (más clara en columnas angostas).
 - Metas compactas v3: el nombre completo arriba (hasta 2 líneas); abajo barra + valor + %.
 - Metas primero: cada meta muestra una insignia «N hoy» si tiene hábitos que tocan hoy sin marcar o tareas de fase con fecha de hoy sin cerrar (detalle al pasar el mouse); dentro de la meta, un aviso «Hoy te toca · …». Solo cuenta lo de hoy (no atrasados) para no repetir el error de las misiones.
+- Metas: texto más chico; se quitó el plegable «Lo que hago» (proyectos y hábitos siempre visibles), el aviso «Hoy te toca» y la insignia «N hoy» (para eso están las Misiones de hoy).
