@@ -558,3 +558,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Barra lateral: iconos de cuentas en un solo tono (gris; dorado/acento en la activa), trazo más fino, coherente con el tema. La elección de icono por cuenta sigue siendo del usuario.
 - Inicio: metas en formato compacto (opción B): una línea por meta (nombre, valor/meta, mini barra, %), punto dorado si hay algo conectado; detalle en tooltip. Iconos de cuentas actualizados en datos del usuario con su permiso (Tristan Wolf→lobo, Gimnasio→mancuerna, Profesional→maletín).
 - Metas compactas v2: nombre + valor + % en una línea y la barra debajo (más clara en columnas angostas).
+- Metas compactas v3: el nombre completo arriba (hasta 2 líneas); abajo barra + valor + %.
