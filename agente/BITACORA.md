@@ -552,3 +552,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Corrección: los hábitos de pesarse/revisar no se crean si ya existe uno parecido (peso, medidas, monitorear, medir, revisar avance/metas).
 - Camino: hitos como banderines (dorado al cumplirse), marcador «Hoy + valor», eje parte desde hoy/primera medición; historial como tabla Fecha/Medida/Cambio.
 - Camino: el eje parte el día de la primera medición registrada (sin tocar la fecha de inicio de la meta); el plan se recorta a ese rango.
+- Corrección de cálculo: en metas «desde mi 1ª medición» (contorno/cintura, o elegido en el panel) el punto de partida es la primera medición y los hitos se reparten entre ese valor y la meta (antes partían de 0). Banderines con fecha chica y tooltip (fecha y valor esperado).

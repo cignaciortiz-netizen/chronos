@@ -15253,9 +15253,12 @@ function metEffCur(a,m,tasks,habits){const ref=a+':'+m.id;
   if(m.kind==='hab'){const from=m.from||'2027-01-01',to=m.to||'2027-12-31';let n=0;(habits||[]).forEach(h=>{if(h.metaId===ref)(h.log||[]).forEach(d=>{if(d>=from&&d<=to)n++;});});return n;}
   const c=parseFloat(m.cur);if(isNaN(c)){const st=parseFloat(m.start),tg=parseFloat(m.target);if(st>0&&tg>st)return st;}return c;}
 // En una meta que sube, «Hoy» es el avance total (se mide desde 0). «Inicio» solo cuenta en metas que bajan (ej. peso)
-function metS(st,cu,tg){const a=isNaN(st)?0:st;return !isNaN(tg)&&tg>a?0:a;}
-function metPct1(s0,c,t){const st=parseFloat(s0),tg=parseFloat(t),cu=parseFloat(c);if(isNaN(tg))return 0;const a=metS(st,cu,tg),b=isNaN(cu)?a:cu;return tg===a?0:Math.min(100,Math.max(0,(b-a)/(tg-a)*100));}
-function metPct(a,m,tasks,habits){const r=[metPct1(m.start,metEffCur(a,m,tasks,habits),m.target)].concat((m.krs||[]).map(k=>metPct1(k.start,k.cur,k.target)));return r.reduce((x,y)=>x+y,0)/r.length;}
+function metBase(m){return m.base===true||(m.base==null&&/contorno|cintura/i.test(m.name||''));}
+// Punto de partida: en metas «desde mi primera medición» (ej. contorno), si no hay inicio se usa el primer registro
+function metStart(m){const st=parseFloat(m.start);if(!isNaN(st)||!metBase(m))return st;const l=(Array.isArray(m.log)?m.log:[]).filter(x=>x&&x.d&&!isNaN(parseFloat(x.v))).sort((a,b)=>a.d<b.d?-1:1)[0];return l?parseFloat(l.v):parseFloat(m.cur);}
+function metS(st,cu,tg,b){const a=isNaN(st)?0:st;if(b&&!isNaN(st))return st;return !isNaN(tg)&&tg>a?0:a;}
+function metPct1(s0,c,t,bs){const st=parseFloat(s0),tg=parseFloat(t),cu=parseFloat(c);if(isNaN(tg))return 0;const a=metS(st,cu,tg,bs),b=isNaN(cu)?a:cu;return tg===a?0:Math.min(100,Math.max(0,(b-a)/(tg-a)*100));}
+function metPct(a,m,tasks,habits){const r=[metPct1(metStart(m),metEffCur(a,m,tasks,habits),m.target,metBase(m))].concat((m.krs||[]).map(k=>metPct1(k.start,k.cur,k.target)));return r.reduce((x,y)=>x+y,0)/r.length;}
 // «Lo que hago por esta meta»: avance de las fases/tareas de los proyectos conectados (y hábitos de la semana). Se mueve solo al cumplir lo conectado.
 function metAcc(ref,tasks,habits,projects){
   const acct=new Set((projects||[]).filter(p=>p.metaId===ref).map(p=>p.id)),ts=(tasks||[]).filter(t=>t.metaId===ref||acct.has(t.projectId));
@@ -17039,8 +17042,8 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
   const pctH=m=>{const hs=m.hitos||[];return hs.length?Math.round(hs.filter(h=>h.done).length/hs.length*100):0;};
   const phase=t=>{let best=null;(t.steps||[]).forEach(st=>{if(st.done)return;(st.subtasks||[]).forEach(x=>{if(x.done)return;if(!best||(x.dueDate&&(!best.dueDate||x.dueDate<best.dueDate)))best=x;});});
     return best?best.name:'';};
-  const metric=(a,m)=>{const st=parseFloat(m.start),tg=parseFloat(m.target),cu=metEffCur(a,m,tasks,habits);
-    const s0=metS(st,cu,tg),c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
+  const metric=(a,m)=>{const st=metStart(m),tg=parseFloat(m.target),cu=metEffCur(a,m,tasks,habits);
+    const s0=metS(st,cu,tg,metBase(m)),c0=isNaN(cu)?s0:cu,from=m.from||'2027-01-01',to=m.to||'2027-12-31';
     const fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),pg=metPct(a,m,tasks,habits);
     const ok=!isNaN(tg)&&tg!==s0,up=tg>s0,exp=s0+(tg-s0)*fr,good=ok&&fr>0&&(up?c0>=exp:c0<=exp),gap=ok?Math.abs(c0-exp):0,done=pg>=100,noCur=isNaN(cu)&&m.kind!=='proy'&&m.kind!=='hab';
     const ac=(m.kind==='proy'||m.kind==='hab')?null:metAcc(a+':'+m.id,tasks,habits,projects),hasAc=!!ac&&(ac.n>0||ac.h>0);
@@ -17090,9 +17093,9 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
   const fd=k=>k?dateFromDayKey(k).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'UTC'}):'';
   const shell=(inner,extra)=>e('div',{className:'pk-ov',onClick:ev=>{if(ev.target===ev.currentTarget)onBack();}},e('div',{className:'pk',onClick:()=>{if(menu)setMenu(null);}},inner),extra||null);
   if(!m)return shell(e('button',{className:'hg-back',onClick:onBack},'Cerrar'));
-  const today=dayKey(),st=parseFloat(m.start),tg=parseFloat(m.target),cu=metEffCur(ar,m,tasks,habits),s0=metS(st,cu,tg),c0=isNaN(cu)?s0:cu;
+  const today=dayKey(),st=metStart(m),tg=parseFloat(m.target),cu=metEffCur(ar,m,tasks,habits),s0=metS(st,cu,tg,metBase(m)),c0=isNaN(cu)?s0:cu;
   const from=m.from||'2027-01-01',to=m.to||'2027-12-31',auto=m.kind==='proy'||m.kind==='hab';
-  const pg=metPct(ar,m,tasks,habits),pg1=metPct1(m.start,cu,m.target),krs=m.krs||[];
+  const pg=metPct(ar,m,tasks,habits),pg1=metPct1(metStart(m),cu,m.target,metBase(m)),krs=m.krs||[];
   const pk=p=>onSetCur(ar,m.id,p),pkr=(id,p)=>pk({krs:krs.map(k=>k.id===id?{...k,...p}:k)});
   const ed=(v,on,o)=>{o=o||{};return e('input',{className:'pk-ed'+(o.cls?' '+o.cls:''),type:o.type||'text',step:o.type==='number'?'any':undefined,placeholder:o.ph,defaultValue:v==null?'':v,key:(o.k||'')+String(v),onBlur:ev=>{if(ev.target.value!==String(v==null?'':v))on(ev.target.value);},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}});};
   const ok=!isNaN(tg)&&tg!==s0,fr=Math.min(1,Math.max(0,(dm(today)-dm(from))/Math.max(1,dm(to)-dm(from)))),up=tg>s0,exp=s0+(tg-s0)*fr,qNow=Math.min(4,Math.max(1,Math.ceil(fr*4)||1)),good=up?c0>=exp:c0<=exp;
@@ -17150,6 +17153,7 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
       e('label',{className:'mh-chip',title:'Fecha límite'},e(Ic,{d:IC.cal,s:13}),e('input',{className:'pk-dt',type:'date',value:to,onChange:ev=>{if(ev.target.value)pk({to:ev.target.value});}})),
       e('label',{className:'mh-chip',title:'Cómo avanza'},e(Ic,{d:kindIc,s:13}),e('select',{className:'pk-sel',value:m.kind||'med',onChange:ev=>pk({kind:ev.target.value})},e('option',{value:'med'},'Manual'),e('option',{value:'proy'},'Proyectos'),e('option',{value:'hab'},'Hábitos'))),
       e('label',{className:'mh-chip',title:'Enfoque: 1er semestre = ene–jun, 2º = jul–dic'},e(Ic,{d:IC.flag,s:13}),e('select',{className:'pk-sel',value:m.foco||'',onChange:ev=>{const f=ev.target.value;pk(f==='S1'?{foco:f,from:'2027-01-01',to:'2027-06-30'}:f==='S2'?{foco:f,from:'2027-07-01',to:'2027-12-31'}:f==='A'?{foco:'',from:'2027-01-01',to:'2027-12-31'}:{foco:f});}},e('option',{value:''},'Todo el año'),e('option',{value:'S1'},'1er semestre'),e('option',{value:'S2'},'2º semestre'))),
+      !auto&&e('label',{className:'mh-chip',title:'Desde dónde se mide el avance. «Mi primera medición» sirve para contornos y marcas que ya parten de un valor'},e(Ic,{d:IC.back,s:13}),e('select',{className:'pk-sel',value:metBase(m)?'1':'0',onChange:ev=>pk({base:ev.target.value==='1'})},e('option',{value:'0'},'Medir desde 0'),e('option',{value:'1'},'Desde mi 1ª medición'))),
       !auto&&e('label',{className:'mh-chip',title:'Inicio: solo importa en metas que bajan (peso)'},e(Ic,{d:IC.back,s:13}),ed(m.start,v=>pk({start:v}),{type:'number',cls:'mh-ini',k:'ms',ph:'Inicio'})),
       (projects||[]).filter(p=>p.metaId===refK&&p.status!=='archived').map(p=>e('span',{key:p.id,className:'pk-chip',title:'Cuenta completa'},p.name,e('button',{title:'Quitar esta cuenta de la meta',onClick:()=>onLinkAccount&&onLinkAccount(p.id,null)},'×'))),
       onLinkAccount&&e('select',{className:'pk-sel pk-pill',value:'',title:'Toda una cuenta responde a esta meta: sus proyectos cuentan solos',onChange:ev=>{if(ev.target.value)onLinkAccount(ev.target.value,refK);}},e('option',{value:''},'＋ Cuenta'),
@@ -17165,7 +17169,7 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
   const lg=(Array.isArray(m.log)?m.log:[]).filter(x=>x&&x.d&&!isNaN(parseFloat(x.v))).map(x=>({d:x.d,v:parseFloat(x.v)})).sort((a,b)=>a.d<b.d?-1:1);
   const showCam=!auto&&!isNaN(tg)&&!isNaN(s0)&&tg!==s0;
   const acOpen=acO==null?(mine.length+hmine.length===0||!showCam):acO,setAcO=v=>setAcO0(v);
-  const saveReg=()=>{const v=parseFloat(String(rv).replace(',','.'));if(isNaN(v))return;const nl=lg.filter(x=>x.d!==today).concat([{d:today,v}]);pk({cur:v,log:nl});setRv('');};
+  const saveReg=()=>{const v=parseFloat(String(rv).replace(',','.'));if(isNaN(v))return;const nl=lg.filter(x=>x.d!==today).concat([{d:today,v}]);pk(metBase(m)&&isNaN(parseFloat(m.start))&&!lg.length?{cur:v,log:nl,start:v}:{cur:v,log:nl});setRv('');};
   const SVG={W:640,H:190,L:34,R:14,T:16,B:24};
   const camino=showCam?(()=>{const{W,H,L,R,T,B}=SVG,t0=lg.length?dm(lg[0].d):Math.min(dm(from),dm(today)),t1=Math.max(dm(to),t0+864e5),span=Math.max(1,t1-t0),vals=[s0,tg].concat(lg.map(x=>x.v),[c0]).filter(x=>!isNaN(x)),lo=Math.min(...vals),hi=Math.max(...vals),pd=(hi-lo)*.12||1,vmin=lo-pd,vmax=hi+pd;
     const X=d=>L+(W-L-R)*Math.min(1.02,(dm(d)-t0)/span),Y=v=>T+(H-T-B)*(vmax-v)/(vmax-vmin);
@@ -17179,11 +17183,11 @@ function HomeMetaView({refK,juego,tasks,projects,habits,items,day,onBack,onOpenM
       e('div',{className:'mcm-h'},'El camino',e('small',null,' plan (punteado) contra lo que realmente mediste')),
       e('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',className:'mcm-svg',role:'img','aria-label':'Plan contra real'},
         ticks.map((v,i)=>e('g',{key:i},e('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--bg4)'}),e('text',{x:L-6,y:Y(v)+3,textAnchor:'end',fill:'var(--text4)',fontSize:10},nf(v)))),
-        e('line',{x1:hoyx,x2:hoyx,y1:T,y2:H-B,stroke:'var(--text4)',strokeDasharray:'3 4',opacity:.6}),e('text',{x:hoyx,y:H-6,textAnchor:'middle',fill:'var(--text3)',fontSize:10},'hoy'),
+        e('line',{x1:hoyx,x2:hoyx,y1:T,y2:H-B,stroke:'var(--text4)',strokeDasharray:'3 4',opacity:.6}),e('text',{x:hoyx,y:T-5,textAnchor:'middle',fill:'var(--text3)',fontSize:10},'hoy'),
         e('defs',null,e('clipPath',{id:'mcmclip'},e('rect',{x:L-2,y:0,width:W-L-R+4,height:H}))),e('g',{clipPath:'url(#mcmclip)'},e('polyline',{points:pp,fill:'none',stroke:'var(--text3)',strokeWidth:1.3,strokeDasharray:'5 5'})),
         rl.length>0&&e('polyline',{points:rp,fill:'none',stroke:'#e8c46a',strokeWidth:1.8,strokeLinejoin:'round'}),
         rl.map((p,i)=>e('circle',{key:i,cx:X(p.d),cy:Y(p.v),r:2.6,fill:'#e8c46a'})),
-        pl.slice(1).map((p,i)=>{if(dm(p[0])<t0)return null;const x=X(p[0]),y=Y(p[1]),ht=nodes[i].hit,col=ht?'#e8c46a':'var(--text3)';return e('g',{key:'h'+i},e('line',{x1:x,x2:x,y1:y,y2:y-17,stroke:col,strokeWidth:1.4}),e('path',{d:'M'+x+' '+(y-17)+' L'+(x+12)+' '+(y-12.5)+' L'+x+' '+(y-8)+' Z',fill:ht?col:'none',stroke:col,strokeWidth:1.2,strokeLinejoin:'round'}),e('circle',{cx:x,cy:y,r:2.2,fill:col}),e('text',{x:x+(i===3?-4:4),y:y+14,textAnchor:i===3?'end':'start',fill:'var(--text4)',fontSize:9.5},'T'+(i+1)));}),
+        pl.slice(1).map((p,i)=>{if(dm(p[0])<t0)return null;const x=X(p[0]),y=Y(p[1]),ht=nodes[i].hit,col=ht?'#e8c46a':'var(--text3)';return e('g',{key:'h'+i},e('title',null,'T'+(i+1)+' · '+fd(p[0])+' · debería estar en '+nf(p[1])),e('line',{x1:x,x2:x,y1:y,y2:y-17,stroke:col,strokeWidth:1.4}),e('path',{d:'M'+x+' '+(y-17)+' L'+(x+12)+' '+(y-12.5)+' L'+x+' '+(y-8)+' Z',fill:ht?col:'none',stroke:col,strokeWidth:1.2,strokeLinejoin:'round'}),e('circle',{cx:x,cy:y,r:2.2,fill:col}),e('text',{x:x+(i===3?-4:4),y:y+14,textAnchor:i===3?'end':'start',fill:'var(--text4)',fontSize:9.5},'T'+(i+1)+' · '+fd(p[0])));}),
         !isNaN(c0)&&e('g',null,e('circle',{cx:hoyx,cy:Y(c0),r:7,fill:'none',stroke:'#e8c46a',strokeOpacity:.35,strokeWidth:2}),e('circle',{cx:hoyx,cy:Y(c0),r:3.6,fill:'#e8c46a'}),e('text',{x:hoyx+(hoyx>W-90?-10:10),y:Y(c0)-9,textAnchor:hoyx>W-90?'end':'start',fill:'#e8c46a',fontSize:11,fontWeight:600},'Hoy '+nf(c0))),
         e('text',{x:L,y:H-6,fill:'var(--text4)',fontSize:10},fd(new Date(t0).toISOString().slice(0,10))),e('text',{x:W-R,y:H-6,textAnchor:'end',fill:'var(--text4)',fontSize:10},fd(to))),
       lg.length>0&&e('div',{className:'mcm-st'},
@@ -17555,8 +17559,8 @@ function HomePanel(P){
     const pers=metList(juego.metr.Personal);if(!pers.length)return;
     if(!juego.seed1){
       onJuegoUpdate(j=>{if(!j||j.seed1)return j;const L=metList(((j||{}).metr||{}).Personal),nm=x=>L.some(m=>(m.name||'').toLowerCase().indexOf(x)>=0),add=[];
-        if(!nm('hombro'))add.push({id:uid(),name:'Hombros · contorno (cm)',start:'',cur:'',target:'',kind:'med',foco:'S1',from:'2027-01-01',to:'2027-06-30'});
-        if(!nm('abdomen'))add.push({id:uid(),name:'Abdomen · cintura (cm)',start:'',cur:'',target:'',kind:'med',foco:'S1',from:'2027-01-01',to:'2027-06-30'});
+        if(!nm('hombro'))add.push({id:uid(),name:'Hombros · contorno (cm)',start:'',cur:'',target:'',kind:'med',base:true,foco:'S1',from:'2027-01-01',to:'2027-06-30'});
+        if(!nm('abdomen'))add.push({id:uid(),name:'Abdomen · cintura (cm)',start:'',cur:'',target:'',kind:'med',base:true,foco:'S1',from:'2027-01-01',to:'2027-06-30'});
         return{...j,seed1:1,metr:{...((j||{}).metr||{}),Personal:L.concat(add)}};});
     }
     if(!juego.seed1h&&onCreateHabit&&(projects||[]).length&&(habits||[]).length>0){
