@@ -9760,53 +9760,115 @@ function PhaseNote({value,onSave,name}){
       onChange:ev=>setV(ev.target.value),
       onBlur:()=>{if(v!==last.current){last.current=v;onSave(v);setSaved(true);}}}));
 }
-// ── Vista «Por lote»: cada acción repetida (mismo nombre en varias fases) y su estado en todas las campañas, con plazo ──
-function CampaignView({steps,updateStep}){
-  const norm=n=>(n||'').trim().toLowerCase();
-  const phases=steps.filter(st=>(st.subtasks||[]).length);
-  const acts=[],idx={};
-  phases.forEach(st=>(st.subtasks||[]).forEach(x=>{const k=norm(x.name);if(!k||k in idx)return;idx[k]=acts.length;acts.push({k,name:x.name});}));
-  const DAY=864e5,toTs=k=>new Date(k+'T00:00:00').getTime();
-  const fmtD=k=>k?Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase():'';
-  const toggle=(st,x)=>updateStep(st.id,s0=>({subtasks:(s0.subtasks||[]).map(q=>q.id===x.id?{...q,done:!q.done}:q)}));
-  if(phases.length<2||acts.length<1)return e('div',{className:'empty',style:{padding:'22px 6px'}},'Esta vista agrupa por lote: cuando varias fases (por ejemplo una por campaña) repiten las mismas acciones, aquí ves cada acción en todas ellas y su plazo. Aún no hay acciones repetidas en al menos dos fases.');
+// ── Vista «Por lote»: cada acción repetida (mismo nombre en varias fases) como grupo, con la tarea de cada campaña y su día en el calendario ──
+function CampaignView({steps,updateStep,commit}){
+  const DW=30,LW=330,DAYMS=864e5;
   const today=dayKey();
-  const rows=acts.map(c=>{
-    const cells=phases.map(st=>{const x=(st.subtasks||[]).find(q=>norm(q.name)===c.k);return{st,x,done:!!(x&&(x.done||st.done)),d:x?(x.dueDate||st.dueDate||''):''};});
-    const have=cells.filter(q=>q.x),done=have.filter(q=>q.done).length;
-    const nx=have.find(q=>!q.done);
-    const ds=have.map(q=>q.d).filter(Boolean).sort();
-    return{c,cells,total:have.length,done,nx,a:ds[0]||'',z:ds[ds.length-1]||''};
+  const norm=n=>(n||'').trim().toLowerCase();
+  const toTs=k=>new Date(k+'T00:00:00').getTime();
+  const fmtD=k=>Number(k.slice(8))+' '+MONTHS_SHORT[Number(k.slice(5,7))-1].toLowerCase();
+  const subRange=x=>x.dueDate?{s:(x.startDate&&x.startDate<=x.dueDate)?x.startDate:x.dueDate,n:x.dueDate}:null;
+  const phases=steps.filter(st=>(st.subtasks||[]).length);
+  const groups=[],gi={};
+  phases.forEach(st=>(st.subtasks||[]).forEach(x=>{const k=norm(x.name);if(!k||k in gi)return;gi[k]=groups.length;groups.push({k,name:x.name});}));
+  groups.forEach(g=>{
+    g.items=phases.map(st=>({st,x:(st.subtasks||[]).find(q=>norm(q.name)===g.k)})).filter(q=>q.x);
+    g.done=g.items.filter(q=>q.x.done||q.st.done).length;
+    let a=null,z=null;g.items.forEach(q=>{const r=subRange(q.x);if(!r)return;if(!a||r.s<a)a=r.s;if(!z||r.n>z)z=r.n;});g.a=a;g.z=z;
   });
-  const phStat=phases.map((st,j)=>{const h=rows.filter(r=>r.cells[j].x);return{n:h.length,d:h.filter(r=>r.cells[j].done).length};});
-  const all=[today];rows.forEach(r=>{if(r.a)all.push(r.a);if(r.z)all.push(r.z);});all.sort();
-  const t0=toTs(all[0])-2*DAY,t1=toTs(all[all.length-1])+3*DAY,span=Math.max(DAY*7,t1-t0);
-  const pc=k=>Math.max(0,Math.min(100,(toTs(k)-t0)/span*100));
-  return e('div',{className:'cp-wrap'},
-    e('div',{className:'cp-hint'},'Cada fila es una acción y cada columna una campaña (fase): trabajas la acción en lote. Marca desde aquí o desde la línea de tiempo: es lo mismo. El anillo dorado es la siguiente campaña por hacer en cada acción; a la derecha, el plazo de cada acción.'),
-    e('div',{className:'cp-sc'},
-      e('table',{className:'cp-t'},
-        e('thead',null,e('tr',null,
-          e('th',{className:'cp-c0'},'Acción'),
-          e('th',{className:'cp-cn'},'Siguiente campaña'),
-          phases.map((st,j)=>e('th',{key:st.id,className:'cp-ph',title:st.name},e('span',{className:'cp-pn'},st.name),e('span',{className:'cp-pc'+(phStat[j].d===phStat[j].n?' ok':'')},phStat[j].d+'/'+phStat[j].n))),
-          e('th',{className:'cp-tl'},'Plazo'))),
-        e('tbody',null,rows.map(r=>e('tr',{key:r.c.k,className:r.nx?'':'cp-fin'},
-          e('td',{className:'cp-c0'},e('div',{className:'cp-nm',title:r.c.name},r.c.name),e('div',{className:'cp-bar'},e('i',{style:{width:(r.total?r.done/r.total*100:0)+'%'}})),e('div',{className:'cp-sub'},r.done+' de '+r.total+' campañas')),
-          e('td',{className:'cp-cn'},r.nx
-            ?e('div',{className:'cp-nx'},e('button',{className:'cp-ok',title:'Marcar hecha',onClick:()=>toggle(r.nx.st,r.nx.x)},'✓'),e('span',null,r.nx.st.name))
-            :e('span',{className:'cp-dn'},'Completa en todas ✓')),
-          r.cells.map(q=>e('td',{key:q.st.id,className:'cp-cell'},q.x
-            ?e('span',{className:'cp-k'+(r.nx&&r.nx.st===q.st?' nx':''),title:q.st.name+(q.d?' · '+fmtD(q.d):'')},e(PopCheck,{small:true,done:q.done,onToggle:()=>toggle(q.st,q.x)}))
-            :e('span',{className:'cp-no'},'·'))),
-          e('td',{className:'cp-tl'},r.z
-            ?e('div',{className:'cp-tr',title:fmtD(r.a)+(r.a!==r.z?' → '+fmtD(r.z):'')+' · límite '+fmtD(r.z)},
-                e('i',{className:'cp-tt',style:{left:pc(today)+'%'}}),
-                e('b',{className:'cp-tb'+(r.nx&&r.z<today?' late':r.nx?'':' d'),style:{left:pc(r.a)+'%',width:Math.max(1.5,pc(r.z)-pc(r.a)+1.2)+'%'}}),
-                e('span',{className:'cp-td'},(r.a!==r.z?fmtD(r.a)+' → ':'')+fmtD(r.z)))
-            :e('span',{className:'cp-no'},'sin fechas'))))))
-    )
-  );
+  const[open,setOpen]=useState(()=>{const f=groups.find(g=>g.done<g.items.length);return f?{[f.k]:true}:{};});
+  const[ov,setOv]=useState(null);
+  const dragRef=useRef(null),scRef=useRef(null);
+  const ks=[today];groups.forEach(g=>g.items.forEach(q=>{const r=subRange(q.x);if(r)ks.push(r.s,r.n);}));ks.sort();
+  const origin=addDaysToDateKey(ks[0],-7);
+  const idx=k=>Math.round((toTs(k)-toTs(origin))/DAYMS);
+  const keyAt=i=>addDaysToDateKey(origin,i);
+  const N=Math.max(idx(ks[ks.length-1])+30,45),W=N*DW;
+  const days=[];for(let i=0;i<N;i++){const k=keyAt(i),d=new Date(k+'T00:00:00');days.push({i,k,dom:d.getDate(),mon:d.getMonth(),yr:d.getFullYear(),we:d.getDay()===0||d.getDay()===6});}
+  useEffect(()=>{
+    const el=scRef.current;if(!el)return;
+    const onWheel=ev=>{if(ev.shiftKey){ev.preventDefault();el.scrollLeft+=(ev.deltaY||ev.deltaX);}};
+    el.addEventListener('wheel',onWheel,{passive:false});
+    el.scrollLeft=Math.max(0,(idx(today)-2)*DW);
+    return()=>el.removeEventListener('wheel',onWheel);
+  },[]);
+  if(phases.length<2||groups.length<1)return e('div',{className:'empty',style:{padding:'22px 6px'}},'Esta vista agrupa por lote: cuando varias fases (por ejemplo una por campaña) repiten las mismas acciones, aquí ves cada acción con la tarea de cada campaña y la agendas en el calendario. Aún no hay acciones repetidas en al menos dos fases.');
+  const toggle=(st,x)=>updateStep(st.id,s0=>({subtasks:(s0.subtasks||[]).map(q=>q.id===x.id?{...q,done:!q.done}:q)}));
+  const updSub=(sid,id,patch)=>updateStep(sid,st=>({subtasks:(st.subtasks||[]).map(x=>x.id===id?{...x,...patch}:x)}));
+  const mapGroup=(g,fn)=>commit(steps.map(st=>({...st,subtasks:(st.subtasks||[]).map(x=>norm(x.name)===g.k&&!x.done&&!st.done?fn(x):x)})));
+  const placeSub=(st,sub,ev)=>{const tr=ev.currentTarget.getBoundingClientRect();const i=Math.max(0,Math.min(N-1,Math.floor((ev.clientX-tr.left)/DW)));updSub(st.id,sub.id,{startDate:keyAt(i),dueDate:keyAt(i)});};
+  const placeGroup=(g,ev)=>{const tr=ev.currentTarget.getBoundingClientRect();const i=Math.max(0,Math.min(N-1,Math.floor((ev.clientX-tr.left)/DW)));const k=keyAt(i);mapGroup(g,x=>({...x,startDate:k,dueDate:k}));};
+  // repartir: una campaña por día hábil, desde hoy (o desde el primer día con fecha de la acción)
+  const spread=g=>{
+    let c=g.a&&g.a>today?g.a:today;const nxt=k=>{let d=addDaysToDateKey(k,1);while([0,6].includes(new Date(d+'T00:00:00').getDay()))d=addDaysToDateKey(d,1);return d;};
+    while([0,6].includes(new Date(c+'T00:00:00').getDay()))c=addDaysToDateKey(c,1);
+    const map={};g.items.forEach(q=>{if(q.x.done||q.st.done)return;map[q.x.id]=c;c=nxt(c);});
+    commit(steps.map(st=>({...st,subtasks:(st.subtasks||[]).map(x=>map[x.id]?{...x,startDate:map[x.id],dueDate:map[x.id]}:x)})));
+  };
+  function startDrag(ev,spec){
+    ev.preventDefault();ev.stopPropagation();
+    dragRef.current={...spec,x0:ev.clientX,cur:null};
+    const mv=e2=>{
+      const d=dragRef.current;if(!d)return;
+      const dd=Math.round((e2.clientX-d.x0)/DW);let a=d.a0,z=d.z0;
+      if(d.kind==='m'){a=Math.max(0,d.a0+dd);z=a+(d.z0-d.a0);}
+      else if(d.kind==='r'){z=Math.max(d.a0,d.z0+dd);}
+      else{a=Math.max(0,Math.min(d.z0,d.a0+dd));}
+      d.cur={a,z};setOv({id:d.id,a,z});
+    };
+    const up=()=>{
+      window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
+      const d=dragRef.current;dragRef.current=null;setOv(null);
+      if(!d||!d.cur||(d.cur.a===d.a0&&d.cur.z===d.z0))return;
+      if(d.grp){const g=groups.find(q=>q.k===d.grp),delta=d.cur.a-d.a0;mapGroup(g,x=>x.dueDate?{...x,dueDate:addDaysToDateKey(x.dueDate,delta),...(x.startDate?{startDate:addDaysToDateKey(x.startDate,delta)}:{})}:x);}
+      else updSub(d.sid,d.sub,{startDate:keyAt(d.cur.a),dueDate:keyAt(d.cur.z)});
+    };
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+  }
+  const todayLine=e('div',{className:'pv-td',style:{left:idx(today)*DW+DW/2}});
+  const wk=days.filter(d=>d.we).map(d=>e('div',{key:d.i,className:'pv-wk',style:{left:d.i*DW,width:DW}}));
+  const head=e('div',{className:'pv-r',style:{height:34}},
+    e('div',{className:'pv-l',style:{background:'var(--bg2)'}}),
+    e('div',{className:'pv-t',style:{width:W,height:34}},
+      days.map(d=>e('span',{key:d.i,className:'pv-dn'+(d.we?' we':'')+(d.k===today?' td':''),style:{left:d.i*DW,width:DW}},d.dom)),
+      days.filter(d=>d.dom===1||d.i===0).map(d=>e('span',{key:'m'+d.i,className:'pv-mn',style:{left:d.i*DW+3}},MONTHS_SHORT[d.mon]+(d.mon===0?' '+d.yr:'')))));
+  const rows=[];
+  groups.forEach(g=>{
+    const isOpen=!!open[g.k],all=g.done===g.items.length;
+    let sa=g.a?idx(g.a):0,pa=g.z?idx(g.z):0;if(ov&&ov.id==='g:'+g.k){sa=ov.a;pa=ov.z;}
+    const late=!all&&g.z&&g.z<today;
+    const lbl=g.a?(g.a!==g.z?fmtD(g.a)+' → ':'')+fmtD(g.z):'';
+    rows.push(e('div',{key:'g'+g.k,className:'pv-r'},
+      e('div',{className:'pv-l pv-lp'+(isOpen?' open':'')+(all?' dn':''),title:g.name,onClick:()=>setOpen(o=>({...o,[g.k]:!o[g.k]}))},
+        e('span',{className:'pv-car'},isOpen?'▾':'▸'),e('span',{className:'pv-nm'},g.name),
+        e('span',{className:'pv-ct'},g.done+'/'+g.items.length),
+        !all&&e('button',{className:'pv-pen',title:'Repartir las campañas pendientes, una por día hábil',onClick:ev=>{ev.stopPropagation();spread(g);}},'☰')),
+      e('div',{className:'pv-t',style:{width:W},onClick:g.a?undefined:ev=>placeGroup(g,ev),title:g.a?undefined:'Clic en un día para agendar esta acción en todas las campañas'},
+        g.a?e(React.Fragment,null,
+            e('div',{className:'pv-pbar'+(all?' d':'')+(late?' late':''),title:lbl+' — arrastra para mover la acción en todas las campañas',style:{left:sa*DW+2,width:(pa-sa+1)*DW-4},onPointerDown:ev=>startDrag(ev,{id:'g:'+g.k,grp:g.k,kind:'m',a0:idx(g.a),z0:idx(g.z)})}),
+            e('span',{className:'pv-len',style:{left:(pa+1)*DW+6}},lbl))
+          :e('span',{className:'pv-nodate',style:{left:idx(today)*DW+DW}},'sin fechas — clic en un día para agendar en todas las campañas'),
+        todayLine)));
+    if(isOpen)g.items.forEach(({st,x})=>{
+      const rr=subRange(x);let a=rr?idx(rr.s):0,z=rr?idx(rr.n):0;if(ov&&ov.id===x.id){a=ov.a;z=ov.z;}
+      const dn=!!(x.done||st.done);
+      rows.push(e('div',{key:st.id+x.id,className:'pv-r pv-sub'},
+        e('div',{className:'pv-l pv-ls',title:st.name},e(PopCheck,{small:true,done:dn,onToggle:()=>toggle(st,x)}),e('span',{className:'pv-nm'+(dn?' dn':'')},st.name)),
+        e('div',{className:'pv-t',style:{width:W},onClick:rr?undefined:ev=>placeSub(st,x,ev),title:rr?undefined:'Clic en un día para agendarla'},
+          wk,todayLine,
+          rr?e(React.Fragment,null,
+              e('div',{className:'pv-pill'+(dn?' d':''),style:{left:a*DW,width:(z-a+1)*DW},onPointerDown:ev=>startDrag(ev,{id:x.id,sid:st.id,sub:x.id,kind:'m',a0:idx(rr.s),z0:idx(rr.n)})},
+                e('b',{className:'pv-h',style:{left:0},onPointerDown:ev=>startDrag(ev,{id:x.id,sid:st.id,sub:x.id,kind:'l',a0:idx(rr.s),z0:idx(rr.n)})}),
+                e('b',{className:'pv-h',style:{right:0},onPointerDown:ev=>startDrag(ev,{id:x.id,sid:st.id,sub:x.id,kind:'r',a0:idx(rr.s),z0:idx(rr.n)})})),
+              e('span',{className:'pv-len',style:{left:(z+1)*DW+6}},(z-a+1)+(z-a+1===1?' día':' días')))
+            :e('span',{className:'pv-nodate',style:{left:idx(today)*DW+DW}},'sin día — clic para agendar'))));
+    });
+  });
+  return e('div',{className:'pv-wrap'},
+    e('div',{className:'pv-bar'},
+      e('div',{className:'pv-hint'},'Cada grupo es una acción y dentro está la tarea de cada campaña. Clic en un día de la acción para agendarla en todas las campañas · arrastra su barra para moverlas juntas · ☰ reparte una campaña por día hábil · abre el grupo para fechar cada campaña por separado · Shift + rueda para moverte'),
+      e('button',{className:'pv-btn',onClick:()=>{const el=scRef.current;if(el)el.scrollLeft=Math.max(0,(idx(today)-2)*DW);}},'Ir a hoy')),
+    e('div',{className:'pv-card'},e('div',{ref:scRef,className:'pv-sc'},e('div',{style:{width:W+LW}},head,rows))));
 }
 
 let PV_CLIP=[]; // tareas copiadas con Ctrl+C (sobrevive al cambiar de proyecto)
@@ -23067,7 +23129,7 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
       e('div',{className:'modal-body',style:{flex:1,minHeight:0}},
         view==='plan'&&e(PlanView,{steps,commit,updateStep,showDoneSteps,setShowDoneSteps,
           projDeadline:(task&&task.deadline)||null,onSetDeadline:v=>{if(onUpdateTask)onUpdateTask({deadline:v||null});}}),
-        view==='camp'&&e(CampaignView,{steps,updateStep}),
+        view==='camp'&&e(CampaignView,{steps,updateStep,commit}),
         view==='combo'&&e(ComboView,{steps,commit,showDoneSteps,setShowDoneSteps,doneCount,total,DAY_W,
           phaseStatusPicker,setPhaseStatusPicker,updateStep,deleteStep,addStep,
           newName,setNewName,newDate,setNewDate,
