@@ -1688,6 +1688,15 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hp .hm-card{border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--bg2)}
 .hp .hm-card:hover{transform:none}
 @media(max-width:700px){.hp .rpg-hud{padding:16px}.hp .rpg-badge{width:84px;height:84px}.hp .rpg-bn b{font-size:32px}}
+/* Metas compactas (opción B): una línea por meta */
+.hp .mt.mtb{display:grid!important;grid-template-columns:minmax(0,1fr) auto 24px 28px;gap:6px;align-items:center;padding:8px 6px;margin:0 -6px;border-radius:8px;border:0;border-top:1px solid var(--border);font-size:13px}
+.hp .hp-am .mt.mtb:first-child{border-top:0}.hp .mt.mtb:hover{background:var(--bg1)}
+.mtb-n{color:var(--text0);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.mtb-n.em{color:var(--text4)}
+.mtb-ac{display:inline-block;width:5px;height:5px;border-radius:50%;background:#e8c46a;margin-left:7px;vertical-align:middle}
+.mtb-v{color:var(--text3);white-space:nowrap;font-variant-numeric:tabular-nums}.mtb-v b{color:var(--text0);font-weight:500}.mtb-v em{font-style:normal}
+.mtb-bar{height:2px;border-radius:9px;background:var(--bg4);overflow:hidden}.mtb-bar i{display:block;height:100%;background:#7d7656}.mtb.hi .mtb-bar i{background:#e8c46a}
+.mtb-p{text-align:right;color:var(--text3);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(min-width:1500px){.hp .mt.mtb{grid-template-columns:minmax(0,1fr) auto 56px 34px;gap:12px}}
 @media(prefers-reduced-motion:reduce){.hp-pb i::after,.hp-all,.hp-sum{animation:none}}
 .rs-s{position:relative}
 .rs-s i u{transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -17051,13 +17060,12 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
     const ac=(m.kind==='proy'||m.kind==='hab')?null:metAcc(a+':'+m.id,tasks,habits,projects),hasAc=!!ac&&(ac.n>0||ac.h>0);
     const acTx=it=>it.k==='p'?it.n+' · '+it.d+'/'+it.t:it.n+' · '+it.wk+' esta semana';
     const acEl=hasAc?e('div',{className:'mt-ac',title:'Lo que haces por esta meta:\n'+ac.items.map(acTx).join('\n')},e('span',{className:'mt-an'},ac.items[0].n,ac.items.length>1&&e('em',null,' +'+(ac.items.length-1))),e('div',{className:'mt-at'},e('i',{style:{width:(ac.pct||0)+'%'}})),e('b',null,ac.items.length===1&&ac.items[0].k==='p'?ac.items[0].d+'/'+ac.items[0].t:ac.items.length===1&&ac.items[0].k==='h'?'+'+ac.items[0].wk+' sem':ac.pct!=null?ac.pct+'%':'—')):null;
-    return e('div',{key:'m'+m.id,className:'mt'+(done?' done':'')+(ok&&fr>0&&!good?' lag':''),title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
-      e('div',{className:'mt-b'},
-        e('div',{className:'mt-n'+(m.name?'':' em')},m.name||'Meta sin nombre'),
-        e('div',{className:'mt-v'},e('b',null,cp(c0)),
-          ok&&e('span',null,'/ '+cp(tg)),
-          ok&&fr>0&&!done&&e('i',{className:'mt-p '+(good?'ok':'lag'),title:good?'Vas por delante del ritmo del año':'Vas por detrás del ritmo del año'},(good?'▲ ':'▼ ')+cp(gap))),
-        ok&&e('div',{className:'mt-trk'+(hasAc?' mt-res':''),title:'Avance, hitos trimestrales y dónde deberías ir hoy'},e('i',{className:'f',style:{width:(pg>0?Math.max(4,Math.min(100,pg)):0)+'%'}}),e('u',{style:{left:'25%'}}),e('u',{style:{left:'50%'}}),e('u',{style:{left:'75%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'}})),acEl));};
+    const bp=Math.round(pg),acTt=hasAc?'Lo que haces por esta meta:\n'+ac.items.map(acTx).join('\n'):'';
+    return e('div',{key:'m'+m.id,className:'mt mtb'+(done?' done':'')+(pg>=50||done?' hi':''),title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):'')+(acTt?'\n'+acTt:''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
+      e('span',{className:'mtb-n'+(m.name?'':' em')},m.name||'Meta sin nombre',hasAc&&e('i',{className:'mtb-ac'})),
+      e('span',{className:'mtb-v'},e('b',null,cp(c0)),ok&&e('em',null,(up?' / ':' → ')+cp(tg))),
+      e('span',{className:'mtb-bar'},e('i',{style:{width:(pg>0?Math.max(3,Math.min(100,pg)):0)+'%'}})),
+      e('span',{className:'mtb-p'},ok?bp+'%':'—'));};
   return e('div',{className:'hm-card'+(tabs&&tabs.tab==='mis'?' hm-tabonly':'')},
     tabs?e('div',{className:'hm-ct hm-tabs'},[['metas','Metas'],['proy','Proyectos activos'],['mis','Misiones de hoy'+(tabs.mis||'')]].map(x=>e('span',{key:x[0],className:'hm-tab'+(tabs.tab===x[0]?' on':''),onClick:()=>tabs.setTab(x[0])},x[1])))
     :e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),

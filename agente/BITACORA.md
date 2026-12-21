@@ -556,3 +556,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Panel de meta: al tocar el nombre de un hábito conectado se abre el formulario completo (nombre, color, icono, repetición, horario) con Guardar/Eliminar, igual que en una cuenta.
 - Inicio: se quitó el texto «Conectar lo que hago» de las metas sin conexión (se conecta desde dentro de la meta).
 - Barra lateral: iconos de cuentas en un solo tono (gris; dorado/acento en la activa), trazo más fino, coherente con el tema. La elección de icono por cuenta sigue siendo del usuario.
+- Inicio: metas en formato compacto (opción B): una línea por meta (nombre, valor/meta, mini barra, %), punto dorado si hay algo conectado; detalle en tooltip. Iconos de cuentas actualizados en datos del usuario con su permiso (Tristan Wolf→lobo, Gimnasio→mancuerna, Profesional→maletín).
