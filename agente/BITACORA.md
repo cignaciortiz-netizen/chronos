@@ -567,3 +567,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Recorrido foco → descanso → foco (con pausar/reanudar dentro de cada fase, 2 ciclos) en copia simulada: transiciones y botón ▶ de la barra lateral funcionan; no se reprodujo el caso «play del descanso no arranca».
 - Mejora: al terminar un foco, el cronómetro lateral brilla en dorado (pulso suave, respeta reducir movimiento) y dice «¡Foco completo! Toca ▶ para descansar»; al terminar el descanso, «Descanso listo · toca ▶ para seguir».
 - Panel de metas y Inicio compacto revisados en móvil (390 px): sin desbordes. Consola sin errores nuevos.
+
+## 2026-12-21 · Proyectos: ordenar y copiar/pegar tareas (Línea de tiempo)
+- Cada tarea tiene un asa ⠿ a la izquierda del check (aparece al pasar el mouse; siempre visible en táctil). Se arrastra arriba/abajo y una línea dorada marca dónde caerá; si hay varias seleccionadas, se mueven juntas. Se guarda en el orden de la fase.
+- Ctrl/Cmd+C copia las tareas seleccionadas (también botón «Copiar»); aparece «N tareas copiadas». Ctrl/Cmd+V las pega como tareas nuevas (sin fecha, sin hacer): tras la última seleccionada, o al final de la fase que hayas tocado/abierta. También botón «Pegar» y clic derecho en una fase → «Pegar N tareas aquí». El portapapeles sobrevive al cambiar de proyecto y los nombres quedan también en el portapapeles del sistema.
+- Probado en copia simulada: reordenar, copiar/pegar en la misma fase y a otra fase; guarda; consola limpia. Pendiente: lo mismo en la vista «detallada» (lista + calendario); arrastre entre fases (solo se ve una fase abierta a la vez; para pasar tareas a otra fase usa copiar/pegar).
