@@ -561,3 +561,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Metas compactas v3: el nombre completo arriba (hasta 2 líneas); abajo barra + valor + %.
 - Metas primero: cada meta muestra una insignia «N hoy» si tiene hábitos que tocan hoy sin marcar o tareas de fase con fecha de hoy sin cerrar (detalle al pasar el mouse); dentro de la meta, un aviso «Hoy te toca · …». Solo cuenta lo de hoy (no atrasados) para no repetir el error de las misiones.
 - Metas: texto más chico; se quitó el plegable «Lo que hago» (proyectos y hábitos siempre visibles), el aviso «Hoy te toca» y la insignia «N hoy» (para eso están las Misiones de hoy).
+
+## 2026-12-21 · Corrida nocturna
+- Bugs encontrados y reparados: (1) cronómetro: el contador de foco retrocedía 1 s a ratos durante el descanso/pausa (se restaban tres números ya redondeados); ahora se calcula en milisegundos y se redondea una vez. (2) Inicio en móvil (≤390 px): el botón «Cerrar el día» quedaba cortado fuera de la tarjeta de nivel; ahora la fila de botones baja de línea.
+- Recorrido foco → descanso → foco (con pausar/reanudar dentro de cada fase, 2 ciclos) en copia simulada: transiciones y botón ▶ de la barra lateral funcionan; no se reprodujo el caso «play del descanso no arranca».
+- Mejora: al terminar un foco, el cronómetro lateral brilla en dorado (pulso suave, respeta reducir movimiento) y dice «¡Foco completo! Toca ▶ para descansar»; al terminar el descanso, «Descanso listo · toca ▶ para seguir».
+- Panel de metas y Inicio compacto revisados en móvil (390 px): sin desbordes. Consola sin errores nuevos.

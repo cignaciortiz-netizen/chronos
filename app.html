@@ -1176,7 +1176,7 @@ div.hp{align-items:stretch}.hp-col>.hp-mis{flex:1}
 .mt.done .mt-trk .f{background:#e8c46a}
 
 .rpg-hud{grid-template-columns:auto minmax(0,1fr) auto}
-.rpg-cd{margin-left:auto}
+.rpg-cd{margin-left:auto;white-space:nowrap}.rpg-nm{flex-wrap:wrap;row-gap:6px}.rpg-info{min-width:0}
 .rpg-hud .rpg-quote{margin-top:8px;font-size:12.5px;color:var(--text2)}
 .rpg-tv{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.rpg-tv>div:first-child{min-width:0;flex:none}
 .spk{flex:1;min-width:0;max-width:130px;height:34px;display:block}
@@ -1408,6 +1408,7 @@ div.hp .rs-s i{height:2px}
 .jg-fx .jg-rz{height:6px}.jg-fx:hover .jg-rz::after{opacity:.7}
 
 .gsb-tm{margin:0 12px 8px;padding:10px 11px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg2);display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.gsb-tm.pdone{border-color:rgba(232,196,106,.6);animation:tmDone 2.2s ease-in-out infinite}@keyframes tmDone{0%,100%{box-shadow:0 0 0 rgba(232,196,106,0)}50%{box-shadow:0 0 22px rgba(232,196,106,.28)}}
 .gsb-tm.run{border-color:rgba(232,196,106,.45);box-shadow:0 0 18px rgba(232,196,106,.10),inset 0 0 22px rgba(232,196,106,.05)}
 .gsb-tm.run::before{content:'';position:absolute;inset:0;background:radial-gradient(120px 60px at 18% 50%,rgba(232,196,106,.12),transparent 70%);animation:tmBreath 3.4s ease-in-out infinite;pointer-events:none}
 @keyframes tmBreath{0%,100%{opacity:.35}50%{opacity:1}}
@@ -1461,6 +1462,7 @@ div.hp .hm-card:hover{transform:translateY(-2px);border-color:rgba(212,162,79,.3
 .rpg-quote{position:relative}
 .btn-primary{transition:transform .15s,box-shadow .25s}.btn-primary:hover{box-shadow:0 0 18px rgba(212,162,79,.35);transform:translateY(-1px)}
 .gsb-proj-dot{box-shadow:0 0 8px currentColor}
+@media(prefers-reduced-motion:reduce){.gsb-tm.pdone{animation:none}}
 @media(prefers-reduced-motion:reduce){.rpg-hud::before,.rpg-hud::after,.gsb-tm.run::before,.gsb-tbar i{animation:none!important}div.hp .hm-card{animation:none}}
 
 .cdd{position:relative}
@@ -6384,8 +6386,9 @@ function App(){
         setElapsed(realElapsed);
 
         // Work elapsed = real elapsed minus accumulated break time
-        const currentBreakSecs=breakStartTs.current?Math.max(0,Math.floor((now-breakStartTs.current)/1000)-Math.floor((pausedAccum.current-breakPauseBase.current)/1000)):0;
-        const realWorkElapsed=Math.max(0,realElapsed-breakAccum.current-currentBreakSecs);
+        // (se resta en milisegundos y se redondea una sola vez: restar tres números ya redondeados hacía que el contador retrocediera 1 s a ratos durante el descanso)
+        const currentBreakMs=breakStartTs.current?Math.max(0,now-breakStartTs.current-(pausedAccum.current-breakPauseBase.current)):0;
+        const realWorkElapsed=Math.max(0,Math.floor((now-sessStartTs.current-pausedAccum.current-currentBreakMs)/1000)-breakAccum.current);
         setWorkElapsed(realWorkElapsed);
 
         // Limit check — use work time only
@@ -12025,10 +12028,10 @@ function SbTimer(){
   const isPomo=activeSess&&activeSess.mode==='pomo'&&pomoCfg;
   const phLen=isPomo?(pomoPhase==='work'?pomoCfg.work:pomoCfg.brk)*60:0;
   const pct=isPomo&&phLen?Math.min(100,pomoElapsed/phLen*100):null;
-  const sub=idle?'Toca para empezar':pomoPhaseDone?(pomoPhase==='work'?'Hora de descansar':'Listo para seguir'):(activeProj?activeProj.name+(activeTask?' · '+activeTask.name:''):'En curso');
+  const sub=idle?'Toca para empezar':pomoPhaseDone?(pomoPhase==='work'?'¡Foco completo! Toca ▶ para descansar':'Descanso listo · toca ▶ para seguir'):(activeProj?activeProj.name+(activeTask?' · '+activeTask.name:''):'En curso');
   const ic=(d,w)=>e('svg',{width:w||15,height:w||15,viewBox:'0 0 24 24',fill:'currentColor',stroke:'none'},e('path',{d}));
   const main=()=>{if(idle)T.onStart();else if(pomoPhaseDone)T.onStartNextPhase();else T.onPause();};
-  return e('div',{className:'gsb-tm'+(run?' run':idle?' idle':' pau')+(isPomo?' pomo':''),title:idle?'Iniciar cronómetro':'Cronómetro'},
+  return e('div',{className:'gsb-tm'+(run?' run':idle?' idle':' pau')+(isPomo?' pomo':'')+(isPomo&&pomoPhaseDone&&pomoPhase==='work'?' pdone':''),title:idle?'Iniciar cronómetro':'Cronómetro'},
     e('button',{className:'gsb-tb',onClick:()=>{playUI('click');main();},'aria-label':idle?'Iniciar':run?'Pausar':'Reanudar'},
       ic(run&&!pomoPhaseDone?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M8 5.5v13l11-6.5z',16)),
     e('div',{className:'gsb-tt'},

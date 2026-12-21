@@ -30,3 +30,4 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 
 - [ ] Cerrar el día: «Hoy lograste…» + «Mañana, elige hasta 3» (sugeridas desde fechas; elegir con un toque). Propuesto 2026-12-20; esperando visto bueno de Tristán. Principio: minimalista, sin saturar.
 - [ ] Reanudar el cronómetro tras recargar la página (hoy solo se guarda el tiempo como sesión).
+- [x] (2026-12-21) Foco completo: brillo dorado + texto celebratorio en el cronómetro lateral.
