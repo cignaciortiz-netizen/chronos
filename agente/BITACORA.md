@@ -559,3 +559,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Inicio: metas en formato compacto (opción B): una línea por meta (nombre, valor/meta, mini barra, %), punto dorado si hay algo conectado; detalle en tooltip. Iconos de cuentas actualizados en datos del usuario con su permiso (Tristan Wolf→lobo, Gimnasio→mancuerna, Profesional→maletín).
 - Metas compactas v2: nombre + valor + % en una línea y la barra debajo (más clara en columnas angostas).
 - Metas compactas v3: el nombre completo arriba (hasta 2 líneas); abajo barra + valor + %.
+- Metas primero: cada meta muestra una insignia «N hoy» si tiene hábitos que tocan hoy sin marcar o tareas de fase con fecha de hoy sin cerrar (detalle al pasar el mouse); dentro de la meta, un aviso «Hoy te toca · …». Solo cuenta lo de hoy (no atrasados) para no repetir el error de las misiones.
