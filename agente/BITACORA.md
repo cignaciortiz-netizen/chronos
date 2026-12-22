@@ -668,3 +668,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Hábitos pasa al menú de la izquierda
 - Se quitó la pestaña «Hábitos» de Inicio; ahora es un ítem del menú lateral («Hábitos», vista `habitos`) con página propia a todo el ancho. Bloques que se cruzan se reparten en columnas solo dentro de su grupo (antes todo el día se estrechaba por un choque), línea de «ahora» en el día de hoy, scroll fino y etiquetas de hora sin fondo. Probado en simulada (escritorio).
+
+## 2026-12-22 · Hábitos: bandeja por cuenta y arrastrar al calendario
+- La página «Hábitos» (menú lateral) ahora tiene a la izquierda «Por colocar»: los hábitos de cada cuenta que aún no tienen hora fija, con «+» por cuenta para crear uno. Se arrastran (puntero, también táctil) al calendario; una guía punteada marca la hora (pasos de 15 min). Soltar = `fixed:true` + `time` + `durMin`, que es lo mismo que el «bloque fijo» ya existente, así que aparece solo en «Horario de hoy» de Inicio. «✕» en el bloque lo devuelve a la bandeja (`fixed:false`).
+- El calendario muestra solo hábitos colocados (fixed con hora); los demás quedan en la bandeja. Probado en simulada (escritorio): soltar a las 15:00, aparece en Inicio, crear con «+», quitar. Sin verificar en móvil.
