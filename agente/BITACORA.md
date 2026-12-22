@@ -638,3 +638,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-22 · Tema «Brasa» (estilo de un planificador visto por Tristán)
 - Nuevo tema «Brasa» (Ajustes → tema), activado una vez para Tristán (`chr4_theme_brasa_v1`; se puede volver a otro tema): negro cálido, acento naranja brasa, tarjetas de cristal oscuro con borde fino y reflejo, tarjeta principal con degradado de fuego, números y títulos grandes en tipografía condensada mayúscula (Barlow Condensed), barras con brillo naranja, botón primario con relieve. Se logra con variables del tema + `hue-rotate` global (los colores dorados fijos pasan a naranja); los degradados propios están precompensados. Solo se copió la estética (colores, tipografía, acabado), no su marca ni su contenido.
 - Probado en copia simulada (Inicio). Sin verificar en móvil ni en todas las pantallas.
+
+## 2026-12-22 · Íconos en la paleta y Misiones más limpio
+- Brasa y Grafito: los íconos de cuentas, hábitos y proyectos usan un único tono neutro cálido (`--icon-tone`) con trazo más fino y fondo neutro, sin colores fuera de la paleta.
+- «Misiones de hoy»: se quitó el contador «8/22» (pestaña y encabezado) y la línea «N hechas hoy · min de foco · pomodoros · XP»; queda la barra de avance y «¡Día completo!».
+- Franja de métricas en móvil: vuelven las etiquetas (Foco / Cumplidas / XP) y todos los números con el mismo tamaño.
