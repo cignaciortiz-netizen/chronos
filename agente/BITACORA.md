@@ -623,3 +623,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - «Por lote» se abre ahora en modo **Enfocado** (interruptor «Enfocado / Ver todo», se recuerda en `chr4_lote_mode`): una acción a la vez («Hoy toca» si tiene tareas para hoy o atrasadas), con una fila por campaña (check, color de la campaña, fecha editable), barra de avance y «¡Lote completo!» al terminar; las demás acciones quedan en una línea con puntos y n/N; «Próximos 3 días» en chips; «Ver todo el mes» cambia a la vista completa (la anterior, intacta). «Reacomodar tareas» y deshacer están en ambas vistas. La acción mostrada se queda fija mientras la marcas (no salta sola al completarla).
 - Probado en copia simulada (escritorio y 390 px, sin desbordes, consola limpia).
 - «Por lote» enfocado: botón «✓ Marcar todas las campañas como hechas» (celebra «¡Lote completo!») con «↺ Deshacer». Probado: 5/6 → 6/6 → deshacer → 5/6.
+
+## 2026-12-22 · Fechas del lote: planificar y ver si vas a tiempo («Por lote» enfocado)
+- Resumen arriba: «Vas a tiempo» / «N acciones en riesgo» / «N sin fechas», con fin previsto y deadline (días que faltan).
+- En cada acción: estado (A tiempo · termina X / N atrasadas / Pasa el deadline / Sin fechas) también en la lista; mini línea de tiempo por día con un punto por campaña (hecho dorado, atrasado rojo, color de campaña si pendiente; hoy resaltado, fines de semana atenuados).
+- «Planificar este lote»: Desde → Hasta + «Repartir» reparte las campañas pendientes, parejo, en días hábiles. Probado: sin fechas → repartido (a tiempo, termina 30 dic) → fechas pasadas (6 atrasadas, 1 acción en riesgo).

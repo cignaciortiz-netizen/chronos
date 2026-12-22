@@ -741,6 +741,12 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .pv-notetx:focus{border-color:var(--accent-border,var(--border2))}
 .pv-notehd{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text4);margin:0 2px 6px}
 .pv-pen{border:0;background:none;color:var(--text4);font-size:11px;cursor:pointer;padding:0 2px;opacity:0;flex-shrink:0}
+.lf-sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:10px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);font-size:12.5px;color:var(--text2)}.lf-sum b{font-weight:600;color:var(--accent2)}.lf-sum.late b{color:#d9776a}.lf-sum.warn b{color:var(--text1)}
+.lf-st{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);margin-bottom:8px}.lf-st i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px #e0bd6866}.lf-st.late{color:#d9776a}.lf-st.late i{background:#d9776a;box-shadow:none}.lf-st.warn i{background:var(--text3);box-shadow:none}
+.lf-s.late{color:#d9776a!important}.lf-s.ok{color:var(--text3)}
+.lf-tl{display:flex;gap:3px;overflow-x:auto;padding:4px 0 10px}.lf-tc{flex:1 0 26px;min-width:26px;border:1px solid #ffffff0c;border-radius:8px;padding:3px 0 5px;text-align:center;background:#ffffff04}.lf-tc small{display:block;font-size:10px;color:var(--text3)}.lf-tc.we{opacity:.5}.lf-tc.td{border-color:var(--accent-border);background:var(--accent-bg)}.lf-tc.td small{color:var(--accent)}
+.lf-tdots{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:3px;min-height:9px}.lf-tdots i{width:9px;height:9px;border-radius:50%;background:#ffffff40}.lf-tdots i.on{background:var(--accent)}.lf-tdots i.late{background:#d9776a}
+.lf-pl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px;font-size:12px;color:var(--text3)}.lf-pl input{background:var(--bg3);border:1px solid var(--border2);color:var(--text1);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px}.lf-pl .btn{padding:5px 12px;font-size:12px}
 .lf-sw{display:inline-flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin-right:auto}.lf-sw button{border:0;background:none;color:var(--text3);padding:6px 12px;font-size:12.5px;cursor:pointer}.lf-sw button.on{background:var(--bg4);color:var(--text0)}
 .lf-bar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lf-hero{position:relative;overflow:hidden;background:linear-gradient(155deg,#ffffff0a,#ffffff03 45%),var(--bg2);border:1px solid var(--border2);border-radius:18px;padding:18px 20px;margin-bottom:6px}
@@ -9865,7 +9871,7 @@ function CampaignView({steps,updateStep,commit,deadline}){
   const[pan,setPan]=useState(false),[undoB,setUndoB]=useState(null);
   const[mode,setMode0]=useState(()=>{try{return localStorage.getItem('chr4_lote_mode')==='all'?'all':'foc';}catch(err){return 'foc';}}),[curK,setCurK]=useState(null);
   const setMode=m=>{setMode0(m);try{localStorage.setItem('chr4_lote_mode',m);}catch(err){}};
-  const[flash,setFlash]=useState(null),prevDone=useRef(null),flT=useRef(0),[undoM,setUndoM]=useState(null);
+  const[flash,setFlash]=useState(null),prevDone=useRef(null),flT=useRef(0),[undoM,setUndoM]=useState(null),[plan,setPlan]=useState({f:'',t:''});
   useEffect(()=>{
     const cur={};groups.forEach(g=>{cur[g.k]=g.items.length>0&&g.done===g.items.length;});
     const p=prevDone.current;prevDone.current=cur;
@@ -10012,16 +10018,43 @@ function CampaignView({steps,updateStep,commit,deadline}){
   const autoG=(()=>{let best=null;groups.forEach(g=>{if(!pendOf(g).length)return;const m=minPend(g);if(!best||(m&&(!best.m||m<best.m)))best={g,m};});return best?best.g:groups[groups.length-1];})();
   const curG=groups.find(g=>g.k===curK)||autoG,curI=groups.indexOf(curG);
   const rel=k=>!k?'sin fecha':k===today?'hoy':k===addDaysToDateKey(today,1)?'mañana':fmtD(k);
+  const stOf=g=>{const p=pendOf(g);if(!p.length)return{c:'ok',t:'Listo'};
+    const ds=p.map(q=>q.x.dueDate);if(ds.some(d=>!d))return{c:'warn',t:'Sin fechas'};
+    const lateN=ds.filter(d=>d<today).length,end=ds.slice().sort().pop();
+    if(lateN)return{c:'late',t:lateN+(lateN===1?' atrasada':' atrasadas')};
+    if(deadline&&end>deadline)return{c:'late',t:'Pasa el deadline ('+fmtD(end)+')'};
+    return{c:'ok',t:'A tiempo · termina '+fmtD(end)};};
+  const schedRange=(g,f,t)=>{ // reparte las campañas pendientes de la acción, parejo, entre dos fechas (solo días hábiles)
+    const p=pendOf(g);if(!p.length||!f||!t||t<f)return;
+    const sl=[];for(let k=f;k<=t&&sl.length<400;k=addDaysToDateKey(k,1))if(![0,6].includes(new Date(k+'T00:00:00').getDay()))sl.push(k);
+    if(!sl.length)return;const map={};p.forEach((q,i)=>{map[q.x.id]=sl[Math.min(sl.length-1,Math.floor(i*sl.length/p.length))];});
+    commit(steps.map(st=>({...st,subtasks:(st.subtasks||[]).map(x=>map[x.id]?{...x,startDate:map[x.id],dueDate:map[x.id]}:x)})));};
   let focus=null;
   if(mode==='foc'&&curG){
     const pend=pendOf(curG),all=!pend.length,mp=minPend(curG),isToday=mp&&mp<=today;
     const soon=[];groups.forEach(g=>pendOf(g).forEach(q=>{const d=q.x.dueDate;if(d&&d<=addDaysToDateKey(today,3))soon.push({d,g,st:q.st});}));soon.sort((a,b)=>a.d<b.d?-1:1);
+    const sts=groups.map(stOf),nLate=sts.filter(q=>q.c==='late').length,nWarn=sts.filter(q=>q.c==='warn').length;
+    let fin=null;groups.forEach(g=>pendOf(g).forEach(q=>{if(q.x.dueDate&&(!fin||q.x.dueDate>fin))fin=q.x.dueDate;}));
+    const dl=deadline?Math.round((new Date(deadline+'T00:00:00')-new Date(today+'T00:00:00'))/864e5):null;
     focus=e('div',{className:'lf'},
+      e('div',{className:'lf-sum '+(nLate?'late':nWarn?'warn':'ok')},
+        e('b',null,nLate?(nLate+(nLate===1?' acción en riesgo':' acciones en riesgo')):nWarn?(nWarn+(nWarn===1?' acción sin fechas':' acciones sin fechas')):'Vas a tiempo'),
+        e('span',null,(fin?'Fin previsto '+fmtD(fin):'Sin fecha de fin previsto')+(deadline?' · deadline '+fmtD(deadline)+(dl!=null?(dl>=0?' (faltan '+dl+' d)':' (vencido)'):''):''))),
       e('div',{className:'lf-hero'+(flash===curG.k?' pv-flash':'')},
         e('div',{className:'lf-kick'},isToday?'Hoy toca':all?'Todo listo':'Sigue'),flash===curG.k&&e('div',{className:'lf-bravo'},'¡Lote completo!'),
         e('div',{className:'lf-tt'},curG.name),
         e('div',{className:'lf-sub'},curG.done+' de '+curG.items.length+' campañas listas · acción '+(curI+1)+' de '+groups.length),
         e('div',{className:'lf-bar'},e('i',{style:{width:(curG.items.length?curG.done/curG.items.length*100:0)+'%'}})),
+        (()=>{const s0=stOf(curG);return e('div',{className:'lf-st '+s0.c},e('i'),s0.t);})(),
+        (()=>{const ds=curG.items.map(q=>q.x.dueDate).filter(Boolean).sort();if(!ds.length)return null;
+          const a=ds[0]<today?ds[0]:ds[0],z=ds[ds.length-1];let n=Math.round((new Date(z+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1;if(n>28)return null;
+          const cells=[];for(let i=0;i<n;i++){const k=addDaysToDateKey(a,i),we=[0,6].includes(new Date(k+'T00:00:00').getDay());
+            cells.push(e('div',{key:k,className:'lf-tc'+(k===today?' td':'')+(we?' we':''),title:fmtD(k)},e('small',null,Number(k.slice(8))),e('div',{className:'lf-tdots'},curG.items.filter(q=>q.x.dueDate===k).map(q=>e('i',{key:q.st.id,className:(q.x.done||q.st.done)?'on':(k<today?'late':''),style:q.st.color&&!(q.x.done||q.st.done)?{background:q.st.color}:undefined})))));}
+          return e('div',{className:'lf-tl'},cells);})(),
+        !all&&e('div',{className:'lf-pl'},e('span',null,'Planificar este lote'),
+          e('input',{type:'date',value:plan.f||'',onChange:ev=>setPlan({...plan,f:ev.target.value})}),e('span',null,'→'),
+          e('input',{type:'date',value:plan.t||'',onChange:ev=>setPlan({...plan,t:ev.target.value})}),
+          e('button',{className:'btn',disabled:!plan.f||!plan.t||plan.t<plan.f,title:'Reparte las campañas pendientes, parejo, en días hábiles entre esas fechas',onClick:()=>{schedRange(curG,plan.f,plan.t);}},'Repartir')),
         curG.items.map(({st,x})=>{const dn=!!(x.done||st.done),late=!dn&&x.dueDate&&x.dueDate<today;
           return e('div',{key:st.id+x.id,className:'lf-r'+(dn?' dn':''),onClick:()=>{setCurK(curG.k);if(!st.done)toggle(st,x);}},
             e('span',{className:'lf-ck'},dn?'✓':''),
@@ -10037,7 +10070,7 @@ function CampaignView({steps,updateStep,commit,deadline}){
       e('div',{className:'lf-h'},'Todas las acciones'),
       e('div',{className:'lf-list'},groups.map(g=>{const n=g.done,m=g.items.length,m0=minPend(g);
         return e('div',{key:g.k,className:'lf-l'+(g===curG?' act':n===m?' fin':''),onClick:()=>setCurK(g.k)},
-          e('div',{className:'lf-ln'},e('b',null,g.name),e('small',null,n===m?'Listo':m0?(m0<=today?'Para hoy':'Desde '+rel(m0)):'Sin fechas')),
+          e('div',{className:'lf-ln'},e('b',null,g.name),e('small',{className:'lf-s '+stOf(g).c},stOf(g).t)),
           e('div',{className:'lf-dots'},g.items.map(({st,x})=>e('i',{key:st.id,className:(x.done||st.done)?'on':''}))),
           e('div',{className:'lf-cn'},n+'/'+m));})),
       e('div',{className:'lf-h'},'Próximos 3 días'),
