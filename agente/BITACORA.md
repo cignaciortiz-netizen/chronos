@@ -646,3 +646,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Pendiente para las 3 am
 - Guardada en `agente/IDEAS.md` (sección «PRIORIDAD PARA LA CORRIDA DE LAS 3 AM») la pizarra libre de mapas mentales/organigrama por cuenta con nodos de agentes de Claude; la corrida nocturna debe implementarla en su versión mínima.
+
+## 2026-12-22 · Biblioteca de 30 íconos para las cuentas
+- Al tocar el ícono de una cuenta en el menú lateral se abre una cuadrícula con 30 íconos (`ICON_LIB`, componente `IconPop`); al elegir uno se guarda y sincroniza. Esc o tocar fuera cierra. Probado: 30 botones, cambia, cierra y persiste tras recargar. Sin verificar en móvil.

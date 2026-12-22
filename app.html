@@ -1812,7 +1812,14 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hm-ct{display:flex;align-items:center;font-size:13.5px;color:var(--text0);margin-bottom:12px}
 .hm-ct button{margin-left:auto;border:0;background:none;color:var(--text3);font-size:12px;cursor:pointer;padding:0}
 .hm-ct button:hover,.hm-card.go:hover .hm-ct button{color:var(--accent2)}
-.rs-min{display:flex;align-items:center;gap:22px;padding:9px 16px}.rsm-i{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--text3)}.rsm-i b{font-size:15px;font-weight:600;color:var(--text0);font-variant-numeric:tabular-nums}.rsm-i b *{font:inherit;color:inherit}.rsm-i em{font-style:normal;font-size:11px;color:var(--accent2)}.rsm-sk{margin-left:auto;display:flex;gap:10px}.rsm-s{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);display:inline-flex;gap:4px}.rsm-s b{color:var(--text2);font-weight:600}.rsm-s.up,.rsm-s.up b{color:var(--accent2)}@media(max-width:700px){.rsm-sk{display:none}}.rs-tg{margin-left:auto;border:0;background:none;color:var(--text3);font-size:11.5px;cursor:pointer;padding:3px 6px;border-radius:6px}.rs-tg:hover{color:var(--text0);background:var(--bg3)}.rs-tg2{display:block;margin:-6px -6px 4px auto}@media(max-width:560px){.rs-min{gap:14px;padding:8px 14px;flex-wrap:wrap}.rsm-i span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}.rsm-i b{font-size:16px}}.hm-card.go{cursor:pointer}.hm-card.go:hover{border-color:var(--accent-border)}
+.rs-min{display:flex;align-items:center;gap:22px;padding:9px 16px}.rsm-i{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--text3)}.rsm-i b{font-size:15px;font-weight:600;color:var(--text0);font-variant-numeric:tabular-nums}.gsb-proj-icb{display:inline-flex;border-radius:7px;padding:3px;margin:-3px;cursor:pointer;transition:background .12s}.gsb-proj-icb:hover{background:var(--bg4)}
+.ip-ov{position:fixed;inset:0;z-index:400}.ip-pop{position:fixed;background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:12px;box-shadow:0 18px 50px #000b;animation:ipIn .14s ease-out}
+@keyframes ipIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.ip-t{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:9px}
+.ip-g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ip-b{aspect-ratio:1;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text1);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .12s;padding:0}
+.ip-b:hover{background:var(--bg4);border-color:var(--border3);transform:translateY(-1px)}.ip-b.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent2)}
+.rsm-i b *{font:inherit;color:inherit}.rsm-i em{font-style:normal;font-size:11px;color:var(--accent2)}.rsm-sk{margin-left:auto;display:flex;gap:10px}.rsm-s{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);display:inline-flex;gap:4px}.rsm-s b{color:var(--text2);font-weight:600}.rsm-s.up,.rsm-s.up b{color:var(--accent2)}@media(max-width:700px){.rsm-sk{display:none}}.rs-tg{margin-left:auto;border:0;background:none;color:var(--text3);font-size:11.5px;cursor:pointer;padding:3px 6px;border-radius:6px}.rs-tg:hover{color:var(--text0);background:var(--bg3)}.rs-tg2{display:block;margin:-6px -6px 4px auto}@media(max-width:560px){.rs-min{gap:14px;padding:8px 14px;flex-wrap:wrap}.rsm-i span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}.rsm-i b{font-size:16px}}.hm-card.go{cursor:pointer}.hm-card.go:hover{border-color:var(--accent-border)}
 .hm-m{margin-bottom:13px}.hm-m:last-child{margin-bottom:0}
 .hm-mh{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text1);margin-bottom:6px}
 .hm-mh span:last-child{color:var(--text3);flex:none}
@@ -4197,6 +4204,16 @@ const ICON_GROUPS = [
   { label: 'Gestión', keys: ['folder','clipboard','settings'] },
   { label: 'A mano', keys: ['h_lobo','h_pesa','h_horizonte','h_ruta','h_pantalla','h_onda','h_persona','h_pizarra','h_corbata','h_avanta','h_brujula','h_ancla','h_hoja','h_monte','h_llave','h_copa','h_llama','h_nodo'] },
 ];
+// Biblioteca de 30 íconos para elegir con un toque (cuentas)
+const ICON_LIB=['briefcase','chart','target','lightning','users','dollar','rocket','star','pen','brush','camera','layers','music','headphones','mic','book','code','cpu','globe','heart','sun','home','map','calendar','h_lobo','h_pesa','h_llama','h_corbata','h_monte','h_copa'];
+function IconPop({x,y,cur,color,onPick,onClose}){
+  const W=Math.min(272,window.innerWidth-16),left=Math.max(8,Math.min(x,window.innerWidth-W-8)),top=Math.max(8,Math.min(y,window.innerHeight-250));
+  useEffect(()=>{const k=ev=>{if(ev.key==='Escape')onClose();};document.addEventListener('keydown',k);return()=>document.removeEventListener('keydown',k);},[]);
+  return e('div',{className:'ip-ov',onClick:ev=>{ev.stopPropagation();onClose();}},
+    e('div',{className:'ip-pop',style:{left,top,width:W},onClick:ev=>ev.stopPropagation()},
+      e('div',{className:'ip-t'},'Elegir ícono'),
+      e('div',{className:'ip-g'},ICON_LIB.map(k=>e('button',{key:k,className:'ip-b'+(cur===k?' on':''),onClick:()=>onPick(k),title:k.replace('h_','')},e(ProjIconSVG,{iconKey:k,size:18,color:cur===k?(color||'currentColor'):'currentColor'}))))));
+}
 
 const DEFAULT_ICON = 'briefcase';
 
@@ -5141,12 +5158,13 @@ const TASK_STATUS_LABEL={pending:'Pendiente',inprog:'En curso',done:'Hecho'};
 // rápidos, visible en cualquier vista (Inicio, Analíticas, Proyecto).
 // Colapsable a un riel de íconos; el estado se guarda entre sesiones.
 // ═══════════════════════════════════════════
-const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,tasks,notes,reminders,view,setView,selProj,onOpenProject,onNewProject,onArchiveProject,onShowArchived,onReorderProjects,onSetArea,collapsed,onToggleCollapse,onOpenCmdk,onOpenSettings,juego}){
+const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,tasks,notes,reminders,view,setView,selProj,onOpenProject,onNewProject,onArchiveProject,onShowArchived,onReorderProjects,onSetArea,onSetIcon,collapsed,onToggleCollapse,onOpenCmdk,onOpenSettings,juego}){
   const todayK=dayKey();
   const[area,setArea]=useState(()=>{try{const v=localStorage.getItem('chr4_sbarea');return CATS.includes(v)?v:'Todo';}catch{return 'Todo';}});
   useEffect(()=>{try{localStorage.setItem('chr4_sbarea',area);}catch{};},[area]);
   const activeProjects=projects.filter(p=>p.status!=='archived');
   const[ctxMenu,setCtxMenu]=useState(null); // {x,y,proj}
+  const[iconPop,setIconPop]=useState(null);
   const[cuOpen,setCuOpen]=useState(()=>{try{return localStorage.getItem('chr4_sbcu')!=='0';}catch{return true;}});
   const[sortByAlert,setSortByAlert]=useState(()=>{try{const v=localStorage.getItem('chr4_sbsort');return v===null?true:v==='alert';}catch{return true;}});
   useEffect(()=>{try{localStorage.setItem('chr4_sbsort',sortByAlert?'alert':'manual');}catch{};},[sortByAlert]);
@@ -5279,12 +5297,13 @@ const GlobalSidebar=React.memo(function GlobalSidebar({projects,habits,systems,t
         onContextMenu:ev=>{ev.preventDefault();ev.stopPropagation();playUI('click');setCtxMenu({x:ev.clientX,y:ev.clientY,proj:p});},
         title:p.name
       },
-        e(ProjIconSVG,{iconKey:p.icon||DEFAULT_ICON,size:14,color:p.color}),
+        e('span',{className:'gsb-proj-icb',title:'Cambiar ícono',onClick:ev=>{ev.stopPropagation();playUI('click');const r=ev.currentTarget.getBoundingClientRect();setIconPop({x:r.left,y:r.bottom+6,proj:p});}},e(ProjIconSVG,{iconKey:p.icon||DEFAULT_ICON,size:14,color:p.color})),
         e('span',{className:'gsb-proj-name'},p.name),
         (()=>{const n=todayPending(p);return n?e('span',{className:'gsb-proj-count alert',title:n+(n===1?' pendiente hoy':' pendientes hoy')},n):null;})(),
         projAlert(p)&&e('span',{className:'gsb-proj-alert'})
       ))
     ),
+    iconPop&&e(IconPop,{x:iconPop.x,y:iconPop.y,cur:iconPop.proj.icon||DEFAULT_ICON,color:iconPop.proj.color,onPick:k=>{onSetIcon&&onSetIcon(iconPop.proj.id,k);setIconPop(null);},onClose:()=>setIconPop(null)}),
     ctxMenu&&e('div',{
       onClick:ev=>ev.stopPropagation(),
       style:{position:'fixed',top:ctxMenu.y,left:ctxMenu.x,background:'var(--bg2)',border:'1px solid var(--border2)',borderRadius:'var(--r-md)',padding:4,zIndex:200,boxShadow:'0 8px 24px #0007',minWidth:150}
@@ -5474,6 +5493,7 @@ function App(){
   const onOpenProjectCb=useCallback(pid=>{setSelProj(pid);setView('dashboard');},[]);
   const onNewProjectCb=useCallback(()=>setShowNewProj(true),[]);
   const onArchiveProjectCb=useCallback(pid=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,status:'archived'}:p));forceSync();},[]);
+  const onSetIconCb=useCallback((pid,icon)=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,icon}:p));forceSync();},[]);
   const onSetAreaCb=useCallback((pid,category)=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,category}:p));forceSync();},[]);
   // Arrastrar y soltar en la sidebar reordena el arreglo "projects" de
   // verdad (no solo la vista) — así el orden que elijas queda guardado y
@@ -6814,6 +6834,7 @@ function App(){
         onOpenProject:onOpenProjectCb,
         onNewProject:onNewProjectCb,
         onSetArea:onSetAreaCb,
+        onSetIcon:onSetIconCb,
         onArchiveProject:onArchiveProjectCb,
         onReorderProjects:onReorderProjectsCb,
         onShowArchived:onShowArchivedCb,
