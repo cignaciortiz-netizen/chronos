@@ -4462,12 +4462,17 @@ const SYSTEM_TEMPLATES=[
   {label:'Ventas',stages:['Calificación','Demo','Propuesta','Negociación','Cierre','Onboarding']},
 ];
 // Reprogramar en cadena: mueve una tarea a otro día y corre ese mismo desfase a todo lo pendiente que venía desde su fecha en adelante (en el mismo proyecto)
-function cascadeSteps(steps,subId,target){
+function isWkend(k){const w=dateFromDayKey(k).getUTCDay();return w===0||w===6;}
+function addBizDays(k,n){let c=k;for(let i=0;i<n;i++){do{c=addDaysToDateKey(c,1);}while(isWkend(c));}return c;}
+function nextBizDay(k){let c=k;while(isWkend(c))c=addDaysToDateKey(c,1);return c;}
+function cascadeSteps(steps,subId,target,biz){
+  if(biz)target=nextBizDay(target);
   let d0=null;(steps||[]).forEach(st=>(st.subtasks||[]).forEach(x=>{if(x.id===subId)d0=x.dueDate||x.startDate||null;}));
   const dd=(a,b)=>Math.round((dateFromDayKey(b)-dateFromDayKey(a))/864e5);
   if(!d0){let n=0;const out=(steps||[]).map(st=>({...st,subtasks:(st.subtasks||[]).map(x=>{if(x.id!==subId)return x;n++;return{...x,startDate:target,dueDate:target};})}));return{steps:out,moved:n,delta:0,last:target};}
   const delta=dd(d0,target);if(!delta)return{steps,moved:0,delta:0,last:d0};
-  let n=0,last=target;const mv=v=>v?addDaysToDateKey(v,delta):v;
+  let nb=0;if(biz&&delta>0){let c=d0;while(c<target){c=addDaysToDateKey(c,1);if(!isWkend(c))nb++;}}
+  let n=0,last=target;const mv=v=>v?((biz&&delta>0)?addBizDays(v,nb):addDaysToDateKey(v,delta)):v;
   const out=(steps||[]).map(st=>{
     const subs=(st.subtasks||[]).map(x=>{const k=x.dueDate||x.startDate;if(x.id!==subId&&(x.done||!k||k<d0))return x;n++;const nx={...x,startDate:mv(x.startDate),dueDate:mv(x.dueDate)};last=(nx.dueDate||nx.startDate)>last?(nx.dueDate||nx.startDate):last;return nx;});
     const pk=st.dueDate||st.startDate,mvp=!st.done&&pk&&pk>=d0;
@@ -10441,7 +10446,8 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
         !isSub&&e('div',{className:'combo-ctx-sep'}),
         !isSub&&e(ColorGrid,{color:cs.color,onPick:c=>{updateStep(cs.id,{color:c});setCtx(null);}}),
         !isSub&&e('div',{className:'combo-ctx-sep'}),
-        isSub&&e('button',{className:'combo-ctx-item',onClick:()=>{const r=cascadeSteps(steps,ctx.id,addDaysToDateKey(dayKey(),1));setCtx(null);if(r.moved)commit(r.steps);}},e('span',{style:{fontSize:13,lineHeight:1}},'↷'),e('span',{},'Reprogramar para mañana (y lo que sigue)')),
+        isSub&&e('button',{className:'combo-ctx-item',onClick:()=>{const r=cascadeSteps(steps,ctx.id,addDaysToDateKey(dayKey(),1),false);setCtx(null);if(r.moved)commit(r.steps);}},e('span',{style:{fontSize:13,lineHeight:1}},'↷'),e('span',{},'Reprogramar para mañana (y lo que sigue)')),
+        isSub&&e('button',{className:'combo-ctx-item',onClick:()=>{const r=cascadeSteps(steps,ctx.id,addDaysToDateKey(dayKey(),1),true);setCtx(null);if(r.moved)commit(r.steps);}},e('span',{style:{fontSize:13,lineHeight:1}},'↷'),e('span',{},'Reprogramar sin fines de semana (y lo que sigue)')),
         isSub&&(()=>{const k=ctx.sid+'|'+ctx.id,multi=sel[k]&&selKeys.length>1,ks=multi?selKeys:[k];
           return e('button',{className:'combo-ctx-item',onClick:()=>{clearDates(ks);setSel({});setCtx(null);}},e('span',{style:{fontSize:13,lineHeight:1}},'⊘'),e('span',{},multi?'Quitar fecha de '+ks.length+' tareas':'Quitar fecha'));})(),
         e('button',{className:'combo-ctx-item',onClick:()=>{startEdit({sid:ctx.sid,id:ctx.id});setCtx(null);}},
@@ -18121,7 +18127,8 @@ function HomePanel(P){
           e('button',{onClick:()=>{setCm(null);toggle(cm.i);}},cm.i.done?'↺  Marcar pendiente':'✓  Marcar cumplida'),
           canSkip(cm.i)&&e('button',{className:cm.i.skipped?'':'bad',onClick:()=>{const i=cm.i;setCm(null);skip(i);}},cm.i.skipped?'↺  Volver a pendiente':'✕  Marcar como no cumplida'),
           canRen(cm.i)&&e('button',{onClick:()=>{const i=cm.i;setCm(null);setRen({k:i.k,v:i.name});}},'✎  Cambiar nombre'),
-          cm.i.type==='sub'&&!cm.i.done&&onUpdateTaskSteps&&e('button',{onClick:()=>{const i=cm.i;setCm(null);const t=(tasks||[]).find(x=>x.id===i.t.id);if(!t)return;const r=cascadeSteps(t.steps||[],i.x.id,addDaysToDateKey(dayKey(),1));playUI('click');if(r.moved){onUpdateTaskSteps(t.id,r.steps);setShMsg('↷ '+r.moved+(r.moved===1?' tarea movida':' tareas movidas')+' en «'+t.name+'» · hasta el '+dateFromDayKey(r.last).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'UTC'}));clearTimeout(window.__shT);window.__shT=setTimeout(()=>setShMsg(null),4500);}}},'↷  Reprogramar para mañana (y lo que sigue)'),
+          cm.i.type==='sub'&&!cm.i.done&&onUpdateTaskSteps&&e('button',{onClick:()=>{const i=cm.i;setCm(null);const t=(tasks||[]).find(x=>x.id===i.t.id);if(!t)return;const r=cascadeSteps(t.steps||[],i.x.id,addDaysToDateKey(dayKey(),1),false);playUI('click');if(r.moved){onUpdateTaskSteps(t.id,r.steps);setShMsg('↷ '+r.moved+(r.moved===1?' tarea movida':' tareas movidas')+' en «'+t.name+'» · hasta el '+dateFromDayKey(r.last).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'UTC'}));clearTimeout(window.__shT);window.__shT=setTimeout(()=>setShMsg(null),4500);}}},'↷  Reprogramar para mañana (y lo que sigue)'),
+          cm.i.type==='sub'&&!cm.i.done&&onUpdateTaskSteps&&e('button',{onClick:()=>{const i=cm.i;setCm(null);const t=(tasks||[]).find(x=>x.id===i.t.id);if(!t)return;const r=cascadeSteps(t.steps||[],i.x.id,addDaysToDateKey(dayKey(),1),true);playUI('click');if(r.moved){onUpdateTaskSteps(t.id,r.steps);setShMsg('↷ '+r.moved+(r.moved===1?' tarea movida':' tareas movidas')+' en «'+t.name+'» · hasta el '+dateFromDayKey(r.last).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'UTC'}));clearTimeout(window.__shT);window.__shT=setTimeout(()=>setShMsg(null),4500);}}},'↷  Reprogramar sin fines de semana (y lo que sigue)'),
           cm.i.type==='sub'&&!cm.i.done&&onPostpone&&e('button',{onClick:()=>{const i=cm.i;setCm(null);later(i);}},'⏸  Dejar sin fecha (para después)'),
           canDel(cm.i)&&e('button',{className:'bad',onClick:()=>{const i=cm.i;setCm(null);delItem(i);}},'🗑  Quitar')),document.body))),
     e('div',{className:'hp-col'},

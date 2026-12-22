@@ -614,3 +614,4 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Reprogramar en cadena
 - Clic derecho en una tarea → «Reprogramar para mañana (y lo que sigue)», en «Misiones de hoy» y en la Línea de tiempo del proyecto. Mueve esa tarea a mañana y corre el mismo desfase a todo lo pendiente de ese proyecto que venía desde su fecha en adelante (tareas y fechas de fases); lo ya hecho y lo anterior no se toca; la fecha de entrega del proyecto no se cambia. Aviso: «N tareas movidas · hasta el …». Función `cascadeSteps`. Probado: Grabar/Editar/Publicar (hoy, +1, +2) → +1, +2, +3 y tarea hecha intacta.
+- Reprogramar en cadena: nueva opción «Reprogramar sin fines de semana (y lo que sigue)». El destino pasa al siguiente día hábil y lo que sigue se corre en días hábiles (sábados y domingos se saltan). Probado con casos jueves→viernes y viernes→lunes (la lógica pura) y el menú en la app.
