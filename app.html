@@ -4461,6 +4461,10 @@ const SYSTEM_TEMPLATES=[
   {label:'Prospección',stages:['Lista de leads','Primer contacto','Seguimiento','Reunión','Propuesta','Cierre']},
   {label:'Ventas',stages:['Calificación','Demo','Propuesta','Negociación','Cierre','Onboarding']},
 ];
+// Tiempo de la sesión en curso que ya quedó guardado como sesión «viva» (respaldo): se resta al sumar en vivo para no contarlo dos veces
+// Una sesión «viva» solo lo es en el equipo que la está corriendo; al traerla de la nube pasa a ser una sesión normal
+function unLive(a){return(a||[]).map(s=>s.live&&s.id!==window.__liveId?{...s,live:0}:s);}
+function liveNet(w){return Math.max(0,(w||0)-(window.__liveBank||0));}
 const INIT_SOUND_CFG={
   remindSound:'bell',remindVol:0.5, // sonido principal de recordatorios (campanita, hábitos)
   blockSound:'chime',blockVol:0.5,
@@ -5473,8 +5477,8 @@ function App(){
         const chk=JSON.parse(raw);
         if(chk&&chk.duration>0){
           setSessions(prev=>{
-            if(prev.some(s=>s.id===chk.id))return prev; // ya estaba guardada (ej: Supabase la recuperó antes)
-            const recovered={id:chk.id,projectId:chk.projectId,taskId:chk.taskId,startAt:chk.startAt,endAt:chk.endAt,duration:chk.duration,mode:chk.mode,pomos:chk.pomos||0,day:chk.day};
+            if(prev.some(s=>s.id===chk.id)){showNotif('⏱ Sesión recuperada: '+fmtS(Math.max(chk.duration,(prev.find(s=>s.id===chk.id)||{}).duration||0))+' (se cerró sin guardar)',4500);return prev.map(s=>s.id===chk.id?{...s,duration:Math.max(s.duration||0,chk.duration),endAt:chk.endAt,pomos:Math.max(s.pomos||0,chk.pomos||0),live:0}:s);} // ya estaba guardada: se actualiza con el último respaldo
+            const recovered={id:chk.id,projectId:chk.projectId,taskId:chk.taskId,habitId:chk.habitId||null,startAt:chk.startAt,endAt:chk.endAt,duration:chk.duration,mode:chk.mode,pomos:chk.pomos||0,day:chk.day};
             showNotif('⏱ Sesión recuperada: '+fmtS(chk.duration)+' (se cerró sin guardar)',4500);
             return [...prev,recovered];
           });
@@ -5483,6 +5487,7 @@ function App(){
     }catch(e){ /* best effort */ }
     finally{
       localStorage.removeItem('chr4_livecheckpoint');
+      setSessions(prev=>prev.some(s=>s.live)?prev.map(s=>s.live?{...s,live:0}:s):prev); // toda sesión viva que quedó abierta pasa a ser definitiva
     }
   },[]);
 
@@ -5870,7 +5875,7 @@ function App(){
     sbApplyingRemoteRef.current=true;
     setTimeout(()=>{sbApplyingRemoteRef.current=false;},400);
       if(remote.projects?.length)  setProjects(remote.projects);
-      if(remote.sessions?.length)  setSessions(remote.sessions);
+      if(remote.sessions?.length)  setSessions(unLive(remote.sessions));
       if(remote.intenciones)       setIntenciones(remote.intenciones);
       if(remote.tasks?.length){
         // Las imágenes de pizarra no viajan a Supabase (para no colapsar el Disk IO).
@@ -6010,7 +6015,7 @@ function App(){
             if(!alreadySaved){
               const recovered={id:chk.id,projectId:chk.projectId,taskId:chk.taskId,startAt:chk.startAt,endAt:chk.endAt,duration:chk.duration,mode:chk.mode,pomos:chk.pomos||0,day:chk.day};
               const merged=[...baseSessions,recovered];
-              setSessions(merged);
+              setSessions(unLive(merged));
               showNotif('⏱ Sesión recuperada: '+fmtS(chk.duration)+' (se cerró sin guardar)',4000);
               // Se sube lo recién bajado (remote), no sbLatestRef: en este
               // punto el ref aún tiene el estado local previo al pull.
@@ -6254,7 +6259,7 @@ function App(){
     const totalElapsed=Math.floor((nowMs-sessStartTs.current-pausedAccum.current)/1000);
     const currentBreakSecs=breakStartTs.current?Math.max(0,Math.floor((nowMs-breakStartTs.current)/1000)-Math.floor((pausedAccum.current-breakPauseBase.current)/1000)):0;
     const realDur=Math.max(0,totalElapsed-breakAccum.current-currentBreakSecs);
-    return{id:sessCheckpointId.current,projectId:as.projectId,taskId:as.taskId,startAt:as.startAt,endAt:nowTs(),duration:Math.max(0,realDur),mode:as.mode,pomos:pomoCount,day:dayKey()};
+    return{id:sessCheckpointId.current,projectId:as.projectId,taskId:as.taskId,habitId:as.habitId||null,startAt:as.startAt,endAt:nowTs(),duration:Math.max(0,realDur),mode:as.mode,pomos:pomoCount,day:dayKey()};
   }
 
   // SB: flush any pending change right before the tab closes/refreshes, using
@@ -6347,12 +6352,23 @@ function App(){
   // Checkpoint LOCAL cada 1 minuto (independiente de Supabase) — así el
   // tiempo trabajado nunca queda más de 60s sin respaldo local, aunque no
   // haya conexión a internet ni Supabase configurado.
+  // Sesión «viva»: mientras corre el cronómetro, el tiempo ya trabajado se guarda como una sesión más (misma id que la final) para que cuente en
+  // tiempo y experiencia aunque se corte la luz o se cierre la página. Al detener se reemplaza por la sesión definitiva.
+  function bankLive(){
+    const c=buildLiveCheckpoint();if(!c||!(c.duration>0))return;
+    setSessions(prev=>{const i=prev.findIndex(x=>x.id===c.id);
+      if(i>=0&&prev[i].duration===c.duration&&prev[i].pomos===c.pomos)return prev;
+      const r={...(i>=0?prev[i]:{}),...c,live:1};
+      return i>=0?prev.map((x,k)=>k===i?r:x):[...prev,r];});
+  }
   useEffect(()=>{
     if(tState==='idle'||!activeSess)return;
     saveLocalCheckpoint(); // respaldo inmediato al iniciar/retomar, no solo al primer minuto
-    const id=setInterval(saveLocalCheckpoint,60000); // 1 minuto
-    return()=>clearInterval(id);
+    const id=setInterval(saveLocalCheckpoint,15000); // cada 15 s en el equipo
+    const id2=setInterval(bankLive,60000); // cada minuto como sesión viva (cuenta en tiempo y XP)
+    return()=>{clearInterval(id);clearInterval(id2);};
   },[tState,activeSess]);
+  useEffect(()=>{if(tState!=='idle'&&pomoCount>0){setTimeout(bankLive,50);}},[pomoCount]); // un ciclo de pomodoro completo queda registrado al instante
 
 
   // Keep refs in sync so the timer interval always reads the latest value without stale closures
@@ -6533,15 +6549,15 @@ function App(){
     const currentBreakSecs=breakStartTs.current?Math.max(0,Math.floor((nowMs-breakStartTs.current)/1000)-Math.floor((pausedAccum.current-breakPauseBase.current)/1000)):0;
     const realDur=Math.max(0,totalElapsed-breakAccum.current-currentBreakSecs);
     const now=nowTs();
-    const ns={id:uid(),projectId:activeSess.projectId,taskId:activeSess.taskId,habitId:activeSess.habitId||null,startAt:activeSess.startAt,endAt:now,duration:Math.max(0,realDur),mode:activeSess.mode,pomos:pomoCount,day:dayKey()};
-    setSessions(s=>[...s,ns]);
+    const ns={id:sessCheckpointId.current||uid(),projectId:activeSess.projectId,taskId:activeSess.taskId,habitId:activeSess.habitId||null,startAt:activeSess.startAt,endAt:now,duration:Math.max(0,realDur),mode:activeSess.mode,pomos:pomoCount,day:dayKey()};
+    setSessions(s=>[...s.filter(x=>x.id!==ns.id),ns]);
     const cap=ns;
     setTState('idle');setElapsed(0);setWorkElapsed(0);setPomoElapsed(0);setPomoCount(0);setPomoPhaseDone(false);pomoPhaseDoneRef.current=false;setActiveSess(null);
     sessStartTs.current=null;pausedAt.current=null;pausedAccum.current=0;pomoPhaseStartTs.current=null;breakAccum.current=0;breakStartTs.current=null;breakPauseBase.current=0;
     // La sesión terminó limpiamente — el checkpoint de respaldo en Supabase ya no
     // sirve (quedaría duplicando esta sesión si el navegador se cerrara después).
     if(sessCheckpointId.current&&sbStatus==='connected'){
-      SB.push({...(sbLatestRef.current||{}),sessions:[...sessions,ns],liveCheckpoint:null}).catch(()=>{});
+      SB.push({...(sbLatestRef.current||{}),sessions:[...sessions.filter(x=>x.id!==ns.id),ns],liveCheckpoint:null}).catch(()=>{});
     }
     sessCheckpointId.current=null;
     try{ localStorage.removeItem('chr4_livecheckpoint'); }catch(e){}
@@ -6629,7 +6645,7 @@ function App(){
   function pStats(proj){
     const isToday=selectedDay===dayKey();
     const daySess=sessions.filter(s=>s.projectId===proj.id&&s.day===selectedDay&&s.endAt);
-    const liveSecs=isToday&&tState!=='idle'&&activeSess?.projectId===proj.id?workElapsed:0;
+    const liveSecs=isToday&&tState!=='idle'&&activeSess?.projectId===proj.id?liveNet(workElapsed):0;
     return{
       todaySecs:daySess.reduce((a,s)=>a+s.duration,0)+liveSecs,
       sessions:daySess.length+(isToday&&tState!=='idle'&&activeSess?.projectId===proj.id?1:0),
@@ -6648,7 +6664,7 @@ function App(){
   // Se memoiza para que solo se recalcule cuando sessions o el día realmente
   // cambian — no en cada latido del timer ni en cada letra tipeada.
   const daySess=useMemo(()=>sessions.filter(s=>s.day===selectedDay&&s.endAt),[sessions,selectedDay]);
-  const todayTotal=daySess.reduce((a,s)=>a+s.duration,0)+(isToday&&tState!=='idle'?workElapsed:0);
+  const todayTotal=daySess.reduce((a,s)=>a+s.duration,0)+(isToday&&tState!=='idle'?liveNet(workElapsed):0);
   const todayCount=daySess.length+(isToday&&tState!=='idle'?1:0);
   const todayPomos=daySess.reduce((a,s)=>a+s.pomos,0)+(isToday?pomoCount:0);
   const realBlocks=useMemo(()=>sessions.filter(s=>s.day===selectedDay&&s.endAt&&s.duration>30),[sessions,selectedDay]);
@@ -6714,6 +6730,8 @@ function App(){
     setShowNewBlock(true);
   }
 
+  window.__liveId=(tState!=='idle'&&sessCheckpointId.current)||null;
+  window.__liveBank=(tState!=='idle'&&sessCheckpointId.current)?((sessions.find(x=>x.id===sessCheckpointId.current&&x.live)||{}).duration||0):0;
   window.__tmr={tState,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone,
     onStart:()=>setStartFlow({projId:(activeProj||selectedProjObj||projects[0])?.id,mode:'ask'}),onPause:handlePause,onStop:handleStop,onStartNextPhase:handleStartNextPhase};
   return e(React.Fragment,null,
@@ -7337,7 +7355,7 @@ function App(){
           const remote=await SB.pull();
           if(remote){
             if(remote.projects?.length) setProjects(remote.projects);
-            if(remote.sessions?.length) setSessions(remote.sessions);
+            if(remote.sessions?.length) setSessions(unLive(remote.sessions));
             if(remote.intenciones)      setIntenciones(remote.intenciones);
             if(remote.tasks?.length)    setTasks(remote.tasks);
             if(remote.blocks?.length)   setBlocks(remote.blocks);
@@ -8824,7 +8842,7 @@ function HistModal({project,ctxs,sessions,habits,onAddHabit,onUpdateHabit,onDele
   const isRunningHere=(tState==='running'||tState==='paused')&&activeSess&&activeSess.projectId===project.id;
   function habitTimeToday(habitId){
     const done=sessions.filter(s=>s.habitId===habitId&&s.day===today).reduce((a,s)=>a+s.duration,0);
-    const live=(isRunningHere&&activeSess&&activeSess.habitId===habitId&&tState==='running')?workElapsed:0;
+    const live=(isRunningHere&&activeSess&&activeSess.habitId===habitId&&tState==='running')?liveNet(workElapsed):0;
     return done+live;
   }
 
@@ -15870,7 +15888,7 @@ function JuegoView(props){
       const xpS=Math.min(40,Math.max(5*(x.pomos||0),Math.round((x.duration||0)/360)));if(!(xpS>0))return;
       const pr=pj(x.projectId);if(!pr)return;
       const ar=areaOf(pr);
-      want['p'+x.id]={d:today,xp:xpS,sk:jgSkill(ar,pr,'',J.skillOf),ar,pm:1};
+      want['p'+x.id]={d:today,xp:xpS,sk:jgSkill(ar,pr,'',J.skillOf),ar,pm:1,lv:x.live?1:0};
     });
     // bloques del horario: el tiempo que reservaste para una cuenta se reparte entre sus tareas (1 XP cada 5 min, tope 40) y se gana al cumplirlas
     {const bl=(dayBlocks&&dayBlocks[today])||{},wi=wkData(today,{projects,tasks,habits,reminders,lotes:[],dayBlocks:{}},true).items;
@@ -15885,10 +15903,11 @@ function JuegoView(props){
       const en=J.led[k];
       if(en.d!==today||en.mt){nl[k]=en;return;}
       if(!want[k]){changed=true;return;}
-      if(want[k].sk!==en.sk||want[k].xp!==en.xp)changed=true;
+      if(want[k].sk!==en.sk||want[k].xp!==en.xp||!!want[k].lv!==!!en.lv)changed=true;
       nl[k]=want[k];
+      if(en.lv&&!want[k].lv)gained.push({...want[k],xp:Math.max(0,want[k].xp-en.xp),__k:k}); // la sesión viva se cerró: ahora sí se celebra
     });
-    Object.keys(want).forEach(k=>{if(!nl[k]){nl[k]=want[k];changed=true;gained.push({...want[k],__k:k});}});
+    Object.keys(want).forEach(k=>{if(!nl[k]){nl[k]=want[k];changed=true;if(!want[k].lv)gained.push({...want[k],__k:k});}});
     if(!changed)return;
     jgApply(setJuego,J.led,nl);
     if(!first&&gained.length){
@@ -18232,7 +18251,7 @@ function HomeResumen(props){
   // así que puede — y debe — actualizarse en cada tick sin volver a escanear
   // meses de sesiones.
   const liveProjId=(isToday&&tState!=='idle'&&activeSess)?activeSess.projectId:null;
-  function projTodaySecs(projId){ return(todaySecsByProj[projId]||0)+(projId===liveProjId?workElapsed:0); }
+  function projTodaySecs(projId){ return(todaySecsByProj[projId]||0)+(projId===liveProjId?liveNet(workElapsed):0); }
   const recentProjects=recentProjectsBase.map(r=>({...r,todaySecs:projTodaySecs(r.proj.id)}));
   const projTimes=activeProjects.map(p=>({proj:p,secs:projTodaySecs(p.id)})).filter(r=>r.secs>0).sort((a,b)=>b.secs-a.secs);
   const topProjTimes=projTimes.slice(0,5);
@@ -19094,13 +19113,13 @@ function ProjectDashboard(props){
   // La adición "en vivo" (sesión corriendo ahora mismo) es barata — no toca
   // el historial — así que se calcula aparte, fuera de la memo, y sí puede
   // actualizarse en cada tick sin volver a escanear sessions.
-  const liveSecsHere=(selectedDay===today&&tState!=='idle'&&activeSess?.projectId===project.id)?workElapsed:0;
+  const liveSecsHere=(selectedDay===today&&tState!=='idle'&&activeSess?.projectId===project.id)?liveNet(workElapsed):0;
   const stats={...statsBase,todaySecs:statsBase.todaySecs+liveSecsHere,sessions:statsBase.sessions+(liveSecsHere?1:0)};
   const todayPomos=todayPomosBase;
   // Tiempo invertido hoy en un hábito específico (sesiones cerradas + en vivo si está corriendo ahora)
   function habitTimeToday(habitId){
     const done=todaySessions.filter(s=>s.habitId===habitId&&s.day===today).reduce((a,s)=>a+s.duration,0);
-    const live=(isRunningHere&&activeSess&&activeSess.habitId===habitId&&tState==='running')?workElapsed:0;
+    const live=(isRunningHere&&activeSess&&activeSess.habitId===habitId&&tState==='running')?liveNet(workElapsed):0;
     return done+live;
   }
   const dailyGoal=(project.dailyLimit||8*3600);

@@ -606,3 +606,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-22 · Métricas compactas fijas y «Misiones de hoy» en una sola tarjeta
 - Panel de métricas: sin botón de expandir; siempre una línea compacta (Foco · Cumplidas · XP + racha, y las 4 habilidades principales con su nivel; en móvil se ocultan las habilidades).
 - Bug: en «Misiones de hoy» la pestaña y la lista se veían como dos rectángulos. Causa: la regla general `div.hp .hm-card` (más específica) pisaba las reglas que fusionan ambas tarjetas (`.hm-tabonly` / `.hp-joined`). Ahora se fusionan con mayor prioridad, en todos los temas. Verificado en Aurora y Grafito.
+
+## 2026-12-22 · Seguro contra pérdida de progreso del cronómetro
+- Mientras corre el cronómetro, el tiempo trabajado se guarda cada minuto como una sesión «viva» (misma id que la definitiva) en las sesiones: cuenta en tiempo acumulado y en XP aunque se corte la luz, se cierre la pestaña o se apague el equipo. Un ciclo de pomodoro completo se registra al instante (cuenta al menos 5 XP). Al detener, la sesión viva se reemplaza por la definitiva (sin duplicar; el total de hoy no suma dos veces: `liveNet`).
+- Respaldo en el equipo cada 15 s (antes 60 s); respaldo en la nube cada 3 min como antes. Al reabrir se recupera el último estado, se avisa «Sesión recuperada» y la sesión viva queda definitiva; al traerla de otro equipo deja de ser «viva» (`unLive`).
+- La experiencia por sesión viva se actualiza en silencio y se celebra una sola vez al terminar. Probado en copia simulada: 25 min → sesión 1500 s con 1 pomodoro y +5 XP; recarga sin detener → recuperada sin duplicados; detener normalmente → una sola sesión y total hoy correcto.
