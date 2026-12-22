@@ -684,3 +684,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - «Metas»: cada meta con anillo de avance (conic-gradient con `--p`), nombre y valor al lado; se ocultó la barra fina.
 - «Misiones de hoy»: se quitó el reloj de «hora» de cada cuenta. El pomodoro/cronómetro no se tocó.
 - Pendiente (pedido de Tristán como «no prioritario»): tarjetas de Actividad, Cuentas y Constancia 12 semanas. Probado en simulada (escritorio).
+
+## 2026-12-22 · Fix descarga de la APK + maqueta «Metas al centro»
+- La descarga de `cron-os.apk` se quedaba pegada: el service worker interceptaba el archivo. Ahora `sw.js` (cache v2) deja pasar directo a la red `.apk/.zip/.pdf`, pedidos con Range y los que no son página/recurso. Se quitó `android/cron-os.apk.idsig` del repo.
+- Nueva maqueta `agente/maquetas/dashboard-metas.html` (datos inventados): tablero con la meta «Norte» grande (gráfico real vs ritmo ideal vs proyección, ritmo semanal necesario, llegada estimada), misiones de hoy con a qué meta suman, metas por área con anillos, rumbo de la semana, hitos y «sin meta» para vincular; modo «Solo esta meta» y foco hacia la meta.

@@ -1,5 +1,5 @@
 // Cron OS · service worker: la app siempre se baja fresca (red primero) y funciona sin conexión con la última copia.
-const C='cronos-v1';
+const C='cronos-v2';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -7,6 +7,7 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin)return; // datos (Supabase) y librerías van directo a la red
+  if(/\.(apk|zip|pdf)$/i.test(u.pathname)||r.headers.has('range')||r.destination==='')return; // descargas y archivos grandes: directo a la red, sin pasar por el service worker (así no se queda pegada la descarga)
   e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res;}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
 });
 self.addEventListener('notificationclick',e=>{
