@@ -599,3 +599,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Cada logro que corresponde a una meta ahora lo muestra: el aviso añade «↗ nombre de la meta · %» y, si la meta está a la vista (pestaña Metas), las partículas de XP vuelan hacia ella en vez de a la barra de nivel. Aplica a tareas de proyectos, hábitos, proyectos completados, pomodoros y recordatorios (directo o heredado de la cuenta).
 - Animaciones más potentes según avanzas el día: con 2, 4 y 8 cumplidas el aviso gana brillo, más chispas, número XP mayor y más partículas (reducción de movimiento respetada por las reglas existentes).
 - Probado en copia simulada: aviso «+14 XP · ↗ Lanzar 3 singles · 33%» con clase de potencia; consola limpia.
+
+## 2026-12-22 · Grafito más moderno
+- Grafito monocromo: tarjetas de cristal con degradado sutil, borde fino y reflejo superior, esquinas más amplias, resplandor dorado ambiental de fondo, barras de progreso con degradado dorado y brillo, ítem activo del menú con acento dorado, botón primario con relieve, modales con desenfoque. Saturación de colores sube a .5 (menos apagado). Solo afecta a ese tema.
