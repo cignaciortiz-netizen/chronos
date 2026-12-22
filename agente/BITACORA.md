@@ -643,3 +643,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Brasa y Grafito: los íconos de cuentas, hábitos y proyectos usan un único tono neutro cálido (`--icon-tone`) con trazo más fino y fondo neutro, sin colores fuera de la paleta.
 - «Misiones de hoy»: se quitó el contador «8/22» (pestaña y encabezado) y la línea «N hechas hoy · min de foco · pomodoros · XP»; queda la barra de avance y «¡Día completo!».
 - Franja de métricas en móvil: vuelven las etiquetas (Foco / Cumplidas / XP) y todos los números con el mismo tamaño.
+
+## 2026-12-22 · Pendiente para las 3 am
+- Guardada en `agente/IDEAS.md` (sección «PRIORIDAD PARA LA CORRIDA DE LAS 3 AM») la pizarra libre de mapas mentales/organigrama por cuenta con nodos de agentes de Claude; la corrida nocturna debe implementarla en su versión mínima.

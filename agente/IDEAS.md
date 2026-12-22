@@ -32,3 +32,13 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 - [ ] Reanudar el cronómetro tras recargar la página (hoy solo se guarda el tiempo como sesión).
 - [x] (2026-12-21) Foco completo: brillo dorado + texto celebratorio en el cronómetro lateral.
 - [x] (2026-12-22) «¡Lote completo!» al terminar una acción en todas las campañas (Por lote). Siguiente idea: cola de trabajo «hoy y próximos días» (necesita maqueta).
+
+## ⭐ PRIORIDAD PARA LA CORRIDA DE LAS 3 AM (pedido de Tristán, 2026-12-22)
+- [ ] **Pizarra libre de mapas mentales / organigrama por cuenta.** Un panel tipo pizarra infinita donde pueda armar el organigrama de su negocio y sus sistemas, y documentar sus agentes de Claude en cada cuenta.
+  - Dónde: una pestaña nueva «Pizarra» dentro de cada cuenta (no tocar la pestaña «Mapa mental» de los proyectos; es otra cosa). Aditivo: no cambia vistas existentes.
+  - Lienzo: arrastrar para desplazar, rueda/pellizco para zoom, tarjetas (nodos) arrastrables, conectores entre nodos (flecha, borrar con clic derecho), doble clic en el vacío crea un nodo, copiar/pegar/duplicar, deshacer.
+  - Nodo «Agente»: nombre, función (texto largo), tareas recurrentes (lista con frecuencia: diaria/semanal/mensual y texto), herramientas/conectores, a quién reporta, notas, estado (activo/pausa). También nodos genéricos (Persona, Sistema, Proceso, Nota) y grupos/zonas con título.
+  - Vista rápida: al tocar un nodo, ficha lateral con todos sus campos editables; una lista/tabla alterna («Ver como lista») de todos los agentes de la cuenta con su función y tareas recurrentes.
+  - Estilo: paleta del tema activo (sin colores fuera de la paleta), íconos finos neutros, nodos de cristal oscuro; funciona igual en teléfono (arrastre con un dedo, zoom con pellizco) y escritorio.
+  - Datos: guardar dentro de la cuenta (p. ej. `project.pizarra = {nodes,edges,view}`) y sincronizar como el resto; sin migraciones en la base real y sin tocar el esquema de `contenido_editorial`. Datos de prueba inventados; no copiar nombres ni datos reales de Tristán al repo (repo público).
+  - Hacer primero la versión mínima usable (nodos + conectores + ficha del agente + lista), probarla con Playwright en escritorio y móvil, publicar; las mejoras (plantillas de organigrama, auto-ordenar, exportar imagen) quedan para después.
