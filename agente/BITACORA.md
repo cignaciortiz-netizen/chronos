@@ -698,3 +698,13 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-22 · Maquetas: dashboard en teléfono y hábitos en paquetes
 - `agente/maquetas/dashboard-movil.html`: la maqueta 1 con versión compacta para teléfono (héroe y foco en una fila, «Mi día» y Misiones primero, KPIs en 2x2 después de Metas).
 - `agente/maquetas/habitos-paquetes.html`: propuesta de hábitos en paquetes (3–5 hábitos, ≤30 min) con hora y ancla, versión mínima por hábito, modo guiado, aviso de rescate y límites sugeridos. Sin cambios en la app todavía.
+
+## 2026-12-22 · Inicio rediseñado (bento) + paquetes de hábitos completos
+- **Inicio nuevo** (`HomePanel`, clase `hp bn`): grilla de 12 columnas — héroe (8) + resumen/foco (4); Misiones de hoy (7) + Mi día (5); Metas con anillos a todo el ancho (pestañas Metas / Proyectos activos; Misiones ya no es pestaña); Actividad (XP semana/mes), Cuentas hoy (avance por cuenta) y Constancia 12 semanas. En teléfono pasa a una columna con el orden: héroe, resumen, Mi día, Misiones, Metas, Actividad, Cuentas, Constancia. Componentes nuevos `HomeActividad/HomeCuentas/HomeConstancia` (datos reales del libro de XP y de las misiones del día).
+- **Paquetes de hábitos** sobre los «lotes» que ya existían (sin migración: campos opcionales nuevos `rem`, `anc` en el lote y `minV` en el hábito):
+  - Página Hábitos: los paquetes salen como un bloque en el calendario (anillo x/y, se arrastra, detecta choques), tarjeta de detalle con checklist, «versión mínima» por hábito, sumar hábitos sueltos, aviso si pasa de 5 hábitos o 30 min, botón «＋ Nuevo paquete» (abre el editor de lotes ya en modo nuevo).
+  - **Modo guiado** `PackGuide`: un hábito a la vez con temporizador, Hecho / Versión mínima / Saltar y pantalla final celebratoria.
+  - **Rescate** `PackRescue` (Inicio y Hábitos): si el paquete ya pasó y quedó a medias, avisa y ofrece hacer lo que falta en versión mínima.
+  - «Avisarme cuando empiece»: suena y manda aviso del sistema una vez al día a la hora del paquete (con la app abierta o en segundo plano).
+  - El editor de lote ahora tiene duración elegible y casilla de aviso.
+- Probado en simulada (escritorio y 390 px, sin desbordes). Pendiente de ver con datos reales.
