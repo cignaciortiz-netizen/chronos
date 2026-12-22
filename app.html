@@ -751,7 +751,7 @@ html,body,#root{height:100%;background:var(--bg0);color:var(--text0);font-family
 .lf-ck{width:22px;height:22px;border-radius:50%;border:1.5px solid #ffffff30;display:grid;place-items:center;flex:none;font-size:12px;color:#1b1608;transition:.2s}.lf-r.dn .lf-ck{background:var(--accent);border-color:var(--accent)}
 .lf-nm{flex:1;min-width:0}.lf-r.dn .lf-nm{color:var(--text3);text-decoration:line-through}
 .lf-dt{position:relative;font-size:12px;color:var(--text3);white-space:nowrap}.lf-dt.hoy{color:var(--accent)}.lf-dt.late{color:#d9776a}.lf-di{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
-.lf-ft{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff08}
+.lf-all{border:0;background:none;color:var(--text3);font-size:12.5px;cursor:pointer;padding:10px 2px 0}.lf-all:hover{color:var(--accent2)}.lf-ft{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff08}
 .lf-h{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:22px 2px 8px}
 .lf-list{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
 .lf-l{display:flex;align-items:center;gap:14px;padding:11px 16px;border-top:1px solid #ffffff08;cursor:pointer}.lf-l:first-child{border-top:0}.lf-l:hover{background:#ffffff05}
@@ -9865,7 +9865,7 @@ function CampaignView({steps,updateStep,commit,deadline}){
   const[pan,setPan]=useState(false),[undoB,setUndoB]=useState(null);
   const[mode,setMode0]=useState(()=>{try{return localStorage.getItem('chr4_lote_mode')==='all'?'all':'foc';}catch(err){return 'foc';}}),[curK,setCurK]=useState(null);
   const setMode=m=>{setMode0(m);try{localStorage.setItem('chr4_lote_mode',m);}catch(err){}};
-  const[flash,setFlash]=useState(null),prevDone=useRef(null),flT=useRef(0);
+  const[flash,setFlash]=useState(null),prevDone=useRef(null),flT=useRef(0),[undoM,setUndoM]=useState(null);
   useEffect(()=>{
     const cur={};groups.forEach(g=>{cur[g.k]=g.items.length>0&&g.done===g.items.length;});
     const p=prevDone.current;prevDone.current=cur;
@@ -10029,6 +10029,8 @@ function CampaignView({steps,updateStep,commit,deadline}){
             e('span',{className:'lf-dt'+(x.dueDate===today?' hoy':late?' late':''),onClick:ev=>ev.stopPropagation()},
               e('span',null,rel(x.dueDate)),
               e('input',{type:'date',className:'lf-di',title:'Cambiar la fecha',value:x.dueDate||'',onChange:ev=>{const v=ev.target.value;updSub(st.id,x.id,{startDate:v||null,dueDate:v||null});}})));}),
+        !all&&e('button',{className:'lf-all',onClick:()=>{const ids=new Set(pend.map(q=>q.x.id));setCurK(curG.k);setUndoM({before:steps,after:null});commit(steps.map(st=>({...st,subtasks:(st.subtasks||[]).map(x=>ids.has(x.id)?{...x,done:true}:x)})));}},'✓ Marcar todas las campañas como hechas'),
+        undoM&&all&&e('button',{className:'lf-all',onClick:()=>{commit(undoM.before);setUndoM(null);}},'↺ Deshacer'),
         e('div',{className:'lf-ft'},
           e('button',{className:'btn',disabled:curI<=0,onClick:()=>setCurK(groups[curI-1].k)},'← Anterior'),
           e('button',{className:'btn'+(all?' btn-primary':''),disabled:curI>=groups.length-1,onClick:()=>setCurK(groups[curI+1].k)},(all?'Siguiente acción':'Saltar a la siguiente')+' →'))),
