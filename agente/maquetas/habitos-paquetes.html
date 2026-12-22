@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cron OS · Maqueta Hábitos en paquetes (datos inventados)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070605;--c1:#0e0c0b;--c2:#15120f;--line:#ffffff14;--line2:#ffffff24;--t0:#f7f2ec;--t1:#d0c8be;--t2:#9a9188;--t3:#6d655d;--a:#ffb23d;--a2:#ffc56b;--bad:#ff7a5c}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--t0);font-size:13.5px;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(700px 420px at 8% -8%,#ff7a2a22,transparent 62%),radial-gradient(600px 400px at 100% 10%,#ffb23d12,transparent 60%);pointer-events:none}
+.num{font-family:'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;font-weight:700;letter-spacing:.02em}
+.w{max-width:430px;margin:0 auto;padding:18px 14px 90px;position:relative}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1{font-family:'Barlow Condensed';text-transform:uppercase;font-size:30px;line-height:1}.sub{color:var(--t2);font-size:12px;margin-top:4px}
+.top{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px}.top .add{margin-left:auto;border:1px solid var(--line2);border-radius:99px;padding:7px 13px;font-size:12px;color:var(--a2)}
+.nudge{border:1px solid #ffb23d44;background:linear-gradient(90deg,#ffb23d1c,#ffb23d08);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center}.nudge span{flex:1;font-size:12.5px;line-height:1.4}.nudge b{color:var(--a2)}
+.btn{background:linear-gradient(180deg,var(--a2),var(--a));color:#1f1303;font-weight:600;border-radius:99px;padding:8px 15px;font-size:12.5px;box-shadow:0 8px 22px -8px #ff9a1faa}.gh{border:1px solid var(--line2);border-radius:99px;padding:8px 14px;font-size:12.5px;color:var(--t1)}
+.tl{position:relative;margin-left:48px}.tl::before{content:'';position:absolute;left:-10px;top:6px;bottom:6px;width:1px;background:var(--line2)}
+.bk{position:relative;margin-bottom:12px}.bk::before{content:'';position:absolute;left:-14px;top:18px;width:9px;height:9px;border-radius:50%;background:var(--c2);border:1.5px solid var(--t3)}
+.bk time{position:absolute;left:-58px;top:14px;width:36px;text-align:right;font-size:10.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.bk.dn::before{background:var(--a);border-color:var(--a)}.bk.now::before{background:var(--a);border-color:var(--a);box-shadow:0 0 0 4px #ffb23d26,0 0 14px var(--a)}
+.card{background:linear-gradient(180deg,#ffffff0a,#ffffff03),var(--c2);border:1px solid var(--line);border-radius:18px;padding:13px 14px}
+.bk.now .card{border-color:#ffb23d55;box-shadow:0 0 30px -12px #ffb23d77}
+.ph{display:flex;align-items:center;gap:10px;cursor:pointer}.ph b{font-size:14px;font-weight:600}.ph small{display:block;color:var(--t3);font-size:11px;margin-top:1px}
+.rg{margin-left:auto;width:38px;height:38px;position:relative;flex:none}.rg svg{width:100%;height:100%;transform:rotate(-90deg)}.rg .tr{stroke:#ffffff14}.rg .pg{stroke:var(--a);stroke-linecap:round}.rg i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:600}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.chip{font-size:10.5px;border:1px solid var(--line2);border-radius:99px;padding:2px 9px;color:var(--t2)}.chip.d{background:#ffb23d1c;border-color:#ffb23d55;color:var(--a2);text-decoration:line-through;text-decoration-color:#ffb23d77}
+.ls{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.hb{display:flex;align-items:center;gap:11px;padding:9px 2px;cursor:pointer}.ck{width:20px;height:20px;border-radius:50%;border:1.6px solid var(--t3);display:grid;place-items:center;flex:none;transition:.25s}.ck svg{width:11px;height:11px;stroke:#1f1303;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.hb.d .ck{background:var(--a);border-color:var(--a);box-shadow:0 0 12px #ffb23d77}.hb.d .ck svg{opacity:1}.hb.d span.n{color:var(--t3);text-decoration:line-through}
+.hb .n{flex:1}.hb em{font-style:normal;font-size:11px;color:var(--t3)}.hb .mn{font-size:10.5px;border:1px solid var(--line2);border-radius:99px;padding:1px 8px;color:var(--t2)}
+.go{display:flex;gap:8px;margin-top:10px}.go .btn{flex:1;text-align:center}
+.tray{margin-top:18px}.tray h4{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);font-weight:500;margin-bottom:8px}
+.sheet{position:fixed;inset:0;z-index:50;background:#000a;display:none;align-items:flex-end;justify-content:center}.sheet.on{display:flex}
+.sb{width:100%;max-width:430px;max-height:92vh;overflow:auto;background:var(--c1);border:1px solid var(--line2);border-radius:24px 24px 0 0;padding:18px 16px 24px;animation:up .3s}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sb h3{font-family:'Barlow Condensed';text-transform:uppercase;font-size:22px;margin-bottom:12px}
+.fld{display:flex;gap:8px;margin-bottom:12px}.fld input,.fld select{background:var(--c2);border:1px solid var(--line2);border-radius:12px;padding:9px 11px;color:var(--t0);font:inherit;flex:1;min-width:0}
+.er{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.er .n{flex:1}.er input{width:48px;background:var(--c2);border:1px solid var(--line2);border-radius:9px;padding:5px;color:var(--t0);text-align:center;font:inherit}.er .x{color:var(--t3);padding:0 6px}
+.bar{height:6px;border-radius:9px;background:#ffffff12;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#c46a0a,var(--a2));transition:.4s}.bar.over i{background:linear-gradient(90deg,#c43a1a,var(--bad))}
+.rule{font-size:11.5px;color:var(--t2);line-height:1.5}.rule.w{color:#ffb09c}.rule b{color:var(--a2);font-weight:500}
+.foc{position:fixed;inset:0;z-index:90;background:radial-gradient(700px 480px at 50% 35%,#ff8a1a30,transparent 70%),#050403;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}.foc.on{display:flex}
+.foc .k{font-size:11px;letter-spacing:.16em;color:var(--a2)}.foc h2{font-size:26px;font-weight:500}.foc .t{font-size:96px;line-height:1;text-shadow:0 0 50px #ff9a1f66;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:7px}.dots i{width:26px;height:5px;border-radius:9px;background:#ffffff1c}.dots i.d{background:var(--a)}.dots i.c{background:#ffb23d77}
+.foc .row{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:8px}.fin h2{font-family:'Barlow Condensed';text-transform:uppercase;font-size:44px;color:var(--a2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1d1812;border:1px solid #ffb23d55;color:var(--a2);padding:9px 16px;border-radius:99px;opacity:0;transition:.3s;z-index:99;font-size:12.5px;pointer-events:none}.toast.on{opacity:1;transform:translateX(-50%)}
+</style></head><body><div class="w">
+<div class="top"><div><h1>Hábitos</h1><div class="sub" id="sub"></div></div><button class="add" id="addp">＋ Paquete</button></div>
+<div id="nd"></div><div class="tl" id="tl"></div>
+<div class="tray"><h4>Sueltos · sin paquete</h4><div class="chips" id="tray"></div><div class="rule" style="margin-top:10px">Un hábito suelto no tiene hora, y lo que no tiene hora se deja para el final. Arrástralo (o tócalo) a un paquete.</div></div>
+</div>
+<div class="sheet" id="sh"><div class="sb" id="sbd"></div></div>
+<div class="foc" id="foc"></div><div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const NOW=16*60+20; // hora simulada de la demo: 16:20
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+let P=[
+ {id:1,n:'Arranque de la mañana',s:450,anc:'Al despertar',h:[
+  {n:'Agua y vitaminas',m:2,min:'Solo el agua',d:1},{n:'Estirar',m:8,min:'3 estiramientos',d:1},{n:'Meditar',m:10,min:'2 minutos',d:1},{n:'Journaling · 3 líneas',m:5,min:'1 línea',d:0},{n:'Mirar las 3 prioridades',m:3,min:'1 prioridad',d:1}]},
+ {id:2,n:'Reinicio post almuerzo',s:855,anc:'Después de almorzar',h:[
+  {n:'Caminar afuera',m:10,min:'3 minutos',d:1},{n:'Leer',m:10,min:'1 página',d:1}]},
+ {id:3,n:'Cierre del día',s:1290,anc:'Después de cenar',h:[
+  {n:'Preparar la ropa',m:3,min:'—',d:0},{n:'Leer 20 minutos',m:15,min:'5 minutos',d:0},{n:'Dormir a la hora',m:2,min:'—',d:0}]}];
+let loose=[{n:'Tomar creatina',m:1},{n:'Llamar a mamá',m:10}];let open=1;
+const tot=p=>p.h.reduce((a,x)=>a+x.m,0),dn=p=>p.h.filter(x=>x.d).length,en=p=>p.s+tot(p);
+const ring=(a,b)=>`<div class="rg"><svg viewBox="0 0 38 38"><circle class="tr" cx="19" cy="19" r="15" fill="none" stroke-width="4"/><circle class="pg" cx="19" cy="19" r="15" fill="none" stroke-width="4" stroke-dasharray="94.2" stroke-dashoffset="${94.2*(1-(b?a/b:0))}"/></svg><i>${a}/${b}</i></div>`;
+function render(){
+ const all=P.reduce((a,p)=>a+p.h.length,0),dd=P.reduce((a,p)=>a+dn(p),0);$('#sub').textContent=`${dd} de ${all} hábitos hoy · ${P.length} paquetes`;
+ const late=P.filter(p=>en(p)<NOW&&dn(p)<p.h.length&&dn(p)>0)[0];
+ $('#nd').innerHTML=late?`<div class="nudge"><span>Te falta <b>${late.h.filter(x=>!x.d).map(x=>x.n).join(', ')}</b> de «${late.n}». Mejor ahora, en versión mínima: <b>${late.h.find(x=>!x.d).min}</b>.</span><button class="btn" data-q="${late.id}">Hacer ahora</button></div>`:'';
+ $('#tl').innerHTML=[...P].sort((a,b)=>a.s-b.s).map(p=>{const d=dn(p),t=p.h.length,cur=p.s<=NOW&&NOW<en(p),isD=d===t,o=open===p.id;
+  return`<div class="bk${isD?' dn':''}${cur?' now':''}"><time>${hm(p.s)}</time><div class="card"><div class="ph" data-o="${p.id}"><div><b>${p.n}</b><small>${hm(p.s)}–${hm(en(p))} · ${tot(p)} min · ${p.anc}</small></div>${ring(d,t)}</div>
+  ${o?`<div class="ls">${p.h.map((x,i)=>`<div class="hb${x.d?' d':''}" data-c="${p.id}:${i}"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="n">${x.n}</span><em>${x.m} min</em></div>`).join('')}<div class="go"><button class="btn" data-g="${p.id}">▶ Hacer el paquete (${tot(p)} min)</button><button class="gh" data-e="${p.id}">✎</button></div></div>`:`<div class="chips">${p.h.map(x=>`<span class="chip${x.d?' d':''}">${x.n}</span>`).join('')}</div>`}</div></div>`}).join('');
+ $('#tray').innerHTML=loose.map((x,i)=>`<button class="chip" style="font-size:12px;padding:5px 12px" data-l="${i}">${x.n} · ${x.m} min</button>`).join('')||'<span class="rule">Todo tiene su lugar ✓</span>';
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-o],[data-c],[data-g],[data-e],[data-l],[data-q]');if(!t)return;const g=k=>t.dataset[k];
+ if(g('o')){open=open==+g('o')?0:+g('o')}
+ else if(g('c')){const[a,b]=g('c').split(':'),x=P.find(p=>p.id==a).h[b];x.d=x.d?0:1;if(x.d)toast('✓ '+x.n)}
+ else if(g('g')||g('q'))guide(P.find(p=>p.id==(g('g')||g('q'))),!!g('q'));
+ else if(g('e'))edit(P.find(p=>p.id==g('e')));
+ else if(g('l')){pick(+g('l'))}
+ render()});
+$('#addp').onclick=()=>edit(null);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.i);toast.i=setTimeout(()=>t.classList.remove('on'),1800)}
+// ── editor de paquete ──
+function edit(p){const n=p?JSON.parse(JSON.stringify(p)):{id:Date.now(),n:'',s:450,anc:'Al despertar',h:[]};const isNew=!p;
+ const draw=()=>{const t=tot(n),cap=30,pc=Math.min(100,t/cap*100),warn=t>cap||n.h.length>5;
+  $('#sbd').innerHTML=`<h3>${isNew?'Nuevo paquete':'Editar paquete'}</h3>
+  <div class="fld"><input id="pn" placeholder="Nombre (ej. Arranque de la mañana)" value="${n.n}"></div>
+  <div class="fld"><input id="ps" type="time" value="${hm(n.s)}"><select id="pa">${['Al despertar','Después del desayuno','Después de almorzar','Después de cenar','Hora fija'].map(a=>`<option${a==n.anc?' selected':''}>${a}</option>`).join('')}</select></div>
+  ${n.h.map((x,i)=>`<div class="er"><span class="n">${x.n}<br><small style="color:var(--t3)">mínimo: ${x.min||'—'}</small></span><input data-m="${i}" value="${x.m}" inputmode="numeric"><span style="color:var(--t3)">min</span><button class="x" data-r="${i}">✕</button></div>`).join('')}
+  <div class="fld" style="margin-top:10px"><select id="pl"><option value="">＋ Agregar hábito suelto…</option>${loose.map((x,i)=>`<option value="${i}">${x.n} · ${x.m} min</option>`).join('')}</select></div>
+  <div class="bar${warn?' over':''}"><i style="width:${pc}%"></i></div>
+  <div class="rule${warn?' w':''}"><b>${t} min</b> · ${hm(n.s)}–${hm(n.s+t)} · ${n.h.length} hábitos.<br>${n.h.length>5?'Más de 5 hábitos: lo más probable es que lo saltes entero. Parte en dos paquetes.':t>cap?'Pasa de 30 min: un paquete largo se pospone. Acórtalo o usa la versión mínima.':'Buen tamaño: se hace de corrido, sin pensar.'}</div>
+  <div class="go" style="margin-top:14px"><button class="btn" id="sv">Guardar paquete</button><button class="gh" id="cx">Cancelar</button></div>`;
+  $('#pn').oninput=e=>n.n=e.target.value;$('#ps').onchange=e=>{const[a,b]=e.target.value.split(':');n.s=+a*60+ +b;draw()};$('#pa').onchange=e=>n.anc=e.target.value;
+  document.querySelectorAll('[data-m]').forEach(i=>i.onchange=e=>{n.h[+i.dataset.m].m=Math.max(1,+e.target.value||1);draw()});
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{loose.push({n:n.h[+b.dataset.r].n,m:n.h[+b.dataset.r].m});n.h.splice(+b.dataset.r,1);draw()});
+  $('#pl').onchange=e=>{if(e.target.value==='')return;const x=loose.splice(+e.target.value,1)[0];n.h.push({n:x.n,m:x.m,min:'versión de 1 minuto',d:0});draw()};
+  $('#cx').onclick=()=>{loose=loose;$('#sh').classList.remove('on')};
+  $('#sv').onclick=()=>{if(!n.n)n.n='Mi paquete';if(isNew)P.push(n);else Object.assign(P.find(q=>q.id==n.id),n);open=n.id;$('#sh').classList.remove('on');toast('Paquete guardado · te aviso a las '+hm(n.s));render()}};
+ draw();$('#sh').classList.add('on')}
+function pick(i){const x=loose[i];const p=[...P].sort((a,b)=>Math.abs(a.s-NOW)-Math.abs(b.s-NOW))[0];edit(p);setTimeout(()=>{const s=$('#pl');s.value=i;s.onchange({target:s})},0)}
+$('#sh').onclick=e=>{if(e.target.id==='sh')$('#sh').classList.remove('on')};
+// ── modo guiado ──
+function guide(p,minOnly){const todo=p.h.map((x,i)=>i).filter(i=>!p.h[i].d||!minOnly&&false);let k=0,sec=0,iv,res=[];
+ const step=()=>{clearInterval(iv);if(k>=todo.length)return fin();const x=p.h[todo[k]];sec=(minOnly?60:x.m*60);
+  $('#foc').className='foc on';$('#foc').innerHTML=`<div class="k">${p.n.toUpperCase()} · ${k+1} DE ${todo.length}</div><div class="dots">${todo.map((_,j)=>`<i class="${j<k?(res[j]==='m'?'c':'d'):''}"></i>`).join('')}</div><h2>${x.n}</h2><div class="t num" id="tt"></div>
+  <div class="row"><button class="btn" id="ok">✓ Hecho</button><button class="gh" id="mi">Versión mínima · ${x.min||'1 min'}</button><button class="gh" id="sk">Saltar</button></div><button class="gh" style="border:0;color:var(--t3);margin-top:8px" id="ex">Salir</button>`;
+  const up=()=>$('#tt').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');up();iv=setInterval(()=>{sec--;up();if(sec<=0){clearInterval(iv)}},1000);
+  const next=r=>{res[k]=r;if(r!=='s')p.h[todo[k]].d=1;k++;step()};$('#ok').onclick=()=>next('o');$('#mi').onclick=()=>next('m');$('#sk').onclick=()=>next('s');$('#ex').onclick=()=>{clearInterval(iv);$('#foc').className='foc';render()}};
+ const fin=()=>{const f=res.filter(r=>r!=='s').length;$('#foc').innerHTML=`<div class="fin"><div class="k">PAQUETE TERMINADO</div><h2>${f===todo.length?'¡Paquete completo!':f+' de '+todo.length+' hechos'}</h2><p style="color:var(--t2);margin-top:6px">${res.includes('m')?'La versión mínima cuenta. Lo importante es no romper la cadena.':'Esto sí se llama constancia.'}</p><div class="row"><button class="btn" id="cl">Listo</button></div></div>`;$('#cl').onclick=()=>{$('#foc').className='foc';render()};render()};
+ step()}
+render();
+</script></body></html>

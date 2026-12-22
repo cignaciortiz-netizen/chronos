@@ -694,3 +694,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - La web manda el resumen con `AndroidBridge.widget(json)` (efecto en `HomePanel`, solo del día de hoy) y aplica las marcas hechas en el widget con `AndroidBridge.pendientes()` (revisa cada 2,5 s, al volver a la app y solo cuando ya hay misiones cargadas, para no perder marcas).
 - Instalar la APK nueva una vez; misma llave de firma, así se instala sobre la anterior. Lo de la web se actualiza solo; lo nativo (widgets) requiere reinstalar.
 - Pendiente: widget de próxima actividad/racha, y avisos con la app cerrada (requiere función en Supabase, sin autorizar).
+
+## 2026-12-22 · Maquetas: dashboard en teléfono y hábitos en paquetes
+- `agente/maquetas/dashboard-movil.html`: la maqueta 1 con versión compacta para teléfono (héroe y foco en una fila, «Mi día» y Misiones primero, KPIs en 2x2 después de Metas).
+- `agente/maquetas/habitos-paquetes.html`: propuesta de hábitos en paquetes (3–5 hábitos, ≤30 min) con hora y ancla, versión mínima por hábito, modo guiado, aviso de rescate y límites sugeridos. Sin cambios en la app todavía.
