@@ -18339,6 +18339,11 @@ function HomePanel(P){
     if(onPostpone){const d=dateFromDayKey(day);d.setUTCDate(d.getUTCDate()+1);const tm=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');onPostpone([{type:'sub',taskId:i.t.id,stepId:i.st.id,subId:i.x.id,dueDate:i.skipped?day:tm}]);}
   }};
   const canSkip=i=>(i.type==='hab'&&!!onToggleHabitSkip)||(i.type==='sub'&&!!onSubAct);
+  // Widgets de la pantalla de inicio (app Android): le mandamos el resumen del día y aplicamos lo que se marcó desde el widget
+  const wgR=useRef({});wgR.current={items,toggle,ok,sorted};
+  const wgPayload=(()=>{const pend=sorted.filter(i=>!ok(i)&&!i.skipped).slice(0,5).map(i=>({k:i.k,n:String(i.name||'').slice(0,60),a:String((i.proj&&i.proj.name)||'').slice(0,30)}));return JSON.stringify({d:day,dn,tot,p:tot?Math.round(dn/tot*100):0,t:pend,f:Math.round(secs/60),po:pomos,xp:xpHoy});})();
+  useEffect(()=>{try{if(window.AndroidBridge&&AndroidBridge.widget&&day===dayKey())AndroidBridge.widget(wgPayload);}catch(_){}},[wgPayload]);
+  useEffect(()=>{const aplicar=()=>{try{if(!(window.AndroidBridge&&AndroidBridge.pendientes))return;const R=wgR.current;if(!R.items.length)return;const ks=JSON.parse(AndroidBridge.pendientes()||'[]');ks.forEach(k=>{const it=R.items.find(i=>i.k===k);if(it&&!R.ok(it))R.toggle(it);});}catch(_){}};aplicar();const iv=setInterval(aplicar,2500);const v=()=>{if(document.visibilityState==='visible')aplicar();};document.addEventListener('visibilitychange',v);window.addEventListener('focus',aplicar);return()=>{clearInterval(iv);document.removeEventListener('visibilitychange',v);window.removeEventListener('focus',aplicar);};},[]);
   const[ren,setRen]=useState(null),[shMsg,setShMsg]=useState(null);
   const canRen=i=>(i.type==='sub'&&!!onUpdateTaskSteps)||(i.type==='hab'&&!!onPatchHabit);
   const saveRen=i=>{const nm=((ren&&ren.v)||'').trim();setRen(null);if(!nm||nm===i.name)return;

@@ -688,3 +688,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-22 · Fix descarga de la APK + maqueta «Metas al centro»
 - La descarga de `cron-os.apk` se quedaba pegada: el service worker interceptaba el archivo. Ahora `sw.js` (cache v2) deja pasar directo a la red `.apk/.zip/.pdf`, pedidos con Range y los que no son página/recurso. Se quitó `android/cron-os.apk.idsig` del repo.
 - Nueva maqueta `agente/maquetas/dashboard-metas.html` (datos inventados): tablero con la meta «Norte» grande (gráfico real vs ritmo ideal vs proyección, ritmo semanal necesario, llegada estimada), misiones de hoy con a qué meta suman, metas por área con anillos, rumbo de la semana, hitos y «sin meta» para vincular; modo «Solo esta meta» y foco hacia la meta.
+
+## 2026-12-22 · Widgets de pantalla de inicio (APK v1.1, versionCode 2)
+- Dos widgets nativos: **«Tu día»** (4x2: anillo con % cumplido + hasta 3 tareas con círculo para marcarlas) y **«Anillo del día»** (2x2: anillo, misiones hechas y minutos de foco). Anillo dibujado con Canvas (degradado ámbar). Clases `Datos, Anillo, Pintor, WidgetDia, WidgetAnillo` (todas de primer nivel por el límite de d8).
+- La web manda el resumen con `AndroidBridge.widget(json)` (efecto en `HomePanel`, solo del día de hoy) y aplica las marcas hechas en el widget con `AndroidBridge.pendientes()` (revisa cada 2,5 s, al volver a la app y solo cuando ya hay misiones cargadas, para no perder marcas).
+- Instalar la APK nueva una vez; misma llave de firma, así se instala sobre la anterior. Lo de la web se actualiza solo; lo nativo (widgets) requiere reinstalar.
+- Pendiente: widget de próxima actividad/racha, y avisos con la app cerrada (requiere función en Supabase, sin autorizar).

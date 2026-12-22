@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="w_dia">Tu día: % cumplido y las 3 tareas siguientes para marcar</string>
+  <string name="w_anillo">Anillo del día con misiones y foco</string>
+</resources>
