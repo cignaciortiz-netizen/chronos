@@ -10109,6 +10109,9 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
   const updSub=(sid,subId,patch)=>updateStep(sid,st=>({subtasks:(st.subtasks||[]).map(x=>x.id===subId?{...x,...patch}:x)}));
   const[openId,setOpenId]=useState(()=>{const f=steps.find(x=>!x.done&&(x.subtasks||[]).length);return f?f.id:null;});
   const[ov,setOv]=useState(null);
+  const[chain,setChain0]=useState(()=>{try{return localStorage.getItem('chr4_pv_chain')==='1';}catch(err){return false;}});
+  const setChain=v=>{setChain0(v);try{localStorage.setItem('chr4_pv_chain',v?'1':'0');}catch(err){}};
+  const chainRef=useRef(false);chainRef.current=chain;
   const dragRef=useRef(null);
   const scRef=useRef(null);
   const[newTask,setNewTask]=useState({});
@@ -10189,8 +10192,9 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
     const r=subRange(sub);if(!r)return;
     ev.preventDefault();ev.stopPropagation();
     const pr=phaseRange(st);
-    const lo=pr?Math.min(pr.a,idx(r.s)):0,hi=pr?Math.max(pr.z,idx(r.n)):1e9;
-    dragRef.current={sid:st.id,id:sub.id,kind,x0:ev.clientX,a0:idx(r.s),z0:idx(r.n),cur:null};
+    const wch=kind==='m'&&(chainRef.current||ev.shiftKey);
+    const lo=wch?0:pr?Math.min(pr.a,idx(r.s)):0,hi=wch?1e9:pr?Math.max(pr.z,idx(r.n)):1e9;
+    dragRef.current={sid:st.id,id:sub.id,kind,x0:ev.clientX,a0:idx(r.s),z0:idx(r.n),cur:null,wch};
     const mv=e2=>{
       const d=dragRef.current;if(!d)return;
       const dd=Math.round((e2.clientX-d.x0)/DW);
@@ -10203,7 +10207,12 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
     const up=()=>{
       window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
       const d=dragRef.current;dragRef.current=null;setOv(null);
-      if(d&&d.cur&&(d.cur.a!==d.a0||d.cur.z!==d.z0))updSub(d.sid,d.id,{startDate:keyAt(d.cur.a),dueDate:keyAt(d.cur.z)});
+      if(d&&d.cur&&(d.cur.a!==d.a0||d.cur.z!==d.z0)){
+        if(d.wch&&d.cur.a!==d.a0){ // mover con las siguientes: lo pendiente del proyecto que venía desde esta tarea se corre los mismos días
+          const delta=d.cur.a-d.a0,k0=keyAt(d.a0),mvd=v=>v?addDaysToDateKey(v,delta):v;
+          commit(steps.map(s0=>{const pk=s0.dueDate||s0.startDate,mvp=!s0.done&&pk&&pk>=k0&&s0.id!==d.sid;return{...s0,...(mvp?{startDate:mvd(s0.startDate),dueDate:mvd(s0.dueDate)}:{}),subtasks:(s0.subtasks||[]).map(x=>{const k=x.startDate||x.dueDate;if(x.id===d.id)return{...x,startDate:keyAt(d.cur.a),dueDate:keyAt(d.cur.z)};if(x.done||!k||k<k0)return x;return{...x,startDate:mvd(x.startDate),dueDate:mvd(x.dueDate)};})};}));
+        }else updSub(d.sid,d.id,{startDate:keyAt(d.cur.a),dueDate:keyAt(d.cur.z)});
+      }
     };
     window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
   }
@@ -10508,6 +10517,7 @@ function PlanView({steps,commit,updateStep,showDoneSteps,setShowDoneSteps,projDe
     e('div',{className:'pv-bar'},
       e('div',{className:'pv-hint'},'Shift + rueda para moverte · arrastra el centro de una fase para moverla y sus bordes para alargarla · clic derecho en una fase: ordenar sus tareas · arrastra el borde de una tarea para alargarla · doble clic en un nombre para renombrar · clic derecho para eliminar · arrastra ⠿ para ordenar tareas · Ctrl+C / Ctrl+V para copiarlas a otra fase o pegar una lista (una tarea por línea)'),
       hiddenDone>0&&e('button',{className:'pv-btn',onClick:()=>setShowDoneSteps(!showDoneSteps)},showDoneSteps?'Ocultar fases hechas':'Mostrar fases hechas ('+hiddenDone+')'),
+      e('button',{className:'pv-btn'+(chain?' on':''),title:'Al arrastrar una tarea, lo que viene después en el proyecto se mueve con ella (también con Shift)',style:chain?{color:'var(--accent2)',borderColor:'var(--accent-border)'}:undefined,onClick:()=>setChain(!chain)},(chain?'✓ ':'')+'Mover con las siguientes'),
       e('button',{className:'pv-btn',onClick:()=>goTo(idx(today)-2)},'Ir a hoy')
     ),
     e('div',{className:'pv-card'},

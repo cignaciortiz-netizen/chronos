@@ -631,3 +631,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Maqueta «Planificador de la semana» (propuesta, sin tocar la app)
 - `agente/maquetas/planificador-semana.html` (datos inventados, inspirada en un planificador de línea de tiempo visto por Tristán): filas por cuenta, tareas como píldoras por día, línea de «ahora», cadenas unidas con líneas punteadas (grabar → editar → publicar), arrastrar mueve la tarea y las siguientes de su cadena (misma lógica de «Reprogramar en cadena») con aviso y «Deshacer», panel «Hoy en números» y «Carga por día» con días que aún tienen espacio. Pendiente de aprobación.
+
+## 2026-12-22 · Línea de tiempo: «Mover con las siguientes»
+- En la Línea de tiempo del proyecto, botón «Mover con las siguientes» (se recuerda) o Shift al arrastrar: al mover una tarea, todo lo pendiente del proyecto que venía desde su fecha (también en otras fases, y las fechas de esas fases) se corre los mismos días, sin límite de la fase. Lo hecho no se toca. Probado: Grabar/Editar/Publicar en fases distintas, +2 días las tres, tarea hecha intacta. Primer paso hacia el planificador (maqueta `planificador-semana.html`).
