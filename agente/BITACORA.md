@@ -661,3 +661,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Nota técnica: d8 8.2.2 falla con clases anidadas/anónimas compiladas con JDK 21; por eso `Bridge` y `Cliente` son clases de primer nivel.
 - Firmado con llave local (no se sube al repo; si se pierde, para actualizar el APK hay que desinstalar e instalar de nuevo). Probado: firma válida y manifiesto correcto; NO se pudo ejecutar en un teléfono/emulador aquí.
 - Límite: con la app totalmente cerrada no llegan avisos hasta que exista el servidor de avisos (Web Push/FCM).
+
+## 2026-12-22 · Panel de hábitos tipo calendario (Inicio → pestaña «Hábitos»)
+- Nueva pestaña «Hábitos» junto a Metas / Proyectos / Misiones: tira de la semana (con punto de aviso rojo si ese día hay choques) y línea de horas del día elegido con cada hábito como bloque según su hora y duración. Los que se cruzan salen rayados en naranja rojizo con aviso «N hábitos se cruzan» y botón «↧ Acomodar» (lo mueve al próximo hueco libre). Se arrastra el bloque (pasos de 15 min) para cambiar la hora; la hora es del hábito, vale para todos sus días. Check para marcar hecho. Funciona con `onPatchHabit`; no toca el esquema.
+- Probado en simulada (escritorio): detecta choques, «Acomodar» los resuelve, arrastre cambia la hora. Sin verificar en móvil ni con arrastre táctil.
