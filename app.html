@@ -1389,6 +1389,9 @@ b.mh-num{border-bottom:0}
 div.hp .hm-card,div.hp .rpg-hud{background:linear-gradient(180deg,#13151a 0%,#0d0f12 100%);border:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 30px -18px rgba(0,0,0,.9)}
 .dz-modal{background:radial-gradient(110% 60% at 50% 0,rgba(232,196,106,.13),transparent 70%),#0e1013!important;border:1px solid rgba(255,255,255,.07)!important}
 div.hp .rs{padding:0}
+div.hp .rs.rs-min{padding:10px 16px}
+div.hp .hm-card.hm-tabonly{border-bottom:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;box-shadow:none!important;margin-bottom:-14px;padding-bottom:0!important}
+div.hp .hm-card.hp-joined{border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important;padding-top:6px!important}
 div.hp .rs-g{gap:0}
 div.hp .rs-m{position:relative;padding:18px 20px 14px!important}
 div.hp .rs-m::before{content:'';position:absolute;left:20px;top:0;width:28px;height:2px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#e8c46a,transparent)}
@@ -1785,7 +1788,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hm-ct{display:flex;align-items:center;font-size:13.5px;color:var(--text0);margin-bottom:12px}
 .hm-ct button{margin-left:auto;border:0;background:none;color:var(--text3);font-size:12px;cursor:pointer;padding:0}
 .hm-ct button:hover,.hm-card.go:hover .hm-ct button{color:var(--accent2)}
-.rs-min{display:flex;align-items:center;gap:22px;padding:9px 16px}.rsm-i{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--text3)}.rsm-i b{font-size:15px;font-weight:600;color:var(--text0);font-variant-numeric:tabular-nums}.rsm-i em{font-style:normal;font-size:11px;color:var(--accent2)}.rs-tg{margin-left:auto;border:0;background:none;color:var(--text3);font-size:11.5px;cursor:pointer;padding:3px 6px;border-radius:6px}.rs-tg:hover{color:var(--text0);background:var(--bg3)}.rs-tg2{display:block;margin:-6px -6px 4px auto}@media(max-width:560px){.rs-min{gap:12px;padding:8px 12px}.rsm-i span{display:none}}.hm-card.go{cursor:pointer}.hm-card.go:hover{border-color:var(--accent-border)}
+.rs-min{display:flex;align-items:center;gap:22px;padding:9px 16px}.rsm-i{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--text3)}.rsm-i b{font-size:15px;font-weight:600;color:var(--text0);font-variant-numeric:tabular-nums}.rsm-i em{font-style:normal;font-size:11px;color:var(--accent2)}.rsm-sk{margin-left:auto;display:flex;gap:10px}.rsm-s{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);display:inline-flex;gap:4px}.rsm-s b{color:var(--text2);font-weight:600}.rsm-s.up,.rsm-s.up b{color:var(--accent2)}@media(max-width:700px){.rsm-sk{display:none}}.rs-tg{margin-left:auto;border:0;background:none;color:var(--text3);font-size:11.5px;cursor:pointer;padding:3px 6px;border-radius:6px}.rs-tg:hover{color:var(--text0);background:var(--bg3)}.rs-tg2{display:block;margin:-6px -6px 4px auto}@media(max-width:560px){.rs-min{gap:12px;padding:8px 12px}.rsm-i span{display:none}}.hm-card.go{cursor:pointer}.hm-card.go:hover{border-color:var(--accent-border)}
 .hm-m{margin-bottom:13px}.hm-m:last-child{margin-bottom:0}
 .hm-mh{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text1);margin-bottom:6px}
 .hm-mh span:last-child{color:var(--text3);flex:none}
@@ -1978,6 +1981,8 @@ html.mono{filter:saturate(.5)}
 html.mono body{background:radial-gradient(1100px 520px at 78% -8%,#e0bd6812,transparent 62%),radial-gradient(900px 600px at -8% 108%,#8a93b00d,transparent 60%),var(--bg0);background-attachment:fixed}
 html.mono .hm-card,html.mono .dash-panel,html.mono .qn-panel,html.mono .dash-hero-card,html.mono .dash-stat-card{background:linear-gradient(155deg,#ffffff0a 0%,#ffffff03 42%,#ffffff05 100%),var(--bg2);border:1px solid #ffffff12;border-radius:18px;box-shadow:0 1px 0 #ffffff0d inset,0 10px 30px -14px #000c;backdrop-filter:blur(14px) saturate(1.2);transition:border-color .25s,box-shadow .25s,transform .25s}
 html.mono .rs-min{border-radius:14px;background:#ffffff06;box-shadow:none}
+html.mono .hm-card.hm-tabonly{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:none;backdrop-filter:none;background:linear-gradient(155deg,#ffffff0a,#ffffff03),var(--bg2)}
+html.mono .hm-card.hp-joined{border-top:1px solid #ffffff0a;border-top-left-radius:0;border-top-right-radius:0;margin-top:0;background:linear-gradient(0deg,#ffffff04,transparent),var(--bg2)}
 html.mono .hm-card:hover,html.mono .dash-panel:hover{border-color:#e0bd6833}
 html.mono .hm-card.go:hover{transform:translateY(-1px);box-shadow:0 1px 0 #ffffff12 inset,0 16px 36px -14px #000d,0 0 0 1px #e0bd6840}
 html.mono .gsb{background:linear-gradient(180deg,#ffffff06,transparent 40%),var(--bg1);border-right:1px solid #ffffff0b}
@@ -17867,8 +17872,6 @@ function Spark({v,w,h}){const W=w||120,H=h||34,mx=Math.max(1,...v),n=v.length,pt
     e('polyline',{points:line,fill:'none',stroke:'var(--accent2)',strokeWidth:1.8,strokeLinejoin:'round',strokeLinecap:'round',vectorEffect:'non-scaling-stroke'}),
     e('circle',{cx:last[0],cy:last[1],r:2.6,fill:'var(--bg2)',stroke:'#e8c46a',strokeWidth:1.6,vectorEffect:'non-scaling-stroke'}));}
 function HomeMinis({juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}){
-  const[rsO,setRsO0]=useState(()=>{try{return localStorage.getItem('chr4_rs_open')==='1';}catch(err){return false;}});
-  const setRsO=v=>{setRsO0(v);try{localStorage.setItem('chr4_rs_open',v?'1':'0');}catch(err){}};
   const led=Object.values((juego&&juego.led)||{}),st=reinoStats(juego,day),sk=jgStreak(juego,day);
   const key=t=>{const d=new Date(t);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');};
   const t0=dateFromDayKey(day).getTime(),days=[];for(let i=13;i>=0;i--)days.push(key(t0-i*864e5));
@@ -17883,18 +17886,11 @@ function HomeMinis({juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}){
   const ax=names.slice(0,6).map(n=>{const x=st.skills.find(y=>y.n===n),l=x?x.l:jgLv(0,jgSn);return{n,l:l.l,pc:l.need?l.rem/l.need*100:0,hoy:st.bySk[n]||0};});
   return e(React.Fragment,null,
     focusNode&&e('div',{className:'hm-card rpg-t'},e('div',{className:'hm-ct'},'Foco de hoy'),focusNode),
-    !rsO&&e('div',{className:'hm-card rs rs-min'},
+    e('div',{className:'hm-card rs rs-min'},
       e('div',{className:'rsm-i',title:pomos+(pomos===1?' pomodoro hoy':' pomodoros hoy')},e('span',null,'Foco'),e('b',null,e(AnimNum,{v:secs||0,f:x=>x?jgFmt(x):'0 min',ms:1200}))),
       e('div',{className:'rsm-i',title:'Misiones cumplidas hoy'},e('span',null,'Cumplidas'),e('b',null,e(AnimNum,{v:dn}),'/'+tot)),
       e('div',{className:'rsm-i',title:sk>0?'Racha de '+sk+' días':'Empieza tu racha'},e('span',null,'XP'),e('b',null,'+',e(AnimNum,{v:st.hoy,ms:1300})),sk>0&&e('em',null,sk+' d')),
-      e('button',{className:'rs-tg',title:'Ver tendencias y habilidades',onClick:()=>setRsO(true)},'Más ▾')),
-    rsO&&e('div',{className:'hm-card rs'},
-      e('button',{className:'rs-tg rs-tg2',title:'Reducir',onClick:()=>setRsO(false)},'Menos ▴'),
-      e('div',{className:'rs-g'},
-        cell('Foco',e(AnimNum,{v:secs||0,f:x=>x?jgFmt(x):'0 min',ms:1200}),fcD,null,pomos+(pomos===1?' pomodoro hoy':' pomodoros hoy')),
-        cell('Cumplidas',e(React.Fragment,null,e(AnimNum,{v:dn}),'/'+tot),lgD,nsk>0?nsk+' ✕':null,'Misiones cumplidas hoy'),
-        cell('XP',e(React.Fragment,null,'+',e(AnimNum,{v:st.hoy,ms:1300})),xpD,sk>0?sk+' d':null,sk>0?'Racha de '+sk+' días':'Empieza tu racha')),
-      e('div',{className:'rs-sk'},ax.map(a=>e(SkillCell,{key:a.n,a})))));
+      e('div',{className:'rsm-sk'},ax.slice(0,4).map(a=>e('span',{key:a.n,className:'rsm-s'+(a.hoy>0?' up':''),title:a.n+' · nivel '+a.l+(a.hoy>0?' · +'+a.hoy+' XP hoy':'')},a.n.slice(0,3),e('b',null,a.l))))));
 }
 function SkillCell({a}){
   const prev=useRef(a.l),[fl,setFl]=useState(false);

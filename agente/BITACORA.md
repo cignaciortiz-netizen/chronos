@@ -602,3 +602,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Grafito más moderno
 - Grafito monocromo: tarjetas de cristal con degradado sutil, borde fino y reflejo superior, esquinas más amplias, resplandor dorado ambiental de fondo, barras de progreso con degradado dorado y brillo, ítem activo del menú con acento dorado, botón primario con relieve, modales con desenfoque. Saturación de colores sube a .5 (menos apagado). Solo afecta a ese tema.
+
+## 2026-12-22 · Métricas compactas fijas y «Misiones de hoy» en una sola tarjeta
+- Panel de métricas: sin botón de expandir; siempre una línea compacta (Foco · Cumplidas · XP + racha, y las 4 habilidades principales con su nivel; en móvil se ocultan las habilidades).
+- Bug: en «Misiones de hoy» la pestaña y la lista se veían como dos rectángulos. Causa: la regla general `div.hp .hm-card` (más específica) pisaba las reglas que fusionan ambas tarjetas (`.hm-tabonly` / `.hp-joined`). Ahora se fusionan con mayor prioridad, en todos los temas. Verificado en Aurora y Grafito.
