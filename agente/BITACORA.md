@@ -678,3 +678,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Maqueta «Dashboard Pro» (productividad), propuesta sin tocar la app
 - `agente/maquetas/dashboard-pro.html` (datos inventados), evolución de `dashboard-fluido.html`: captura rápida con lenguaje natural (hora, duración, #cuenta, ! prioridad, vista previa en vivo); tarjeta «AHORA» con la mejor siguiente acción (Empezar foco / Hecho / Mañana); capacidad del día (horas libres vs trabajo pendiente, aviso de sobrecarga y de choques); misiones arrastrables (o botón reloj) a «Mi día» con guía de hora y detección de cruces; bandeja de ideas con triage; revisión semanal; paleta de comandos (Ctrl K); modo foco a pantalla completa; cierre del día con resumen y pasar pendientes a mañana; atajos de teclado (N, F, E, D, Espacio, ?); densidad compacto/cómodo. Probado con Playwright (captura, arrastre, paleta, foco, cierre, móvil 390 px sin desborde).
+
+## 2026-12-22 · Primeras piezas del Dashboard Pro en la app real
+- «Mi día»: el panel «Horario de hoy» ahora abre en vista **Lista** (línea de tiempo vertical con hora, nombre y detalle; lo pasado en gris, lo actual en acento con brillo) con botones Lista / Horas; «Horas» es la grilla de siempre para reservar bloques (se recuerda con `chr4_jg_hv`).
+- «Metas»: cada meta con anillo de avance (conic-gradient con `--p`), nombre y valor al lado; se ocultó la barra fina.
+- «Misiones de hoy»: se quitó el reloj de «hora» de cada cuenta. El pomodoro/cronómetro no se tocó.
+- Pendiente (pedido de Tristán como «no prioritario»): tarjetas de Actividad, Cuentas y Constancia 12 semanas. Probado en simulada (escritorio).
