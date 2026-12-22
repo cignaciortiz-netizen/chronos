@@ -1785,7 +1785,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .hm-ct{display:flex;align-items:center;font-size:13.5px;color:var(--text0);margin-bottom:12px}
 .hm-ct button{margin-left:auto;border:0;background:none;color:var(--text3);font-size:12px;cursor:pointer;padding:0}
 .hm-ct button:hover,.hm-card.go:hover .hm-ct button{color:var(--accent2)}
-.hm-card.go{cursor:pointer}.hm-card.go:hover{border-color:var(--accent-border)}
+.rs-min{display:flex;align-items:center;gap:22px;padding:9px 16px}.rsm-i{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--text3)}.rsm-i b{font-size:15px;font-weight:600;color:var(--text0);font-variant-numeric:tabular-nums}.rsm-i em{font-style:normal;font-size:11px;color:var(--accent2)}.rs-tg{margin-left:auto;border:0;background:none;color:var(--text3);font-size:11.5px;cursor:pointer;padding:3px 6px;border-radius:6px}.rs-tg:hover{color:var(--text0);background:var(--bg3)}.rs-tg2{display:block;margin:-6px -6px 4px auto}@media(max-width:560px){.rs-min{gap:12px;padding:8px 12px}.rsm-i span{display:none}}.hm-card.go{cursor:pointer}.hm-card.go:hover{border-color:var(--accent-border)}
 .hm-m{margin-bottom:13px}.hm-m:last-child{margin-bottom:0}
 .hm-mh{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text1);margin-bottom:6px}
 .hm-mh span:last-child{color:var(--text3);flex:none}
@@ -17398,7 +17398,7 @@ function Ic({d,s,w}){return e('svg',{width:s||14,height:s||14,viewBox:'0 0 24 24
 function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}){
   const[stepsFor,setStepsFor]=useState(null);
   const openRef=useRef({});
-  const[np,setNp]=useState(null),[nh,setNh]=useState(null),[hf,setHf]=useState(null),[menu,setMenu]=useState(null),[acO,setAcO0]=useState(null),[rv,setRv]=useState(''),[allLog,setAllLog]=useState(false),[hEd,setHEd]=useState(null);
+  const[np,setNp]=useState(null),[nh,setNh]=useState(null),[hf,setHf]=useState(null),[menu,setMenu]=useState(null),[acO,setAcO0]=useState(null),[rv,setRv]=useState(''),[allLog,setAllLog]=useState(false),[hEd,setHEd]=useState(null),[pq,setPq]=useState('');
   openRef.current={stepsFor,hf};
   useEffect(()=>{const k=ev=>{if(ev.key==='Escape'&&!openRef.current.stepsFor&&!openRef.current.hf)onBack();};window.addEventListener('keydown',k);const ob=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{window.removeEventListener('keydown',k);document.body.style.overflow=ob;};},[]);
   const ar=refK.split(':')[0],mid=refK.slice(ar.length+1);
@@ -17420,7 +17420,7 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
   const pj={};(projects||[]).forEach(p=>{if(p.status!=='archived')pj[p.id]=p;});
   const live=t=>t&&t.status!=='done'&&(t.steps||[]).some(x=>!x.done);
   const mineAll=(tasks||[]).filter(t=>t.metaId===refK&&pj[t.projectId]),mine=mineAll.filter(t=>t.status!=='done'),hid=mineAll.length-mine.length;
-  const free=(tasks||[]).filter(t=>live(t)&&pj[t.projectId]&&t.metaId!==refK).sort((a,b)=>(a.metaId?1:0)-(b.metaId?1:0));
+  const free=(tasks||[]).filter(t=>t.status!=='done'&&pj[t.projectId]&&t.metaId!==refK).sort((a,b)=>(a.metaId?1:0)-(b.metaId?1:0));
   const hmine=(habits||[]).filter(h=>h.metaId===refK),hfree=(habits||[]).filter(h=>h.metaId!==refK);
   const habIt={};(items||[]).forEach(i=>{if(i.type==='hab')habIt[i.h.id]=i;});
   const accs=(projects||[]).filter(p=>p.status!=='archived').sort((a,b)=>(areaOf(a)===ar?0:1)-(areaOf(b)===ar?0:1));
@@ -17437,10 +17437,15 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
       e('span',{className:'pk-split',style:{position:'relative'}},
         e('button',{className:'pk-n1',onClick:()=>{if(kind==='p')openNP();else openNH();}},'Nuevo'),
         e('button',{className:'pk-n2',title:'Vincular uno que ya existe',onClick:ev=>{ev.stopPropagation();setMenu(menu===kind?null:kind);}},'▾'),
-        menu===kind&&e('div',{className:'pk-dd',style:{right:0,top:34,maxHeight:300,overflowY:'auto'},onClick:ev=>ev.stopPropagation()},
-          kind==='h'&&e('button',{onClick:()=>{setMenu(null);setHf((accs[0]||{}).id||null);}},'Formulario completo…'),
-          list.length===0?e('span',{className:'pk-ddn'},'No hay más para vincular'):e(React.Fragment,null,e('span',{className:'pk-ddn'},'Vincular existente'),
-            list.map(x=>e('button',{key:x.id,onClick:()=>{setMenu(null);if(kind==='p')onLinkTask(x.id,refK);else onLinkHabit(x.id,refK);}},x.name+(x.metaId?'  (cambiar de meta)':'')))))));};
+        menu===kind&&picker(kind,{right:0,top:34})));};
+  // selector para vincular a mano un proyecto/hábito que ya existe: con buscador y agrupado por cuenta
+  const picker=(kind,pos)=>{
+    const list=kind==='p'?free:hfree,q=pq.trim().toLowerCase(),fl=list.filter(x=>!q||(x.name||'').toLowerCase().indexOf(q)>=0),g={};
+    fl.forEach(x=>{const pr=(projects||[]).find(p=>p.id===x.projectId)||{},n=pr.name||'Sin cuenta';(g[n]=g[n]||[]).push(x);});
+    return e('div',{className:'pk-dd',style:{...pos,maxHeight:340,overflowY:'auto',minWidth:270},onClick:ev=>ev.stopPropagation()},
+      e('input',{className:'pk-in',autoFocus:true,placeholder:kind==='p'?'Buscar proyecto…':'Buscar hábito…',value:pq,onChange:ev=>setPq(ev.target.value),style:{margin:'2px 4px 6px',width:'calc(100% - 8px)'}}),
+      !fl.length?e('span',{className:'pk-ddn'},list.length?'Sin resultados':'No hay más para vincular'):Object.keys(g).map(n=>e(React.Fragment,{key:n},e('span',{className:'pk-ddn'},n),g[n].map(x=>e('button',{key:x.id,onClick:()=>{setMenu(null);setPq('');if(kind==='p')onLinkTask(x.id,refK);else onLinkHabit(x.id,refK);}},x.name+(x.metaId?'  (cambiar de meta)':''))))));
+  };
   const fmtD=k=>k?dateFromDayKey(k).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'UTC'}):'';
   const cp=v=>Number(v).toLocaleString('es-CL',{notation:'compact',maximumFractionDigits:1});
   const done=pg>=100,nodes=[1,2,3,4].map(q=>{const ov=m.hit&&m.hit[q],ovn=ov===''||ov==null?NaN:parseFloat(ov),v=isNaN(ovn)?s0+(tg-s0)*q/4:ovn;return{q,v,hit:ok&&(up?c0>=v:c0<=v)};}),nextN=nodes.find(n=>!n.hit),qN=Math.min(4,Math.max(1,Math.ceil(fr*4)||1));
@@ -17548,17 +17553,14 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
             e('svg',{className:'mp-r',viewBox:'0 0 24 24',title:'Avance del proyecto'},e('circle',{cx:12,cy:12,r:RR,fill:'none',stroke:'var(--bg4)',strokeWidth:3}),e('circle',{cx:12,cy:12,r:RR,fill:'none',stroke:c.color||'var(--accent2)',strokeWidth:3,strokeLinecap:'round',strokeDasharray:CC,strokeDashoffset:CC*(1-pc/100),transform:'rotate(-90 12 12)'})),
             e('span',{className:'mp-d'+(dl!=null&&dl<0?' late':dl!=null&&dl<=7?' soon':''),onClick:ev=>ev.stopPropagation(),title:dl==null?'Sin deadline':dl<0?'Vencido hace '+(-dl)+' d':dl===0?'Vence hoy':'Faltan '+dl+' d'},e('input',{className:'pk-dt',type:'date',value:t.deadline||'',onChange:ev=>onPatchTask(t.id,{deadline:ev.target.value||null})})),
             e('button',{className:'hg-x',title:'Quitar de esta meta',onClick:ev=>{ev.stopPropagation();onLinkTask(t.id,null);}},'×'));}),
-        !np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Proyecto'),
+        e('div',{className:'pk-addrw',style:{position:'relative',display:'flex',gap:14}},!np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Proyecto'),e('button',{className:'pk-addrow',onClick:ev=>{ev.stopPropagation();setPq('');setMenu(menu==='pf'?null:'pf');}},'↳ Vincular existente'),menu==='pf'&&picker('p',{left:0,bottom:36})),
         hid>0&&e('div',{className:'pk-hid'},e(Ic,{d:IC.check,s:11}),' '+hid))),
     acOpen&&e('div',null,
       e('div',{className:'pk-sh'},e('div',{className:'pk-h'},'Hábitos'),
         e('span',{style:{display:'inline-flex',alignItems:'center',gap:2,position:'relative'}},
           e('button',{className:'ghost-btn',title:'Nuevo hábito',onClick:openNH},'\uFF0B'),
           e('button',{className:'ghost-btn',title:'Vincular uno que ya existe',onClick:ev=>{ev.stopPropagation();setMenu(menu==='h'?null:'h');}},e(DashIcon,{name:'sort',size:12})),
-          menu==='h'&&e('div',{className:'pk-dd',style:{right:0,top:30,maxHeight:300,overflowY:'auto'},onClick:ev=>ev.stopPropagation()},
-            e('button',{onClick:()=>{setMenu(null);setHf((accs[0]||{}).id||null);}},'Formulario completo…'),
-            hfree.length===0?e('span',{className:'pk-ddn'},'No hay más para vincular'):e(React.Fragment,null,e('span',{className:'pk-ddn'},'Vincular existente'),
-              hfree.map(x=>e('button',{key:x.id,onClick:()=>{setMenu(null);onLinkHabit(x.id,refK);}},x.name+(x.metaId?'  (cambiar de meta)':'')))))) ),
+          menu==='h'&&picker('h',{right:0,top:30})) ),
       e('div',{className:'hab-card'},
         hmine.length===0&&!nh&&e('div',{className:'empty'},'Sin hábitos vinculados.'),
         hmine.map(h=>{const log=h.log||[];const doneSel=log.includes(day);
@@ -17574,7 +17576,8 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
         nh&&e('div',{className:'pk-tr pk-hn pk-draft',onBlur:rowBlur(mkHab)},
           e('input',{className:'pk-in',autoFocus:true,placeholder:'Nuevo hábito (Enter)',value:nh.name,onChange:ev=>setNh({...nh,name:ev.target.value}),onKeyDown:rowKeys(mkHab,()=>setNh(null))}),
           accSel(nh.cuenta,v=>setNh({...nh,cuenta:v})),
-          e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNh(null)},'×')))),
+          e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNh(null)},'×')),
+        e('div',{className:'pk-addrw',style:{position:'relative',display:'flex',gap:14}},!nh&&e('button',{className:'pk-addrow',onClick:openNH},'+ Hábito'),e('button',{className:'pk-addrow',onClick:ev=>{ev.stopPropagation();setPq('');setMenu(menu==='hb'?null:'hb');}},'↳ Vincular existente'),menu==='hb'&&picker('h',{left:0,bottom:36})))),
     e('button',{className:'pk-del',onClick:delMeta},'Eliminar meta'))
   ,e(React.Fragment,null,hEd&&onPatchHabit&&(projects||[]).find(p=>p.id===hEd.projectId)&&e(HabitFormModal,{habit:hEd,project:(projects||[]).find(p=>p.id===hEd.projectId),onSave:h=>{onPatchHabit(h.id,h);setHEd(null);},onDelete:id=>{if(onDeleteHabit)onDeleteHabit(id);setHEd(null);},onClose:()=>setHEd(null)}),hf&&pj[hf]&&e(HabitFormModal,{habit:null,project:pj[hf],defaultMetaId:refK,onSave:h=>{onCreateHabit(h);setHf(null);},onDelete:()=>setHf(null),onClose:()=>setHf(null)}),
     stepsFor&&onUpdateTaskSteps&&e(TaskStepsModal,{task:(tasks||[]).find(x=>x.id===stepsFor.id)||stepsFor,noun:'proyecto',pSystems:[],templates:templates||[],onAddTemplate,onUpdateTemplate,onDeleteTemplate,onClose:()=>setStepsFor(null),onSave:st=>onUpdateTaskSteps(stepsFor.id,st),onUpdateTask:patch=>onUpdateTask(stepsFor.id,patch)})));
@@ -17825,6 +17828,8 @@ function Spark({v,w,h}){const W=w||120,H=h||34,mx=Math.max(1,...v),n=v.length,pt
     e('polyline',{points:line,fill:'none',stroke:'var(--accent2)',strokeWidth:1.8,strokeLinejoin:'round',strokeLinecap:'round',vectorEffect:'non-scaling-stroke'}),
     e('circle',{cx:last[0],cy:last[1],r:2.6,fill:'var(--bg2)',stroke:'#e8c46a',strokeWidth:1.6,vectorEffect:'non-scaling-stroke'}));}
 function HomeMinis({juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}){
+  const[rsO,setRsO0]=useState(()=>{try{return localStorage.getItem('chr4_rs_open')==='1';}catch(err){return false;}});
+  const setRsO=v=>{setRsO0(v);try{localStorage.setItem('chr4_rs_open',v?'1':'0');}catch(err){}};
   const led=Object.values((juego&&juego.led)||{}),st=reinoStats(juego,day),sk=jgStreak(juego,day);
   const key=t=>{const d=new Date(t);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');};
   const t0=dateFromDayKey(day).getTime(),days=[];for(let i=13;i>=0;i--)days.push(key(t0-i*864e5));
@@ -17839,7 +17844,13 @@ function HomeMinis({juego,day,sessions,dn,tot,nsk,secs,pomos,focusNode}){
   const ax=names.slice(0,6).map(n=>{const x=st.skills.find(y=>y.n===n),l=x?x.l:jgLv(0,jgSn);return{n,l:l.l,pc:l.need?l.rem/l.need*100:0,hoy:st.bySk[n]||0};});
   return e(React.Fragment,null,
     focusNode&&e('div',{className:'hm-card rpg-t'},e('div',{className:'hm-ct'},'Foco de hoy'),focusNode),
-    e('div',{className:'hm-card rs'},
+    !rsO&&e('div',{className:'hm-card rs rs-min'},
+      e('div',{className:'rsm-i',title:pomos+(pomos===1?' pomodoro hoy':' pomodoros hoy')},e('span',null,'Foco'),e('b',null,e(AnimNum,{v:secs||0,f:x=>x?jgFmt(x):'0 min',ms:1200}))),
+      e('div',{className:'rsm-i',title:'Misiones cumplidas hoy'},e('span',null,'Cumplidas'),e('b',null,e(AnimNum,{v:dn}),'/'+tot)),
+      e('div',{className:'rsm-i',title:sk>0?'Racha de '+sk+' días':'Empieza tu racha'},e('span',null,'XP'),e('b',null,'+',e(AnimNum,{v:st.hoy,ms:1300})),sk>0&&e('em',null,sk+' d')),
+      e('button',{className:'rs-tg',title:'Ver tendencias y habilidades',onClick:()=>setRsO(true)},'Más ▾')),
+    rsO&&e('div',{className:'hm-card rs'},
+      e('button',{className:'rs-tg rs-tg2',title:'Reducir',onClick:()=>setRsO(false)},'Menos ▴'),
       e('div',{className:'rs-g'},
         cell('Foco',e(AnimNum,{v:secs||0,f:x=>x?jgFmt(x):'0 min',ms:1200}),fcD,null,pomos+(pomos===1?' pomodoro hoy':' pomodoros hoy')),
         cell('Cumplidas',e(React.Fragment,null,e(AnimNum,{v:dn}),'/'+tot),lgD,nsk>0?nsk+' ✕':null,'Misiones cumplidas hoy'),

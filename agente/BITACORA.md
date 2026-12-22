@@ -589,3 +589,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Bugs encontrados y reparados: (1) «Deshacer reacomodo» (Por lote) seguía visible tras cualquier cambio posterior y habría revertido trabajo nuevo; ahora solo aparece mientras las fechas sean las recién aplicadas (misma regla que «Deshacer» de fechas del proyecto). (2) Al reacomodar en móvil no hubo desbordes (390 px); consola limpia.
 - Revisado en copia simulada: Por lote, panel de reacomodo, línea de tiempo en 390 px. Cronómetro sin cambios desde la corrida anterior.
 - Mejora (videojuego sobrio): al completar una acción en TODAS las campañas (grupo en «Por lote» llega a N/N) la fila se ilumina en dorado y aparece «¡Lote completo!» unos segundos (respeta reducir movimiento).
+
+## 2026-12-22 · Panel de métricas reducido y vincular a mano a metas
+- Inicio: el panel de métricas (foco, cumplidas, XP con gráficos y 6 habilidades) pasa a una sola línea «Foco · Cumplidas · XP (+ racha)» con botón «Más ▾» que despliega el detalle completo (se recuerda en `chr4_rs_open`; en móvil solo cifras).
+- Dentro de una meta: botón visible «↳ Vincular existente» bajo Proyectos y bajo Hábitos (además de «+ Proyecto»/«+ Hábito»), con buscador y agrupado por cuenta. Ahora también se pueden vincular proyectos que aún no tienen fases (antes quedaban fuera). Probado en copia simulada.
