@@ -593,3 +593,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-22 · Panel de métricas reducido y vincular a mano a metas
 - Inicio: el panel de métricas (foco, cumplidas, XP con gráficos y 6 habilidades) pasa a una sola línea «Foco · Cumplidas · XP (+ racha)» con botón «Más ▾» que despliega el detalle completo (se recuerda en `chr4_rs_open`; en móvil solo cifras).
 - Dentro de una meta: botón visible «↳ Vincular existente» bajo Proyectos y bajo Hábitos (además de «+ Proyecto»/«+ Hábito»), con buscador y agrupado por cuenta. Ahora también se pueden vincular proyectos que aún no tienen fases (antes quedaban fuera). Probado en copia simulada.
+
+## 2026-12-22 · Skin sobrio y logros que apuntan a su meta
+- Nuevo tema «Grafito monocromo» (Ajustes → tema): negro tinta, grises y un único dorado; atenúa (saturación .32) los colores de cuentas, hábitos y fases para que nada compita. Las celebraciones (toast, orbes, barra XP) conservan el color.
+- Cada logro que corresponde a una meta ahora lo muestra: el aviso añade «↗ nombre de la meta · %» y, si la meta está a la vista (pestaña Metas), las partículas de XP vuelan hacia ella en vez de a la barra de nivel. Aplica a tareas de proyectos, hábitos, proyectos completados, pomodoros y recordatorios (directo o heredado de la cuenta).
+- Animaciones más potentes según avanzas el día: con 2, 4 y 8 cumplidas el aviso gana brillo, más chispas, número XP mayor y más partículas (reducción de movimiento respetada por las reglas existentes).
+- Probado en copia simulada: aviso «+14 XP · ↗ Lanzar 3 singles · 33%» con clase de potencia; consola limpia.
