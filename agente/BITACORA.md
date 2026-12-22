@@ -708,3 +708,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
   - «Avisarme cuando empiece»: suena y manda aviso del sistema una vez al día a la hora del paquete (con la app abierta o en segundo plano).
   - El editor de lote ahora tiene duración elegible y casilla de aviso.
 - Probado en simulada (escritorio y 390 px, sin desbordes). Pendiente de ver con datos reales.
+
+## 2026-12-22 · Inicio idéntico a la maqueta (segunda pasada)
+- Se reactiva el tema **Brasa** una sola vez (`chr4_theme_fluido_v1`) para que toda la app tenga la paleta de la maqueta.
+- Cabecera «HOLA, TRISTÁN» en tipografía condensada con reloj; héroe naranja + tarjeta **Foco** con anillo conectada al cronómetro real (`window.__tmr`: iniciar, pausar, seguir, terminar); 4 tarjetas de indicadores con sparklines (Foco hoy, Cumplidas, XP hoy, Racha con mejor racha y niveles de habilidad); Misiones con las cuentas abiertas por defecto, filas limpias (sin etiqueta repetida de cuenta); Mi día, Metas, Actividad, Cuentas y Constancia.
+- Teléfono: barra de navegación inferior (Inicio, Analíticas, Hábitos, Calendario, Menú) y orden pensado para el pulgar.
+- Se mantiene la barra lateral ancha porque ahí viven las cuentas (iconos, arrastrar, archivar); el rail de iconos de la maqueta no se adoptó para no perder ese acceso.
