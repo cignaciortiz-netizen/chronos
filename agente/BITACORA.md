@@ -649,3 +649,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Biblioteca de 30 íconos para las cuentas
 - Al tocar el ícono de una cuenta en el menú lateral se abre una cuadrícula con 30 íconos (`ICON_LIB`, componente `IconPop`); al elegir uno se guarda y sincroniza. Esc o tocar fuera cierra. Probado: 30 botones, cambia, cierra y persiste tras recargar. Sin verificar en móvil.
+
+## 2026-12-22 · App instalable (PWA) y avisos del sistema
+- Nuevos `manifest.webmanifest`, `sw.js` e `icons/` (reloj brasa). La app se puede instalar en el celular («Instalar app» / «Añadir a pantalla de inicio») y abre sin barra del navegador. El service worker baja siempre la versión nueva primero (red primero) y guarda copia para abrir sin conexión; revisa si hay versión nueva al volver a la app.
+- Avisos del sistema (`window.__sysNotify`) para recordatorios y hábitos cuando la app está abierta pero en segundo plano; permiso pedido una sola vez al primer toque. `sw.js` ya sabe mostrar avisos push.
+- PENDIENTE: avisos con la app totalmente cerrada requieren un servidor de avisos (Web Push: claves VAPID + función en Supabase + guardar la suscripción). No se tocó la base real; necesita autorización de Tristán.
+- APK real: requiere Android SDK (dl.google.com, bloqueado en este entorno). Pendiente de que se permita el host; sería un envoltorio (TWA) de esta misma PWA.

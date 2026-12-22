@@ -6,6 +6,11 @@
 <meta name="cron-build" content="__BUILD__"/>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate"/>
 <title>Cron OS</title>
+<link rel="manifest" href="manifest.webmanifest"/>
+<meta name="theme-color" content="#0c0a09"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -5751,6 +5756,17 @@ function App(){
   // scheduled time has arrived, push a reminder into the same `reminders` array
   // used everywhere else (rem-float panel, rem-toast, bell badge).
   const habitsFirstRun=useRef(true);
+  // App instalable + avisos del sistema: registra el service worker, pide permiso al primer toque y revisa versión nueva al volver a la app.
+  useEffect(()=>{
+    if(!('serviceWorker' in navigator)||!/^https?:/.test(location.protocol))return;
+    let reg=null;navigator.serviceWorker.register('sw.js').then(r=>{reg=r;}).catch(()=>{});
+    const vis=()=>{if(document.visibilityState==='visible'&&reg)reg.update().catch(()=>{});};
+    document.addEventListener('visibilitychange',vis);
+    const ask=()=>{try{if('Notification' in window&&Notification.permission==='default'&&!localStorage.getItem('chr4_notif_asked')){localStorage.setItem('chr4_notif_asked','1');Notification.requestPermission();}}catch(err){}};
+    document.addEventListener('click',ask,{once:true});
+    return()=>{document.removeEventListener('visibilitychange',vis);document.removeEventListener('click',ask);};
+  },[]);
+  useEffect(()=>{window.__sysNotify=(title,body,tag)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return;if(document.visibilityState==='visible'&&document.hasFocus())return;const o={body:body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:tag||undefined};if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(title,o):new Notification(title,o)).catch(()=>{});else new Notification(title,o);}catch(err){}};},[]);
   useEffect(()=>{
     function checkHabits(){
       const now=new Date();
@@ -5771,6 +5787,7 @@ function App(){
           if(!habitsFirstRun.current){
             playSound(soundCfg.remindSound||'bell',soundCfg.remindVol!=null?soundCfg.remindVol:0.6);
             setRemToast({id:r.id,title:r.title,projName:proj?.name||'',color:proj?.color||'var(--accent)'});
+            window.__sysNotify&&window.__sysNotify(r.title,proj?.name||'Recordatorio','h'+r.id);
           }
           return{...h,lastFiredDate:todayStr};
         });
@@ -5850,6 +5867,7 @@ function App(){
           if(!remindersFirstRun.current&&!wasStartupOverdue){
             playSound(soundCfg.remindSound||'bell',soundCfg.remindVol!=null?soundCfg.remindVol:0.6);
             setRemToast({id:r.id,title:r.title,projName:proj?.name||'',color:proj?.color||'var(--accent)'});
+            window.__sysNotify&&window.__sysNotify(r.title,proj?.name||'Recordatorio','r'+r.id);
           }
           if(r.overdue===true) return r; // ya estaba marcado: no tocar el objeto
           changed=true;
