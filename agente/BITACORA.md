@@ -665,3 +665,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-22 · Panel de hábitos tipo calendario (Inicio → pestaña «Hábitos»)
 - Nueva pestaña «Hábitos» junto a Metas / Proyectos / Misiones: tira de la semana (con punto de aviso rojo si ese día hay choques) y línea de horas del día elegido con cada hábito como bloque según su hora y duración. Los que se cruzan salen rayados en naranja rojizo con aviso «N hábitos se cruzan» y botón «↧ Acomodar» (lo mueve al próximo hueco libre). Se arrastra el bloque (pasos de 15 min) para cambiar la hora; la hora es del hábito, vale para todos sus días. Check para marcar hecho. Funciona con `onPatchHabit`; no toca el esquema.
 - Probado en simulada (escritorio): detecta choques, «Acomodar» los resuelve, arrastre cambia la hora. Sin verificar en móvil ni con arrastre táctil.
+
+## 2026-12-22 · Hábitos pasa al menú de la izquierda
+- Se quitó la pestaña «Hábitos» de Inicio; ahora es un ítem del menú lateral («Hábitos», vista `habitos`) con página propia a todo el ancho. Bloques que se cruzan se reparten en columnas solo dentro de su grupo (antes todo el día se estrechaba por un choque), línea de «ahora» en el día de hoy, scroll fino y etiquetas de hora sin fondo. Probado en simulada (escritorio).
