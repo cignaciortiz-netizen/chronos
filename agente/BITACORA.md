@@ -655,3 +655,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Avisos del sistema (`window.__sysNotify`) para recordatorios y hábitos cuando la app está abierta pero en segundo plano; permiso pedido una sola vez al primer toque. `sw.js` ya sabe mostrar avisos push.
 - PENDIENTE: avisos con la app totalmente cerrada requieren un servidor de avisos (Web Push: claves VAPID + función en Supabase + guardar la suscripción). No se tocó la base real; necesita autorización de Tristán.
 - APK real: requiere Android SDK (dl.google.com, bloqueado en este entorno). Pendiente de que se permita el host; sería un envoltorio (TWA) de esta misma PWA.
+
+## 2026-12-22 · APK de Cron OS (Android)
+- Se autorizó `dl.google.com` en el entorno y se instaló el Android SDK mínimo (plataforma 34 + build-tools). Nueva carpeta `android/` (fuente) y script `android/construir.sh` (compila sin Gradle: aapt2 + javac + d8 + apksigner). El APK (`cron-os.apk`, 17 KB, mínimo Android 7) es un envoltorio que siempre carga la web publicada, así que se actualiza solo en tiempo real. Reemplaza la API de notificaciones web por avisos nativos de Android (canal «Avisos de Cron OS»; pide permiso en Android 13+).
+- Nota técnica: d8 8.2.2 falla con clases anidadas/anónimas compiladas con JDK 21; por eso `Bridge` y `Cliente` son clases de primer nivel.
+- Firmado con llave local (no se sube al repo; si se pierde, para actualizar el APK hay que desinstalar e instalar de nuevo). Probado: firma válida y manifiesto correcto; NO se pudo ejecutar en un teléfono/emulador aquí.
+- Límite: con la app totalmente cerrada no llegan avisos hasta que exista el servidor de avisos (Web Push/FCM).
