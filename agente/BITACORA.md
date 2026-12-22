@@ -628,3 +628,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Resumen arriba: «Vas a tiempo» / «N acciones en riesgo» / «N sin fechas», con fin previsto y deadline (días que faltan).
 - En cada acción: estado (A tiempo · termina X / N atrasadas / Pasa el deadline / Sin fechas) también en la lista; mini línea de tiempo por día con un punto por campaña (hecho dorado, atrasado rojo, color de campaña si pendiente; hoy resaltado, fines de semana atenuados).
 - «Planificar este lote»: Desde → Hasta + «Repartir» reparte las campañas pendientes, parejo, en días hábiles. Probado: sin fechas → repartido (a tiempo, termina 30 dic) → fechas pasadas (6 atrasadas, 1 acción en riesgo).
+
+## 2026-12-22 · Maqueta «Planificador de la semana» (propuesta, sin tocar la app)
+- `agente/maquetas/planificador-semana.html` (datos inventados, inspirada en un planificador de línea de tiempo visto por Tristán): filas por cuenta, tareas como píldoras por día, línea de «ahora», cadenas unidas con líneas punteadas (grabar → editar → publicar), arrastrar mueve la tarea y las siguientes de su cadena (misma lógica de «Reprogramar en cadena») con aviso y «Deshacer», panel «Hoy en números» y «Carga por día» con días que aún tienen espacio. Pendiente de aprobación.
