@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Trabajo en lote enfocado</title>
+<style>
+:root{--bg0:#08090b;--bg1:#0c0d10;--bg2:#111317;--bg3:#171a1f;--bg4:#1f2329;--b:#ffffff12;--t0:#ebe9e4;--t1:#bcbec4;--t2:#8b8f98;--t3:#656974;--g:#e0bd68;--g2:#ecd28e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 420px at 80% -10%,#e0bd6812,transparent 60%),var(--bg0);color:var(--t0);font:14px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:780px;margin:0 auto;padding:28px 18px 80px}
+.top{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.top h1{font-size:19px;font-weight:600;margin:0}.top span{color:var(--t3);font-size:12.5px}
+.note{color:var(--t3);font-size:12px;margin:0 0 20px}
+.card{background:linear-gradient(155deg,#ffffff0a,#ffffff03 45%),var(--bg2);border:1px solid var(--b);border-radius:18px;box-shadow:0 1px 0 #ffffff0d inset,0 14px 34px -16px #000c}
+.hero{padding:20px 22px;margin-bottom:22px;position:relative;overflow:hidden}
+.kick{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--g)}
+.hero h2{margin:6px 0 2px;font-size:22px;font-weight:600}
+.sub{color:var(--t2);font-size:13px}
+.bar{height:4px;border-radius:4px;background:#ffffff10;margin:16px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#b08d3c,var(--g2));box-shadow:0 0 10px #e0bd6866;transition:width .4s}
+.rows{display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid #ffffff08;cursor:pointer;transition:background .2s}
+.r:first-child{border-top:0}.r:hover{background:#ffffff05}
+.ck{width:22px;height:22px;border-radius:50%;border:1.5px solid #ffffff30;display:grid;place-items:center;flex:none;transition:.25s;color:transparent;font-size:12px}
+.r.done .ck{background:var(--g);border-color:var(--g);color:#1b1608;transform:scale(1.08)}
+.r.done .nm{color:var(--t3);text-decoration:line-through;text-decoration-color:#ffffff22}
+.nm{flex:1}.dt{font-size:12px;color:var(--t3)}.dt.hoy{color:var(--g)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff08}
+.btn{border:1px solid var(--b);background:var(--bg3);color:var(--t1);padding:8px 14px;border-radius:10px;font:inherit;cursor:pointer;transition:.2s}.btn:hover{color:var(--t0);border-color:#e0bd6844}
+.btn.p{background:linear-gradient(180deg,#f0d78f,#d8b25a);color:#1b1608;border:0;font-weight:600;box-shadow:0 6px 18px -6px #e0bd6877}
+.btn[disabled]{opacity:.35;cursor:default}
+.flash{position:absolute;inset:0;pointer-events:none;animation:fl 1.6s ease-out forwards;background:radial-gradient(500px 200px at 50% 40%,#e0bd6840,transparent 70%)}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+.bravo{position:absolute;top:18px;right:22px;color:var(--g2);font-weight:600;font-size:13px;letter-spacing:.04em;animation:fl 2.4s ease-out forwards}
+h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);font-weight:500;margin:26px 2px 10px}
+.line{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid #ffffff08;cursor:pointer}.line:first-child{border-top:0}.line:hover{background:#ffffff05}
+.line .n{flex:1;display:flex;flex-direction:column}.line .n small{color:var(--t3);font-size:11.5px}
+.dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff18}.dots i.on{background:var(--g);box-shadow:0 0 8px #e0bd6866}
+.cnt{width:34px;text-align:right;color:var(--t2);font-variant-numeric:tabular-nums;font-size:12.5px}
+.line.act .n b{color:var(--g2)}.line.fin .n b{color:var(--t3)}
+.exp{padding:2px 16px 12px 44px;border-top:0;display:none}.exp.open{display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:12px;border:1px solid var(--b);background:var(--bg3);font-size:12.5px;color:var(--t1)}.chip b{display:block;color:var(--t0);font-weight:500}.chip span{color:var(--t3);font-size:11.5px}
+.more{color:var(--t3);font-size:12.5px;background:none;border:0;cursor:pointer;padding:10px 2px}.more:hover{color:var(--t0)}
+.cal{display:none;padding:16px;margin-top:8px;color:var(--t2);font-size:12.5px}.cal.open{display:block}
+@media(max-width:560px){.hero{padding:16px}.hero h2{font-size:19px}}
+</style></head><body><div class="wrap">
+<div class="top"><h1>Campañas · Lanzamiento Otoño</h1><span>maqueta con datos inventados</span></div>
+<p class="note">Vista «Lote enfocado»: ves una sola acción a la vez, el resto queda plegado y lo lejano, escondido.</p>
+
+<div class="card hero" id="hero"></div>
+
+<h3>Todas las acciones</h3>
+<div class="card" id="list"></div>
+
+<h3>Próximos 3 días</h3>
+<div class="chips" id="soon"></div>
+<button class="more" id="mm">▸ Ver todo el mes</button>
+<div class="card cal" id="cal">Aquí iría la vista de calendario completa que ya existe hoy (barras por campaña y deadline). Queda escondida hasta que la pidas.</div>
+</div>
+<script>
+const camps=['Zapatillas','Mochilas','Gorras','Calcetines','Polerones','Accesorios'];
+const acts=[
+ {n:'Identificar insight',d:['hoy','hoy','hoy','hoy','hoy','hoy'],done:[1,1,1,1,1,1]},
+ {n:'Concepto central',d:['hoy','hoy','hoy','hoy','hoy','hoy'],done:[1,1,1,0,0,0]},
+ {n:'Redactar 5 guiones',d:['mañana','mañana','jue','jue','vie','vie'],done:[0,0,0,0,0,0]},
+ {n:'Grabar',d:['lun','lun','mar','mar','mié','mié'],done:[0,0,0,0,0,0]},
+ {n:'Editar',d:['jue 30','jue 30','vie 31','vie 31','lun 3','lun 3'],done:[0,0,0,0,0,0]},
+ {n:'Publicar',d:['mar 4','mar 4','mié 5','mié 5','jue 6','jue 6'],done:[0,0,0,0,0,0]}];
+let cur=acts.findIndex(a=>a.done.some(x=>!x));const open={};
+const cnt=a=>a.done.filter(Boolean).length;
+function render(){
+  const a=acts[cur],c=cnt(a),all=a.done.every(Boolean);
+  document.getElementById('hero').innerHTML=
+   '<div class="kick">Hoy toca</div><h2>'+a.n+'</h2><div class="sub">'+c+' de '+camps.length+' campañas listas · acción '+(cur+1)+' de '+acts.length+'</div>'+
+   '<div class="bar"><i style="width:'+(c/camps.length*100)+'%"></i></div>'+
+   '<div class="rows">'+camps.map((k,i)=>'<div class="r'+(a.done[i]?' done':'')+'" data-i="'+i+'"><span class="ck">✓</span><span class="nm">'+k+'</span><span class="dt'+(a.d[i]==='hoy'?' hoy':'')+'">'+a.d[i]+'</span></div>').join('')+'</div>'+
+   '<div class="foot"><button class="btn" id="prev"'+(cur?'':' disabled')+'>← Anterior</button><button class="btn'+(all?' p':'')+'" id="next"'+(cur<acts.length-1?'':' disabled')+'>'+(all?'Siguiente acción →':'Saltar a la siguiente →')+'</button></div>';
+  document.querySelectorAll('.r').forEach(r=>r.onclick=()=>{const i=+r.dataset.i,was=a.done.every(Boolean);a.done[i]=a.done[i]?0:1;render();if(!was&&a.done.every(Boolean))bravo();});
+  document.getElementById('prev').onclick=()=>{cur--;render();};document.getElementById('next').onclick=()=>{cur++;render();};
+  document.getElementById('list').innerHTML=acts.map((x,j)=>{const n=cnt(x),st=j===cur?' act':n===camps.length?' fin':'';
+    return '<div class="line'+st+'" data-j="'+j+'"><div class="n"><b>'+x.n+'</b><small>'+(n===camps.length?'Listo':x.d[0]==='hoy'?'Para hoy':'Desde '+x.d[0])+'</small></div><div class="dots">'+x.done.map(d=>'<i class="'+(d?'on':'')+'"></i>').join('')+'</div><div class="cnt">'+n+'/'+camps.length+'</div></div>'+
+    '<div class="exp'+(open[j]?' open':'')+'">'+camps.map((k,i)=>'<div class="dt">'+(x.done[i]?'✓ ':'○ ')+k+' · '+x.d[i]+'</div>').join('')+'</div>';}).join('');
+  document.querySelectorAll('.line').forEach(l=>l.onclick=()=>{const j=+l.dataset.j;if(j!==cur&&!open[j]){open[j]=1;}else if(open[j]){open[j]=0;}render();});
+  const soon=[];acts.forEach(x=>x.d.forEach((d,i)=>{if(!x.done[i]&&['hoy','mañana','jue','vie'].includes(d))soon.push([d,x.n,camps[i]]);}));
+  document.getElementById('soon').innerHTML=soon.slice(0,6).map(s=>'<div class="chip"><b>'+s[1]+'</b><span>'+s[2]+' · '+s[0]+'</span></div>').join('')||'<div class="chip"><span>Nada urgente 🎉</span></div>';
+}
+function bravo(){const h=document.getElementById('hero');h.insertAdjacentHTML('beforeend','<div class="flash"></div><div class="bravo">¡Lote completo!</div>');setTimeout(()=>{h.querySelectorAll('.flash,.bravo').forEach(x=>x.remove());},2500);}
+document.getElementById('mm').onclick=()=>{const c=document.getElementById('cal');c.classList.toggle('open');document.getElementById('mm').textContent=(c.classList.contains('open')?'▾':'▸')+' Ver todo el mes';};
+render();
+</script></body></html>
