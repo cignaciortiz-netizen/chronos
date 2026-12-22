@@ -11,7 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://apis.google.com/js/api.js"></script>
 <script src="https://accounts.google.com/gsi/client"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -2001,6 +2001,24 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .jg-btn.pri:hover{color:#06141a;filter:brightness(1.08)}
 .jg-btn.dng:hover{color:#e6675f;border-color:#e6675f66}
 .tb-menu,.gsb-bd{display:none}
+/* ── Tema Brasa: negro cálido + naranja brasa, cristal oscuro, tipografía condensada ── */
+html.brasa{filter:hue-rotate(-20deg) saturate(1.12)}
+html.brasa body{background:radial-gradient(900px 520px at 6% -6%,#ffb23d26,transparent 62%),radial-gradient(700px 500px at 100% 8%,#ff9a3014,transparent 60%),radial-gradient(800px 600px at 50% 120%,#ffb23d10,transparent 60%),var(--bg0);background-attachment:fixed}
+html.brasa .hm-card,html.brasa .dash-panel,html.brasa .qn-panel,html.brasa .dash-hero-card,html.brasa .dash-stat-card,html.brasa .lf-hero,html.brasa .lf-list,html.brasa .lf-sum{background:linear-gradient(150deg,#ffffff0e 0%,#ffffff03 40%,#ffffff05 100%),var(--bg2);border:1px solid #ffffff14;border-radius:22px;box-shadow:0 1px 0 #ffffff10 inset,0 18px 40px -18px #000d;backdrop-filter:blur(16px)}
+html.brasa div.hp .rpg-hud{background:radial-gradient(120% 140% at 0% 0%,#ffb23d 0%,#e07a0f 30%,#5a3c04 62%,#150f05 100%);border:1px solid #ffc06040;border-radius:26px;box-shadow:0 20px 50px -20px #ffa03088,0 1px 0 #ffffff30 inset}
+html.brasa .rpg-nm b,html.brasa .rpg-badge b,html.brasa .rsm-i b,html.brasa .lf-tt,html.brasa .dash-hero-val,html.brasa .dash-title,html.brasa .dash-stat-val,html.brasa .mtb-v b,html.brasa .hm-mt b,html.brasa .jgx-up{font-family:'Barlow Condensed','Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:.02em;font-weight:700}
+html.brasa .rpg-nm b{font-size:30px!important;line-height:1}html.brasa .rpg-badge b{font-size:34px}html.brasa .rsm-i b{font-size:19px}html.brasa .lf-tt{font-size:28px}
+html.brasa .rpg-quote,html.brasa .rpg-xl,html.brasa div.hp .rpg-hud *{color:#fff9}html.brasa div.hp .rpg-hud .rpg-nm b,html.brasa div.hp .rpg-hud .rpg-badge b,html.brasa div.hp .rpg-hud .rpg-rk{color:#fff}html.brasa div.hp .rpg-hud .rpg-badge small{color:#ffffffcc}html.brasa div.hp .rpg-hud .rn-day{color:#1f1303}
+html.brasa .rpg-xp,html.brasa .mtb-bar,html.brasa .lf-bar,html.brasa .hm-mb,html.brasa .hp-pb{background:#ffffff14;border-radius:99px}
+html.brasa .rpg-xp i,html.brasa .mtb-bar i,html.brasa .lf-bar i,html.brasa .hm-mb i,html.brasa .hp-pb i{background:linear-gradient(90deg,#ffa526,#ffc56b);box-shadow:0 0 12px #ffb23daa;border-radius:99px}
+html.brasa .btn-primary,html.brasa .rn-day{background:linear-gradient(180deg,#ffc060,#e8960f);color:#1f1303;border:0;font-weight:700;box-shadow:0 8px 22px -8px #ffa526aa,0 1px 0 #ffffff55 inset}
+html.brasa .gsb{background:linear-gradient(180deg,#ffffff07,transparent 36%),var(--bg1);border-right:1px solid #ffffff0b}
+html.brasa .gsb-item.active{background:linear-gradient(90deg,#ffb23d30,#ffb23d08);box-shadow:inset 2px 0 0 #ffb23d;color:#fff}
+html.brasa .hm-tab.on{color:#ffc880}html.brasa .hm-tab.on::after{background:#ffb23d}
+html.brasa .lf-r.dn .lf-ck,html.brasa .lf-dots i.on{background:#ffb23d;border-color:#ffb23d;box-shadow:0 0 10px #ffb23d99}
+html.brasa .modal,html.brasa .pk{background:linear-gradient(160deg,#ffffff0e,#ffffff03 50%),var(--bg2);border:1px solid #ffffff1a;box-shadow:0 30px 80px -20px #000f;backdrop-filter:blur(20px)}
+html.brasa .jg-toast{background:linear-gradient(180deg,#ffc060,#e8960f);color:#1f1303}
+html.brasa *::-webkit-scrollbar-thumb{background:#ffffff1f;border-radius:8px}
 html.mono{filter:saturate(.5)}
 html.mono body{background:radial-gradient(1100px 520px at 78% -8%,#e0bd6812,transparent 62%),radial-gradient(900px 600px at -8% 108%,#8a93b00d,transparent 60%),var(--bg0);background-attachment:fixed}
 html.mono .hm-card,html.mono .dash-panel,html.mono .qn-panel,html.mono .dash-hero-card,html.mono .dash-stat-card{background:linear-gradient(155deg,#ffffff0a 0%,#ffffff03 42%,#ffffff05 100%),var(--bg2);border:1px solid #ffffff12;border-radius:18px;box-shadow:0 1px 0 #ffffff0d inset,0 10px 30px -14px #000c;backdrop-filter:blur(14px) saturate(1.2);transition:border-color .25s,box-shadow .25s,transform .25s}
@@ -4531,6 +4549,13 @@ const THEMES=[
     '--accent':'#e8c46a','--accent2':'#f3d98a','--accentd':'#b8923a','--accent-bg':'#e8c46a14','--accent-border':'#e8c46a40',
     '--r-sm':'9px','--r-md':'13px','--r-lg':'17px','--r-xl':'24px',
   }},
+  {id:'brasa',base:'sobrio',label:'Brasa',desc:'Negro cálido con acento naranja brasa, tarjetas de cristal oscuro, números grandes en tipografía condensada y una tarjeta principal con degradado de fuego.',vars:{
+    '--bg0':'#070605','--bg1':'#0c0a09','--bg2':'#131010','--bg3':'#1b1715','--bg4':'#251f1c','--bg5':'#302823',
+    '--border':'#ffffff0d','--border2':'#ffffff18','--border3':'#ffffff28','--border-neutral2':'#ffffff0d','--border-neutral3':'#ffffff18',
+    '--text0':'#f7f2ec','--text1':'#d0c8be','--text2':'#9a9188','--text3':'#716860','--text4':'#4e4741',
+    '--accent':'#ffb23d','--accent2':'#ffc56b','--accentd':'#d98a1c','--accent-bg':'#ffb23d16','--accent-border':'#ffb23d4d',
+    '--r-sm':'10px','--r-md':'14px','--r-lg':'18px','--r-xl':'26px',
+  }},
   {id:'grafito',base:'sobrio',label:'Grafito monocromo',desc:'Negro tinta y grises, con un único acento dorado. Los colores de cuentas, hábitos y fases se atenúan para que nada compita.',vars:{
     '--bg0':'#08090b','--bg1':'#0c0d10','--bg2':'#111317','--bg3':'#171a1f','--bg4':'#1f2329','--bg5':'#292d35',
     '--border':'#ffffff0d','--border2':'#ffffff16','--border3':'#ffffff24','--border-neutral2':'#ffffff0d','--border-neutral3':'#ffffff16',
@@ -5397,7 +5422,7 @@ function App(){
   const[ctxs,setCtxs]=useState(()=>load('chr4_ctxs',INIT_CTXS));
   const[pomoCfg,setPomoCfg]=useState(()=>load('chr4_pomo',{work:25,brk:5,mode:'25/5'}));
   const[soundCfg,setSoundCfg]=useState(()=>load('chr4_sound',INIT_SOUND_CFG));
-  const[themeCfg,setThemeCfg]=useState(()=>{const c=load('chr4_theme',{themeId:'aurora',blockOpacity:0.45,blockStyle:'stripe',realStyle:'solid'});try{if(!localStorage.getItem('chr4_theme_aurora_v1')){localStorage.setItem('chr4_theme_aurora_v1','1');return{...c,themeId:'aurora'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_cronos_v1')){localStorage.setItem('chr4_theme_cronos_v1','1');return{...c,themeId:'cronos'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_medianoche_v1')){localStorage.setItem('chr4_theme_medianoche_v1','1');return{...c,themeId:'medianoche'};}}catch(err){}return c;});
+  const[themeCfg,setThemeCfg]=useState(()=>{const c=load('chr4_theme',{themeId:'aurora',blockOpacity:0.45,blockStyle:'stripe',realStyle:'solid'});try{if(!localStorage.getItem('chr4_theme_aurora_v1')){localStorage.setItem('chr4_theme_aurora_v1','1');return{...c,themeId:'aurora'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_cronos_v1')){localStorage.setItem('chr4_theme_cronos_v1','1');return{...c,themeId:'cronos'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_medianoche_v1')){localStorage.setItem('chr4_theme_medianoche_v1','1');return{...c,themeId:'medianoche'};}}catch(err){}try{if(!localStorage.getItem('chr4_theme_brasa_v1')){localStorage.setItem('chr4_theme_brasa_v1','1');return{...c,themeId:'brasa'};}}catch(err){}return c;});
   const[tlZoom,setTlZoom]=useState(0.5);
   const[selectedDay,setSelectedDay]=useState(()=>dayKey());
 
@@ -6453,6 +6478,7 @@ function App(){
     root.classList.toggle('aurora',t.id==='aurora');
     root.classList.toggle('cronos',t.id==='cronos');
     root.classList.toggle('mono',t.id==='grafito');
+    root.classList.toggle('brasa',t.id==='brasa');
   },[themeCfg.themeId]);
 
   // ── TIMER TICK — wall-clock based, zero drift ──

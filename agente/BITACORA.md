@@ -634,3 +634,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Línea de tiempo: «Mover con las siguientes»
 - En la Línea de tiempo del proyecto, botón «Mover con las siguientes» (se recuerda) o Shift al arrastrar: al mover una tarea, todo lo pendiente del proyecto que venía desde su fecha (también en otras fases, y las fechas de esas fases) se corre los mismos días, sin límite de la fase. Lo hecho no se toca. Probado: Grabar/Editar/Publicar en fases distintas, +2 días las tres, tarea hecha intacta. Primer paso hacia el planificador (maqueta `planificador-semana.html`).
+
+## 2026-12-22 · Tema «Brasa» (estilo de un planificador visto por Tristán)
+- Nuevo tema «Brasa» (Ajustes → tema), activado una vez para Tristán (`chr4_theme_brasa_v1`; se puede volver a otro tema): negro cálido, acento naranja brasa, tarjetas de cristal oscuro con borde fino y reflejo, tarjeta principal con degradado de fuego, números y títulos grandes en tipografía condensada mayúscula (Barlow Condensed), barras con brillo naranja, botón primario con relieve. Se logra con variables del tema + `hue-rotate` global (los colores dorados fijos pasan a naranja); los degradados propios están precompensados. Solo se copió la estética (colores, tipografía, acabado), no su marca ni su contenido.
+- Probado en copia simulada (Inicio). Sin verificar en móvil ni en todas las pantallas.
