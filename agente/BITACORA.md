@@ -618,3 +618,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-22 · Maqueta «Lote enfocado» (propuesta, sin tocar la app)
 - `agente/maquetas/lote-enfocado.html` (datos inventados): una acción a la vez con check por campaña y «¡Lote completo!», resto de acciones en una línea con puntos de avance, solo los próximos 3 días a la vista y «Ver todo el mes» plegado. Pendiente de aprobación para implementarla en «Por lote».
+
+## 2026-12-22 · «Por lote» enfocado (implementa la maqueta aprobada)
+- «Por lote» se abre ahora en modo **Enfocado** (interruptor «Enfocado / Ver todo», se recuerda en `chr4_lote_mode`): una acción a la vez («Hoy toca» si tiene tareas para hoy o atrasadas), con una fila por campaña (check, color de la campaña, fecha editable), barra de avance y «¡Lote completo!» al terminar; las demás acciones quedan en una línea con puntos y n/N; «Próximos 3 días» en chips; «Ver todo el mes» cambia a la vista completa (la anterior, intacta). «Reacomodar tareas» y deshacer están en ambas vistas. La acción mostrada se queda fija mientras la marcas (no salta sola al completarla).
+- Probado en copia simulada (escritorio y 390 px, sin desbordes, consola limpia).
