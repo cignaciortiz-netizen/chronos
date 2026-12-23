@@ -768,3 +768,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 **Novedades**
 - **Pizarra por cuenta** (pestaña nueva, ícono de organigrama): lienzo con arrastre y zoom (rueda, botones o pellizco), nodos Agente de Claude / Persona / Sistema / Proceso / Nota / Zona, conectores con flecha (botón «Conectar»; clic derecho o tocar el conector para quitarlo), doble toque en el vacío crea una nota, ficha editable (agente: estado, función, tareas recurrentes diaria/semanal/mensual, herramientas, a quién reporta, notas), duplicar, eliminar, Deshacer (Ctrl+Z, Supr, Ctrl+D) y vista «Lista» de agentes. Guarda en `project.pizarra = {nodes,edges,view}` (sin migraciones). Clases `pzr-*` (ojo: `pz-*` ya existían).
 - Probado en escritorio y teléfono (390 px) con datos inventados; consola limpia.
+
+## 2026-12-23 · Avisos en el teléfono con la app cerrada (APK 1.4)
+- La web calcula los próximos avisos (48 h: recordatorios, hábitos con hora fija/aviso, paquetes con «avisarme», bloques de tiempo con recordatorio) y los entrega a la APK (`AndroidBridge.programar`). La APK los programa con AlarmManager (`Alarmas.java`, `AlarmaReceiver.java`), así suenan aunque la app esté cerrada; se reprograman al reiniciar el teléfono o actualizar la app (`ArranqueReceiver`). Evita duplicados con el aviso de la web.
+- Nuevo: aviso al empezar un bloque de tiempo (antes solo sonaba dentro de la app).
+- Probado con puente Android simulado (horas correctas Santiago). NO probado en un teléfono real.

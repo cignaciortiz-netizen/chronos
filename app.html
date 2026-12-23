@@ -6033,6 +6033,24 @@ function App(){
         window.__sysNotify&&window.__sysNotify('Empieza: '+l.name,(l.habitIds||[]).length+' hábitos · '+(l.dur||15)+' min','L'+l.id);});}catch(_){}};
     chk();const iv=setInterval(chk,30000);return()=>clearInterval(iv);
   },[lotes,soundCfg]);
+  // Avisos programados en el propio teléfono (APK): hábitos, recordatorios, paquetes y bloques de tiempo
+  useEffect(()=>{
+    const B=window.AndroidBridge;if(!B||!B.programar)return;
+    const t=setTimeout(()=>{try{
+      const sc=nowSCL(),off=Date.now()-sc.getTime(),out=[],now=Date.now();
+      const at=(day,min)=>{const d=new Date(day);d.setHours(0,0,0,0);return d.getTime()+min*60000+off;};
+      const push=(id,t0,n,b,k)=>{if(t0>now+2000&&t0<now+60*3600e3)out.push({i:id,t:Math.round(t0),n,b,k:k||''});};
+      (reminders||[]).forEach(r=>{if(!r.done&&!r.silent&&r.dueAt){const p=projects.find(x=>x.id===r.projId);push('r'+r.id,r.dueAt,r.title,p?p.name:'Recordatorio',r.title);}});
+      for(let k=0;k<3;k++){const day=new Date(sc.getFullYear(),sc.getMonth(),sc.getDate()+k),ds=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0'),dow=(day.getDay()+6)%7+1;
+        (habits||[]).forEach(h=>{if(!(h.reminder||h.fixed)||!h.time||!habitOccursOn(h,day))return;const[hh,mm]=String(h.time).split(':').map(Number);const p=projects.find(x=>x.id===h.projectId);push('h'+h.id+ds,at(day,(hh||0)*60+(mm||0)),'Hábito: '+h.name,(p?p.name+' · ':'')+(h.durMin||h.dur||'')+(h.durMin||h.dur?' min':'Empieza ahora'),h.name);});
+        (lotes||[]).forEach(l=>{if(l.rem&&(l.days||[]).includes(dow))push('L'+l.id+ds,at(day,l.s),'Empieza: '+l.name,(l.habitIds||[]).length+' hábitos · '+(l.dur||15)+' min',l.name);});
+        blocksForDay(blocks,ds).filter(b=>b.reminder).forEach(b=>push('B'+b.id+ds,at(day,b.startMin),'Empieza: '+b.label,fmtHM(b.startMin*60)+' – '+fmtHM(b.endMin*60),b.label));}
+      out.sort((a,b)=>a.t-b.t);
+      B.programar(JSON.stringify(out.slice(0,60)));
+      if(out.length&&B.alarmasExactas&&!B.alarmasExactas()&&!localStorage.getItem('chr4_perm_alarm')){localStorage.setItem('chr4_perm_alarm','1');B.permisoAlarmas();}
+    }catch(_){}},1500);
+    return()=>clearTimeout(t);
+  },[habits,reminders,lotes,blocks,projects]);
   const remindersFirstRun=useRef(true);
   // Flag para evitar que el auto-push suba datos vacíos mientras el pull
   // inicial aún no terminó (race condition al borrar localStorage).
@@ -6839,6 +6857,7 @@ function App(){
           firedBlocksRef.current.add(key);
           playSound(block.reminderSound||soundCfg.blockSound,soundCfg.blockVol);
           setBlockToast({label:block.label,color:block.color,time:fmtHM(block.startMin*60)});
+          window.__sysNotify&&window.__sysNotify('Empieza: '+block.label,fmtHM(block.startMin*60)+' – '+fmtHM(block.endMin*60),'B'+block.id);
           setTimeout(()=>setBlockToast(null),6000);
         }
       });
