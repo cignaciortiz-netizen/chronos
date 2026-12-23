@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Metas con Resultado, Plan y Banderines (datos inventados)</title>
+<style>
+:root{--bg0:#0b0a09;--bg1:#12100e;--bg2:#171512;--bg3:#1e1b17;--b:#2a2620;--b2:#3a342b;--t0:#f3ede3;--t1:#d4ccbf;--t2:#9d9486;--t3:#6e675c;--a:#ffb23d;--a2:#ffd089;--abg:rgba(255,178,61,.1);--ab:rgba(255,178,61,.35)}
+*{box-sizing:border-box;margin:0}body{background:var(--bg0);color:var(--t1);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--b2);background:var(--bg2);border-radius:9px;padding:7px 13px;font-size:12.5px;color:var(--t1)}button:hover{border-color:var(--ab);color:var(--a2)}
+button.pri{background:var(--a);border-color:var(--a);color:#1a0a02;font-weight:600}button.pri:hover{color:#1a0a02;filter:brightness(1.08)}
+input{background:var(--bg3);border:1px solid var(--b2);border-radius:8px;padding:6px 10px;outline:none;width:110px}input:focus{border-color:var(--a)}
+.top{padding:14px 22px;border-bottom:1px solid var(--b);background:var(--bg1);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top .c{font-size:10.5px;letter-spacing:.13em;color:var(--t3);text-transform:uppercase}.top h1{font-size:17px;color:var(--t0);font-weight:600}.sp{flex:1}
+.sim{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 22px;background:#15110b;border-bottom:1px solid var(--b)}.sim .l{font-size:11px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
+.date{font-size:13px;color:var(--a2);font-weight:600;min-width:150px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 22px 60px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.card{background:var(--bg1);border:1px solid var(--b);border-radius:16px;padding:16px;cursor:pointer;transition:border-color .2s,transform .2s;display:flex;gap:16px;align-items:center}.card:hover{border-color:var(--ab)}.card.sel{border-color:var(--a);background:#171108}
+.ring{position:relative;width:92px;height:92px;flex-shrink:0}.ring svg{width:92px;height:92px;transform:rotate(-90deg)}.ring circle{fill:none;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.9,.2,1)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--t0);font-weight:600}
+.cb{flex:1;min-width:0}.cb h3{font-size:15px;color:var(--t0);font-weight:600;margin-bottom:8px;line-height:1.3}
+.br{margin-bottom:8px}.br .t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--t2);margin-bottom:3px}.br .t b{color:var(--t0);font-weight:600}
+.tr{height:7px;border-radius:5px;background:var(--bg3);overflow:hidden;position:relative}.tr i{display:block;height:100%;border-radius:5px;transition:width .9s cubic-bezier(.2,.9,.2,1)}
+.tr i.r{background:linear-gradient(90deg,var(--a2),var(--a))}.tr i.p{background:#8f877a}.tr s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--t0);opacity:.55}
+.badge{display:inline-block;font-size:11px;border-radius:99px;padding:2px 10px;border:1px solid var(--b2);color:var(--t2)}.badge.ok{background:var(--abg);border-color:var(--ab);color:var(--a2)}.badge.adj{border-color:var(--a);color:var(--a)}.badge.ej{border-style:dashed}
+.det{margin-top:16px;background:var(--bg1);border:1px solid var(--b);border-radius:16px;padding:20px;display:none}.det.on{display:block;animation:up .35s}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.det h2{font-size:19px;color:var(--t0);font-weight:600}.det .sub{color:var(--t2);font-size:13px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.lab{font-size:10px;letter-spacing:.12em;color:var(--t3);text-transform:uppercase;font-weight:600;margin:0 0 8px}
+.say{border-radius:12px;padding:14px 16px;background:var(--abg);border:1px solid var(--ab);color:var(--a2);font-size:13.5px;line-height:1.5}.say.dim{background:var(--bg2);border-color:var(--b2);color:var(--t1)}
+.say b{color:var(--t0)}.say .bt{margin-top:10px;display:flex;gap:8px}
+.fl{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--b);font-size:12.5px;align-items:flex-start}.fl:last-child{border:0}.fl .ic{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;border:1.5px solid var(--b2);color:var(--t3)}
+.fl .ic.ok{background:var(--a);border-color:var(--a);color:#1a0a02}.fl .ic.adj{border-color:var(--a);color:var(--a)}.fl .ic.ej{border-style:dashed;color:var(--t2)}.fl small{display:block;color:var(--t3);font-size:11.5px}
+.act{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;padding:6px 0}.act .tr{flex:1;max-width:140px}
+.reg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+svg.ch{width:100%;height:auto;display:block;background:var(--bg2);border:1px solid var(--b);border-radius:12px}
+.leg{display:flex;gap:14px;font-size:11.5px;color:var(--t3);margin-top:8px;flex-wrap:wrap}.leg span:before{content:'';display:inline-block;width:14px;height:0;border-top:2px solid;margin-right:6px;vertical-align:middle}.leg .e:before{border-top-style:dashed;border-color:var(--t2)}.leg .r:before{border-color:var(--a)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--bg1);border:1px solid var(--a);color:var(--a2);padding:11px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:9}.toast.on{opacity:1;transform:translateX(-50%)}
+</style></head><body>
+<div class="top"><div><div class="c">Panel de metas · maqueta con datos inventados</div><h1>Metas con Resultado, Plan y Banderines</h1></div><div class="sp"></div><span class="date" id="date"></span></div>
+<div class="sim"><span class="l">Simulador de tiempo</span><button class="pri" data-w="buena">Avanzar 1 semana: buena</button><button data-w="sinres">Cumplí el plan, pero el número no se mueve</button><button data-w="floja">Semana floja</button><button data-w="reset" style="margin-left:auto">Reiniciar</button></div>
+<div class="wrap"><p style="color:var(--t2);font-size:13px;margin-bottom:14px">Cada meta tiene <b style="color:#ffd089">dos barras</b>: <b style="color:#f3ede3">Resultado</b> (lo que de verdad cambió, como el peso o el dinero) y <b style="color:#f3ede3">Plan</b> (las acciones que cumples, acumuladas desde el inicio). Los <b style="color:#ffd089">banderines</b> son los hitos del camino: al llegar a cada uno, la app compara ambas barras y te dice qué hacer. Toca una meta para ver el detalle.</p>
+<div class="cards" id="cards"></div><div class="det" id="det"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);const WK=22,START=new Date(2027,0,4);
+const dt=w=>{const d=new Date(START);d.setDate(d.getDate()+w*7);return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'})};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3600)};
+const FLAGS=[4,9,13,18,22];
+const M0=[
+ {id:'peso',name:'Bajar de 80 a 75 kg',unit:'kg',start:80,target:75,dec:1,verb:'peso',plan:[['Ir al gimnasio',4],['Cumplir la dieta del día',7]],res:[80,79.8,79.6,79.3,79.2,79.1,78.8,78.7,78.6,78.4],pl:[.9,.85,.9,.8,.7,.9,.85,.8,.75],step:.5},
+ {id:'ahorro',name:'Ahorrar $3.000.000',unit:'$',start:0,target:3000000,dec:0,verb:'ahorro',plan:[['Registrar los gastos',3],['Transferir el ahorro',1]],res:[0,150000,280000,430000,560000,700000,850000,990000,1130000,1290000],pl:[1,1,.75,1,1,.75,1,1,.75],step:136000},
+ {id:'singles',name:'Lanzar 3 singles',unit:'%',start:0,target:100,dec:0,verb:'avance de los proyectos',plan:[['Sesiones de trabajo en los singles',3]],res:[0,5,9,14,19,23,29,34,38,44],pl:[1,.67,1,1,.67,1,1,1,.67],step:4.5}
+];
+let M,t,sel=null;
+function reset(){M=JSON.parse(JSON.stringify(M0));t=9;sel=null;render()}
+const perWeek=m=>m.plan.reduce((s,p)=>s+p[1],0);
+const expAt=(m,w)=>m.start+(m.target-m.start)*Math.min(1,w/WK);
+const fmt=(m,v)=>m.unit==='$'?'$'+Math.round(v).toLocaleString('es-CL'):m.unit==='%'?Math.round(v)+'%':v.toFixed(1).replace('.',',')+' '+m.unit;
+const resPct=(m,v)=>Math.max(0,Math.min(100,(v-m.start)/(m.target-m.start)*100));
+const planDone=m=>m.pl.slice(0,t).reduce((s,x)=>s+x,0)*perWeek(m);
+const planTot=m=>WK*perWeek(m);
+const planPct=m=>planDone(m)/planTot(m)*100;
+function planUntil(m,w){const a=m.pl.slice(0,w);return a.length?a.reduce((s,x)=>s+x,0)/a.length:0}
+function verdict(m,w){ // w = semana del banderín (ya pasado)
+ const exp=expAt(m,w),real=m.res[Math.min(w,m.res.length-1)],rat=(real-m.start)/(exp-m.start||1),pl=planUntil(m,w);
+ const on=rat>=.85;
+ if(on)return{k:'ok',h:'Al día',x:`Vas ${Math.round(rat*100)}% de lo esperado. Sigue igual.`,rat,pl};
+ if(pl>=.8)return{k:'adj',h:'Ajustar el plan',x:`Cumpliste ${Math.round(pl*100)}% del plan y llevas solo ${Math.round(Math.max(0,rat)*100)}% de lo esperado. El plan no está funcionando: cambiémoslo.`,rat,pl};
+ return{k:'ej',h:'Falta ejecución',x:`Cumpliste ${Math.round(pl*100)}% del plan y llevas ${Math.round(Math.max(0,rat)*100)}% de lo esperado. Primero cumple el plan; todavía no sabemos si funciona.`,rat,pl}}
+function lastFlag(m){const p=FLAGS.filter(f=>f<=t);return p.length?p[p.length-1]:null}
+function ring(m){const R1=40,R2=29,c1=2*Math.PI*R1,c2=2*Math.PI*R2,rp=resPct(m,m.res[t]),pp=planPct(m);
+ return `<div class="ring"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="${R1}" stroke="#1e1b17" stroke-width="7"/><circle cx="46" cy="46" r="${R1}" stroke="#8f877a" stroke-width="7" stroke-dasharray="${c1}" stroke-dashoffset="${c1*(1-pp/100)}"/><circle cx="46" cy="46" r="${R2}" stroke="#1e1b17" stroke-width="7"/><circle cx="46" cy="46" r="${R2}" stroke="#ffb23d" stroke-width="7" stroke-dasharray="${c2}" stroke-dashoffset="${c2*(1-rp/100)}"/></svg><b>${Math.round(rp)}%</b></div>`}
+function bars(m){const rp=resPct(m,m.res[t]),pp=planPct(m),ex=resPct(m,expAt(m,t));
+ return `<div class="br"><div class="t"><span>Resultado</span><b>${fmt(m,m.res[t])} <span style="color:#6e675c;font-weight:400">de ${fmt(m,m.target)}</span></b></div><div class="tr"><i class="r" style="width:${rp}%"></i><s style="left:${ex}%" title="Dónde deberías ir hoy"></s></div></div>
+ <div class="br"><div class="t"><span>Plan cumplido</span><b>${Math.round(planDone(m))} <span style="color:#6e675c;font-weight:400">de ${planTot(m)} acciones</span></b></div><div class="tr"><i class="p" style="width:${pp}%"></i></div></div>`}
+function render(){
+ $('#date').textContent='Hoy: '+dt(t)+' · semana '+t+' de '+WK;
+ $('#cards').innerHTML=M.map(m=>{const lf=lastFlag(m),v=lf?verdict(m,lf):null;return `<div class="card ${sel===m.id?'sel':''}" data-id="${m.id}">${ring(m)}<div class="cb"><h3>${m.name}</h3>${bars(m)}${v?`<span class="badge ${v.k}">${v.h}</span>`:'<span class="badge">Aún sin banderín</span>'}</div></div>`}).join('');
+ detail()}
+function chart(m){const W=640,H=230,P={l:54,r:16,t:16,b:32},lo=Math.min(m.start,m.target),hi=Math.max(m.start,m.target),pad=(hi-lo)*.12;
+ const X=w=>P.l+(W-P.l-P.r)*w/WK,Y=v=>P.t+(H-P.t-P.b)*(1-(v-(lo-pad))/((hi+pad)-(lo-pad)));
+ let s=`<svg class="ch" viewBox="0 0 ${W} ${H}">`;
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#211d17"/><text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" fill="#6e675c" font-size="10">${m.unit==='$'?(v/1e6).toFixed(1)+'M':m.unit==='%'?Math.round(v)+'%':v.toFixed(1)}</text>`}
+ s+=`<line x1="${X(0)}" y1="${Y(m.start)}" x2="${X(WK)}" y2="${Y(m.target)}" stroke="#9d9486" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+ let d='';for(let w=0;w<=t;w++)d+=(w?'L':'M')+X(w)+' '+Y(m.res[w]);s+=`<path d="${d}" fill="none" stroke="#ffb23d" stroke-width="2.4" stroke-linejoin="round"/>`;
+ for(let w=0;w<=t;w++)s+=`<circle cx="${X(w)}" cy="${Y(m.res[w])}" r="${w===t?5:2.6}" fill="#ffb23d"${w===t?' stroke="#fff" stroke-width="1.5"':''}/>`;
+ FLAGS.forEach((f,i)=>{const past=f<=t,v=past?verdict(m,f):null,x=X(f),y=Y(expAt(m,f));
+  s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${H-P.b}" stroke="${past?'#3a342b':'#211d17'}" stroke-dasharray="2 4"/>`;
+  s+=`<g transform="translate(${x} ${y})"><line y2="-26" stroke="${past?'#ffd089':'#6e675c'}" stroke-width="1.6"/><path d="M0 -26h16l-4 6 4 6H0z" fill="${past?(v.k==='ok'?'#ffb23d':'none'):'none'}" stroke="${past?'#ffb23d':'#6e675c'}" stroke-width="1.5" ${past&&v.k==='ej'?'stroke-dasharray="3 2"':''}/><text x="5" y="-16" font-size="9" font-weight="700" fill="${past&&v.k==='ok'?'#1a0a02':past?'#ffb23d':'#6e675c'}">${past?(v.k==='ok'?'✓':v.k==='adj'?'!':'•'):i+1}</text></g>`;
+  s+=`<text x="${x}" y="${H-12}" text-anchor="middle" fill="#6e675c" font-size="10">${dt(f)}</text>`});
+ s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${P.t}" y2="${H-P.b}" stroke="#ffb23d" stroke-opacity=".35"/></svg>`;return s}
+function detail(){const el=$('#det');const m=M.find(x=>x.id===sel);if(!m){el.classList.remove('on');return}
+ const lf=lastFlag(m),v=lf?verdict(m,lf):null,nf=FLAGS.find(f=>f>t),nx=nf?expAt(m,nf):null;
+ let say='';
+ if(v){say=`<div class="say ${v.k==='ok'?'':'dim'}"><div class="lab" style="color:inherit;opacity:.7">Banderín del ${dt(lf)}</div><b>${v.h}.</b> ${v.x}${v.k==='adj'?'<div class="bt"><button class="pri" data-act="plan">Ajustar el plan</button><button data-act="keep">Mantenerlo un mes más</button></div>':''}${v.k==='ej'?'<div class="bt"><button data-act="keep">Entendido, a cumplirlo</button></div>':''}</div>`}
+ const proj=(()=>{const rate=(m.res[t]-m.res[Math.max(0,t-4)])/Math.min(4,t||1);if(!rate||(m.target-m.start)*rate<0)return'';const wk=Math.ceil((m.target-m.res[t])/rate);if(wk<0||wk>200)return'';return `Con tu ritmo de las últimas 4 semanas llegarías en ${wk} semanas${wk+t>WK?' (fuera de tu plazo)':' (dentro de tu plazo)'}.`})();
+ el.innerHTML=`<h2>${m.name}</h2><div class="sub">Inicio ${fmt(m,m.start)} → meta ${fmt(m,m.target)} · ${WK} semanas · ${FLAGS.length} banderines</div>
+ <div class="g2"><div>${chart(m)}<div class="leg"><span class="r">Tu ${m.verb} real</span><span class="e">Dónde deberías ir</span><span style="color:#ffb23d">⚑ banderines (✓ al día · ! ajustar)</span></div>
+ <div class="reg">${m.id==='peso'?'<span class="lab" style="margin:0">Registrar pesaje</span><input id="rv" placeholder="ej. 78,2"><button data-act="reg">Guardar</button>':'<span class="lab" style="margin:0">Registrar valor de hoy</span><input id="rv" placeholder="'+(m.unit==='$'?'ej. 1400000':'ej. 48')+'"><button data-act="reg">Guardar</button>'}</div></div>
+ <div>${say}<div class="lab" style="margin-top:16px">Plan (acumulado)</div>${m.plan.map(p=>{const tot=p[1]*WK,dn=Math.round(planDone(m)*p[1]/perWeek(m));return `<div class="act"><span>${p[0]}</span><div class="tr"><i class="p" style="width:${dn/tot*100}%"></i></div><b style="color:#f3ede3;font-size:12px;width:64px;text-align:right">${dn} / ${tot}</b></div>`}).join('')}
+ ${proj?`<p style="font-size:12.5px;color:#9d9486;margin-top:10px">${proj}</p>`:''}</div></div>
+ <div class="lab" style="margin-top:18px">Banderines</div>${FLAGS.map((f,i)=>{if(f>t)return `<div class="fl"><span class="ic">${i+1}</span><div>${dt(f)}<small>Deberías ir en ${fmt(m,expAt(m,f))}</small></div></div>`;const x=verdict(m,f);return `<div class="fl"><span class="ic ${x.k}">${x.k==='ok'?'✓':x.k==='adj'?'!':'•'}</span><div>${dt(f)} · <b style="color:#f3ede3">${x.h}</b><small>Esperado ${fmt(m,expAt(m,f))} · real ${fmt(m,m.res[Math.min(f,m.res.length-1)])} · plan ${Math.round(x.pl*100)}%</small></div></div>`}).join('')}`;
+ el.classList.add('on')}
+function advance(kind){if(t>=WK){toast('La meta ya llegó a su fecha final.');return}const cfg={buena:[.92,1],sinres:[.95,.12],floja:[.35,.2]}[kind];
+ M.forEach(m=>{const step=m.step*cfg[1]*(.85+Math.random()*.3);m.pl[t]=cfg[0];m.res[t+1]=m.id==='peso'?Math.max(m.target,m.res[t]-step):Math.min(m.target,m.res[t]+step)});t++;render()}
+document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c){sel=sel===c.dataset.id?null:c.dataset.id;render();if(sel)$('#det').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ const w=e.target.closest('[data-w]');if(w){w.dataset.w==='reset'?reset():advance(w.dataset.w);return}
+ const a=e.target.closest('[data-act]');if(!a)return;const m=M.find(x=>x.id===sel);
+ if(a.dataset.act==='reg'){const v=parseFloat(($('#rv').value||'').replace(',','.'));if(isNaN(v)){toast('Escribe un número');return}m.res[t]=v;render();toast('Registrado: '+fmt(m,v))}
+ if(a.dataset.act==='plan')toast('En la app real aquí podrías cambiar las acciones del plan (más gimnasio, otra dieta…) y queda anotado en este banderín.');
+ if(a.dataset.act==='keep')toast('Anotado: seguimos con el mismo plan hasta el próximo banderín.')});
+reset();
+</script></body></html>
