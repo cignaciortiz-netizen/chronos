@@ -19187,7 +19187,7 @@ function HomePanel(P){
   (habits||[]).forEach(h=>{if(h.fixed&&h.time&&habitOccursOn(h,dateFromDayKey(day)))schedP.add(h.projectId);});
   const group=g=>{const pid=g.proj.id,LT=g.lote,inSch=!LT&&schedP.has(pid),on2=tState!=='idle'&&!!activeSess&&activeSess.projectId===pid,pn=g.pend.length,vis=sd?g.l:g.pend,ad=adding===pid,closed=(cl[pid]!==false||!vis.length)&&!ad;
     return e('div',{key:pid,className:'hp-g'+(!pn?' cum':'')},
-      e('div',{className:'hp-gh',draggable:pn>0&&!LT,title:LT?'Bloque de hábitos':pn?'Arrastra al horario para reservarle tiempo':'',onDragStart:ev=>{ev.dataTransfer.setData('text/cronos',JSON.stringify({pid,keys:g.pend.map(i=>i.k)}));ev.dataTransfer.effectAllowed='copy';},onClick:()=>{if(vis.length)setCl(q=>({...q,[pid]:q[pid]===false}));}},
+      e('div',{className:'hp-gh',title:LT?'Bloque de hábitos':pn?'Mantén y arrastra al horario para encajarla en tu día':'',onPointerDown:ev=>{if(LT||!pn||!g.pend.some(i=>i.type==='sub'||i.type==='hab'))return;encGo(ev,{pid,keys:g.pend.filter(i=>i.type==='sub'||i.type==='hab').map(i=>i.k),name:g.proj.name,dur:Math.max(30,Math.min(240,g.pend.reduce((a,i)=>a+(Number(i.type==='sub'?(i.x&&i.x.dur):i.h&&i.h.durMin)||30),0)))});},onClick:()=>{if(vis.length)setCl(q=>({...q,[pid]:q[pid]===false}));}},
         LT?e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'#e8c46a',stroke:'#e8c46a',strokeWidth:1.5,strokeLinejoin:'round'},e('path',{d:'M13 2L4 14h7l-1 8 9-12h-7z'})):e(ProjIconSVG,{iconKey:g.proj.icon||DEFAULT_ICON,size:15,color:g.proj.color}),
         e('span',{className:'nm'},g.proj.name),
         e('span',{className:'ct'+(pn?'':' z'),title:pn?pn+(pn===1?' pendiente':' pendientes'):'Todo al día'},pn||'✓'),
@@ -19225,10 +19225,12 @@ function HomePanel(P){
   const playItem=i=>{if(i.type==='sub')onPlayTask(i.t.id,i.k);else if(i.type==='hab')onPlayHabit(i.h.id);else onPlayProject(i.proj.id);};
   const openMenu=(ev,i)=>{ev.preventDefault();ev.stopPropagation();const r=ev.currentTarget.getBoundingClientRect(),x=ev.clientX||r.right-20,y=ev.clientY||r.bottom;setCm({i,x:Math.min(x,window.innerWidth-220),y:Math.min(y,window.innerHeight-130)});};
   const encDown=(ev,i)=>{
-    if(!window.__cronosEnc||!i.proj||i.done||i.skipped||!(i.type==='sub'||i.type==='hab')||ev.button>0)return;
+    if(!i.proj||i.done||i.skipped||!(i.type==='sub'||i.type==='hab'))return;
+    encGo(ev,{pid:i.proj.id,keys:[i.k],name:i.name,dur:Number(i.type==='sub'?(i.x&&i.x.dur):i.h&&i.h.durMin)||30});};
+  const encGo=(ev,piece)=>{
+    if(!window.__cronosEnc||ev.button>0)return;
     if(ev.target.closest&&ev.target.closest('button,input,textarea,a,.hp-gr'))return;
     const sx=ev.clientX,sy=ev.clientY,touch=ev.pointerType==='touch';let timer=null,go=false;
-    const piece={pid:i.proj.id,keys:[i.k],name:i.name,dur:Number(i.type==='sub'?(i.x&&i.x.dur):i.h&&i.h.durMin)||30};
     const off=()=>{clearTimeout(timer);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',off);document.removeEventListener('pointercancel',off);};
     const begin=(c)=>{if(go)return;go=true;off();if(window.getSelection)try{window.getSelection().removeAllRanges();}catch(_){}window.__cronosEnc({clientX:c.clientX,clientY:c.clientY,altKey:c.altKey},piece);};
     const mv=e=>{const dd=Math.hypot(e.clientX-sx,e.clientY-sy);if(touch){if(dd>9)off();}else if(dd>6)begin(e);};
