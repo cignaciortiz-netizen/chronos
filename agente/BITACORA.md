@@ -758,3 +758,13 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Tocar un elemento lo coloca en el primer hueco libre (desde ahora si es hoy) con animación y desplazamiento; barra de progreso «N de M colocadas · tiempo». «Armar mi día» coloca todo en cadena. Tocar un bloque → ±15 min, hora exacta, duración (±5/+15), quitar del horario.
 - Guarda en los mismos datos (`subtask.time/dueDate`, nuevo `subtask.dur`; hábitos: `fixed/time/durMin`; recordatorios: `dueAt`). Paquetes se ven pero no se mueven aquí. Si ya pasó de las 21:00 abre en el día siguiente; si no cabe, avisa.
 - Probado en móvil (390 px) y escritorio con reloj simulado.
+
+## 2026-12-23 (corrida nocturna) · Pizarra libre + caza de bugs
+**Bugs encontrados y reparados**
+- Tarjeta de foco del Inicio (mía): en el descanso mostraba «FOCO» (comparaba con `'brk'` pero la fase se llama `'break'`) y los puntitos de pomodoro no marcaban bien el ciclo de 4. Reparado.
+- Cronómetro: recorrí con Playwright (reloj simulado, 25/5) foco → descanso → foco, pausar/reanudar en el descanso y saltar de fase: las transiciones funcionan, el botón del descanso responde y el siguiente ciclo arranca. Sin bug reproducible en la lógica.
+- No probado: cerrar la pestaña y volver a mitad de una sesión.
+
+**Novedades**
+- **Pizarra por cuenta** (pestaña nueva, ícono de organigrama): lienzo con arrastre y zoom (rueda, botones o pellizco), nodos Agente de Claude / Persona / Sistema / Proceso / Nota / Zona, conectores con flecha (botón «Conectar»; clic derecho o tocar el conector para quitarlo), doble toque en el vacío crea una nota, ficha editable (agente: estado, función, tareas recurrentes diaria/semanal/mensual, herramientas, a quién reporta, notas), duplicar, eliminar, Deshacer (Ctrl+Z, Supr, Ctrl+D) y vista «Lista» de agentes. Guarda en `project.pizarra = {nodes,edges,view}` (sin migraciones). Clases `pzr-*` (ojo: `pz-*` ya existían).
+- Probado en escritorio y teléfono (390 px) con datos inventados; consola limpia.
