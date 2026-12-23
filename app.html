@@ -1869,7 +1869,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 /* Paquetes de hábitos */
 .hb-act{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:11.5px;color:var(--text3);flex-wrap:wrap}
 .hb-gh2{border:1px solid var(--border2);background:none;border-radius:99px;padding:5px 12px;font-size:12px;color:var(--accent2);cursor:pointer;font-family:inherit}
-.hb-bl.pk{background:linear-gradient(135deg,var(--accent-bg),#ffffff08);border-color:var(--accent-border)}
+.hb-bl.hpk{background:linear-gradient(135deg,var(--accent-bg),#ffffff08);border-color:var(--accent-border)}
 .hb-pc{margin-left:auto;flex:none;font-size:11px;font-weight:600;color:var(--accent2);border:1px solid var(--accent-border);border-radius:99px;padding:1px 8px}.hb-pc.big{margin-left:auto;font-size:13px;padding:3px 11px}
 .hb-pkc{border:1px solid var(--accent-border);background:linear-gradient(180deg,var(--accent-bg),transparent 70%),var(--bg2);border-radius:16px;padding:14px;margin-bottom:12px}
 .hb-pkh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.hb-pkh b{display:block;font-size:15px;color:var(--text0)}.hb-pkh small{font-size:11px;color:var(--text3)}.hb-pkx{border:0;background:none;color:var(--text3);cursor:pointer;font-size:14px;padding:4px}
@@ -1932,6 +1932,18 @@ div.hp.bn .bn-side .rsm-i b{font-size:26px!important;letter-spacing:0}div.hp.bn 
 .dashboard-view{padding-bottom:96px!important}
 .bn .hp-tk{flex-wrap:nowrap!important;row-gap:0;padding:8px 6px}.bn .hp-tk .hp-n{flex:1 1 auto!important;min-width:0}.bn .hp-tk .hp-pj{display:none}.bn .hp-tk .dsg{display:none}
 .bn-hero .rpg-quote,.bn-hero .rpg-qa{display:none}.dash-title{font-size:26px!important}}
+@media(max-width:760px){
+.hb-page{padding:14px 12px 120px}.hb-main{display:block}.hb-tray{display:none}.hb-sc{max-height:none!important;min-height:0;overflow:visible!important}.hb-hint{display:none}
+.hb-bl{touch-action:pan-y;cursor:pointer}.hb-bl .hb-tx b{font-size:13.5px}.hb-bl .hb-tx small{font-size:11px}
+.hb-wk{gap:4px}.hb-d b{font-size:14px}
+.hb-act span{display:none}
+.hb-fab{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:45;background:linear-gradient(180deg,var(--accent2),var(--accent));color:#1a0a02;border:0;border-radius:99px;padding:12px 22px;font-weight:600;font-size:13.5px;font-family:inherit;box-shadow:0 12px 30px -8px #000,0 8px 24px -10px var(--accent);white-space:nowrap}}
+.hb-sh{position:fixed;inset:0;z-index:700;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.hb-shb{width:100%;max-width:520px;max-height:86vh;overflow:auto;background:var(--bg1);border:1px solid var(--border2);border-radius:22px 22px 0 0;padding:18px 16px 28px;animation:hbup .25s}@keyframes hbup{from{transform:translateY(30px);opacity:0}}
+.hb-shb h3{font-size:18px;font-weight:600;color:var(--text0);margin:0 0 10px}
+.hb-fl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text2)}.hb-fl input,.hb-fl select{background:var(--bg3);border:1px solid var(--border2);color:var(--text0);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.hb-pick{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--text4);color:var(--text0);font-family:inherit;cursor:pointer}.hb-pick b{font-size:14px;font-weight:500}.hb-pick small{font-size:11px;color:var(--text3)}
+.hb-back{border:0;background:none;color:var(--text3);font:inherit;font-size:12.5px;padding:0 0 8px;cursor:pointer}.hb-go.wide,.hb-sel.wide{width:100%;margin-top:12px;padding:12px}.hb-sel.wide{border-radius:12px}
 .rsm-i b *{font:inherit;color:inherit}.rsm-i em{font-style:normal;font-size:11px;color:var(--accent2)}.rsm-sk{margin-left:auto;display:flex;gap:10px}.rsm-s{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);display:inline-flex;gap:4px}.rsm-s b{color:var(--text2);font-weight:600}.rsm-s.up,.rsm-s.up b{color:var(--accent2)}@media(max-width:700px){.rsm-sk{display:none}}.rs-tg{margin-left:auto;border:0;background:none;color:var(--text3);font-size:11.5px;cursor:pointer;padding:3px 6px;border-radius:6px}.rs-tg:hover{color:var(--text0);background:var(--bg3)}.rs-tg2{display:block;margin:-6px -6px 4px auto}@media(max-width:560px){.rs-min{gap:14px;padding:8px 14px;flex-wrap:wrap}.rsm-i span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}.rsm-i b{font-size:16px}}.hm-card.go{cursor:pointer}.hm-card.go:hover{border-color:var(--accent-border)}
 .hm-m{margin-bottom:13px}.hm-m:last-child{margin-bottom:0}
 .hm-mh{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text1);margin-bottom:6px}
@@ -18262,6 +18274,9 @@ function hbClash(list){const c={};for(let i=0;i<list.length;i++)for(let j=i+1;j<
 function hbFree(list,it){const o=list.filter(x=>x.h.id!==it.h.id).sort((p,q)=>p.a-q.a);let t=it.a;for(let k=0;k<60;k++){const hit=o.find(x=>t<x.z&&x.a<t+it.d);if(!hit)return t;t=hit.z;}return it.a;}
 function HabitDayPanel({day,habits,projects,lotes,onSaveLote,onDeleteLote,onPatchHabit,onToggleHabitLog,onCreateHabit}){
   const[rt,setRt]=useState(null),[openPk,setOpenPk]=useState(null),[gd,setGd]=useState(null),[minEd,setMinEd]=useState(null);
+  const[mob,setMob]=useState(()=>window.innerWidth<=760),[ps,setPs]=useState(null),[eb,setEb]=useState(null);
+  useEffect(()=>{const f=()=>setMob(window.innerWidth<=760);window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f);},[]);
+  const nowRef=useRef(false);
   const[sel,setSel]=useState(day);
   useEffect(()=>{setSel(day);},[day]);
   const[drag,setDrag]=useState(null);
@@ -18297,9 +18312,10 @@ function HabitDayPanel({day,habits,projects,lotes,onSaveLote,onDeleteLote,onPatc
     Array.from({length:hi-lo+1},(_,i)=>e('div',{key:i,className:'hb-hr',style:{top:i*60*PX}},e('span',null,String(lo+i).padStart(2,'0')+':00'))),
     sel===dayKey()&&(()=>{const n=nowSCL(),m=n.getHours()*60+n.getMinutes();return m>=lo*60&&m<=hi*60?e('div',{key:'now',className:'hb-now',style:{top:(m-lo*60)*PX}}):null;})(),
     list.map(x=>{const dg=drag&&drag.id===x.h.id?drag:null,a=dg?dg.a:x.a,top=(a-lo*60)*PX,ht=Math.max(x.pack?46:22,x.d*PX),cl=clash[x.h.id],pr=(projects||[]).find(p=>p.id===x.h.projectId),done=x.pack?(pkDone(x.pack)===x.pack.hs.length):(x.h.log||[]).includes(sel),ln=lanes[x.h.id],nl=nls[x.h.id]||1;
-      return e('div',{key:x.h.id,className:'hb-bl'+(x.pack?' pk':'')+(cl?' clash':'')+(done?' done':'')+(dg?' drag':''),style:{top,height:ht,left:'calc(46px + (100% - 52px) * '+(ln/nl)+')',width:'calc((100% - 52px) / '+nl+' - 4px)'},
+      return e('div',{key:x.h.id,className:'hb-bl'+(x.pack?' hpk':'')+(cl?' clash':'')+(done?' done':'')+(dg?' drag':''),style:{top,height:ht,left:'calc(46px + (100% - 52px) * '+(ln/nl)+')',width:'calc((100% - 52px) / '+nl+' - 4px)'},
         title:x.h.name+' · '+hbFmt(a)+'–'+hbFmt(a+x.d)+(cl?'\nChoca con: '+cl.join(', '):'')+'\nArrastra para cambiar la hora (vale para todos sus días)',
-        onPointerDown:ev=>{if(ev.target.closest('.hb-ck,.hb-fx,.hb-rm,.hb-go'))return;ev.currentTarget.setPointerCapture(ev.pointerId);setDrag({id:x.h.id,y0:ev.clientY,a0:x.a,a:x.a});},
+        onClick:ev=>{if(mob&&!x.pack&&!ev.target.closest('.hb-ck,.hb-fx,.hb-rm'))setEb({id:x.h.id,name:x.h.name,t:hbFmt(x.a),d:x.d,done:done});},
+        onPointerDown:ev=>{if(mob||ev.target.closest('.hb-ck,.hb-fx,.hb-rm,.hb-go'))return;ev.currentTarget.setPointerCapture(ev.pointerId);setDrag({id:x.h.id,y0:ev.clientY,a0:x.a,a:x.a});},
         onPointerMove:ev=>{if(!dg)return;const na=Math.max(0,Math.min(24*60-x.d,Math.round((dg.a0+(ev.clientY-dg.y0)/PX)/15)*15));if(na!==dg.a)setDrag({...dg,a:na});},
         onPointerUp:()=>{if(dg&&dg.a!==x.a)moveX(x,dg.a);else if(x.pack)setOpenPk(openPk===x.pack.l.id?null:x.pack.l.id);setDrag(null);}},
         x.pack?e('span',{className:'hb-pc'},pkDone(x.pack)+'/'+x.pack.hs.length):e('button',{className:'hb-ck',onClick:()=>onToggleHabitLog(x.h.id,sel),title:done?'Hecho':'Marcar hecho'},done?'✓':''),
@@ -18320,10 +18336,39 @@ function HabitDayPanel({day,habits,projects,lotes,onSaveLote,onDeleteLote,onPatc
         e('button',{className:'hb-go',disabled:!pend.length,onClick:()=>setGd({pk,pend,min:false})},pend.length?'▶ Hacer el paquete':'✓ Paquete completo'),
         e('button',{className:'hb-gh2',onClick:()=>setRt({init:l.id})},'✎ Editar'),
         unplaced.length>0&&e('select',{className:'hb-sel',value:'',onChange:ev=>{if(ev.target.value)onSaveLote&&onSaveLote({...l,habitIds:[...l.habitIds,ev.target.value]});}},e('option',{value:''},'＋ Sumar hábito'),unplaced.map(h=>e('option',{key:h.id,value:h.id},h.name)))));})();
+
+  const shell=(ch,close)=>ReactDOM.createPortal(e('div',{className:'hb-sh',onClick:close},e('div',{className:'hb-shb',onClick:ev=>ev.stopPropagation()},ch)),document.body);
+  const nowMin=(()=>{const n=nowSCL();return Math.ceil((n.getHours()*60+n.getMinutes())/15)*15;})();
+  const startPlace=h=>{const d=Math.min(60,Number(h.durMin)||15),base=sel===dayKey()?Math.min(nowMin,22*60):9*60;const a=hbFree(list,{h:{id:h.id},a:base,d});setPs({h,t:hbFmt(a),d});};
+  const nUn=accs.reduce((a,x)=>a+x.hs.length,0);
+  const DURS=[5,10,15,20,30,45,60,90];
+  const clashOf=(t,d,id)=>{const a=hbMin(t);return list.find(x=>x.h.id!==id&&a<x.z&&x.a<a+d);};
+  const placeSheet=ps&&shell(ps.h
+    ?e('div',null,e('button',{className:'hb-back',onClick:()=>setPs({h:null})},'← Volver'),e('h3',null,ps.h.name),
+      e('label',{className:'hb-fl'},'Hora',e('input',{type:'time',value:ps.t,onChange:ev=>setPs({...ps,t:ev.target.value||ps.t})})),
+      e('label',{className:'hb-fl'},'Duración',e('select',{value:ps.d,onChange:ev=>setPs({...ps,d:+ev.target.value})},[...new Set([...DURS,ps.d])].sort((a,b)=>a-b).map(x=>e('option',{key:x,value:x},x+' min')))),
+      clashOf(ps.t,ps.d,ps.h.id)&&e('div',{className:'hb-warn'},'Choca con «'+clashOf(ps.t,ps.d,ps.h.id).h.name+'». Cambia la hora o colócalo igual.'),
+      e('button',{className:'hb-go wide',onClick:()=>{onPatchHabit(ps.h.id,{fixed:true,time:ps.t,durMin:ps.d});setPs(null);}},'Colocar a las '+ps.t),
+      (lotes||[]).length>0&&e('select',{className:'hb-sel wide',value:'',onChange:ev=>{const l=(lotes||[]).find(x=>x.id===ev.target.value);if(l&&onSaveLote){onSaveLote({...l,habitIds:[...l.habitIds,ps.h.id]});setPs(null);}}},e('option',{value:''},'…o súmalo a un paquete'),(lotes||[]).map(l=>e('option',{key:l.id,value:l.id},l.name+' · '+hbFmt(l.s)))))
+    :e('div',null,e('h3',null,'Colocar un hábito'),e('div',{className:'hb-hint'},'Toca un hábito, elige la hora y listo.'),
+      accs.map(a=>e('div',{key:a.p.id,className:'hb-ag'},e('div',{className:'hb-an'},e(ProjIconSVG,{iconKey:a.p.icon||DEFAULT_ICON,size:13,color:'currentColor'}),e('span',null,a.p.name),onCreateHabit&&e('button',{className:'hb-plus',onClick:()=>setAdd({pid:a.p.id,text:''})},'+')),
+        add&&add.pid===a.p.id&&e('input',{className:'hb-in',autoFocus:true,placeholder:'Nombre del hábito y Enter',value:add.text,onChange:ev=>setAdd({...add,text:ev.target.value}),onKeyDown:ev=>{if(ev.key==='Enter')mkHab(a.p.id);if(ev.key==='Escape')setAdd(null);},onBlur:()=>mkHab(a.p.id)}),
+        a.hs.map(h=>e('button',{key:h.id,className:'hb-pick',onClick:()=>startPlace(h)},e('b',null,h.name),e('small',null,(Number(h.durMin)||30)+' min')))) ),
+      nUn===0&&e('div',{className:'hb-emp'},'Todo está colocado ✓'),
+      e('button',{className:'hb-gh2',style:{marginTop:12},onClick:()=>setPs(null)},'Cerrar')),()=>setPs(null));
+  const editSheet=eb&&shell(e('div',null,e('h3',null,eb.name),
+      e('label',{className:'hb-fl'},'Hora',e('input',{type:'time',value:eb.t,onChange:ev=>setEb({...eb,t:ev.target.value||eb.t})})),
+      e('label',{className:'hb-fl'},'Duración',e('select',{value:eb.d,onChange:ev=>setEb({...eb,d:+ev.target.value})},[...new Set([...DURS,eb.d])].sort((a,b)=>a-b).map(x=>e('option',{key:x,value:x},x+' min')))),
+      clashOf(eb.t,eb.d,eb.id)&&e('div',{className:'hb-warn'},'Choca con «'+clashOf(eb.t,eb.d,eb.id).h.name+'».'),
+      e('button',{className:'hb-go wide',onClick:()=>{onPatchHabit(eb.id,{time:eb.t,durMin:eb.d});setEb(null);}},'Guardar'),
+      e('div',{className:'hb-pka'},e('button',{className:'hb-gh2',onClick:()=>{onToggleHabitLog(eb.id,sel);setEb(null);}},eb.done?'↺ Marcar pendiente':'✓ Marcar hecho'),e('button',{className:'hb-gh2',style:{color:'#ffb09c'},onClick:()=>{onPatchHabit(eb.id,{fixed:false});setEb(null);}},'Quitar del calendario'))),()=>setEb(null));
+  useEffect(()=>{if(!mob||nowRef.current||sel!==dayKey())return;const el=document.querySelector('.hb-now');if(el){nowRef.current=true;setTimeout(()=>{try{el.scrollIntoView({block:'center'});}catch(_){}} ,250);}},[mob,sel,list.length]);
   return e('div',{className:'hb'},
     e('div',{className:'hb-act'},e('button',{className:'hb-gh2',onClick:()=>setRt({neu:true})},'＋ Nuevo paquete'),e('span',null,'Junta 3 a 5 hábitos cortos y ponles hora')),
     e(PackRescue,{lotes,habits,day:sel,onToggleHabitLog}),
-    pkCard,
+    mob&&pkCard?shell(pkCard,()=>setOpenPk(null)):pkCard,
+    placeSheet,editSheet,
+    mob&&nUn>0&&e('button',{className:'hb-fab',onClick:()=>setPs({h:null})},'＋ Colocar hábito · '+nUn),
     rt&&onCreateHabit&&e(FixedRoutineModal,{habits,projects,onPatchHabit,onCreateHabit,lotes,onSaveLote,onDeleteLote,initLote:rt.init,startNew:!!rt.neu,onClose:()=>setRt(null)}),
     gd&&e(PackGuide,{title:gd.pk.l.name,items:gd.pend.map(h=>({h})),per:Math.max(1,Math.round((gd.pk.l.dur||15)/Math.max(1,gd.pk.hs.length))),minOnly:false,onDone:h=>{if(!(h.log||[]).includes(sel))onToggleHabitLog(h.id,sel);},onClose:()=>setGd(null)}),
     e('div',{className:'hb-wk'},wk.map(w=>e('button',{key:w.k,className:'hb-d'+(w.k===sel?' on':''),onClick:()=>setSel(w.k)},e('span',null,w.l),e('b',null,w.dd),e('i',{className:w.c?'bad':w.n?'ok':''})))),

@@ -714,3 +714,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Cabecera «HOLA, TRISTÁN» en tipografía condensada con reloj; héroe naranja + tarjeta **Foco** con anillo conectada al cronómetro real (`window.__tmr`: iniciar, pausar, seguir, terminar); 4 tarjetas de indicadores con sparklines (Foco hoy, Cumplidas, XP hoy, Racha con mejor racha y niveles de habilidad); Misiones con las cuentas abiertas por defecto, filas limpias (sin etiqueta repetida de cuenta); Mi día, Metas, Actividad, Cuentas y Constancia.
 - Teléfono: barra de navegación inferior (Inicio, Analíticas, Hábitos, Calendario, Menú) y orden pensado para el pulgar.
 - Se mantiene la barra lateral ancha porque ahí viven las cuentas (iconos, arrastrar, archivar); el rail de iconos de la maqueta no se adoptó para no perder ese acceso.
+
+## 2026-12-23 · Hábitos en el teléfono
+- Problema: en móvil la bandeja de hábitos y el calendario competían en una caja con scroll propio; arrastrar era imposible.
+- Ahora (≤760 px): sin bandeja ni arrastre; el calendario usa toda la página y se desplaza al «ahora». Botón flotante «Colocar hábito» → hoja inferior (elige hábito → hora → duración → aviso de choque → colocar o sumar a un paquete). Tocar un bloque abre hoja para cambiar hora/duración, marcar hecho o quitarlo del calendario. Detalle de paquete también en hoja.
+- Corregido choque de nombre de clase: `.pk` (panel antiguo) estiraba los paquetes; los bloques usan `.hpk`.
+- Escritorio no cambia (sigue el arrastre).
