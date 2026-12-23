@@ -720,3 +720,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Ahora (≤760 px): sin bandeja ni arrastre; el calendario usa toda la página y se desplaza al «ahora». Botón flotante «Colocar hábito» → hoja inferior (elige hábito → hora → duración → aviso de choque → colocar o sumar a un paquete). Tocar un bloque abre hoja para cambiar hora/duración, marcar hecho o quitarlo del calendario. Detalle de paquete también en hoja.
 - Corregido choque de nombre de clase: `.pk` (panel antiguo) estiraba los paquetes; los bloques usan `.hpk`.
 - Escritorio no cambia (sigue el arrastre).
+
+## 2026-12-23 · Hábitos móvil: crear, editar y eliminar
+- Nueva hoja «Mis hábitos» (botón en la cabecera y botón flotante): lista por cuenta con hora, duración y repetición; tocar uno abre el formulario completo (nombre, color, ícono, repetición, hora, recordatorio, **Eliminar** con confirmación); «+» por cuenta crea uno nuevo.
+- La hoja de un bloque del calendario suma «Editar nombre, repetición, color…».
+- `HabitDayPanel` recibe `onDeleteHabit`. Probado: renombrar, eliminar, crear.
