@@ -808,3 +808,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-23 · Tablas en las notas
 - Editor de notas: botón «Tabla» (selector de tamaño hasta 6×6; ajustable después). Barra propia al estar dentro de una tabla: + fila abajo/arriba, + columna der./izq., − fila, − columna, «Fila de títulos» y «Columna de títulos» (primera fila/columna destacadas en dorado/negrita, activables), «Borrar tabla». Tab/Mayús+Tab recorre celdas; Tab en la última celda crea fila. Pegar una tabla (web/Excel/Notion) ahora conserva la tabla. Compatibilidad: los bloques heredados guardan cada fila como «a | b | c». Probado con mouse en escritorio; táctil sin probar.
+
+## Metas con Resultado, Plan y Banderines
+- Cada meta muestra ahora una barra de **Plan cumplido** (hábitos vinculados + pasos de proyectos, acumulado desde el inicio) y una etiqueta de estado (Al día / Ajustar el plan / Falta ejecución).
+- Al abrir la meta: bloque «Resultado y plan» con ambas barras, veredicto del último banderín (T1–T4) y lista de banderines con esperado/real/plan.
+- Regla: ≥85 % de lo esperado = al día; atrasado y plan ≥80 % = ajustar el plan; atrasado y plan <80 % = falta ejecución.
+- Metas «por proyectos»: el resultado cuenta avance parcial de fases/tareas, no solo proyectos terminados.
