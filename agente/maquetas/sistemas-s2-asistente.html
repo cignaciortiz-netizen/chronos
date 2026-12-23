@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sistemas · Propuesta 2 · Asistente</title><style>
+:root{--bg0:#0b0a09;--bg1:#12100e;--bg2:#171512;--bg3:#1e1b17;--b:#2a2620;--b2:#3a342b;--t0:#f3ede3;--t1:#d4ccbf;--t2:#9d9486;--t3:#6e675c;--a:#ffb23d;--a2:#ffd089;--abg:rgba(255,178,61,.1);--ab:rgba(255,178,61,.35)}
+*{box-sizing:border-box;margin:0}body{background:var(--bg0);color:var(--t1);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--bg3);border:1px solid var(--b2);border-radius:8px;padding:6px 10px;outline:none;min-width:0}input:focus,select:focus{border-color:var(--a)}select{cursor:pointer}
+button{cursor:pointer;border:1px solid var(--b2);background:var(--bg2);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--t1)}button:hover{border-color:var(--ab);color:var(--a2)}
+button.pri{background:var(--a);color:#1a0a02;border-color:var(--a);font-weight:600}button.pri:hover{color:#1a0a02;filter:brightness(1.08)}
+.top{padding:16px 22px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg1)}.top .c{font-size:10.5px;letter-spacing:.13em;color:var(--t3);text-transform:uppercase}.top h1{font-size:17px;color:var(--t0);font-weight:600}.sp{flex:1}
+.tag{border:1px solid var(--ab);background:var(--abg);color:var(--a2);border-radius:99px;padding:4px 12px;font-size:11.5px}
+.lab{font-size:10px;letter-spacing:.12em;color:var(--t3);text-transform:uppercase;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--b2);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--t2);cursor:pointer;background:var(--bg2);user-select:none}.chip.on{background:var(--abg);border-color:var(--a);color:var(--a2)}
+.av{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--abg);border:1px solid var(--ab);color:var(--a2);font-size:10.5px;font-weight:700;align-items:center;justify-content:center;flex-shrink:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--bg1);border:1px solid var(--a);color:var(--a2);padding:12px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:20;max-width:90vw;box-shadow:0 18px 40px -10px #000}.toast.on{opacity:1;transform:translateX(-50%)}
+
+.wz{max-width:1100px;margin:0 auto;padding:20px 22px 90px}.steps{display:flex;gap:6px;margin-bottom:22px}.steps div{flex:1;padding:10px 12px;border-radius:12px;background:var(--bg1);border:1px solid var(--b);color:var(--t3);font-size:12.5px;cursor:pointer;display:flex;gap:9px;align-items:center}.steps div.on{border-color:var(--a);color:var(--a2);background:var(--abg)}.steps div.ok{color:var(--t1)}
+.steps b{width:22px;height:22px;border-radius:50%;border:1px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}.steps div.ok b{background:var(--a);color:#1a0a02;border-color:var(--a)}
+.cols{display:flex;gap:22px}section{flex:1;min-width:0}aside{width:300px;flex-shrink:0;background:var(--bg1);border:1px solid var(--b);border-radius:14px;padding:16px;align-self:flex-start;position:sticky;top:14px}
+h2{font-size:21px;color:var(--t0);font-weight:600;margin-bottom:6px}.sub{color:var(--t2);margin-bottom:18px;max-width:560px}
+.card{background:var(--bg1);border:1px solid var(--b);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.bigin{width:100%;font-size:18px;padding:12px 14px}
+.fase{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--b)}.fase:last-child{border:0}.fase input{flex:1}.fase .n{color:var(--a2);font-weight:700;width:20px}
+.act{display:grid;grid-template-columns:1fr;gap:10px}.act .row2{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.pc{display:flex;gap:6px;flex-wrap:wrap}
+.lv div{padding:7px 0;border-bottom:1px solid var(--b);font-size:12.5px}.lv div:last-child{border:0}.lv small{color:var(--t3);display:block;font-size:11px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;padding:12px 22px;background:linear-gradient(transparent,var(--bg0) 30%);gap:10px}
+.sum td{padding:7px 12px 7px 0;font-size:13px;border-bottom:1px solid var(--b)}.sum{border-collapse:collapse;width:100%}
+.ok2{padding:16px;border-radius:14px;background:var(--abg);border:1px solid var(--ab);color:var(--a2);margin-top:14px}
+@media(max-width:900px){.cols{flex-direction:column}aside{width:auto;position:static}.steps span{display:none}}
+</style></head><body><div class="top"><div><div class="c">Estudio · Sistema · Propuesta 2</div><h1>Contenido en redes · Enero</h1></div><div class="sp"></div><span class="tag">Asistente paso a paso</span></div>
+<div class="wz"><div class="steps" id="steps"></div>
+<div class="cols"><section id="pane"></section>
+<aside><div class="lab">Tu sistema hasta ahora</div><div id="live"></div></aside></div>
+<div class="nav"><button id="back">← Atrás</button><div class="sp"></div><button class="pri" id="next">Siguiente →</button></div></div><div class="toast" id="toast"></div><script>const PEOPLE=['Yo','Redactora','Editor','Diseñador','Asistente'];const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const PH=['Ideas','Guion','Producción','Publicación','Revisión'];
+let ACT=[
+{id:1,ph:0,t:'Buscar ideas de contenido',d:[0],h:'09:00',o:'Yo',m:30},
+{id:2,ph:0,t:'Elegir 3 premisas',d:[0],h:'09:40',o:'Yo',m:20},
+{id:3,ph:1,t:'Escribir los guiones',d:[1],h:'10:00',o:'Redactora',m:90},
+{id:4,ph:2,t:'Grabar el audio',d:[2],h:'12:00',o:'Yo',m:60},
+{id:5,ph:2,t:'Editar el video',d:[3],h:'10:00',o:'Editor',m:120},
+{id:6,ph:2,t:'Diseñar las portadas',d:[3],h:'15:00',o:'Diseñador',m:45},
+{id:7,ph:3,t:'Programar las publicaciones',d:[4],h:'11:00',o:'Asistente',m:30},
+{id:8,ph:4,t:'Revisar métricas',d:[6],h:'18:00',o:'Yo',m:20}];
+let uid=100;const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3800)};
+const fmtH=m=>m>=60?(Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')):m+' min';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+let step=0,META='Publicar 12 contenidos en enero',PROJ='Contenido en redes · Enero',cur=0;
+const S=['Meta','Fases','Acciones','Cuándo y quién','Revisar'];
+function steps(){$('#steps').innerHTML=S.map((s,i)=>`<div class="${i===step?'on':i<step?'ok':''}" data-s="${i}"><b>${i<step?'✓':i+1}</b><span>${s}</span></div>`).join('')}
+function live(){$('#live').innerHTML=`<div class="lv"><div><small>Meta</small>${esc(META)||'—'}</div><div><small>Proyecto</small>${esc(PROJ)}</div><div><small>Fases</small>${PH.map(esc).join(' → ')}</div><div><small>Acciones</small>${ACT.length} (${ACT.filter(a=>a.o&&a.d.length).length} con día y responsable)</div></div>`}
+function pane(){const p=$('#pane');
+ if(step===0)p.innerHTML=`<h2>¿Qué quieres lograr?</h2><p class="sub">Escribe la meta con tus palabras. Luego decidimos las fases y las acciones que la hacen posible.</p><div class="card"><div class="lab" style="margin-bottom:6px">Meta</div><input class="bigin" id="m" value="${esc(META)}"><div class="lab" style="margin:14px 0 6px">Nombre del proyecto</div><input class="bigin" id="pj" value="${esc(PROJ)}" style="font-size:15px"></div>`;
+ if(step===1)p.innerHTML=`<h2>¿Por qué fases pasa cada ciclo?</h2><p class="sub">Piensa en el recorrido de una pieza de contenido, de la idea a la publicación. Puedes cambiar los nombres.</p><div class="card">${PH.map((x,i)=>`<div class="fase"><span class="n">${i+1}</span><input data-p="${i}" value="${esc(x)}"><button data-dp="${i}">×</button></div>`).join('')}<div style="padding-top:10px"><button id="ap">＋ Agregar fase</button></div></div>`;
+ if(step===2)p.innerHTML=`<h2>¿Qué se hace en cada fase?</h2><p class="sub">Solo los nombres, sin pensar todavía en días ni personas.</p>${PH.map((x,pi)=>`<div class="card"><div class="lab" style="margin-bottom:8px">${pi+1} · ${esc(x)}</div>${ACT.filter(a=>a.ph===pi).map(a=>`<div class="fase"><input data-a="${a.id}" value="${esc(a.t)}"><button data-da="${a.id}">×</button></div>`).join('')}<button data-aa="${pi}" style="margin-top:8px">＋ Agregar acción</button></div>`).join('')}`;
+ if(step===3){const a=ACT[cur];p.innerHTML=`<h2>¿Cuándo y quién?</h2><p class="sub">Una acción a la vez. Es lo que más cuesta, así que va con calma. Acción ${cur+1} de ${ACT.length}.</p><div class="card act"><div class="lab">${esc(PH[a.ph])}</div><div style="font-size:20px;color:#f3ede3;font-weight:600">${esc(a.t)}</div>
+  <div><div class="lab" style="margin-bottom:7px">¿Qué días se repite?</div><div class="pc">${DAYS.map((d,i)=>`<span class="chip ${a.d.includes(i)?'on':''}" data-day="${i}">${d}</span>`).join('')}</div></div>
+  <div class="row2"><div><div class="lab" style="margin-bottom:7px">Hora</div><input type="time" id="hh" value="${a.h}"></div><div><div class="lab" style="margin-bottom:7px">Duración (min)</div><input type="number" id="mm" value="${a.m}" step="5" style="width:90px"></div></div>
+  <div><div class="lab" style="margin-bottom:7px">¿Quién lo hace?</div><div class="pc">${PEOPLE.map(x=>`<span class="chip ${a.o===x?'on':''}" data-who="${x}"><i class="av" style="width:18px;height:18px;font-size:9px;font-style:normal">${x[0]}</i>${x}</span>`).join('')}</div></div></div>
+  <div style="display:flex;gap:8px"><button id="pa" ${cur?'':'disabled'}>← Acción anterior</button><button id="na" ${cur<ACT.length-1?'':'disabled'}>Acción siguiente →</button></div>`}
+ if(step===4){const w=ACT.filter(a=>!a.o||!a.d.length).length;p.innerHTML=`<h2>Así quedaría tu sistema</h2><p class="sub">Revisa y actívalo. Después puedes ajustar cualquier cosa.</p><div class="card"><table class="sum">${ACT.map(a=>`<tr><td>${esc(a.t)}</td><td style="color:#9d9486">${esc(PH[a.ph])}</td><td>${a.d.map(d=>DAYS[d]).join(', ')||'<span style="color:#e5736a">sin día</span>'} ${a.h}</td><td>${a.o||'<span style="color:#e5736a">sin responsable</span>'}</td></tr>`).join('')}</table></div>${w?`<div class="ok2">⚠ ${w} acción(es) sin día o responsable.</div>`:`<div class="ok2">✓ Todo listo: se crearían 1 meta, 1 proyecto, ${PH.length} fases y ${ACT.length} hábitos que se repiten cada semana.</div>`}`}
+ live();$('#back').style.visibility=step?'visible':'hidden';$('#next').textContent=step===4?'Activar sistema ✓':'Siguiente →';steps()}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='m')META=t.value;if(t.id==='pj')PROJ=t.value;if(t.dataset.p!=null)PH[+t.dataset.p]=t.value;if(t.dataset.a)ACT.find(x=>x.id===+t.dataset.a).t=t.value;if(t.id==='hh')ACT[cur].h=t.value;if(t.id==='mm')ACT[cur].m=+t.value||5;live()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-s],[data-dp],[data-da],[data-aa],[data-day],[data-who],#ap,#pa,#na');if(!t)return;
+ if(t.dataset.s!=null){step=+t.dataset.s;pane()}else if(t.dataset.dp!=null){PH.splice(+t.dataset.dp,1);ACT=ACT.filter(a=>a.ph!==+t.dataset.dp).map(a=>({...a,ph:a.ph>+t.dataset.dp?a.ph-1:a.ph}));pane()}
+ else if(t.dataset.da){ACT=ACT.filter(a=>a.id!==+t.dataset.da);cur=0;pane()}else if(t.dataset.aa!=null){ACT.push({id:uid++,ph:+t.dataset.aa,t:'Nueva acción',d:[],h:'10:00',o:'',m:30});ACT.sort((a,b)=>a.ph-b.ph);pane()}
+ else if(t.dataset.day!=null){const a=ACT[cur],d=+t.dataset.day;a.d=a.d.includes(d)?a.d.filter(x=>x!==d):[...a.d,d].sort();pane()}else if(t.dataset.who){ACT[cur].o=t.dataset.who;pane()}
+ else if(t.id==='ap'){PH.push('Nueva fase');pane()}else if(t.id==='pa'){cur--;pane()}else if(t.id==='na'){cur++;pane()}});
+$('#back').onclick=()=>{step--;pane()};$('#next').onclick=()=>{if(step<4){step++;pane();window.scrollTo(0,0)}else toast('Sistema activado: se crearían la meta, el proyecto, las fases y '+ACT.length+' hábitos con día, hora y responsable. (Demostración)')};
+pane();
+</script></body></html>
