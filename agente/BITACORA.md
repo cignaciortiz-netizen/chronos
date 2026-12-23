@@ -739,3 +739,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Calendario editorial: los botones «Solo días de trabajo / Solo publicaciones» salían sin estilo (su CSS estaba solo para escritorio); ahora tienen estilo también en móvil.
 - Hábitos: botones flotantes subidos para no chocar con el «+» central.
 - Probado a 360 y 412 px, sin desbordes horizontales.
+
+## 2026-12-23 · Inicio compacto en el teléfono + APK 1.2
+- Causa probable de «todo desproporcionado» en la APK: el WebView seguía el tamaño de letra del sistema (la letra salía ~15 % más grande que los iconos). APK 1.2 fija `setTextZoom(100)`; en la web, `text-size-adjust:100%`.
+- Inicio en móvil más compacto: título en una línea, héroe más bajo (anillo reducido, XP en una línea), tarjeta de foco más baja y Misiones antes de «Mi día».
