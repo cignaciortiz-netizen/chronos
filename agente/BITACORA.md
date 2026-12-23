@@ -733,3 +733,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-23 · Recordatorio rápido en móvil
 - Botón central «+» elevado en la barra inferior (siempre visible); el icono pequeño de la barra superior se oculta en teléfono. Hoja con letra, botones y campos más grandes.
+
+## 2026-12-23 · Arreglos de proporciones en móvil
+- Analíticas: la rejilla de 3 columnas (320 px fijos) se salía de la pantalla; en ≤700 px ahora es una sola columna con indicadores 2×2 y tarjetas a todo el ancho.
+- Calendario editorial: los botones «Solo días de trabajo / Solo publicaciones» salían sin estilo (su CSS estaba solo para escritorio); ahora tienen estilo también en móvil.
+- Hábitos: botones flotantes subidos para no chocar con el «+» central.
+- Probado a 360 y 412 px, sin desbordes horizontales.
