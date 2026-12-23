@@ -814,3 +814,7 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Al abrir la meta: bloque «Resultado y plan» con ambas barras, veredicto del último banderín (T1–T4) y lista de banderines con esperado/real/plan.
 - Regla: ≥85 % de lo esperado = al día; atrasado y plan ≥80 % = ajustar el plan; atrasado y plan <80 % = falta ejecución.
 - Metas «por proyectos»: el resultado cuenta avance parcial de fases/tareas, no solo proyectos terminados.
+
+### Ajuste de metas (feedback)
+- Inicio: la meta lleva doble anillo (afuera plan, adentro resultado) y la etiqueta de estado; se quitó la mini barra.
+- Detalle: se quitó la línea de tiempo T1–T4 y el cuadro grande; «El camino» sube a ese lugar y cada banderín muestra en ámbar el número que deberías tener. Debajo, una sola línea «Plan cumplido».
