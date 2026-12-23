@@ -798,3 +798,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-23 · Maqueta «Encajar mi día» (pendiente de aprobación)
 - `agente/maquetas/encajar-mi-dia.html` (datos inventados, interactiva): al arrastrar una pieza de «Por encajar» el panel Lista se transforma en Horas, aparece un «encaje» (zócalo punteado) con imán a los bordes de otros bloques, rueda/↑↓ cambian la duración, al soltar se encaja con animación, anillo, destellos y vibración; vuelve a la lista con la pieza resaltada; barra «N de M piezas encajadas» y «Día armado». Los bloques colocados se mueven y estiran. NO se ha implementado en la app (esperando aprobación por ser un cambio visual grande).
+
+## 2026-12-23 · «Encajar mi día» implementado + barra de avance del día
+- Mantener y arrastrar una misión (tarea o hábito pendiente; con el dedo, mantener ~0,4 s) transforma «Mi día» en horas: hueco punteado que se imanta a los bordes de los demás bloques o salta al hueco libre más cercano; rueda/↑↓ cambian la duración, Alt = sin imán, Esc cancela; al soltar se encaja con rebote, destellos y vibración, y vuelve a la lista con la pieza resaltada. Cabecera: «Encajando · N de M» / «Día armado ✦». Reemplaza el arrastre HTML5 de filas (el arrastre de una cuenta entera sigue igual).
+- Lista «Mi día»: la línea de tiempo se va llenando con el avance del reloj (entre el ítem en curso y el siguiente) y una fila «10:28 · Faltan X para «Y»» marca cuánto falta para lo próximo (se actualiza cada 20 s).
+- Probado en escritorio con arrastre de mouse real. Táctil (pulsación larga) sin probar en teléfono.
