@@ -1,0 +1,31 @@
+{
+  "name": "cron-os-escritorio",
+  "productName": "Cron OS",
+  "version": "1.0.0",
+  "description": "Cron OS para Windows: la misma plataforma, con cronómetro flotante y actualización automática",
+  "main": "main.js",
+  "author": "Cron OS",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "publicar": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.cronos.escritorio",
+    "productName": "Cron OS",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "widget.html", "offline.html", "*.png", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Cron OS" },
+    "publish": [{ "provider": "github", "owner": "cignaciortiz-netizen", "repo": "chronos" }]
+  }
+}

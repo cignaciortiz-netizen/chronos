@@ -1,0 +1,38 @@
+name: Cron OS escritorio (Windows)
+on:
+  push:
+    branches: [main]
+    paths: ['escritorio/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: escritorio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Leer versión
+        id: v
+        shell: bash
+        run: echo "ver=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: ¿Ya existe esta versión?
+        id: ex
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.ver }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then echo "existe=1" >> "$GITHUB_OUTPUT"; else echo "existe=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Instalar dependencias
+        if: steps.ex.outputs.existe == '0'
+        run: npm install --no-audit --no-fund
+      - name: Construir y publicar instalador
+        if: steps.ex.outputs.existe == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win --publish always

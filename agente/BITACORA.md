@@ -778,3 +778,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Tarjeta «Proyección de mis finanzas» en `FinanzasView` (componente `FinProyeccion`, clases `fpj-*`): ingresos/gastos/cuotas del próximo mes, gráfico de barras + línea de saldo, tabla mes a mes (3/6/12 meses) con deuda restante.
 - Base: promedio de los últimos 3 meses por fuente de ingreso (descripción) y por categoría de gasto. Cada línea: Variable (promedio) / Fijo (monto y N meses, p. ej. un cliente asegurado) / Excluir. Ingresos o gastos propios a mano. Deudas: cuota estimada = saldo / cuotas restantes, editable.
 - Supuestos guardados solo en el dispositivo (`chr4_finproj`); no escribe en MisFinanzas/Supabase. Probado con datos inventados (escritorio). Sin probar en teléfono real; la tasa de interés de las deudas no se usa.
+
+## 2026-12-23 · App de escritorio para Windows (`escritorio/`)
+- Electron: carga la plataforma publicada (sincroniza igual que el celular), bandeja del sistema (cerrar = minimizar a bandeja), cronómetro flotante siempre-encima (auto/siempre/nunca, arrastrable, pausar/reanudar), progreso y botón pausar en la barra de tareas, tooltip con el tiempo, iniciar con Windows, actualización automática (electron-updater + GitHub Releases).
+- La web expone `window.__cronosDesk.snap()/toggle()` (app.html) para leer/controlar el cronómetro.
+- El .exe se construye en GitHub Actions (windows-latest). Probado en Linux con Electron + Xvfb (ventana, widget, pausa). NO probado en Windows real (barra de tareas, instalador, autoactualización).

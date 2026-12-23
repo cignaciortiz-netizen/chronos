@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Cron OS</title>
+<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#0c0a09;color:#f2ece4;font-family:Segoe UI,sans-serif}p{color:#a89f94;margin:0}button{background:#ffb23d;color:#1a0a02;border:0;border-radius:99px;padding:10px 22px;font-size:14px;font-weight:600;cursor:pointer}</style>
+<h2 style="margin:0">Sin conexión</h2><p>No se pudo cargar Cron OS. Revisa tu internet.</p>
+<button onclick="location.href='https://cignaciortiz-netizen.github.io/chronos/'">Reintentar</button>
+<script>setInterval(function(){fetch('https://cignaciortiz-netizen.github.io/chronos/version.json',{cache:'no-store'}).then(function(){location.href='https://cignaciortiz-netizen.github.io/chronos/'}).catch(function(){})},8000)</script>

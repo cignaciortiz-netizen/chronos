@@ -1,0 +1,22 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Cron OS</title>
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;user-select:none}
+.w{margin:3px;height:68px;border-radius:18px;background:linear-gradient(180deg,#1b1713,#0f0d0b);border:1px solid #3a3027;box-shadow:0 8px 24px #000a;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;-webkit-app-region:drag;color:#f2ece4;position:relative;overflow:hidden}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:#ffb23d;width:0;transition:width .6s linear}
+.t{font-size:26px;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1}
+.i{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.s{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#a89f94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b{-webkit-app-region:no-drag;width:34px;height:34px;border-radius:50%;border:1px solid #4a3d30;background:#221c16;color:#ffb23d;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.b:hover{background:#2e251c}.x{width:22px;height:22px;font-size:11px;color:#a89f94;border-color:transparent;background:none}
+.run .t{color:#ffb23d}.pau .t{color:#a89f94}
+</style>
+<div class="w" id="w"><div class="i"><div class="t" id="t">00:00</div><div class="s" id="s">Sin sesión</div></div>
+<button class="b" id="p" title="Pausar / reanudar">❚❚</button><button class="b x" id="o" title="Abrir Cron OS">↗</button><button class="b x" id="c" title="Ocultar">✕</button><div class="bar" id="bar"></div></div>
+<script>
+var A=window.cronosEscritorio,f=function(s){s=Math.max(0,Math.floor(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=function(n){return String(n).padStart(2,'0')};return(h?h+':':'')+p(m)+':'+p(x)};
+A.alEstado(function(e){var w=document.getElementById('w');if(!e||e.s==='idle'){document.getElementById('t').textContent='00:00';document.getElementById('s').textContent='Sin sesión';document.getElementById('bar').style.width='0';w.className='w';return}
+document.getElementById('t').textContent=f(e.sec);document.getElementById('s').textContent=(e.pomo?(e.phase==='break'?'Descanso':'Foco')+' · ':'')+(e.label||'Sesión');
+document.getElementById('p').textContent=(e.s==='paused'||e.done)?'▶':'❚❚';w.className='w '+(e.s==='paused'?'pau':'run');
+document.getElementById('bar').style.width=(e.pomo&&e.tot?Math.min(100,e.el/e.tot*100):0)+'%'});
+document.getElementById('p').onclick=A.alternar;document.getElementById('o').onclick=A.abrir;document.getElementById('c').onclick=A.ocultar;
+</script>

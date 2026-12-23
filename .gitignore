@@ -1,1 +1,3 @@
 android/*.idsig
+escritorio/node_modules/
+escritorio/dist/

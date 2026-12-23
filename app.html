@@ -7109,6 +7109,14 @@ function App(){
   window.__liveBank=(tState!=='idle'&&sessCheckpointId.current)?((sessions.find(x=>x.id===sessCheckpointId.current&&x.live)||{}).duration||0):0;
   window.__tmr={tState,workElapsed,activeSess,activeProj,activeTask,pomoCfg,pomoPhase,pomoCount,pomoElapsed,pomoPhaseDone,
     onStart:()=>setStartFlow({projId:(activeProj||selectedProjObj||projects[0])?.id,mode:'ask'}),onPause:handlePause,onStop:handleStop,onStartNextPhase:handleStartNextPhase};
+  // Puente para la app de escritorio (cronómetro flotante / barra de tareas): foto del estado y acciones
+  window.__cronosDesk={
+    snap:()=>{const T=window.__tmr;if(!T)return null;const idle=T.tState==='idle',isPomo=!!(T.activeSess&&T.activeSess.mode==='pomo'&&T.pomoCfg);
+      const tot=isPomo?(T.pomoPhase==='work'?T.pomoCfg.work:T.pomoCfg.brk)*60:0;
+      return{s:T.tState,pomo:isPomo,phase:T.pomoPhase,done:!!T.pomoPhaseDone,sec:idle?0:isPomo?Math.max(0,tot-T.pomoElapsed):T.workElapsed,tot,el:isPomo?T.pomoElapsed:0,
+        label:T.activeTask?T.activeTask.name:(T.activeProj?T.activeProj.name:'Sesión libre'),proj:T.activeProj?T.activeProj.name:''};},
+    toggle:()=>{const T=window.__tmr;if(!T||T.tState==='idle')return false;if(T.pomoPhaseDone)T.onStartNextPhase();else T.onPause();return true;}
+  };
   return e(React.Fragment,null,
     e('div',{className:'shell2'+(sidebarCollapsed?' gsb-collapsed':'')},
       e(GlobalSidebar,{
