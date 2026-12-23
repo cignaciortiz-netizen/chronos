@@ -788,3 +788,10 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Lista «Mi día» (Inicio): la hora de cada ítem se arrastra hacia arriba/abajo (pasos de 5 min) o se toca para escribirla / −15 / +15; la duración se conserva. Bloques → `onSet` del día; hábitos con hora → `onFixedSave(...,'day')` (solo hoy). Entre ítems aparece «⏳ N libres» (≥20 min) y al final lo que queda hasta las 22:00 (hoy desde ahora); resumen de tiempo libre si hay 2+ huecos.
 - Se quitó el botón de la campana (Recordatorios) de la barra superior. El aviso antiguo de inicio de bloque se reemplazó por toasts suaves abajo a la derecha (`bt-*`): «Empieza ahora» y «Bloque terminado» con nombre, horas y duración, para bloques del día, paquetes y hábitos con hora fija; se cierran solos a los 8 s o al tocarlos; en teléfono quedan sobre la barra inferior. Los avisos de recordatorios siguen igual (toast de recordatorio); su panel solo se abre desde «Ver» en ese toast.
 - Probado en escritorio con reloj simulado (arrastre, +15, toast de fin). No probado en teléfono real; el «empieza» se probó por lectura del mismo código.
+
+## 2026-12-23 · Mi día: arrastrar misiones, pregunta «hoy / en adelante», huecos sutiles, Misiones comprimidas
+- Las misiones (tareas y hábitos pendientes) de «Misiones de hoy» se arrastran a «Mi día»: se acomodan en el primer hueco libre (según dónde las sueltes, desde el ítem anterior o desde ahora), con 30 min o su duración, con animación de entrada y resplandor; línea guía al arrastrar; si no cabe, avisa. Se guardan como bloque del día con la tarea (`k`) → mismo modelo que el arrastre de cuentas. La duración se ajusta tocando la hora (−/+15).
+- Hábito fijo movido (arrastrar o escribir hora): ventana «Solo hoy / De ahora en adelante / Cancelar».
+- Huecos libres: ya sin pastilla ni reloj; texto tenue «1 h 15 min libres» dentro de la línea de tiempo; se quitó el resumen de total.
+- «Misiones de hoy»: los grupos de cada cuenta arrancan comprimidos.
+- Probado en escritorio (arrastre real, popup). Sin probar en teléfono (el arrastre HTML5 de las misiones no funciona con el dedo; en móvil se usa «Planificar»).
