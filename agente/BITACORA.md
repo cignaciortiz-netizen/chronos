@@ -795,3 +795,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Huecos libres: ya sin pastilla ni reloj; texto tenue «1 h 15 min libres» dentro de la línea de tiempo; se quitó el resumen de total.
 - «Misiones de hoy»: los grupos de cada cuenta arrancan comprimidos.
 - Probado en escritorio (arrastre real, popup). Sin probar en teléfono (el arrastre HTML5 de las misiones no funciona con el dedo; en móvil se usa «Planificar»).
+
+## 2026-12-23 · Maqueta «Encajar mi día» (pendiente de aprobación)
+- `agente/maquetas/encajar-mi-dia.html` (datos inventados, interactiva): al arrastrar una pieza de «Por encajar» el panel Lista se transforma en Horas, aparece un «encaje» (zócalo punteado) con imán a los bordes de otros bloques, rueda/↑↓ cambian la duración, al soltar se encaja con animación, anillo, destellos y vibración; vuelve a la lista con la pieza resaltada; barra «N de M piezas encajadas» y «Día armado». Los bloques colocados se mueven y estiran. NO se ha implementado en la app (esperando aprobación por ser un cambio visual grande).
