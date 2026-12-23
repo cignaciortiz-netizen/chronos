@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta A · Mapa mental</title><style>
+:root{--bg0:#0b0a09;--bg1:#12100e;--bg2:#171512;--bg3:#1e1b17;--b:#2a2620;--b2:#3a342b;--t0:#f3ede3;--t1:#d4ccbf;--t2:#9d9486;--t3:#6e675c;--a:#ffb23d;--a2:#ffd089;--abg:rgba(255,178,61,.1);--ab:rgba(255,178,61,.35)}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:var(--bg0);color:var(--t1);font:14px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--b);background:var(--bg1);flex-wrap:wrap;z-index:3}
+header .crumb{font-size:10.5px;letter-spacing:.13em;color:var(--t3);text-transform:uppercase}header h1{font-size:16px;font-weight:600;color:var(--t0)}header .sp{flex:1}
+header .tag{border:1px solid var(--ab);background:var(--abg);color:var(--a2);border-radius:99px;padding:4px 12px;font-size:11.5px}
+#st{flex:1;position:relative;min-height:0;cursor:grab;touch-action:none;background:radial-gradient(circle at 50% 45%,#16120c 0,var(--bg0) 70%)}#st.pan{cursor:grabbing}
+svg{width:100%;height:100%;display:block;user-select:none}svg text{font-family:Inter,system-ui,sans-serif}
+.zc{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;align-items:center;z-index:2}
+button{font:inherit;cursor:pointer;border:1px solid var(--b2);background:var(--bg2);color:var(--t1);border-radius:8px;padding:6px 11px;font-size:12.5px}button:hover{border-color:var(--ab);color:var(--a2)}
+.zc span{min-width:44px;text-align:center;font-size:11.5px;color:var(--t3)}
+.hint{position:absolute;left:14px;bottom:14px;font-size:11.5px;color:var(--t3);max-width:60%;z-index:2}
+.card{position:absolute;right:14px;top:14px;width:270px;background:var(--bg1);border:1px solid var(--b2);border-radius:14px;padding:14px 16px;z-index:2;display:none;box-shadow:0 18px 40px -12px #000}
+.card.on{display:block;animation:ci .25s ease}@keyframes ci{from{opacity:0;transform:translateY(-6px)}}
+.card small{font-size:10px;letter-spacing:.12em;color:var(--t3)}.card h3{font-size:15.5px;color:var(--t0);margin:3px 0 8px;line-height:1.3}
+.card .r{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--b);font-size:12.5px}.card .r b{width:52px;color:var(--t3);font-weight:500;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;padding-top:2px;flex-shrink:0}
+.card .x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--t3);font-size:16px;padding:2px 6px}
+svg[data-z=far] .dt,svg[data-z=far] .xt{opacity:0}svg[data-z=mid] .xt{opacity:0}.dt,.xt{transition:opacity .25s}
+@media(max-width:700px){.card{width:auto;left:14px;top:auto;bottom:56px}.hint{display:none}}
+</style></head><body>
+<header><div><div class="crumb">Estudio Lumen · Sistema · Alternativa A</div><h1>Contenido semanal por WhatsApp</h1></div><div class="sp"></div><span class="tag">Mapa mental libre</span></header>
+<div id="st"><svg id="sv"><g id="vp"></g></svg>
+<div class="zc"><button id="zo">−</button><span id="zl">100%</span><button id="zi">＋</button><button id="zf">Ajustar</button></div>
+<div class="hint">Arrastra el fondo para moverte · rueda o pellizco = zoom · toca una rama para abrir o cerrar sus detalles · arrastra una rama para reubicarla</div><div class="card" id="card"></div></div>
+<script>
+
+const NS='http://www.w3.org/2000/svg',st=document.getElementById('st'),sv=document.getElementById('sv'),vp=document.getElementById('vp'),zl=document.getElementById('zl');
+const el=(n,a,p,tx)=>{const x=document.createElementNS(NS,n);for(const k in (a||{}))x.setAttribute(k,a[k]);(p||vp).appendChild(x);if(tx!=null)x.textContent=tx;return x};
+const V={x:0,y:0,k:1};
+function apply(){vp.setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);sv.setAttribute('data-z',V.k<.62?'far':V.k>1.5?'near':'mid');zl.textContent=Math.round(V.k*100)+'%'}
+let tw=0;function go(t,ms){cancelAnimationFrame(tw);const a={...V},t0=performance.now();ms=ms||380;(function s(n){const p=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-p,3);V.x=a.x+(t.x-a.x)*e;V.y=a.y+(t.y-a.y)*e;V.k=a.k+(t.k-a.k)*e;apply();if(p<1)tw=requestAnimationFrame(s)})(t0)}
+function zoomAt(px,py,f,anim){const k=Math.max(.15,Math.min(4,V.k*f));f=k/V.k;const t={x:px-(px-V.x)*f,y:py-(py-V.y)*f,k};if(anim)go(t,220);else{V.x=t.x;V.y=t.y;V.k=k;apply()}}
+function fit(pad){const r=sv.getBoundingClientRect(),b=vp.getBBox();pad=pad||50;const k=Math.min(r.width/(b.width+pad*2),r.height/(b.height+pad*2),1.4);go({k,x:r.width/2-(b.x+b.width/2)*k,y:r.height/2-(b.y+b.height/2)*k},450)}
+function focusOn(x,y,k){const r=sv.getBoundingClientRect();go({k,x:r.width/2-x*k,y:r.height/2-y*k},500)}
+sv.addEventListener('wheel',e=>{e.preventDefault();const r=sv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0016)))},{passive:false});
+const P=new Map();let pan=null,pinch=null,hook=null;
+sv.addEventListener('pointerdown',e=>{if(hook&&hook(e))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1)pan={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,on:false};if(P.size===2){const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:V.k};pan=null}});
+window.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(P.size===2&&pinch){const [a,b]=[...P.values()],r=sv.getBoundingClientRect(),d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,pinch.k*d/pinch.d/V.k);return}
+ if(pan){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(!pan.on&&Math.hypot(dx,dy)>5){pan.on=true;st.classList.add('pan')}if(pan.on){V.x=pan.vx+dx;V.y=pan.vy+dy;apply()}}});
+const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null;if(!P.size){pan=null;st.classList.remove('pan')}};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+document.getElementById('zi').onclick=()=>{const r=sv.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1.35,1)};document.getElementById('zo').onclick=()=>{const r=sv.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1/1.35,1)};document.getElementById('zf').onclick=()=>fit();
+const card=document.getElementById('card');function showCard(a,i,n,extra){card.innerHTML=`<button class="x" onclick="card.classList.remove('on')">×</button><small>ACCIÓN ${i+1} DE ${n}</small><h3>${a.t}</h3><div class="r"><b>Cuándo</b><span>${a.w}</span></div><div class="r"><b>Quién</b><span>${a.o}</span></div><div class="r"><b>Por qué</b><span>${a.why}</span></div>${extra||''}`;card.classList.add('on')}
+const acts=[
+{t:'Definir el tema de la semana',s:'Definir tema',w:'Lunes 09:00',o:'Yo',why:'Sin un tema claro los mensajes se dispersan.',dur:30,ab:'Lun'},
+{t:'Escribir los 3 mensajes',s:'Escribir mensajes',w:'Martes 10:00',o:'Redactora',why:'Mensajes cortos con una sola idea y una llamada a la acción.',dur:90,ab:'Mar'},
+{t:'Diseñar imágenes y audios',s:'Diseñar piezas',w:'Miércoles 12:00',o:'Diseñador',why:'Lo visual aumenta la lectura dentro del chat.',dur:120,ab:'Mié'},
+{t:'Revisar y aprobar',s:'Revisar',w:'Jueves 16:00',o:'Yo',why:'Última mirada antes de que salga algo al público.',dur:20,ab:'Jue'},
+{t:'Programar los envíos',s:'Programar envíos',w:'Viernes 11:00',o:'Asistente',why:'Queda todo listo y sale solo la semana siguiente.',dur:45,ab:'Vie'},
+{t:'Medir respuestas',s:'Medir respuestas',w:'Sábado 10:00',o:'Asistente',why:'Ver qué mensaje generó más conversación.',dur:40,ab:'Sáb'},
+{t:'Ajustar el sistema',s:'Ajustar sistema',w:'Domingo 18:00',o:'Yo',why:'Una mejora pequeña por semana, sin rehacerlo todo.',dur:30,ab:'Dom'}];
+const OBJ='Mantener a mi comunidad activa con 3 mensajes de valor por semana';
+const wrap=(s,n)=>(s.match(new RegExp('.{1,'+n+'}(\\s|$)','g'))||[s]).map(x=>x.trim());
+
+// MAPA MENTAL: ramas orgánicas que se pueden arrastrar, abrir y cerrar
+const css=document.createElement('style');css.textContent=`.nd rect{fill:#171512;stroke:#3a342b;stroke-width:1.2;transition:stroke .2s,fill .2s}.nd:hover rect{stroke:#ffb23d}.nd.sel rect{stroke:#ffb23d;fill:#201a10}
+.nd{cursor:pointer}.nd text{pointer-events:none}.lf{transition:transform .45s cubic-bezier(.2,1.1,.3,1),opacity .3s}.lf.off{opacity:0;pointer-events:none}.drg .lf,.drg .ed{transition:none}
+.flow{stroke-dasharray:3 11;animation:fl 1.4s linear infinite}@keyframes fl{to{stroke-dashoffset:-14}}
+.core{animation:cp 3s ease-in-out infinite;transform-origin:0 0}@keyframes cp{50%{transform:scale(1.04)}}
+svg[data-z=far] .lf{opacity:0}`;document.head.appendChild(css);
+const N=[];const edges=[];
+const gE=el('g'),gN=el('g');
+const core={x:0,y:0};
+const side=i=>i<4?1:-1;
+acts.forEach((a,i)=>{const s=side(i),idx=i<4?i:i-4,cnt=i<4?4:3;a.x=s*360;a.y=(idx-(cnt-1)/2)*150;a.open=i<2;a.s_=s});
+function mkEdge(w,cls){return el('path',{fill:'none',stroke:'#ffb23d','stroke-width':w,'stroke-opacity':.35,'stroke-linecap':'round'},gE)}
+function curve(x1,y1,x2,y2){const mx=(x1+x2)/2;return `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`}
+// núcleo
+const gc=el('g',{},gN);const cg=el('g',{class:'core'},gc);
+el('circle',{r:96,fill:'rgba(255,178,61,.07)'},cg);el('circle',{r:78,fill:'#14110d',stroke:'#ffb23d','stroke-width':1.6},cg);el('circle',{r:88,fill:'none',stroke:'#ffb23d','stroke-opacity':.3,'stroke-dasharray':'2 6'},cg);
+el('text',{y:-30,'text-anchor':'middle',fill:'#ffd089','font-size':10.5,'letter-spacing':2.2,'font-weight':600},cg,'OBJETIVO');
+wrap('Comunidad activa cada semana con 3 mensajes de valor',15).forEach((l,i)=>el('text',{y:-8+i*16,'text-anchor':'middle',fill:'#f3ede3','font-size':13.5,'font-weight':500},cg,l));
+acts.forEach((a,i)=>{
+ a.ed=mkEdge(3.2);a.ed.setAttribute('class','ed');a.fl=el('path',{class:'flow',fill:'none',stroke:'#ffd089','stroke-width':2,'stroke-opacity':.7,'stroke-linecap':'round'},gE);
+ a.g=el('g',{class:'nd',},gN);a.g.dataset.i=i;
+ const w=Math.max(190,a.s.length*8.4+60);a.w_=w;
+ el('rect',{x:-w/2,y:-24,width:w,height:48,rx:24},a.g);
+ el('circle',{cx:-w/2+24,cy:0,r:15,fill:'#ffb23d','fill-opacity':.14,stroke:'#ffb23d','stroke-opacity':.6},a.g);el('text',{x:-w/2+24,y:4,'text-anchor':'middle',fill:'#ffd089','font-size':11,'font-weight':700},a.g,a.ab);
+ el('text',{x:-w/2+48,y:5,fill:'#f3ede3','font-size':14,'font-weight':600},a.g,a.s);
+ a.tg=el('text',{x:w/2-16,y:4,'text-anchor':'middle',fill:'#9d9486','font-size':14},a.g,'');
+ a.lv=[['CUÁNDO',a.w],['QUIÉN',a.o],['POR QUÉ',wrap(a.why,26)[0]+(a.why.length>26?'…':'')]].map(([k,v],j)=>{const g=el('g',{class:'lf'+(a.open?'':' off'),},gN);const lw=Math.max(150,v.length*7.4+46);el('rect',{x:0,y:-17,width:lw,height:34,rx:10,fill:'#12100e',stroke:'#2a2620'},g);el('text',{x:11,y:-3,fill:'#6e675c','font-size':8.5,'letter-spacing':1.2,'font-weight':600},g,k);el('text',{x:11,y:11,fill:'#d4ccbf','font-size':12.5},g,v);const e2=el('path',{fill:'none',stroke:'#ffb23d','stroke-opacity':.28,'stroke-width':1.6},gE);return{g,e2,j,lw}});
+ a.g.addEventListener('click',()=>{if(a.moved){a.moved=0;return}a.open=!a.open;render();showCard(a,i,acts.length)});
+});
+// botón +
+const gp=el('g',{class:'nd',},gN);el('rect',{x:-70,y:-20,width:140,height:40,rx:20,fill:'none','stroke-dasharray':'4 5'},gp);el('text',{'text-anchor':'middle',y:5,fill:'#9d9486','font-size':13},gp,'＋ Nueva acción');
+let extra=0;gp.addEventListener('click',()=>{const a={t:'Nueva acción',s:'Nueva acción',w:'Cuándo',o:'Yo',why:'Define cómo aporta al objetivo.',ab:'+',x:-360,y:acts.filter(x=>x.s_<0).length*150-150+(extra++)*0,open:true,s_:-1};acts.push(a);location.hash='';alert('En la app real aquí nacería una rama nueva lista para escribir. En esta maqueta solo se muestra la idea.')});
+function render(){
+ gp.setAttribute('transform',`translate(0 ${Math.max(...acts.map(a=>a.y))+140})`);
+ acts.forEach((a,i)=>{const s=a.s_;a.g.setAttribute('transform',`translate(${a.x} ${a.y})`);a.g.classList.toggle('sel',false);
+  const x1=0,y1=0,x2=a.x-s*a.w_/2,y2=a.y;const d=curve(x1,y1,x2,y2);a.ed.setAttribute('d',d);a.fl.setAttribute('d',curve(x2,y2,x1,y1));
+  a.tg.textContent=a.open?'−':'＋';
+  a.lv.forEach(l=>{const lx=a.x+s*(a.w_/2+70)+(s<0?-l.lw:0),ly=a.y+(l.j-1)*42;const off=!a.open;
+   l.g.classList.toggle('off',off);l.g.style.transform=off?`translate(${a.x}px,${a.y}px) scale(.2)`:`translate(${lx}px,${ly}px)`;
+   const ax=a.x+s*a.w_/2,bx=lx+(s<0?l.lw:0);l.e2.setAttribute('d',curve(ax,a.y,bx,ly));l.e2.style.opacity=off?0:1;l.e2.style.transition='opacity .3s'})});
+}
+render();
+// arrastrar ramas
+hook=e=>{const g=e.target.closest&&e.target.closest('.nd');if(!g||g===gp.firstChild||g.dataset.i==null)return false;const a=acts[+g.dataset.i],sx=e.clientX,sy=e.clientY,ox=a.x,oy=a.y;let on=false;
+ const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(!on&&Math.hypot(dx,dy)>5){on=true;st.classList.add('drg');document.body.classList.add('drg')}if(on){a.x=ox+dx/V.k;a.y=oy+dy/V.k;a.moved=1;render()}};
+ const u=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',u);st.classList.remove('drg');document.body.classList.remove('drg');setTimeout(()=>{a.moved=0},0)};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',u);return true};
+document.body.classList.add('x');
+// entrada animada
+acts.forEach((a,i)=>{a.g.style.opacity=0;setTimeout(()=>{a.g.style.transition='opacity .6s';a.g.style.opacity=1},200+i*120)});
+apply();fit(60);
+
+</script></body></html>
