@@ -1970,6 +1970,9 @@ div.hp.bn .bn-foco{padding:12px 14px;gap:12px}.bn-tm{width:72px!important;height
 }
 .cal-seg{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:11px;background:var(--bg2)}
 .cal-sg{border:0;background:transparent;color:var(--text3);font:inherit;font-size:12.5px;padding:6px 13px;border-radius:8px;cursor:pointer}.cal-sg.on{background:var(--accent-bg);color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent-border)}
+.upd-bar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:900;display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--accent-border);border-radius:16px;padding:10px 12px;box-shadow:0 18px 50px #000c}
+.upd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.upd-t b{font-size:13px;color:var(--text0)}.upd-t span{font-size:11.5px;color:var(--text2)}
+.upd-go{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#1a0a02;border:0;border-radius:99px;padding:9px 16px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}.upd-x{border:0;background:none;color:var(--text3);font-size:14px;cursor:pointer;padding:4px}
 .rsm-i b *{font:inherit;color:inherit}.rsm-i em{font-style:normal;font-size:11px;color:var(--accent2)}.rsm-sk{margin-left:auto;display:flex;gap:10px}.rsm-s{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text4);display:inline-flex;gap:4px}.rsm-s b{color:var(--text2);font-weight:600}.rsm-s.up,.rsm-s.up b{color:var(--accent2)}@media(max-width:700px){.rsm-sk{display:none}}.rs-tg{margin-left:auto;border:0;background:none;color:var(--text3);font-size:11.5px;cursor:pointer;padding:3px 6px;border-radius:6px}.rs-tg:hover{color:var(--text0);background:var(--bg3)}.rs-tg2{display:block;margin:-6px -6px 4px auto}@media(max-width:560px){.rs-min{gap:14px;padding:8px 14px;flex-wrap:wrap}.rsm-i span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}.rsm-i b{font-size:16px}}.hm-card.go{cursor:pointer}.hm-card.go:hover{border-color:var(--accent-border)}
 .hm-m{margin-bottom:13px}.hm-m:last-child{margin-bottom:0}
 .hm-mh{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text1);margin-bottom:6px}
@@ -5681,6 +5684,12 @@ function App(){
   const[reminders,setReminders]=useState(()=>load('chr4_reminders',[]));
   const[showRemPanel,setShowRemPanel]=useState(false);
   const[showQR,setShowQR]=useState(false);
+  const[upd,setUpd]=useState(null),[updSt,setUpdSt]=useState('');
+  useEffect(()=>{const B=window.AndroidBridge;if(!B||!B.version)return;let on=true;
+    const chk=()=>{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(on&&j&&Number(j.code)>Number(B.version()))setUpd(j);}).catch(()=>{});};
+    chk();const id=setInterval(chk,4*3600e3),vis=()=>{if(!document.hidden)chk();};document.addEventListener('visibilitychange',vis);
+    return()=>{on=false;clearInterval(id);document.removeEventListener('visibilitychange',vis);};},[]);
+  const doUpd=()=>{const B=window.AndroidBridge;if(!B||!upd)return;if(B.puedeInstalar&&!B.puedeInstalar()){setUpdSt('perm');B.permisoInstalar();return;}setUpdSt('dl');B.actualizar(new URL(upd.url||'cron-os.apk',location.href).href+'?v='+upd.code);setTimeout(()=>setUpdSt('wait'),9000);};
   useEffect(()=>{const f=ev=>{if(ev.altKey&&(ev.key==='r'||ev.key==='R')){ev.preventDefault();setShowQR(v=>!v);}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f);},[]);
   const[remToast,setRemToast]=useState(null);
   const firedRemsRef=useRef(new Set());
@@ -7692,6 +7701,10 @@ function App(){
         )
       )
     ),
+    upd&&updSt!=='hide'&&e('div',{className:'upd-bar'},
+      e('div',{className:'upd-t'},e('b',null,'Hay una versión nueva de la app'),e('span',null,updSt==='dl'?'Descargando… aparecerá la pantalla de Instalar.':updSt==='wait'?'Si no apareció, toca «Actualizar» otra vez.':updSt==='perm'?'Activa «Permitir de esta fuente», vuelve y toca Actualizar.':'Versión '+(upd.name||upd.code)+' · se instala encima, sin perder datos.')),
+      e('button',{className:'upd-go',onClick:doUpd},updSt==='dl'?'…':'Actualizar'),
+      e('button',{className:'upd-x',title:'Luego',onClick:()=>setUpdSt('hide')},'✕')),
     showQR&&e(QuickRem,{projects,onAdd:r=>{setReminders(rs=>[r,...rs]);forceSync();},onClose:()=>setShowQR(false)}),
     showRemPanel&&e(RemindersFloatPanel,{
       reminders,setReminders,habits,setHabits,projects,selectedDay,onClose:()=>setShowRemPanel(false),forceSync,

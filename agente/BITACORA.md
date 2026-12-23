@@ -743,3 +743,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ## 2026-12-23 · Inicio compacto en el teléfono + APK 1.2
 - Causa probable de «todo desproporcionado» en la APK: el WebView seguía el tamaño de letra del sistema (la letra salía ~15 % más grande que los iconos). APK 1.2 fija `setTextZoom(100)`; en la web, `text-size-adjust:100%`.
 - Inicio en móvil más compacto: título en una línea, héroe más bajo (anillo reducido, XP en una línea), tarjeta de foco más baja y Misiones antes de «Mi día».
+
+## 2026-12-23 · Actualización de la APK desde dentro de la app (APK 1.3)
+- La APK es una carcasa: todo lo de la web se actualiza solo. Solo los cambios nativos (widgets, ajustes del WebView) necesitan APK nueva.
+- Ahora la app consulta `version.json` (al abrir, al volver a primer plano y cada 4 h). Si `code` > versionCode instalado, muestra una barra «Hay una versión nueva» con botón Actualizar → `Bridge.actualizar` descarga `cron-os.apk` y lo entrega a `PackageInstaller` (`Descarga.java`, `Instalador.java`). Misma firma = se instala encima sin perder datos.
+- Android exige una confirmación del usuario (un toque en «Instalar»); en Android 12+ puede ser silencioso cuando la app es quien instaló la versión anterior. Primera vez: activar «Permitir de esta fuente».
+- Para publicar una versión nueva: subir `VC`/`VN` en `android/construir.sh` (también escribe `version.json`), construir y mover `cron-os.apk` a la raíz.
