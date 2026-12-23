@@ -1869,6 +1869,7 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .rp1{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:11px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);flex-wrap:wrap}
 .rp-l{font-size:12px;color:var(--text3)}.rp-n{font-size:12.5px;font-weight:500;color:var(--text0);font-variant-numeric:tabular-nums}
 .rp1 .rp-tr{flex:1;min-width:90px;position:relative;height:7px;border-radius:5px;background:var(--bg4);overflow:hidden}.rp1 .rp-tr i{display:block;height:100%;border-radius:5px;background:#8f877a;transition:width .8s}
+.rp-ses{margin-top:6px}.rp-sp{flex:1}.rp-btn{border:0;border-radius:99px;padding:6px 16px;background:var(--accent);color:#1a0a02;font-weight:600;font-size:12.5px;cursor:pointer;font-family:inherit}.rp-btn:active{transform:scale(.96)}.rp-ok{color:var(--accent2);font-size:12.5px;font-weight:600}.rp-ses.ok{background:var(--accent-bg);border-color:var(--accent-border)}
 .rp-chip{font-size:11px;padding:2px 10px;border-radius:99px;border:1px solid var(--border2);color:var(--text2);white-space:nowrap}.rp-chip.ok{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent2)}.rp-chip.adj{border-color:var(--accent);color:var(--accent)}.rp-chip.ej{border-style:dashed}
 .hp .mtb .mtb-p{width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),#ffffff14 0);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--text0);position:relative;isolation:isolate;text-align:center;transition:background .6s}
 .hp .mtb .mtb-p::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--bg2);z-index:-1}
@@ -16260,13 +16261,14 @@ function metPlan(ref,m,tasks,habits,projects,today){
     const key=ref+'|'+today+'|'+from+'|'+to+'|'+hs.map(h=>h.id+':'+(h.log||[]).length+':'+(h.skipLog||[]).length+':'+JSON.stringify(h.recurrence||'')).join(',');
     c=_mpC[key];
     if(!c){const n=Math.min(400,Math.max(1,Math.round((dateFromDayKey(to)-dateFromDayKey(from))/864e5)+1)),cs=[],cd=[];let sc=0,dn=0,tot=0;
-      for(let i=0;i<n;i++){const k=addDaysToDateKey(from,i),dt=dateFromDayKey(k);
-        hs.forEach(h=>{let occ=false;try{occ=habitOccursOn(h,dt);}catch(err){}if(!occ||(h.skipLog||[]).includes(k))return;tot++;if(k<=today){sc++;if((h.log||[]).includes(k))dn++;}});
+      for(let i=0;i<n;i++){const k=addDaysToDateKey(from,i),dt=dateFromDayKey(k);let o=0,d1=0;
+        hs.forEach(h=>{let occ=false;try{occ=habitOccursOn(h,dt);}catch(err){}if(!occ||(h.skipLog||[]).includes(k))return;o++;if((h.log||[]).includes(k))d1++;});
+        if(o>0){tot++;if(k<=today){sc++;dn+=d1/o;}}
         cs.push(sc);cd.push(dn);}
       c={cs,cd,tot,n};_mpC[key]=c;const ks=Object.keys(_mpC);if(ks.length>80)delete _mpC[ks[0]];}
   }
-  const hDone=c?c.cd[c.n-1]:0,hTot=c?c.tot:0;
-  let uD=0,uT=0;if(m.kind!=='proy'&&m.kind!=='hab'){const ac=metAcc(ref,tasks,habits,projects);uD=ac.uD;uT=ac.uT;}
+  const hDone=c?Math.round(c.cd[c.n-1]*10)/10:0,hTot=c?c.tot:0;
+  let uD=0,uT=0;if(!hs.length&&m.kind!=='proy'&&m.kind!=='hab'){const ac=metAcc(ref,tasks,habits,projects);uD=ac.uD;uT=ac.uT;}
   const done=hDone+uD,tot=hTot+uT;
   const adh=date=>{if(!c)return null;const i=Math.min(c.n-1,Math.max(0,Math.round((dateFromDayKey(date)-dateFromDayKey(from))/864e5)));return c.cs[i]>0?c.cd[i]/c.cs[i]:null;};
   return{done,tot,pct:tot?Math.min(100,done/tot*100):0,hDone,hTot,uD,uT,adh};
@@ -18308,8 +18310,13 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
   const hoyStr=String(isNaN(cu)?'':cu);
   const chip=(ic,body,cls,title)=>e('span',{className:'mh-chip'+(cls?' '+cls:''),title},e(Ic,{d:ic,s:13}),body);
   const plan=metPlan(refK,m,tasks,habits,projects,today),FL=metFlags(ar,m,tasks,habits,projects,today,plan),lastV=FL&&FL.last;
+  const dtd=dateFromDayKey(today),sesH=hmine.filter(h=>{let o=false;try{o=habitOccursOn(h,dtd);}catch(err){}return o&&!(h.skipLog||[]).includes(today);}),sesP=sesH.filter(h=>!(h.log||[]).includes(today));
+  const sesBar=sesH.length&&onToggleHabitLog?e('div',{className:'rp rp1 rp-ses'+(sesP.length?'':' ok')},
+    e('span',{className:'rp-l'},'Sesión de hoy'),e('b',{className:'rp-n'},(sesH.length-sesP.length)+' de '+sesH.length+' hábitos'),
+    e('span',{className:'rp-sp'}),
+    sesP.length?e('button',{className:'rp-btn',title:'Marca como cumplidos los hábitos de hoy de esta meta',onClick:()=>sesP.forEach(h=>onToggleHabitLog(h.id,today))},'Completar sesión'):e('span',{className:'rp-ok'},'Sesión completa ✓')):null;
   const resPlan=FL&&plan.tot>0?e('div',{className:'rp rp1'},
-    e('span',{className:'rp-l'},'Plan cumplido'),e('div',{className:'rp-tr'},e('i',{className:'p',style:{width:plan.pct+'%'}})),e('b',{className:'rp-n'},plan.done+' de '+plan.tot),
+    e('span',{className:'rp-l'},'Plan cumplido'),e('div',{className:'rp-tr'},e('i',{className:'p',style:{width:plan.pct+'%'}})),e('b',{className:'rp-n',title:'Cada día con hábitos de esta meta es una sesión. Si cumples 4 de 5, esa sesión vale 0,8.'},nf(plan.done)+' de '+plan.tot+(plan.hTot?' sesiones':'')),
     lastV&&e('span',{className:'rp-chip '+lastV.v.k,title:lastV.v.x},MET_LV[lastV.v.k])):null;
 
 
@@ -18358,7 +18365,7 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
     e('div',{className:'mh-big'},
       auto?e('b',{className:'mh-num'},nf(c0)):e('input',{className:'mh-num mh-in',type:'number',step:'any',placeholder:'0',title:'Lo que llevas',defaultValue:hoyStr,key:'h'+hoyStr,style:{width:(Math.max(1,hoyStr.length)+.6)+'ch'},onBlur:ev=>{if(ev.target.value!==hoyStr)pk({cur:ev.target.value});},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}}),
       e('span',{className:'mh-of'},e(Ic,{d:IC.flag,s:15}),ed(m.target,v=>pk({target:v}),{type:'number',cls:'mh-tg',k:'mt',ph:'Meta'}))),
-    showCam?[camino,resPlan]:e('div',{className:'mh-road'},
+    showCam?[camino,resPlan,sesBar]:e('div',{className:'mh-road'},
       e('div',{className:'mh-track'},e('i',{className:'f'+(done?' gold':''),style:{width:(pg>0?Math.max(2,Math.min(100,pg)):0)+'%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'},title:'Dónde deberías ir hoy'})),
       nodes.map(n=>e('div',{key:n.q,className:'mh-n'+(n.hit?' hit':n===nextN?' next':'')+(n.q===qN?' cur':''),style:{left:(n.q*25)+'%'}},
         e('span',{className:'mh-dot'},n.hit?e(Ic,{d:n.q===4?IC.trophy:IC.check,s:13,w:3}):n.q===4?e(Ic,{d:IC.trophy,s:12}):null),
@@ -18399,6 +18406,7 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
           e('button',{onClick:onBack},'Cerrar')))),
     hero,
     !showCam&&resPlan,
+    !showCam&&sesBar,
     acOpen&&e('div',null,secHead('Proyectos','p'),
       e('div',{className:'mp-l'},
         np&&e('div',{className:'pk-tr pk-pj pk-draft',onBlur:rowBlur(mkProj)},

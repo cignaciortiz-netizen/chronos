@@ -818,3 +818,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 ### Ajuste de metas (feedback)
 - Inicio: la meta lleva doble anillo (afuera plan, adentro resultado) y la etiqueta de estado; se quitó la mini barra.
 - Detalle: se quitó la línea de tiempo T1–T4 y el cuadro grande; «El camino» sube a ese lugar y cada banderín muestra en ámbar el número que deberías tener. Debajo, una sola línea «Plan cumplido».
+
+### Plan por sesiones
+- El Plan de una meta se mide en **sesiones**: cada día en que tocan hábitos vinculados es una sesión; vale lo hecho/lo que tocaba (4 de 5 = 0,8). Los días omitidos y los días sin hábitos no cuentan. El total sale solo del calendario de hábitos entre el inicio y el fin de la meta; cada banderín compara hasta su fecha.
+- Si la meta tiene hábitos vinculados, el plan usa solo sesiones (no mezcla pasos de proyecto).
+- En el detalle de la meta: fila «Sesión de hoy» con botón «Completar sesión» (marca todos los hábitos pendientes de hoy de esa meta).
