@@ -26,6 +26,6 @@
     "files": ["main.js", "preload.js", "widget.html", "offline.html", "*.png", "package.json"],
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico" },
     "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Cron OS" },
-    "publish": [{ "provider": "github", "owner": "cignaciortiz-netizen", "repo": "chronos" }]
+    "publish": [{ "provider": "github", "owner": "cignaciortiz-netizen", "repo": "chronos", "releaseType": "release" }]
   }
 }
