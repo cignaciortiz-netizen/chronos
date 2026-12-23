@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Sistemas (datos inventados)</title>
+<style>
+:root{--bg0:#0b0a09;--bg1:#12100e;--bg2:#171512;--bg3:#1e1b17;--b:#2a2620;--b2:#3a342b;--t0:#f3ede3;--t1:#d4ccbf;--t2:#9d9486;--t3:#6e675c;--a:#ffb23d;--a2:#ffd089;--abg:rgba(255,178,61,.1);--ab:rgba(255,178,61,.35)}
+*{box-sizing:border-box;margin:0}body{background:var(--bg0);color:var(--t1);font:14px/1.5 Inter,system-ui,sans-serif;height:100vh;display:flex;overflow:hidden}
+.side{width:210px;background:var(--bg1);border-right:1px solid var(--b);padding:16px 10px;flex-shrink:0;display:flex;flex-direction:column;gap:2px}
+.side h6{font-size:10px;letter-spacing:.14em;color:var(--t3);margin:14px 8px 6px;font-weight:600}
+.side a{padding:8px 10px;border-radius:8px;color:var(--t2);font-size:13px;display:flex;gap:9px;align-items:center}
+.side a.on{background:var(--abg);color:var(--a2)}.side a i{width:6px;height:6px;border-radius:50%;background:var(--t3)}.side a.on i{background:var(--a);box-shadow:0 0 8px var(--a)}
+.side .sys{margin-left:12px;font-size:12px;color:var(--t3);padding:5px 10px}.side .sys.on{color:var(--a2)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--b);flex-wrap:wrap}
+.top .crumb{font-size:11px;letter-spacing:.12em;color:var(--t3);text-transform:uppercase}.top h1{font-size:18px;font-weight:600;color:var(--t0)}
+.sp{flex:1}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ab);background:var(--abg);color:var(--a2);border-radius:99px;padding:5px 12px;font-size:12px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--a);animation:bl 1.6s infinite}@keyframes bl{50%{opacity:.25}}
+button{font:inherit;cursor:pointer;border:1px solid var(--b2);background:var(--bg2);color:var(--t1);border-radius:8px;padding:6px 12px;font-size:12.5px}button:hover{border-color:var(--ab);color:var(--a2)}
+.work{flex:1;display:flex;min-height:0}
+.cv{flex:1;position:relative;min-width:0;background:radial-gradient(circle at 50% 50%,#17130d 0,var(--bg0) 62%)}
+svg{width:100%;height:100%;display:block}
+.det{width:300px;border-left:1px solid var(--b);background:var(--bg1);padding:18px;overflow:auto;flex-shrink:0}
+.det h2{font-size:11px;letter-spacing:.12em;color:var(--t3);font-weight:600;margin-bottom:8px}.det h3{font-size:17px;color:var(--t0);font-weight:600;margin-bottom:12px;line-height:1.3}
+.row{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--b);align-items:flex-start}.row small{width:66px;color:var(--t3);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding-top:2px;flex-shrink:0}.row span{color:var(--t1)}
+.av{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--abg);border:1px solid var(--ab);color:var(--a2);font-size:10px;align-items:center;justify-content:center;margin-right:7px;vertical-align:middle}
+.aim{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--abg);border:1px solid var(--ab);color:var(--a2);font-size:12.5px}
+.ctl{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--t3)}
+.stat{position:absolute;right:16px;top:12px;text-align:right;font-size:11px;color:var(--t3);letter-spacing:.08em}.stat b{display:block;font-size:22px;color:var(--a2);font-weight:600;letter-spacing:0}
+.nd{cursor:pointer}.nd rect{fill:var(--bg2);stroke:var(--b2);stroke-width:1.2;transition:all .25s}.nd:hover rect,.nd.sel rect{stroke:var(--a);fill:#201a10}
+.nd.fire rect{stroke:var(--a);filter:drop-shadow(0 0 12px rgba(255,178,61,.7))}
+.nd text{fill:var(--t1);font-size:12.5px;font-weight:600}.nd .w{fill:var(--a2);font-size:10.5px;font-weight:500;letter-spacing:.06em}.nd .o{fill:var(--t3);font-size:10.5px;font-weight:400}
+.nd.done text:not(.w){fill:var(--t3)}.nd .ck{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round}
+.tip{position:absolute;pointer-events:none;font-size:11px;color:var(--t3)}
+@media(max-width:820px){.side{display:none}.work{flex-direction:column}.det{width:100%;border-left:0;border-top:1px solid var(--b);max-height:38vh}}
+</style></head><body>
+<nav class="side"><h6>CRON OS</h6><a>Home</a><a>Mi día</a><a>Hábitos</a><a>Notas</a><a class="on"><i></i>Sistemas</a>
+<h6>POR CUENTA</h6><a style="padding-bottom:2px">Estudio Lumen</a><div class="sys on">⚙ Contenido semanal WhatsApp</div><div class="sys">⚙ Onboarding de clientes</div><a>Banda Norte</a><a>Casa</a></nav>
+<main>
+<div class="top"><div><div class="crumb">Estudio Lumen · Sistema</div><h1>Contenido semanal por WhatsApp</h1></div><div class="sp"></div><span class="pill"><i></i>En marcha · semana 3</span><button id="add">＋ Acción</button><button>＋ Sistema</button></div>
+<div class="work"><div class="cv"><div class="stat">CICLOS COMPLETADOS<b id="cyc">0</b></div><svg id="sv" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="ctl"><button id="pp">⏸ Pausa</button><span>Simulación: 1 semana = 21 s · toca una acción para ver el detalle</span></div></div>
+<aside class="det" id="det"></aside></div></main>
+<script>
+const NS='http://www.w3.org/2000/svg',sv=document.getElementById('sv'),CX=450,CY=318,RX=330,RY=232;
+const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+let acts=[
+{d:0,t:'Definir el tema de la semana',w:'Lunes 09:00',o:'Yo',why:'Sin un tema claro los mensajes se dispersan.'},
+{d:1,t:'Escribir los 3 mensajes',w:'Martes 10:00',o:'Redactora',why:'Mensajes cortos con una sola idea y una llamada a la acción.'},
+{d:2,t:'Diseñar imágenes y audios',w:'Miércoles 12:00',o:'Diseñador',why:'Lo visual aumenta la lectura dentro del chat.'},
+{d:3,t:'Revisar y aprobar',w:'Jueves 16:00',o:'Yo',why:'Última mirada antes de que salga algo al público.'},
+{d:4,t:'Programar los envíos',w:'Viernes 11:00',o:'Asistente',why:'Queda todo listo y sale solo la semana siguiente.'},
+{d:5,t:'Medir respuestas',w:'Sábado 10:00',o:'Asistente',why:'Ver qué mensaje generó más conversación.'},
+{d:6,t:'Ajustar el sistema',w:'Domingo 18:00',o:'Yo',why:'Una mejora pequeña por semana, sin rehacerlo todo.'}];
+const OBJ='Mantener a mi comunidad activa con 3 mensajes de valor por semana';
+let sel=0,run=true,t0=performance.now(),last=0,cyc=0,done=new Set(),fired=-1,pulses=[];
+const el=(n,a,p)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);(p||sv).appendChild(x);return x};
+const ang=i=>-Math.PI/2+i*2*Math.PI/acts.length;
+const pos=i=>({x:CX+RX*Math.cos(ang(i)),y:CY+RY*Math.sin(ang(i))});
+function gear(r,teeth,h){let d='';for(let i=0;i<teeth*2;i++){const a=i*Math.PI/teeth,rr=i%2?r:r+h,a1=a-Math.PI/(teeth*4),a2=a+Math.PI/(teeth*4);d+=(i?'L':'M')+(rr*Math.cos(a1)).toFixed(1)+' '+(rr*Math.sin(a1)).toFixed(1)+'L'+(rr*Math.cos(a2)).toFixed(1)+' '+(rr*Math.sin(a2)).toFixed(1)}return d+'Z'}
+let g1,g2,g3,hand,glow,core,gNodes,gLinks,gPulse;
+function build(){
+sv.innerHTML='';
+const defs=el('defs',{});const rg=el('radialGradient',{id:'cg'},defs);el('stop',{offset:'0','stop-color':'#ffb23d','stop-opacity':'.55'},rg);el('stop',{offset:'1','stop-color':'#ffb23d','stop-opacity':'0'},rg);
+el('ellipse',{cx:CX,cy:CY,rx:RX,ry:RY,fill:'none',stroke:'#2a2620','stroke-width':1.2,'stroke-dasharray':'3 7'});
+el('ellipse',{cx:CX,cy:CY,rx:RX*.66,ry:RY*.66,fill:'none',stroke:'#211d17','stroke-width':1});
+glow=el('circle',{cx:CX,cy:CY,r:120,fill:'url(#cg)'});
+g1=el('g',{});el('path',{d:gear(88,18,9),fill:'none',stroke:'#3a342b','stroke-width':1.4},g1);
+g2=el('g',{});el('path',{d:gear(64,12,8),fill:'#14110d',stroke:'#ffb23d','stroke-opacity':.55,'stroke-width':1.4},g2);
+g3=el('g',{});for(let i=0;i<4;i++)el('line',{x1:0,y1:-50,x2:0,y2:-30,stroke:'#ffb23d','stroke-opacity':.5,transform:'rotate('+i*90+')'},g3);
+gLinks=el('g',{});gPulse=el('g',{});
+core=el('g',{transform:`translate(${CX} ${CY})`});
+const t=el('text',{y:-8,'text-anchor':'middle',fill:'#ffd089','font-size':11,'letter-spacing':'2.2','font-weight':600},core);t.textContent='OBJETIVO';
+'Comunidad activa: 3 mensajes de valor'.match(/.{1,15}(\s|$)/g).slice(0,3).forEach((l,i)=>{const s=el('text',{y:8+i*14,'text-anchor':'middle',fill:'#f3ede3','font-size':11.5},core);s.textContent=l.trim()});
+hand=el('line',{x1:CX,y1:CY,x2:CX,y2:CY-RY,stroke:'#ffb23d','stroke-width':1.5,'stroke-opacity':.55});
+gNodes=el('g',{});
+acts.forEach((a,i)=>{const p=pos(i);el('line',{x1:p.x,y1:p.y,x2:CX,y2:CY,stroke:'#2a2620','stroke-width':1.2,'stroke-dasharray':'2 5'},gLinks);
+ const g=el('g',{class:'nd'+(i===sel?' sel':'')+(done.has(i)?' done':''),transform:`translate(${p.x-84} ${p.y-30})`,id:'n'+i},gNodes);
+ el('rect',{width:168,height:60,rx:12},g);
+ const w=el('text',{class:'w',x:12,y:17},g);w.textContent=a.w.toUpperCase();
+ const tt=el('text',{x:12,y:35},g);tt.textContent=a.t.length>23?a.t.slice(0,22)+'…':a.t;
+ const o=el('text',{class:'o',x:12,y:51},g);o.textContent='→ '+a.o;
+ if(done.has(i))el('path',{class:'ck',d:'M146 12l5 5 9-10'},g);
+ g.addEventListener('click',()=>{sel=i;build();detail()});});
+}
+function detail(){const a=acts[sel];document.getElementById('det').innerHTML=`<h2>ACCIÓN ${sel+1} DE ${acts.length}</h2><h3>${a.t}</h3>
+<div class="row"><small>Cuándo</small><span>${a.w}</span></div><div class="row"><small>Quién</small><span><i class="av">${a.o[0]}</i>${a.o}</span></div>
+<div class="row"><small>Por qué</small><span>${a.why}</span></div><div class="row"><small>Estado</small><span>${done.has(sel)?'Hecha esta semana ✓':'Pendiente esta semana'}</span></div>
+<div class="aim"><b>Objetivo:</b> ${OBJ}</div><div style="display:flex;gap:8px;margin-top:14px"><button onclick="tg()">${done.has(sel)?'Reabrir':'Marcar como hecha'}</button><button>Editar</button></div>`}
+window.tg=()=>{done.has(sel)?done.delete(sel):done.add(sel);build();detail()};
+document.getElementById('pp').onclick=e=>{run=!run;e.target.textContent=run?'⏸ Pausa':'▶ Seguir';if(run)t0=performance.now()-last};
+document.getElementById('add').onclick=()=>{const n=acts.length;acts.push({d:n,t:'Nueva acción',w:'Cuándo',o:'Yo',why:'Define cómo aporta al objetivo.'});sel=n;build();detail()};
+const WEEK=21000;
+function frame(now){if(run)last=now-t0;const ph=(last%WEEK)/WEEK,a=-Math.PI/2+ph*2*Math.PI;
+ g1.setAttribute('transform',`translate(${CX} ${CY}) rotate(${last/90})`);g2.setAttribute('transform',`translate(${CX} ${CY}) rotate(${-last/60})`);g3.setAttribute('transform',`translate(${CX} ${CY}) rotate(${last/40})`);
+ hand.setAttribute('x2',CX+RX*Math.cos(a));hand.setAttribute('y2',CY+RY*Math.sin(a));
+ glow.setAttribute('r',116+Math.sin(last/500)*8);
+ const idx=Math.floor(ph*acts.length);if(idx!==fired&&run){if(idx<fired){cyc++;done.clear();document.getElementById('cyc').textContent=cyc;build();detail()}fired=idx;
+  const n=document.getElementById('n'+idx);if(n){n.classList.add('fire');setTimeout(()=>n.classList.remove('fire'),900)}
+  if(!done.has(idx)){done.add(idx);const p=pos(idx);pulses.push({x:p.x,y:p.y,t:now});setTimeout(()=>{build();detail()},700)}}
+ pulses=pulses.filter(p=>now-p.t<900);gPulse.innerHTML='';
+ pulses.forEach(p=>{const k=(now-p.t)/900,e=k*k*(3-2*k);el('circle',{cx:p.x+(CX-p.x)*e,cy:p.y+(CY-p.y)*e,r:6-3*k,fill:'#ffb23d',opacity:1-k*.3},gPulse)});
+ requestAnimationFrame(frame)}
+build();detail();requestAnimationFrame(frame);
+</script></body></html>
