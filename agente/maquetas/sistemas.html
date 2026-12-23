@@ -68,8 +68,8 @@ g2=el('g',{});el('path',{d:gear(64,12,8),fill:'#14110d',stroke:'#ffb23d','stroke
 g3=el('g',{});for(let i=0;i<4;i++)el('line',{x1:0,y1:-50,x2:0,y2:-30,stroke:'#ffb23d','stroke-opacity':.5,transform:'rotate('+i*90+')'},g3);
 gLinks=el('g',{});gPulse=el('g',{});
 core=el('g',{transform:`translate(${CX} ${CY})`});
-const t=el('text',{y:-8,'text-anchor':'middle',fill:'#ffd089','font-size':11,'letter-spacing':'2.2','font-weight':600},core);t.textContent='OBJETIVO';
-'Comunidad activa: 3 mensajes de valor'.match(/.{1,15}(\s|$)/g).slice(0,3).forEach((l,i)=>{const s=el('text',{y:8+i*14,'text-anchor':'middle',fill:'#f3ede3','font-size':11.5},core);s.textContent=l.trim()});
+const t=el('text',{y:-8,'text-anchor':'middle',fill:'#ffd089','font-size':11,'letter-spacing':'2.2','font-weight':600},core);t.textContent='OBJETIVO';t.setAttribute('y',-20);
+'Comunidad activa cada semana'.match(/.{1,15}(\s|$)/g).slice(0,4).forEach((l,i)=>{const s=el('text',{y:2+i*13,'text-anchor':'middle',fill:'#f3ede3','font-size':11.5},core);s.textContent=l.trim()});
 hand=el('line',{x1:CX,y1:CY,x2:CX,y2:CY-RY,stroke:'#ffb23d','stroke-width':1.5,'stroke-opacity':.55});
 gNodes=el('g',{});
 acts.forEach((a,i)=>{const p=pos(i);el('line',{x1:p.x,y1:p.y,x2:CX,y2:CY,stroke:'#2a2620','stroke-width':1.2,'stroke-dasharray':'2 5'},gLinks);
