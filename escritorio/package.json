@@ -1,7 +1,7 @@
 {
   "name": "cron-os-escritorio",
   "productName": "Cron OS",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cron OS para Windows: la misma plataforma, con cronómetro flotante y actualización automática",
   "main": "main.js",
   "author": "Cron OS",

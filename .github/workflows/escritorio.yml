@@ -36,3 +36,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx electron-builder --win --publish always
+      - name: Dejar la versión publicada (no borrador)
+        if: steps.ex.outputs.existe == '0'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "v${{ steps.v.outputs.ver }}" --repo "${{ github.repository }}" --draft=false --latest
