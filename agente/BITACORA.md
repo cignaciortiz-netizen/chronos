@@ -749,3 +749,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Ahora la app consulta `version.json` (al abrir, al volver a primer plano y cada 4 h). Si `code` > versionCode instalado, muestra una barra «Hay una versión nueva» con botón Actualizar → `Bridge.actualizar` descarga `cron-os.apk` y lo entrega a `PackageInstaller` (`Descarga.java`, `Instalador.java`). Misma firma = se instala encima sin perder datos.
 - Android exige una confirmación del usuario (un toque en «Instalar»); en Android 12+ puede ser silencioso cuando la app es quien instaló la versión anterior. Primera vez: activar «Permitir de esta fuente».
 - Para publicar una versión nueva: subir `VC`/`VN` en `android/construir.sh` (también escribe `version.json`), construir y mover `cron-os.apk` a la raíz.
+
+## 2026-12-23 · Barra inferior móvil: «+» alineado
+- La barra queda con 5 botones iguales: Inicio, Hábitos, **Recordar** (centro exacto), Calendario, Menú. Sin botón elevado ni color resaltado. Analíticas sigue en el menú lateral (Menú).
