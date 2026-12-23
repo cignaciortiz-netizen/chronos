@@ -752,3 +752,9 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ## 2026-12-23 · Barra inferior móvil: «+» alineado
 - La barra queda con 5 botones iguales: Inicio, Hábitos, **Recordar** (centro exacto), Calendario, Menú. Sin botón elevado ni color resaltado. Analíticas sigue en el menú lateral (Menú).
+
+## 2026-12-23 · Planificar mi día (toca y se acomoda)
+- Botón «Planificar» en «Mi día» del Inicio (y Alt+P) → pantalla completa `PlanDia` (clases `pdx-*`; ojo: `pd-*` ya existían): línea de tiempo 06–23 h y lista «Por colocar» (tareas de hoy y atrasadas sin hora, hábitos sueltos).
+- Tocar un elemento lo coloca en el primer hueco libre (desde ahora si es hoy) con animación y desplazamiento; barra de progreso «N de M colocadas · tiempo». «Armar mi día» coloca todo en cadena. Tocar un bloque → ±15 min, hora exacta, duración (±5/+15), quitar del horario.
+- Guarda en los mismos datos (`subtask.time/dueDate`, nuevo `subtask.dur`; hábitos: `fixed/time/durMin`; recordatorios: `dueAt`). Paquetes se ven pero no se mueven aquí. Si ya pasó de las 21:00 abre en el día siguiente; si no cabe, avisa.
+- Probado en móvil (390 px) y escritorio con reloj simulado.
