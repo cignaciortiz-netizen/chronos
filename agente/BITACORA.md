@@ -773,3 +773,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - La web calcula los próximos avisos (48 h: recordatorios, hábitos con hora fija/aviso, paquetes con «avisarme», bloques de tiempo con recordatorio) y los entrega a la APK (`AndroidBridge.programar`). La APK los programa con AlarmManager (`Alarmas.java`, `AlarmaReceiver.java`), así suenan aunque la app esté cerrada; se reprograman al reiniciar el teléfono o actualizar la app (`ArranqueReceiver`). Evita duplicados con el aviso de la web.
 - Nuevo: aviso al empezar un bloque de tiempo (antes solo sonaba dentro de la app).
 - Probado con puente Android simulado (horas correctas Santiago). NO probado en un teléfono real.
+
+## 2026-12-23 · Proyección de finanzas (dentro del panel de Finanzas)
+- Tarjeta «Proyección de mis finanzas» en `FinanzasView` (componente `FinProyeccion`, clases `fpj-*`): ingresos/gastos/cuotas del próximo mes, gráfico de barras + línea de saldo, tabla mes a mes (3/6/12 meses) con deuda restante.
+- Base: promedio de los últimos 3 meses por fuente de ingreso (descripción) y por categoría de gasto. Cada línea: Variable (promedio) / Fijo (monto y N meses, p. ej. un cliente asegurado) / Excluir. Ingresos o gastos propios a mano. Deudas: cuota estimada = saldo / cuotas restantes, editable.
+- Supuestos guardados solo en el dispositivo (`chr4_finproj`); no escribe en MisFinanzas/Supabase. Probado con datos inventados (escritorio). Sin probar en teléfono real; la tasa de interés de las deudas no se usa.
