@@ -730,3 +730,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - Botón de reloj con «+» en la barra superior (y atajo Alt+R): una sola línea de texto con lenguaje natural («llamar a Pedro mañana 15:00», «sacar la ropa en 20 min», «reunión viernes a las 10», «pagar cuenta hoy 8pm»). Vista previa de cuándo avisará; si no hay hora, por defecto en 1 h.
 - Atajos: En 15 min, En 1 h, Esta tarde, Mañana 9:00; ajuste fino de fecha/hora y cuenta opcional. Usa el mismo almacén `reminders` que el panel de campana (mismas alertas).
 - `parseQuickRem` + `QuickRem` en app.html.
+
+## 2026-12-23 · Recordatorio rápido en móvil
+- Botón central «+» elevado en la barra inferior (siempre visible); el icono pequeño de la barra superior se oculta en teléfono. Hoja con letra, botones y campos más grandes.
