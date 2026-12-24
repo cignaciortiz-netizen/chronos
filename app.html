@@ -1933,6 +1933,34 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .sx-gl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text4);margin:12px 0 6px}.sx-gc{display:flex;flex-wrap:wrap;gap:6px;max-height:96px;overflow:auto}.sx-chipb{border:1px solid var(--border2);background:var(--bg3);color:var(--text2);border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;transition:.15s}.sx-chipb:hover{border-color:var(--accent)}.sx-chipb.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
 .sx-one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.sx-sub{font-size:9.5px;opacity:.7;font-weight:400}.sx-ev.s.pkg{border-style:solid;border-width:1px;background:linear-gradient(135deg,var(--accent-border),rgba(255,178,61,.10))}
 .sx-inpk{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}.sx-inpk h5{margin:0 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text4);font-weight:500}.sx-ipr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:12.5px}.sx-ipr small{color:var(--text3)}
+.fv-wrap{padding:2px 2px 20px}.fv-hd{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:10px}
+.fv-chip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--border2);color:var(--text2);white-space:nowrap}.fv-chip.ok{border-color:var(--accent-border);color:var(--accent)}.fv-chip.bad{border-color:#d9604b;color:#ff8a70}
+.fv-ic{width:38px;height:38px;border-radius:12px;border:1px solid var(--border2);background:var(--bg3);color:var(--text0);cursor:pointer;display:grid;place-items:center;transition:.2s;padding:0}.fv-ic:hover{border-color:var(--accent);color:var(--accent)}.fv-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.fv-ic .a,.fv-ic .b{grid-area:1/1;transition:opacity .25s,transform .35s cubic-bezier(.4,0,.2,1)}.fv-wrap[data-m=t] .fv-ic .b{opacity:0;transform:rotate(-90deg) scale(.6)}.fv-wrap[data-m=l] .fv-ic .a{opacity:0;transform:rotate(90deg) scale(.6)}
+.fv-body{display:grid;grid-template-columns:0fr minmax(0,1fr);transition:grid-template-columns .5s cubic-bezier(.4,0,.2,1)}.fv-body[data-m=l]{grid-template-columns:minmax(0,1fr) 0fr}
+.fv-tp{min-width:0;overflow:hidden;transition:opacity .35s}.fv-body[data-m=l] .fv-tp{opacity:0;pointer-events:none}.fv-lp{min-width:0;overflow:hidden}
+.fv-lr{max-height:0;overflow:hidden;opacity:0;transition:max-height .5s cubic-bezier(.4,0,.2,1),opacity .3s}.fv-body[data-m=l] .fv-lr{max-height:1600px;opacity:1;border:1px solid var(--border2);border-radius:14px;margin-bottom:10px;background:var(--bg3);padding:6px 12px}
+.fv-lr.ov{border-color:var(--accent)!important;background:var(--accent-bg)!important}
+.fv-lh{height:42px;display:flex;align-items:center;gap:8px}.fv-ren{background:transparent;border:0;border-bottom:1px dashed var(--border2);color:var(--text0);font:inherit;font-weight:600;font-size:14px;flex:1;min-width:0;padding:2px 0}
+.fv-cnt{color:var(--text3);font-size:11.5px;white-space:nowrap}.fv-x{background:none;border:0;color:var(--text3);cursor:pointer;font-size:13px;padding:2px 6px}.fv-x:hover{color:var(--accent)}
+.fv-dit{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:1px solid var(--border);font-size:13px;cursor:grab}.fv-dit i{color:var(--text3);font-style:normal}.fv-dit span{flex:1}.fv-dit.done span{text-decoration:line-through;color:var(--text3)}
+.fv-dit .cb,.fv-tk .cb{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--text3);flex:none;display:grid;place-items:center;font-size:10px;color:#000;cursor:pointer}.fv-dit.done .cb,.fv-tk.done .cb{background:var(--accent);border-color:var(--accent)}
+.fv-mo{background:none;border:0;color:var(--text3);font:inherit;font-size:12px;cursor:pointer;padding:6px 2px}.fv-mo:hover{color:var(--accent)}
+.fv-addi{width:100%;margin:6px 0 4px;background:transparent;border:1px dashed var(--border2);border-radius:10px;color:var(--text0);padding:7px 10px;font:inherit;font-size:13px}.fv-addi:focus{outline:0;border-color:var(--accent)}.fv-np{display:none}.fv-body[data-m=l] .fv-np{display:block;margin-top:2px}
+.fv-tl{overflow-x:auto;padding-bottom:6px}.fv-tin{position:relative;min-width:max-content}
+.fv-wk{position:relative;height:20px}.fv-wk div{position:absolute;border-left:1px solid var(--border);font-size:11px;color:var(--text2);padding-left:6px;text-transform:capitalize;white-space:nowrap;overflow:hidden}
+.fv-dy{display:flex;height:36px}.fv-dy div{flex:none;text-align:center;font-size:10px;line-height:15px;padding-top:2px;color:var(--text3);border-left:1px solid var(--border)}.fv-dy em{font-style:normal;font-size:11px;color:var(--text2)}.fv-dy .we,.fv-dy .we em{color:var(--text4)}.fv-dy .td,.fv-dy .td em{color:var(--accent);font-weight:700}
+.fv-rows{position:relative}.fv-rw{position:relative;height:58px;border-top:1px solid var(--border)}.fv-we{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.018);pointer-events:none}
+.fv-today{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);box-shadow:0 0 14px var(--accent);z-index:4;pointer-events:none}.fv-today::before{content:'Hoy';position:absolute;top:-2px;left:5px;font-size:10px;color:var(--accent);font-weight:700}
+.fv-meta{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #c9a86a;z-index:3;pointer-events:none}.fv-meta::before{content:'Meta';position:absolute;top:-2px;left:5px;font-size:10px;color:#c9a86a;font-weight:700}
+.fv-bar{position:absolute;top:9px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent-border),var(--accent-bg));border:1px solid var(--accent);cursor:grab;touch-action:none;overflow:hidden;display:flex;align-items:center;padding:0 14px;user-select:none}.fv-bar.sel{box-shadow:0 0 0 2px var(--accent),0 0 22px rgba(255,178,61,.4)}
+.fv-pg{position:absolute;left:0;top:0;bottom:0;background:rgba(255,178,61,.35);pointer-events:none}.fv-bar b{position:relative;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fv-bar small{position:relative;color:var(--text2);margin-left:8px;font-size:11px;white-space:nowrap}
+.fv-hdl{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;display:grid;place-items:center}.fv-hdl.l{left:0}.fv-hdl.r{right:0}.fv-hdl::after{content:'';width:3px;height:16px;border-radius:3px;background:rgba(255,255,255,.5)}
+.fv-nm{position:absolute;top:19px;font-size:12.5px;font-weight:600;color:var(--text2);white-space:nowrap;pointer-events:none}
+.fv-agw{overflow:hidden;max-height:0;opacity:0;transition:max-height .45s cubic-bezier(.4,0,.2,1),opacity .3s}.fv-agw.on{max-height:460px;opacity:1;margin-top:12px}
+.fv-ag h4{margin:0 0 8px;font-size:15px;font-weight:600}.fv-sc{max-height:340px;overflow:auto;display:grid;gap:6px}.fv-dc{border:1px solid var(--border2);border-radius:12px;padding:8px 12px;background:var(--bg3)}.fv-dc.td{background:#32261a;border-color:#6b4f1c}.fv-dc h5{margin:0 0 3px;font-size:12px;color:var(--text2);font-weight:600}
+.fv-tk{display:flex;gap:9px;align-items:flex-start;padding:3px 0;font-size:13px;cursor:pointer}.fv-tk .cb{margin-top:2px}.fv-tk.done span{text-decoration:line-through;color:var(--text3)}.fv-none{color:var(--text3);font-size:12.5px}
+.fv-hint{color:var(--text3);font-size:12px;margin-top:8px}.fv-body[data-m=l] .fv-hint{display:none}
 .sx-pd{margin:6px 0}.sx-pd summary{font-size:12px;color:var(--text3);cursor:pointer;margin-bottom:8px}.sx-sep{height:1px;background:var(--border);margin:14px 0}
 .sx-ghost{position:fixed;z-index:300;pointer-events:none;background:var(--accent);color:#1a0f02;font-weight:600;font-size:12px;border-radius:9px;padding:6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Meta · La Cumbre */
@@ -24219,7 +24247,7 @@ function TaskExperimentsPanel({task,onUpdateTask,pSystems}){
 // Este orden se guarda a nivel de plataforma: aplica por igual a proyectos y cuentas.
 // El primer elemento del orden es siempre la vista por defecto al abrir cualquier proyecto/cuenta.
 const VIEWTAB_ORDER_KEY='chronos_viewtab_order_v1';
-const VIEWTAB_DEFAULT_ORDER=['plan','camp','combo','mindmap','board','notebook'];
+const VIEWTAB_DEFAULT_ORDER=['flow','plan','camp','combo','mindmap','board','notebook'];
 function getViewTabOrder(){
   try{
     const raw=localStorage.getItem(VIEWTAB_ORDER_KEY);
@@ -24234,6 +24262,7 @@ function getViewTabOrder(){
     if(!valid.length)return VIEWTAB_DEFAULT_ORDER.slice();
     VIEWTAB_DEFAULT_ORDER.forEach(k=>{if(!valid.includes(k))valid.push(k);});
     if(!parsed.includes('plan')){const ix=valid.indexOf('plan');if(ix>0){valid.splice(ix,1);valid.unshift('plan');}} // la línea de tiempo limpia es la vista por defecto (una sola vez)
+    if(!parsed.includes('flow')){const ix=valid.indexOf('flow');if(ix>0){valid.splice(ix,1);valid.unshift('flow');}} // la vista de fases (lista + tiempo) pasa a ser la primera, una sola vez
     return valid;
   }catch(err){return VIEWTAB_DEFAULT_ORDER.slice();}
 }
@@ -24472,6 +24501,87 @@ function ProjectWhy({value,onSave}){
   return e('textarea',{ref,className:'pj-why',rows:1,value:text,placeholder:'¿Por qué estoy haciendo esto?',
     'aria-label':'Por qué estoy haciendo este proyecto',onChange:ev=>setText(ev.target.value),onBlur:flush});
 }
+// ── Fases: lista y línea de tiempo en un solo panel (vista por defecto al abrir un proyecto) ──
+function FlowView({steps,commit,updateStep,deleteStep,onAddPhase,projDeadline}){
+  const DW=26,today=dayKey(),MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],LT=['D','L','M','M','J','V','S'],NM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const[mode,setMode]=useState('t'),[sel,setSel]=useState(null),[ov,setOv]=useState(null),[opn,setOpn]=useState({}),[nv,setNv]=useState({}),[np,setNp]=useState(''),[cf,setCf]=useState(null);
+  const dg=useRef(null),lastTap=useRef({id:null,t:0});
+  const add=(k,n)=>addDaysToKey(k,n),diff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+  const dow=k=>new Date(k+'T00:00:00').getDay(),we=k=>dow(k)===0||dow(k)===6;
+  const rng=st=>{if(ov&&ov[st.id])return ov[st.id];const n=st.dueDate||st.startDate||today;let s=st.startDate||n;if(s>n)s=n;return{s,n};};
+  const rs=steps.map(rng);
+  const minK=add([today,...rs.map(r=>r.s)].sort()[0],-2),maxK=add([today,projDeadline||today,...rs.map(r=>r.n)].sort().slice(-1)[0],14),ND=Math.min(400,Math.max(30,diff(minK,maxK)+1));
+  const days=Array.from({length:ND},(_,i)=>add(minK,i));
+  const prog=st=>{const t=st.subtasks||[];return t.length?{d:t.filter(x=>x.done||st.done).length,n:t.length}:{d:st.done?1:0,n:1};};
+  const lastEnd=rs.length?rs.map(r=>r.n).sort().slice(-1)[0]:null;
+  const late=projDeadline&&lastEnd&&lastEnd>projDeadline;
+  const fmtD=k=>{const d=new Date(k+'T00:00:00');return d.getDate()+'/'+(d.getMonth()+1);};
+  // reparto de las tareas pendientes de una fase en sus días hábiles (solo para mostrar)
+  const dist=st=>{const r=rng(st),a=r.s>today?r.s:today,b=r.n<a?a:r.n,ds=[];for(let k=a;k<=b;k=add(k,1))if(!we(k))ds.push(k);if(!ds.length)ds.push(a);
+    const pend=(st.subtasks||[]).filter(x=>!(x.done||st.done)),m=new Map(),free=[];
+    pend.forEach(x=>{if(x.dueDate){const k=x.dueDate<a?a:(x.dueDate>b?b:x.dueDate);(m.get(k)||m.set(k,[]).get(k)).push(x);}else free.push(x);});
+    free.forEach((x,i)=>{const k=ds[Math.min(ds.length-1,Math.floor(i*ds.length/free.length))];(m.get(k)||m.set(k,[]).get(k)).push(x);});return m;};
+  const setSub=(sid,id,patch)=>updateStep(sid,st=>({subtasks:(st.subtasks||[]).map(x=>x.id===id?{...x,...patch}:x)}));
+  const toggle=(sid,x)=>setSub(sid,x.id,x.done?{done:false}:{done:true,actLog:{...(x.actLog||{}),[today]:'yes'}});
+  const tap=id=>{const now=Date.now(),lt=lastTap.current;if(lt.id===id&&now-lt.t<320){lastTap.current={id:null,t:0};setOpn(o=>({...o,[id]:true}));setSel(null);setMode('l');return;}lastTap.current={id,t:now};setSel(s=>s===id?null:id);};
+  const drag=(ev,st,md)=>{ev.preventDefault();const x0=ev.clientX,all=steps.map(s=>({id:s.id,...rng(s)})),me=all.find(a=>a.id===st.id);let moved=false,cur=null;
+    const mm=e2=>{const d=Math.round((e2.clientX-x0)/DW);if(!d&&!moved)return;moved=true;const o={};all.forEach(a=>{o[a.id]={s:a.s,n:a.n};});let dl=0;
+      if(md==='m'){o[me.id]={s:add(me.s,d),n:add(me.n,d)};dl=d;}else if(md==='r'){let n=add(me.n,d);if(n<me.s)n=me.s;o[me.id]={s:me.s,n};dl=diff(me.n,n);}else{let s=add(me.s,d);if(s>me.n)s=me.n;o[me.id]={s,n:me.n};}
+      if(dl)all.forEach(a=>{if(a.id!==me.id&&a.s>me.s)o[a.id]={s:add(a.s,dl),n:add(a.n,dl)};});cur=o;setOv(o);};
+    const up=()=>{window.removeEventListener('pointermove',mm);window.removeEventListener('pointerup',up);
+      if(!moved){setOv(null);tap(st.id);return;}
+      const o=cur;commit(steps.map(s=>{const n=o&&o[s.id];if(!n)return s;const old=rs[steps.indexOf(s)],sh=(s.id!==me.id||md==='m')?diff(old.s,n.s):0;
+        return{...s,startDate:n.s,dueDate:n.n,subtasks:sh?(s.subtasks||[]).map(x=>({...x,startDate:x.startDate?add(x.startDate,sh):x.startDate,dueDate:x.dueDate?add(x.dueDate,sh):x.dueDate})):s.subtasks};}));setOv(null);};
+    window.addEventListener('pointermove',mm);window.addEventListener('pointerup',up);};
+  const moveTask=(toSid,beforeId)=>{const g=dg.current;dg.current=null;if(!g)return;let item=null;
+    const rem=steps.map(s=>{if(s.id!==g.sid)return s;const t=(s.subtasks||[]);item=t.find(x=>x.id===g.id);return{...s,subtasks:t.filter(x=>x.id!==g.id)};});if(!item)return;
+    commit(rem.map(s=>{if(s.id!==toSid)return s;const t=[...(s.subtasks||[])],i=beforeId?t.findIndex(x=>x.id===beforeId):-1;if(i<0)t.push(item);else t.splice(i,0,item);return{...s,subtasks:t};}));};
+  const SW=e('button',{className:'fv-ic',title:mode==='t'?'Ver como lista':'Ver en el tiempo',onClick:()=>setMode(mode==='t'?'l':'t')},
+    e('svg',{viewBox:'0 0 24 24'},e('g',{className:'a'},e('path',{d:'M4 6h16M4 12h16M4 18h10'})),e('g',{className:'b'},e('path',{d:'M4 7h9M9 12h11M6 17h8'}))));
+  // ── línea de tiempo ──
+  const mesRow=[];days.forEach((k,i)=>{const d=new Date(k+'T00:00:00');if(i===0||d.getDate()===1){let j=i+1;while(j<ND&&days[j].slice(8)!=='01')j++;mesRow.push(e('div',{key:k,style:{left:i*DW,width:(j-i)*DW}},MES[d.getMonth()]+(d.getMonth()===0&&d.getDate()===1?' '+d.getFullYear():'')));}});
+  const tl=e('div',{className:'fv-tl'},e('div',{className:'fv-tin',style:{width:ND*DW}},
+    e('div',{className:'fv-wk'},mesRow),
+    e('div',{className:'fv-dy'},days.map(k=>e('div',{key:k,className:(we(k)?'we ':'')+(k===today?'td':''),style:{width:DW}},LT[dow(k)],e('br'),e('em',null,+k.slice(8))))),
+    e('div',{className:'fv-rows'},
+      days.map((k,i)=>we(k)?e('div',{key:'w'+k,className:'fv-we',style:{left:i*DW,width:DW}}):null),
+      e('div',{className:'fv-today',style:{left:diff(minK,today)*DW+DW/2-1}}),
+      projDeadline&&projDeadline>=minK&&projDeadline<=maxK?e('div',{className:'fv-meta',style:{left:diff(minK,projDeadline)*DW+DW-1}}):null,
+      steps.map((st,i)=>{const r=rs[i],p=prog(st),nw=(diff(r.s,r.n)+1)*DW<150;
+        return e('div',{key:st.id,className:'fv-rw'},
+          nw&&e('div',{className:'fv-nm',style:{left:(diff(minK,r.n)+1)*DW+10}},st.name+' · '+p.d+'/'+p.n),
+          e('div',{className:'fv-bar'+(sel===st.id?' sel':''),style:{left:diff(minK,r.s)*DW,width:(diff(r.s,r.n)+1)*DW},onPointerDown:ev=>drag(ev,st,ev.target.dataset.h||'m')},
+            e('div',{className:'fv-pg',style:{width:(p.d/Math.max(1,p.n)*100)+'%'}}),e('div',{className:'fv-hdl l','data-h':'l'}),
+            !nw&&e('b',null,st.name),!nw&&e('small',null,p.d+'/'+p.n),e('div',{className:'fv-hdl r','data-h':'r'})));}))));
+  const selSt=steps.find(x=>x.id===sel);
+  const agenda=selSt&&(()=>{const m=dist(selSt),keys=[...m.keys()].sort(),dn=(selSt.subtasks||[]).filter(x=>x.done||selSt.done);
+    return e('div',{className:'fv-ag'},e('h4',null,'Agenda · '+selSt.name),e('div',{className:'fv-sc'},
+      keys.map(k=>e('div',{key:k,className:'fv-dc'+(k===today?' td':'')},e('h5',null,(k===today?'Hoy · ':'')+NM[dow(k)]+' '+fmtD(k)),
+        m.get(k).map(x=>e('div',{key:x.id,className:'fv-tk',onClick:()=>toggle(selSt.id,x)},e('div',{className:'cb'}),e('span',null,x.name))))),
+      !keys.length&&!dn.length&&e('div',{className:'fv-none'},'Esta fase aún no tiene tareas. Agrégalas en la lista.'),
+      !keys.length&&dn.length>0&&e('div',{className:'fv-none'},'Todo listo en esta fase 🎉'),
+      dn.length>0&&e('div',{className:'fv-dc'},e('h5',null,'Hechas ('+dn.length+')'),
+        dn.map(x=>e('div',{key:x.id,className:'fv-tk done',onClick:()=>{if(selSt.done)updateStep(selSt.id,{done:false});setSub(selSt.id,x.id,{done:false});}},e('div',{className:'cb'},'✓'),e('span',null,x.name))))));})();
+  // ── lista ──
+  const lp=e('div',{className:'fv-lp'},
+    steps.map(st=>{const t=st.subtasks||[],open=opn[st.id],isOv=nv['ov']===st.id;
+      return e('div',{key:st.id,className:'fv-lr'+(isOv?' ov':''),onDragOver:ev=>{ev.preventDefault();if(nv.ov!==st.id)setNv(v=>({...v,ov:st.id}));},onDragLeave:()=>{},onDrop:ev=>{ev.preventDefault();setNv(v=>({...v,ov:null}));moveTask(st.id,null);}},
+        e('div',{className:'fv-lh'},
+          e('input',{className:'fv-ren',defaultValue:st.name,key:st.id+st.name,onBlur:ev=>{const v=ev.target.value.trim();if(v&&v!==st.name)updateStep(st.id,{name:v});else ev.target.value=st.name;},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}}),
+          e('span',{className:'fv-cnt'},t.length+(t.length===1?' tarea':' tareas')),
+          e('button',{className:'fv-x',title:'Quitar fase',onClick:()=>{if(cf===st.id){deleteStep(st.id);setCf(null);}else setCf(st.id);}},cf===st.id?'¿Quitar?':'✕')),
+        t.map((x,j)=>j>=3&&!open?null:e('div',{key:x.id,className:'fv-dit'+((x.done||st.done)?' done':''),draggable:true,onDragStart:()=>{dg.current={sid:st.id,id:x.id};},onDragOver:ev=>ev.preventDefault(),onDrop:ev=>{ev.preventDefault();ev.stopPropagation();setNv(v=>({...v,ov:null}));moveTask(st.id,x.id);}},
+          e('i',null,'⠿'),e('div',{className:'cb',onClick:()=>toggle(st.id,x)},(x.done||st.done)?'✓':''),e('span',null,x.name),
+          e('button',{className:'fv-x on',title:'Quitar',onClick:()=>updateStep(st.id,s0=>({subtasks:(s0.subtasks||[]).filter(z=>z.id!==x.id)}))},'✕'))),
+        t.length>3&&e('button',{className:'fv-mo',onClick:()=>setOpn(o=>({...o,[st.id]:!open}))},open?'Ver menos':'+ '+(t.length-3)+' más'),
+        e('input',{className:'fv-addi',placeholder:'＋ Añadir una tarea y Enter',value:nv[st.id]||'',onChange:ev=>setNv(v=>({...v,[st.id]:ev.target.value})),onKeyDown:ev=>{const v=(nv[st.id]||'').trim();if(ev.key==='Enter'&&v){updateStep(st.id,s0=>({subtasks:[...(s0.subtasks||[]),{id:uid(),name:v,done:false}]}));setNv(o=>({...o,[st.id]:''}));setOpn(o=>({...o,[st.id]:true}));}}}));}),
+    e('input',{className:'fv-addi fv-np',placeholder:'＋ Nueva fase y Enter',value:np,onChange:ev=>setNp(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter'&&np.trim()){onAddPhase(np.trim());setNp('');}}}));
+  return e('div',{className:'fv-wrap','data-m':mode},
+    e('div',{className:'fv-hd'},e('span',{className:'fv-chip '+(late?'bad':'ok')},lastEnd?('Entrega: '+fmtD(lastEnd)+(projDeadline?(late?' · después de tu meta':' · a tiempo'):'')):'Sin fechas aún'),SW),
+    steps.length===0&&mode==='t'&&e('div',{className:'fv-none',style:{padding:'18px 4px'}},'Este proyecto aún no tiene fases. Cambia a la lista con el botón de arriba y escribe la primera.'),
+    e('div',{className:'fv-body','data-m':mode},lp,e('div',{className:'fv-tp'},steps.length>0&&tl,e('div',{className:'fv-agw'+(selSt&&mode==='t'?' on':'')},agenda),e('div',{className:'fv-hint'},'Arrastra una barra para moverla · estira los bordes para cambiar su duración · toca una barra para ver su agenda · doble toque para abrir su lista'))));
+}
+
 function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,pSystems}){
   const[steps,setSteps]=useState(task.steps||[]);
   const[editingTaskName,setEditingTaskName]=useState(false);
@@ -24695,6 +24805,10 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
     const finalStart=newStartDate||finalEnd;
     commit([...cur,{id:uid(),name:newName.trim(),startDate:finalStart,dueDate:finalEnd,done:false,automation:false,subtasks:[],actLog:{}}]);
     setNewName('');setNewDate('');setNewStartDate('');
+  }
+  function addPhaseNamed(name){
+    const cur=stepsRef.current,td=dayKey(),lastDue=cur.map(s=>s.dueDate).filter(Boolean).sort().slice(-1)[0],start=lastDue?addDaysToKey(lastDue,1):td,end=suggestPhaseDate(cur);
+    commit([...cur,{id:uid(),name,startDate:start,dueDate:end>=start?end:start,done:false,automation:false,subtasks:[],actLog:{}}]);
   }
   function updateStep(id,patchOrFn){ const cur=stepsRef.current; const patch=typeof patchOrFn==='function'?patchOrFn(cur.find(s=>s.id===id)||{}):patchOrFn; commit(cur.map(s=>s.id===id?{...s,...patch}:s)); }
   function deleteStep(id){ commit(stepsRef.current.filter(s=>s.id!==id)); }
@@ -24948,6 +25062,7 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
       e('div',{className:'view-tabs'},
         (()=>{
           const TAB_DEFS={
+            flow:{title:'Fases (lista y tiempo)',icon:e(DashIcon,{name:'calendarRange',size:13})},
             plan:{title:'Línea de tiempo',icon:e(DashIcon,{name:'activity',size:13})},
             camp:{title:'Por lote (cada acción repetida, en todas las campañas)',icon:e('svg',{width:13,height:13,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round',style:{display:'block'}},e('rect',{x:3,y:3,width:7,height:7,rx:1.5}),e('rect',{x:14,y:3,width:7,height:7,rx:1.5}),e('rect',{x:3,y:14,width:7,height:7,rx:1.5}),e('rect',{x:14,y:14,width:7,height:7,rx:1.5}))},
             combo:{title:'Vista detallada (lista + calendario)',icon:e(DashIcon,{name:'layers',size:13})},
@@ -24966,6 +25081,7 @@ function TaskStepsModal({task,noun,onClose,onSave,onUpdateTask,templates,onAddTe
       e(ProjectDatesBar,{key:task.id,task,steps,calcPlan:calcDeadlinePlan,buildNext:buildRecalc,commit,onUpdateTask,hideRecalc:view==='camp'}),
 
       e('div',{className:'modal-body',style:{flex:1,minHeight:0}},
+        view==='flow'&&e(FlowView,{steps,commit,updateStep,deleteStep,projDeadline:(task&&task.deadline)||null,onAddPhase:addPhaseNamed}),
         view==='plan'&&e(PlanView,{steps,commit,updateStep,showDoneSteps,setShowDoneSteps,
           projDeadline:(task&&task.deadline)||null,onSetDeadline:v=>{if(onUpdateTask)onUpdateTask({deadline:v||null});}}),
         view==='camp'&&e(CampaignView,{steps,updateStep,commit,deadline:(task&&task.deadline)||null}),

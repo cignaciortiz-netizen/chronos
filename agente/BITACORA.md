@@ -905,3 +905,9 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - Panel derecho «En paquetes»: lista tus acciones que están dentro de un paquete con botón «Sacar» (sale del paquete y vuelve a ser tarjeta suelta; el paquete conserva su duración).
 - Casilla «Mostrar «+N más»» en la leyenda del calendario (se recuerda en el dispositivo).
 - Al soltar: una tarjeta tuya suelta tiene prioridad (para armar paquetes nuevos); el paquete ya no tiene margen extra de ±20 min que "se tragaba" las tarjetas cercanas.
+
+### Proyectos · nueva vista «Fases» (lista + línea de tiempo en un solo panel), primera al abrir un proyecto
+- Nueva vista `FlowView` (primer ícono del modal de un proyecto; es la vista por defecto, una sola vez para quienes ya tenían un orden guardado). Usa los datos de siempre: fases (`steps` con `startDate`/`dueDate`) y tareas (`subtasks`). No cambia el esquema.
+- Línea de tiempo: barras por fase con día (letra+número), meses, «Hoy» y línea «Meta» (= fecha de cierre del proyecto). Arrastrar mueve (y corre las fases siguientes y las fechas de sus tareas), estirar los bordes cambia duración. Chip «Entrega: dd/mm · a tiempo / después de tu meta».
+- Toque en barra: agenda de la fase por día (tareas sin fecha se reparten en días hábiles; con fecha, en su día), marcar/desmarcar (sección «Hechas»). Doble toque: abre la lista de esa fase.
+- Un botón de ícono alterna lista ↔ tiempo con transición: en la lista se renombran fases, se añaden/quitan tareas (Enter), se marcan/desmarcan, se arrastran entre fases y se agregan fases nuevas. Las demás vistas (Plan, Lote, Detallada, Mapa, Pizarra, Libreta) siguen igual.
