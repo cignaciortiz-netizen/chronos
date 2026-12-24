@@ -888,3 +888,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Sistemas · fix: «Añadir» al paquete no hacía nada
 - Error mío al refactorizar `mkPack` (variable que se referenciaba a sí misma → excepción silenciosa). Corregido; probado pulsando «Añadir» tras arrastrar: el paquete recibe la acción y los hábitos marcados.
+
+### Sistemas · soltar en un paquete existente es directo
+- Soltar una acción sobre un paquete (o sobre una acción ya en paquete) la mete al instante, sin panel ni confirmación, y sin duración extra. Se eliminó la lista «Incorporar también de tu rutina». El panel solo aparece para crear un paquete nuevo (pide nombre).

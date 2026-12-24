@@ -18502,8 +18502,8 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
     const overHabEv=(r,d,s0)=>{const hit=x=>{const pad=x.h.lote?20:0;return x.d===d&&s0<x.e+pad&&x.s-pad<s0+(r.m||30);};return hv.find(x=>x.h.lote&&hit(x))||hv.find(hit);};
     const dropOn=(r,d,s0)=>{if(!r||!sxMine(r.who))return null;const x=overHabEv(r,d,s0);if(x&&x.h.lote)return{k:'h'+x.h.id+'-'+x.d,x};const o=overRow(r,d,s0);if(o)return{k:'r'+o.id,o};return x?{k:'h'+x.h.id+'-'+x.d,x}:null;};
     const tryGroup=(r,d,s0)=>{const t=dropOn(r,d,s0);if(!t)return false;
-      if(t.o)setGrp({a:r.id,b:t.o.id,d,name:(t.o.pk&&((lotes||[]).find(l=>l.id===t.o.pk)||{}).name)||'',extra:[]});
-      else setGrp({a:r.id,b:null,d,tgt:{id:t.x.h.id,lote:!!t.x.h.lote},name:'',extra:[]});
+      if(t.o){const g={a:r.id,b:t.o.id,d,name:'',extra:[]};if(t.o.pk)setTimeout(()=>mkPack(g),0);else setGrp(g);}
+      else{const g={a:r.id,b:null,d,tgt:{id:t.x.h.id,lote:!!t.x.h.lote},name:'',extra:[]};if(g.tgt.lote)setTimeout(()=>mkPack(g),0);else setGrp(g);}
       return true;};
     const startDrag=(ev0,x)=>{ev0.preventDefault();const el=document.querySelector('.sx-cb'),box=el.getBoundingClientRect(),colW=(box.width-46)/7;let moved=false;
       const mv=e2=>{const dx=e2.clientX-ev0.clientX,dy=e2.clientY-ev0.clientY;if(!moved&&Math.abs(dx)+Math.abs(dy)<4)return;moved=true;const nd=Math.max(0,Math.min(6,Math.round(x.d+dx/colW))),ns=Math.max(R0,Math.min(1320-x.r.m,Math.round((x.s+dy/HP*60)/15)*15));setDrag({id:x.r.id,d0:x.d,d:nd,s:ns});};
@@ -18559,7 +18559,6 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
     e('div',{className:'sx-gt'},needName?'Juntar en un paquete de hábitos':'Añadir al paquete'),
     e('div',{className:'sx-gs'},'«'+(grpA.w||'sin nombre')+'» + '+grpTitle+' · '+SX_DF[grp.d]),
     needName&&e('input',{className:'tm',autoFocus:true,placeholder:'Nombre del paquete (ej. Rutina de mañana)',value:grp.name,style:{width:'100%',margin:'10px 0 4px'},onChange:ev=>setGrp({...grp,name:ev.target.value}),onKeyDown:ev=>{if(ev.key==='Enter')mkPack();else if(ev.key==='Escape')setGrp(null);}}),
-    grpCand.length>0&&e('div',{className:'sx-gx'},e('div',{className:'sx-gl'},'Incorporar también de tu rutina'),e('div',{className:'sx-gc'},grpCand.map(h=>{const on=(grp.extra||[]).includes(h.id);return e('button',{key:h.id,className:'sx-chipb'+(on?' on':''),onClick:()=>setGrp({...grp,extra:on?grp.extra.filter(z=>z!==h.id):[...(grp.extra||[]),h.id]})},(on?'✓ ':'＋ ')+h.name);}))),
     e('div',{style:{display:'flex',gap:8,marginTop:12}},e('button',{className:'sx-btn pri',style:{flex:1},onClick:mkPack},needName?'Crear paquete':'Añadir'),e('button',{className:'sx-btn',onClick:()=>setGrp(null)},'Cancelar'))),ghost&&e('div',{className:'sx-ghost',style:{left:ghost.x+12,top:ghost.y+8}},ghost.t)));
 }
 function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}){
