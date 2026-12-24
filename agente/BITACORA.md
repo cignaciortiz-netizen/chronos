@@ -864,3 +864,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 ### Sistemas · calendario: solo lo que tú colocaste
 - Solo se muestran como ocupados los hábitos con hora fijada por el usuario (`fixed` y `time`); los que tienen una hora «de relleno» sin fijar ya no aparecen ni cuentan para choques.
 - Paquetes de hábitos (`lotes`) y bloques del día (`dayBlocks`) se dibujan como un único bloque con su nombre y horario (sus hábitos no se repiten sueltos esos días). Se pasan a `SistemasView` por props y `SX_CTX`.
+
+### Sistemas · calendario: se quitan los bloques del día
+- Solo se dibujan hábitos (con hora fijada) y paquetes de hábitos. Los bloques de tareas de «Tu día» (`dayBlocks`) ya no aparecen en este calendario.

@@ -18345,11 +18345,10 @@ function sxGear(r,teeth,rev){let p='';const a=Math.PI*2/(teeth*2);for(let i=0;i<
 let SX_CTX={lotes:[],dayBlocks:{}}; // paquetes de hábitos y bloques por día, para que el calendario de Sistemas los muestre como un solo bloque
 function sxHabEvents(habits,keys,skipIds){const out=[],L=SX_CTX.lotes||[],DB=SX_CTX.dayBlocks||{};
   // lo que ya está agrupado en un paquete o bloque ese día no se cuenta suelto
-  const grouped=keys.map((k,d)=>{const g=new Set();L.forEach(l=>{if((l.days||[]).includes(d+1))(l.habitIds||[]).forEach(id=>g.add(id));});Object.values(DB[k]||{}).forEach(b=>(b&&b.hs||[]).forEach(id=>g.add(id)));return g;});
+  const grouped=keys.map((k,d)=>{const g=new Set();L.forEach(l=>{if((l.days||[]).includes(d+1))(l.habitIds||[]).forEach(id=>g.add(id));});return g;});
   (habits||[]).forEach(h=>{if(skipIds&&skipIds.has(h.id)||!(h.fixed&&h.time))return; // solo hábitos con hora que tú fijaste
     keys.forEach((k,d)=>{if(grouped[d].has(h.id))return;let occ=false;try{occ=habitOccursOn(h,dateFromDayKey(k));}catch(err){}if(!occ||(h.skipLog||[]).includes(k))return;const s=sxTm(h.time);out.push({h,d,s,e:s+(h.durMin||30)});});});
   L.forEach(l=>{if(typeof l.s!=='number')return;keys.forEach((k,d)=>{if(!(l.days||[]).includes(d+1))return;out.push({h:{id:'L'+l.id,name:l.name||'Paquete de hábitos',lote:true},d,s:l.s,e:l.s+Math.max(15,l.dur||15)});});});
-  keys.forEach((k,d)=>{Object.keys(DB[k]||{}).forEach(id=>{const b=DB[k][id];if(!b||typeof b.s!=='number')return;out.push({h:{id:'D'+id,name:b.n||'Bloque',lote:true},d,s:b.s,e:Math.max(b.e||b.s+30,b.s+15)});});});
   return out;}
 function sxEvents(sys){const ev=[];(sys.rows||[]).forEach(r=>(r.d||[]).forEach(d=>ev.push({r,d,s:sxTm(r.t),e:sxTm(r.t)+(r.m||30)})));return ev;}
 function sxClashes(sys,habits){const keys=sxWeekKeys(),own=new Set((sys.rows||[]).map(r=>r.hid).filter(Boolean)),hv=sxHabEvents(habits,keys,own),ev=sxEvents(sys),out=[];
