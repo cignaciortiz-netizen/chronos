@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Línea de tiempo de fases (datos inventados)</title>
+<style>
+:root{--bg:#0b0a09;--bg2:#141210;--bg3:#1c1916;--line:#2a2621;--t0:#f4efe8;--t2:#b9b1a6;--t3:#7d766c;--ac:#ffb23d;--acbg:rgba(255,178,61,.12);--acbd:rgba(255,178,61,.4)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t0);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.top{padding:18px 22px 4px}.top small{color:var(--t3);letter-spacing:.12em;text-transform:uppercase;font-size:11px}.top h1{margin:2px 0 0;font-size:22px;font-weight:600}.top p{margin:4px 0 0;color:var(--t3);font-size:12.5px}
+.page>*,.rate>*{min-width:0}.nm{position:absolute;top:19px;font-size:12.5px;font-weight:600;color:var(--t2);white-space:nowrap;pointer-events:none}
+.page{padding:12px 22px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1200px}@media(max-width:700px){.page{padding:12px}}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.hd h3{margin:0;font-size:15px;flex:1}.hint{color:var(--t3);font-size:12px}
+.chk{display:flex;gap:6px;align-items:center;color:var(--t2);font-size:12.5px;cursor:pointer}.chk input{accent-color:var(--ac)}
+.tl{overflow-x:auto;padding-bottom:6px}.tin{position:relative;min-width:max-content}
+.wk{display:flex;height:22px}.wk div{border-left:1px solid var(--line);font-size:10.5px;color:var(--t3);padding-left:6px;flex:none}
+.dy{display:flex;height:20px}.dy div{flex:none;text-align:center;font-size:10px;color:var(--t3);border-left:1px solid #1d1a17}.dy .we{color:#4a443d}.dy .td{color:var(--ac);font-weight:700}
+.rows{position:relative}.rw{position:relative;height:58px;border-top:1px solid var(--line)}
+.we-bg{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.018);pointer-events:none}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--ac);box-shadow:0 0 14px var(--ac);z-index:4;pointer-events:none}.today::before{content:'Hoy';position:absolute;top:-2px;left:5px;font-size:10px;color:var(--ac);font-weight:700}
+.bar{position:absolute;top:9px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--acbd),var(--acbg));border:1px solid var(--ac);cursor:grab;touch-action:none;overflow:hidden;display:flex;align-items:center;padding:0 14px;user-select:none;transition:box-shadow .2s}
+.bar.sel{box-shadow:0 0 0 2px var(--ac),0 0 24px rgba(255,178,61,.4)}.bar.ov{background:linear-gradient(135deg,rgba(220,90,70,.45),rgba(255,178,61,.1));border-color:#d9604b}
+.bar .pg{position:absolute;left:0;top:0;bottom:0;background:rgba(255,178,61,.35);pointer-events:none}
+.bar b{position:relative;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{position:relative;color:var(--t2);margin-left:8px;font-size:11px;white-space:nowrap}
+.hdl{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;display:grid;place-items:center}.hdl.l{left:0}.hdl.r{right:0}.hdl::after{content:'';width:3px;height:16px;border-radius:3px;background:rgba(255,255,255,.5)}
+.lab{position:sticky;left:0;z-index:5}
+.lg{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--t3);margin-top:8px}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.rate{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:13px}.row label{color:var(--t2);min-width:96px}.row input[type=range]{flex:1;accent-color:var(--ac)}.row b{min-width:64px;text-align:right}
+.msg{padding:10px 12px;border-radius:12px;background:var(--bg3);color:var(--t2);font-size:12.5px}.msg b{color:var(--ac)}.msg.warn{border:1px solid #d9604b}.msg.warn b{color:#ff8a70}
+.lbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin:10px 0 6px}
+.ag{display:grid;gap:6px;max-height:380px;overflow:auto}.dayc{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg3)}.dayc.td{border-color:var(--acbd);background:var(--acbg)}
+.dayc h5{margin:0 0 4px;font-size:12px;color:var(--t2);font-weight:600;display:flex;justify-content:space-between}.dayc h5 span{color:var(--t3);font-weight:400}
+.tk{display:flex;gap:9px;align-items:flex-start;padding:4px 0;font-size:13px;cursor:pointer}.tk .cb{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--t3);flex:none;margin-top:2px;display:grid;place-items:center;font-size:10px;color:#000}.tk.done .cb{background:var(--ac);border-color:var(--ac)}.tk.done span{text-decoration:line-through;color:var(--t3)}
+.btn{border:1px solid var(--line);background:var(--bg3);color:var(--t0);border-radius:12px;padding:9px 13px;cursor:pointer;font:inherit;font-size:13px}.btn:hover{border-color:var(--acbd)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:var(--bg3);color:var(--t2);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:12.5px}.tabs button.on{background:var(--acbg);border-color:var(--ac);color:var(--ac)}
+</style></head><body>
+<div class="top"><small>Maqueta · datos inventados</small><h1>Proyecto musical · línea de tiempo</h1><p>Para fases que duran días o semanas: arrastra y estira cada fase; las tareas se reparten solas según tu ritmo.</p></div>
+<div class="page">
+ <div class="card"><div class="hd"><h3>Fases en el tiempo</h3><label class="chk"><input type="checkbox" id="chain" checked> Encadenar fases</label><label class="chk"><input type="checkbox" id="wkend"> Contar fines de semana</label></div>
+  <div class="tl"><div class="tin" id="tin"></div></div>
+  <div class="lg"><span>Arrastra la barra para moverla · estira los bordes para alargarla o acortarla · toca una barra para ver su detalle</span></div></div>
+ <div class="rate"><div class="card" id="rate"></div><div class="card"><div class="hd"><h3 id="agt">Agenda de la fase</h3></div><div class="ag" id="ag"></div></div></div>
+</div>
+<script>
+const D0=new Date(2026,11,21),NDAYS=63,DW=26,TODAY=3,DN=['Do','Lu','Ma','Mi','Ju','Vi','Sa'];
+const mk=(a,d,m)=>a.map((x,i)=>({n:x,d:i<d,m}));
+const ph=[
+ {id:1,n:'Fase 1 · Preparación',s:0,e:6,rate:2,t:mk(['Definir el concepto del álbum','Elegir 8 canciones','Contactar al estudio','Reservar fechas de grabación','Armar presupuesto','Crear carpeta de referencias'],3,30)},
+ {id:2,n:'Fase 2 · Producción',s:7,e:27,rate:2,t:mk(['Grabar guitarras base','Grabar voces tema 1','Grabar voces tema 2','Grabar bajo','Grabar percusión','Arreglos de cuerdas','Revisar mezcla 1','Revisar mezcla 2','Ajustar masterización','Elegir portada','Escribir créditos','Preparar versión en vivo','Probar sonido en escenario','Backup de sesiones'],0,45)},
+ {id:3,n:'Fase 3 · Difusión',s:28,e:38,rate:2,t:mk(['Escribir nota de prensa','Crear 9 piezas para redes','Calendarizar publicaciones','Enviar a radios','Preparar lanzamiento','Responder primeros mensajes','Medir resultados','Agradecer a colaboradores','Planificar gira'],0,30)}
+];
+let sel=2;const $=s=>document.querySelector(s),dt=i=>new Date(D0.getTime()+i*864e5),we=i=>[0,6].includes(dt(i).getDay()),cw=()=>$('#wkend').checked;
+const work=(a,b)=>{const o=[];for(let i=a;i<=b;i++)if(cw()||!we(i))o.push(i);return o;};
+const pend=p=>p.t.filter(x=>!x.d);
+function dist(p){const days=work(Math.max(p.s,TODAY),p.e),pd=pend(p),out=new Map();if(!days.length){return out;}pd.forEach((t,k)=>{const di=days[Math.min(days.length-1,Math.floor(k*days.length/pd.length))];(out.get(di)||out.set(di,[]).get(di)).push(t);});return out;}
+function draw(){const T=$('#tin');const W=NDAYS*DW;T.style.width=W+'px';let h='<div class="wk">';
+ for(let w=0;w<NDAYS/7;w++){const a=dt(w*7),b=dt(w*7+6);h+=`<div style="width:${7*DW}px">Sem ${w+1} · ${a.getDate()}/${a.getMonth()+1}–${b.getDate()}/${b.getMonth()+1}</div>`;}
+ h+='</div><div class="dy">';for(let i=0;i<NDAYS;i++)h+=`<div class="${we(i)?'we':''} ${i===TODAY?'td':''}" style="width:${DW}px">${DN[dt(i).getDay()][0]}</div>`;h+='</div><div class="rows">';
+ for(let i=0;i<NDAYS;i++)if(we(i))h+=`<div class="we-bg" style="left:${i*DW}px;width:${DW}px"></div>`;
+ h+=`<div class="today" style="left:${TODAY*DW+DW/2-1}px"></div>`;
+ ph.forEach(p=>{const pd=pend(p),days=work(Math.max(p.s,TODAY),p.e),per=days.length?pd.length/days.length:0,over=per>4,done=p.t.length-pd.length;
+  const nw=(p.e-p.s+1)*DW<190;h+=`<div class="rw">${nw?`<div class="nm" style="left:${(p.e+1)*DW+10}px">${p.n.split('·')[1].trim()} · ${done}/${p.t.length} · ${per.toFixed(1)}/día</div>`:''}<div class="bar ${sel===p.id?'sel':''} ${over?'ov':''}" data-id="${p.id}" style="left:${p.s*DW}px;width:${(p.e-p.s+1)*DW}px"><div class="pg" style="width:${done/p.t.length*100}%"></div><div class="hdl l" data-h="l"></div>${nw?'':`<b>${p.n.split('·')[1].trim()}</b><small>${done}/${p.t.length} · ${per.toFixed(1)}/día</small>`}<div class="hdl r" data-h="r"></div></div></div>`;});
+ h+='</div>';T.innerHTML=h;
+ T.querySelectorAll('.bar').forEach(b=>{b.onpointerdown=e=>drag(e,+b.dataset.id,e.target.dataset.h||'m');});drawSide();}
+function drawSide(){const p=ph.find(x=>x.id===sel),pd=pend(p),days=work(Math.max(p.s,TODAY),p.e),per=days.length?pd.length/days.length:0;
+ $('#rate').innerHTML=`<div class="hd"><h3>${p.n}</h3></div>
+ <div class="row"><label>Tareas por día</label><input type="range" id="rt" min="1" max="6" step=".5" value="${Math.min(6,Math.max(1,per||p.rate)).toFixed(1)}"><b id="rtv">${(Math.min(6,Math.max(1,per||p.rate))).toFixed(1)}</b></div>
+ <div class="hint" style="margin-bottom:10px">Mueve el ritmo y la barra se alarga o se acorta sola. O al revés: estira la barra y el ritmo se recalcula.</div>
+ <div class="msg ${per>4?'warn':''}">${pd.length?`Quedan <b>${pd.length} tareas</b> (${Math.round(pd.reduce((a,x)=>a+x.m,0)/60*10)/10} h) en <b>${days.length} días hábiles</b> → <b>${per.toFixed(1)} tareas/día</b>.${per>4?' Es mucho para un día: alarga la fase o baja el ritmo.':' Es un ritmo llevadero.'}`:'Fase completa 🎉'}</div>
+ <div class="lbl">Hoy toca</div>${ph.map(q=>(dist(q).get(TODAY)||[]).map(t=>`<div class="tk" data-p="${q.id}" data-n="${t.n}"><div class="cb"></div><span>${t.n} <small style="color:var(--t3)">· ${q.n.split('·')[1].trim()}</small></span></div>`).join('')).join('')||'<div class="hint">Nada agendado para hoy.</div>'}`;
+ $('#rt').oninput=e=>{const r=+e.target.value;$('#rtv').textContent=r.toFixed(1);const need=Math.max(1,Math.ceil(pd.length/r));let c=0,i=Math.max(p.s,TODAY);while(c<need&&i<NDAYS){if(cw()||!we(i))c++;if(c<need)i++;}const ne=i,delta=ne-p.e;p.e=ne;if($('#chain').checked)ph.filter(q=>q.s>p.s).forEach(q=>{q.s+=delta;q.e+=delta;});draw();};
+ document.querySelectorAll('#rate .tk').forEach(el=>el.onclick=()=>{const q=ph.find(x=>x.id===+el.dataset.p),t=q.t.find(x=>x.n===el.dataset.n);t.d=true;el.classList.add('done');el.querySelector('.cb').textContent='✓';setTimeout(draw,350);});
+ $('#agt').textContent='Agenda · '+p.n.split('·')[1].trim();const m=dist(p);let h='';[...m.keys()].sort((a,b)=>a-b).forEach(i=>{const d=dt(i);h+=`<div class="dayc ${i===TODAY?'td':''}"><h5>${i===TODAY?'Hoy · ':''}${['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]} ${d.getDate()}/${d.getMonth()+1}<span>${m.get(i).length} ${m.get(i).length>1?'tareas':'tarea'} · ${m.get(i).reduce((a,x)=>a+x.m,0)} min</span></h5>${m.get(i).map(t=>`<div class="tk"><div class="cb"></div><span>${t.n}</span></div>`).join('')}</div>`;});
+ $('#ag').innerHTML=h||'<div class="hint">No hay tareas pendientes.</div>';}
+function drag(e,id,mode){e.preventDefault();sel=id;const p=ph.find(x=>x.id===id),x0=e.clientX,s0=p.s,e0=p.e,snap=ph.map(q=>({s:q.s,e:q.e}));let mv=false;
+ const mm=ev=>{const d=Math.round((ev.clientX-x0)/DW);if(!d&&!mv)return;mv=true;let ds=0;
+  if(mode==='m'){p.s=Math.max(0,s0+d);p.e=p.s+(e0-s0);ds=p.s-s0;}else if(mode==='r'){p.e=Math.max(p.s,e0+d);ds=p.e-e0;}else{p.s=Math.min(p.e,Math.max(0,s0+d));}
+  if($('#chain').checked&&mode!=='l'){ph.forEach((q,i)=>{if(q.s>snap[ph.indexOf(p)].s&&q!==p){q.s=snap[i].s+ds;q.e=snap[i].e+ds;}});}draw();};
+ const up=()=>{removeEventListener('pointermove',mm);removeEventListener('pointerup',up);draw();};addEventListener('pointermove',mm);addEventListener('pointerup',up);draw();}
+$('#wkend').onchange=draw;draw();
+</script></body></html>
