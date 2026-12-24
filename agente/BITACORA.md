@@ -823,3 +823,6 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 - El Plan de una meta se mide en **sesiones**: cada día en que tocan hábitos vinculados es una sesión; vale lo hecho/lo que tocaba (4 de 5 = 0,8). Los días omitidos y los días sin hábitos no cuentan. El total sale solo del calendario de hábitos entre el inicio y el fin de la meta; cada banderín compara hasta su fecha.
 - Si la meta tiene hábitos vinculados, el plan usa solo sesiones (no mezcla pasos de proyecto).
 - En el detalle de la meta: fila «Sesión de hoy» con botón «Completar sesión» (marca todos los hábitos pendientes de hoy de esa meta).
+
+### Maqueta: panel «Sistemas» completo (`agente/maquetas/sistemas-panel-completo.html`)
+Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detalle + tabla de 3 columnas (qué / cuándo / quién) agrupada en carpetas; pizarra con zoom y carpetas expansibles, engranajes y filtro por persona; calendario que detecta choques con los hábitos y propone mover. Datos inventados.
