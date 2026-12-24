@@ -852,3 +852,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - Fallo propio detectado al probar: el aviso «Banderín alcanzado» no se quitaba del DOM (un re-render cancelaba su temporizador). Separado en dos efectos; verificado.
 ### Mejora (dirección videojuego)
 - Meta: el % da un «pop» dorado al cambiar; el punto de HOY respira; los banderines alcanzados ondean suavemente; al completar la sesión la barra emite un destello y dice «¡Sesión de hoy completa!»; si el avance cruza un banderín nuevo sale «🚩 ¡Banderín N alcanzado!» sobre la gráfica (se retira solo a los 3 s). Respeta «reducir movimiento».
+
+### Bug: Sistemas no dejaba añadir otra persona
+- «＋ Otra persona…» usaba `window.prompt`, bloqueado en el celular/APK. Ahora aparece un campo de texto dentro de la fila (Enter o ✓ guarda, Esc o × cancela) y el nombre queda disponible en las demás filas. Verificado en la copia simulada.
