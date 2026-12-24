@@ -18499,8 +18499,8 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
     const today=dayKey();
     // soltar una tarjeta sobre otra tuya = ofrecer juntarlas en un paquete de hábitos
     const overRow=(r,d,s0)=>rows.find(o=>o.id!==r.id&&sxMine(o.who)&&(o.d||[]).includes(d)&&s0<sxTm(o.t)+(o.m||30)&&sxTm(o.t)<s0+(r.m||30));
-    const overHabEv=(r,d,s0)=>hv.find(x=>{const pad=x.h.lote?20:0;return x.d===d&&s0<x.e+pad&&x.s-pad<s0+(r.m||30);});
-    const dropOn=(r,d,s0)=>{if(!r||!sxMine(r.who))return null;const o=overRow(r,d,s0);if(o)return{k:'r'+o.id,o};const x=overHabEv(r,d,s0);return x?{k:'h'+x.h.id+'-'+x.d,x}:null;};
+    const overHabEv=(r,d,s0)=>{const hit=x=>{const pad=x.h.lote?20:0;return x.d===d&&s0<x.e+pad&&x.s-pad<s0+(r.m||30);};return hv.find(x=>x.h.lote&&hit(x))||hv.find(hit);};
+    const dropOn=(r,d,s0)=>{if(!r||!sxMine(r.who))return null;const x=overHabEv(r,d,s0);if(x&&x.h.lote)return{k:'h'+x.h.id+'-'+x.d,x};const o=overRow(r,d,s0);if(o)return{k:'r'+o.id,o};return x?{k:'h'+x.h.id+'-'+x.d,x}:null;};
     const tryGroup=(r,d,s0)=>{const t=dropOn(r,d,s0);if(!t)return false;
       if(t.o)setGrp({a:r.id,b:t.o.id,d,name:(t.o.pk&&((lotes||[]).find(l=>l.id===t.o.pk)||{}).name)||'',extra:[]});
       else setGrp({a:r.id,b:null,d,tgt:{id:t.x.h.id,lote:!!t.x.h.lote},name:'',extra:[]});

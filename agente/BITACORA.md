@@ -882,3 +882,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - En cada aviso de choque aparece «▤ Meter en «paquete»» para los paquetes que aplican ese día: la acción pasa a ser un hábito más del paquete (sin alargarlo) y deja de chocar.
 - Soltar sobre un paquete tiene zona más generosa (±20 min). Un paquete que contiene la acción ya no cuenta como choque con ella (ni en «Mover a…»).
 - Al añadir a un paquete existente se conserva su horario y duración.
+
+### Sistemas · soltar sobre el paquete tiene prioridad
+- Al soltar una acción, si bajo ella hay un paquete y también un hábito suelto (o otra acción), el paquete gana. Antes se elegía el primero encontrado y podía ofrecer crear un paquete nuevo con un hábito suelto en vez de entrar a «Tareas Rutinarias».
