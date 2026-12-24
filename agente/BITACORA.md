@@ -826,3 +826,8 @@ Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo
 
 ### Maqueta: panel «Sistemas» completo (`agente/maquetas/sistemas-panel-completo.html`)
 Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detalle + tabla de 3 columnas (qué / cuándo / quién) agrupada en carpetas; pizarra con zoom y carpetas expansibles, engranajes y filtro por persona; calendario que detecta choques con los hábitos y propone mover. Datos inventados.
+
+## Panel «Sistemas» (app real)
+- Nueva pestaña «Sistemas» en el menú izquierdo. Los datos viven en `juego.sis` (misma sincronización que las metas; sin cambios en la base de datos).
+- Cada sistema: cuenta, nombre, objetivo, detalle, carpetas (fases) y acciones {qué, días, hora, duración, quién}. Vistas: Tabla (3 columnas), Pizarra (zoom/arrastre, carpetas expandibles, filtro por persona) y Calendario semanal con TODOS los hábitos, choques marcados, botón «Mover a las…» y arrastre para reubicar.
+- «Cargar a mi calendario de hábitos» crea un hábito semanal por cada acción propia (Tú o sin asignar), guarda su id en la fila (`hid`) para actualizarlo después; las delegadas no se crean como hábito.
