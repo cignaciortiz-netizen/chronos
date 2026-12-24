@@ -38,6 +38,7 @@
 .bar .pg{position:absolute;left:0;top:0;bottom:0;background:rgba(255,178,61,.35);pointer-events:none}.bar b{position:relative;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{position:relative;color:var(--t2);margin-left:8px;font-size:11px;white-space:nowrap}
 .hdl{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;display:grid;place-items:center}.hdl.l{left:0}.hdl.r{right:0}.hdl::after{content:'';width:3px;height:16px;border-radius:3px;background:rgba(255,255,255,.5)}
 .nm{position:absolute;top:19px;font-size:12.5px;font-weight:600;color:var(--t2);white-space:nowrap;pointer-events:none}
+.dy2{overflow:hidden;max-height:0;opacity:0;transition:max-height .45s var(--ease),opacity .3s;margin-top:0}.dy2.on{max-height:420px;opacity:1;margin-top:12px}.dp{border:1px solid var(--acbd);background:linear-gradient(180deg,var(--acbg),transparent);border-radius:14px;padding:10px 14px}.dp h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between}.dp h4 span{color:var(--t3);font-weight:400}.dd{padding:6px 0;border-top:1px solid var(--line)}.dd:first-of-type{border-top:0}.dd h5{margin:0 0 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}.tk{display:flex;gap:9px;align-items:flex-start;padding:3px 0;font-size:13px;cursor:pointer}.tk .cb{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--t3);flex:none;margin-top:2px;display:grid;place-items:center;font-size:10px;color:#000}.tk.done .cb{background:var(--ac);border-color:var(--ac)}.tk.done span{text-decoration:line-through;color:var(--t3)}.none{color:var(--t3);font-size:12.5px}.bar.sel{box-shadow:0 0 0 2px var(--ac),0 0 22px rgba(255,178,61,.4)}
 .hint{color:var(--t3);font-size:12px;margin-top:8px}
 </style></head><body>
 <div class="top"><small>Maqueta · datos inventados</small><p>Un solo panel: el botón de arriba a la derecha cambia entre ver tus fases como lista o en el tiempo.</p></div>
@@ -46,7 +47,7 @@
   <button class="ic" id="sw" title="Cambiar vista"><svg viewBox="0 0 24 24"><g class="a"><path d="M4 6h16M4 12h16M4 18h10"/></g><g class="b"><path d="M4 7h9M9 12h11M6 17h8"/></g></svg></button></div>
  <div class="body" id="body" data-m="t">
   <div class="lp" id="lp"></div>
-  <div class="tp"><div class="tl"><div class="tin" id="tin"></div></div><div class="hint">Arrastra una barra para moverla · estira los bordes para cambiar su duración · doble toque para ver sus tareas</div></div>
+  <div class="tp"><div class="tl"><div class="tin" id="tin"></div></div><div class="dy2" id="dy2"></div><div class="hint">Arrastra una barra para moverla · estira los bordes para cambiar su duración · toca una barra para ver las tareas de hoy y mañana · doble toque para abrir su lista</div></div>
  </div></div></div>
 <script>
 const D0=new Date(2026,11,21),NDAYS=84,DW=26,TODAY=3,DN=['D','L','M','M','J','V','S'],MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -55,19 +56,25 @@ const ph=[
  {id:1,n:'Preparación',s:0,e:6,t:T(['Definir el concepto','Elegir las canciones','Contactar al estudio','Armar presupuesto'],2)},
  {id:2,n:'Producción',s:7,e:27,t:T(['Grabar guitarras','Grabar voces','Grabar bajo','Grabar percusión','Revisar mezcla','Ajustar masterización'])},
  {id:3,n:'Difusión',s:28,e:38,t:T(['Elegir portada','Escribir nota de prensa','Crear piezas para redes','Calendarizar publicaciones','Enviar a radios'])}];
-let mode='t',dirty=false,opn={},dg=null;
+let mode='t',dirty=false,opn={},dg=null,selId=null,lastTap={id:0,t:0};
 const $=s=>document.querySelector(s),dt=i=>new Date(D0.getTime()+i*864e5),we=i=>[0,6].includes(dt(i).getDay());
 const work=(a,b)=>{const o=[];for(let i=a;i<=b;i++)if(!we(i))o.push(i);return o;},metaIdx=()=>Math.round((new Date($('#wd').value+'T00:00:00')-D0)/864e5);
 function relayout(){const total=ph.reduce((a,p)=>a+Math.max(1,p.t.filter(x=>!x.d).length),0),days=work(TODAY,Math.max(TODAY,metaIdx())).length||1;let cur=TODAY;
  ph.forEach(p=>{const n=Math.max(1,p.t.filter(x=>!x.d).length),need=Math.max(1,Math.round(n*days/total));let c=0,i=cur;while(we(i))i++;p.s=i;while(c<need){if(!we(i))c++;if(c<need)i++;}p.e=i;cur=i+1;});dirty=false;}
+function dist(p){const days=work(Math.max(p.s,TODAY),p.e),pd=p.t.filter(x=>!x.d),out=new Map();if(!days.length)return out;pd.forEach((t,k)=>{const di=days[Math.min(days.length-1,Math.floor(k*days.length/pd.length))];(out.get(di)||out.set(di,[]).get(di)).push(t);});return out;}
+function drawDP(){const el=$('#dy2'),p=ph.find(x=>x.id===selId);if(!p){el.classList.remove('on');return;}const m=dist(p),n1=work(TODAY+1,TODAY+7)[0],NAME=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+ const day=(i,lbl)=>{const ts=m.get(i)||[],d=dt(i);return `<div class="dd"><h5>${lbl} · ${NAME[d.getDay()]} ${d.getDate()}</h5>`+(ts.length?ts.map((t,k)=>`<div class="tk" data-i="${i}" data-k="${k}"><div class="cb"></div><span>${t.n}</span></div>`).join(''):'<div class="none">Nada agendado</div>')+'</div>';};
+ el.innerHTML=`<div class="dp"><h4>${p.n}<span>${p.t.filter(x=>x.d).length}/${p.t.length} hechas</span></h4>${day(TODAY,'Hoy')}${day(n1,'Mañana')}</div>`;el.classList.add('on');
+ el.querySelectorAll('.tk').forEach(r=>r.onclick=()=>{const t=(m.get(+r.dataset.i)||[])[+r.dataset.k];t.d=true;r.classList.add('done');r.querySelector('.cb').textContent='✓';setTimeout(()=>{drawTL();drawDP();drawLP();},350);});}
+function tap(id){const now=Date.now();if(lastTap.id===id&&now-lastTap.t<320){opn[id]=true;selId=null;lastTap={id:0,t:0};drawDP();setMode('l');return;}lastTap={id,t:now};selId=selId===id?null:id;drawTL();drawDP();}
 function eta(){const last=Math.max(...ph.map(q=>q.e)),over=work(metaIdx()+1,last).length,e=$('#eta'),d=dt(last);e.className='chip '+(over>0?'bad':'ok');e.textContent='Entrega: '+d.getDate()+'/'+(d.getMonth()+1)+(over>0?' · después de tu meta':' · a tiempo');}
 function drawTL(){const Tn=$('#tin');Tn.style.width=NDAYS*DW+'px';let h='<div class="wk">';
  for(let i=0;i<NDAYS;i++){const d=dt(i);if(i===0||d.getDate()===1){let j=i+1;while(j<NDAYS&&dt(j).getDate()!==1)j++;h+=`<div style="left:${i*DW}px;width:${(j-i)*DW}px">${MES[d.getMonth()]}${d.getMonth()===0&&d.getDate()===1?' '+d.getFullYear():''}</div>`;}}
  h+='</div><div class="dy">';for(let i=0;i<NDAYS;i++){const d=dt(i);h+=`<div class="${we(i)?'we':''} ${i===TODAY?'td':''}" style="width:${DW}px">${DN[d.getDay()]}<br><em>${d.getDate()}</em></div>`;}
  h+='</div><div class="rows">';for(let i=0;i<NDAYS;i++)if(we(i))h+=`<div class="we-bg" style="left:${i*DW}px;width:${DW}px"></div>`;
  h+=`<div class="today" style="left:${TODAY*DW+DW/2-1}px"></div>`;if(metaIdx()>=0&&metaIdx()<NDAYS)h+=`<div class="meta" style="left:${metaIdx()*DW+DW-1}px"></div>`;
- ph.forEach(p=>{const done=p.t.filter(x=>x.d).length,nw=(p.e-p.s+1)*DW<150;h+=`<div class="rw">${nw?`<div class="nm" style="left:${(p.e+1)*DW+10}px">${p.n} · ${done}/${p.t.length}</div>`:''}<div class="bar" data-id="${p.id}" style="left:${p.s*DW}px;width:${(p.e-p.s+1)*DW}px"><div class="pg" style="width:${done/Math.max(1,p.t.length)*100}%"></div><div class="hdl l" data-h="l"></div>${nw?'':`<b>${p.n}</b><small>${done}/${p.t.length}</small>`}<div class="hdl r" data-h="r"></div></div></div>`;});
- Tn.innerHTML=h+'</div>';Tn.querySelectorAll('.bar').forEach(b=>{b.onpointerdown=e=>drag(e,+b.dataset.id,e.target.dataset.h||'m');b.ondblclick=()=>{opn[+b.dataset.id]=true;setMode('l');};});eta();}
+ ph.forEach(p=>{const done=p.t.filter(x=>x.d).length,nw=(p.e-p.s+1)*DW<150;h+=`<div class="rw">${nw?`<div class="nm" style="left:${(p.e+1)*DW+10}px">${p.n} · ${done}/${p.t.length}</div>`:''}<div class="bar ${selId===p.id?'sel':''}" data-id="${p.id}" style="left:${p.s*DW}px;width:${(p.e-p.s+1)*DW}px"><div class="pg" style="width:${done/Math.max(1,p.t.length)*100}%"></div><div class="hdl l" data-h="l"></div>${nw?'':`<b>${p.n}</b><small>${done}/${p.t.length}</small>`}<div class="hdl r" data-h="r"></div></div></div>`;});
+ Tn.innerHTML=h+'</div>';Tn.querySelectorAll('.bar').forEach(b=>{b.onpointerdown=e=>drag(e,+b.dataset.id,e.target.dataset.h||'m');});eta();}
 function drawLP(focus){const L=$('#lp');L.innerHTML='<div class="sp"></div>';
  ph.forEach((p,i)=>{const c=document.createElement('div');c.className='lr';const open=opn[p.id];
   c.innerHTML=`<div class="lh"><input class="ren" value="${p.n.replace(/"/g,'&quot;')}"><span class="cnt">${p.t.length} ${p.t.length===1?'tarea':'tareas'}</span><button class="x" title="Quitar fase">✕</button></div>`+
@@ -90,7 +97,7 @@ function drag(e,id,md){e.preventDefault();const p=ph.find(x=>x.id===id),x0=e.cli
  const mm=ev=>{const d=Math.round((ev.clientX-x0)/DW);if(!d&&!moved)return;moved=true;let ds=0;
   if(md==='m'){p.s=Math.max(0,s0+d);p.e=p.s+(e0-s0);ds=p.s-s0;}else if(md==='r'){p.e=Math.max(p.s,e0+d);ds=p.e-e0;}else p.s=Math.min(p.e,Math.max(0,s0+d));
   if(md!=='l')ph.forEach((q,i)=>{if(i>pi){q.s=snap[i].s+ds;q.e=snap[i].e+ds;}});drawTL();};
- const up=()=>{removeEventListener('pointermove',mm);removeEventListener('pointerup',up);};addEventListener('pointermove',mm);addEventListener('pointerup',up);}
+ const up=()=>{removeEventListener('pointermove',mm);removeEventListener('pointerup',up);if(!moved)tap(id);else drawDP();};addEventListener('pointermove',mm);addEventListener('pointerup',up);}
 $('#sw').onclick=()=>setMode(mode==='t'?'l':'t');$('#wd').onchange=()=>{relayout();drawTL();};
 document.querySelector('#pn').dataset.m='t';relayout();drawLP();drawTL();
 </script></body></html>
