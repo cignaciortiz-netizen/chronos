@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Meta «La Ruta» (datos inventados)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0a09;--c1:#141210;--c2:#1c1915;--bd:#2a251e;--tx:#f3ece0;--t2:#a89d8c;--t3:#6d6558;--am:#ffb23d;--am2:rgba(255,178,61,.14)}
+body{background:radial-gradient(1200px 600px at 70% -10%,#1d150a 0,transparent 60%),var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:28px 16px 80px}
+.wrap{width:100%;max-width:880px}
+.note{font-size:12px;color:var(--t3);text-align:center;margin-bottom:18px}
+.back{font-size:13px;color:var(--t2);margin-bottom:22px;display:inline-block}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:6px}
+.k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--t3)}
+h1{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,178,61,.4);background:var(--am2);color:var(--am);font-size:12px;padding:6px 12px;border-radius:99px;white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--am);box-shadow:0 0 10px var(--am)}
+/* la frase */
+.say{font-size:38px;line-height:1.12;font-weight:600;letter-spacing:-.02em;margin:34px 0 8px;max-width:640px}
+.say em{font-style:normal;color:var(--am)}
+.sub{color:var(--t2);font-size:15px;max-width:560px}
+/* la ruta */
+.route{position:relative;margin:54px 80px 18px 0;padding:0 4px;height:150px;user-select:none}
+.line{position:absolute;left:0;right:0;top:92px;height:2px;background:var(--bd)}
+.done{position:absolute;left:0;top:91px;height:4px;border-radius:4px;background:linear-gradient(90deg,#8a5a14,var(--am));box-shadow:0 0 18px rgba(255,178,61,.45)}
+.plan{position:absolute;top:84px;width:2px;height:20px;background:var(--t2);opacity:.7}
+.plan span{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.me{position:absolute;top:80px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--am);box-shadow:0 0 0 6px rgba(255,178,61,.16),0 0 26px rgba(255,178,61,.6);display:grid;place-items:center;color:#1a0f02;font-weight:700;font-size:11px}
+.flag{position:absolute;top:0;width:0;height:92px;cursor:pointer}
+.flag .pole{position:absolute;left:0;top:20px;width:1.5px;height:72px;background:var(--bd);transition:.2s}
+.flag .cl{position:absolute;left:0;top:0;height:42px;min-width:74px;padding:0 12px 0 10px;display:flex;flex-direction:column;justify-content:center;background:var(--c2);border:1px solid var(--bd);border-left:none;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%);transition:.2s}
+.flag b{font-size:16px;font-weight:600;line-height:1}
+.flag small{font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.flag.ok .pole{background:var(--am)}.flag.ok .cl{background:var(--am);border-color:var(--am);color:#1a0f02}.flag.ok small{color:#4a3008}
+.flag.now .cl{border-color:var(--am);color:var(--am)}
+.flag:hover .pole{background:var(--t2)}
+.flag.sel .cl{box-shadow:0 0 0 2px rgba(255,178,61,.35)}
+.ends{margin-right:80px;display:flex;justify-content:space-between;font-size:11px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase}
+/* detalle del banderín */
+.sheet{margin-top:26px;border:1px solid var(--bd);background:linear-gradient(180deg,var(--c1),#100e0c);border-radius:20px;padding:20px 22px;display:grid;grid-template-columns:1fr auto;gap:14px 24px;align-items:center;min-height:92px}
+.sheet h3{font-size:17px;font-weight:600}.sheet p{color:var(--t2);font-size:13.5px;margin-top:4px}
+.sheet .big{text-align:right}.big b{font-size:30px;font-weight:600;letter-spacing:-.02em}.big span{display:block;font-size:11px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+/* hoy */
+.today{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px;border-radius:20px;background:var(--am2);border:1px solid rgba(255,178,61,.3)}
+.today.fin{background:var(--c1);border-color:var(--bd)}
+.today h4{font-size:15px;font-weight:600}.today p{font-size:12.5px;color:var(--t2);margin-top:3px}
+.dots{display:flex;gap:6px;margin-top:10px}.dots i{width:22px;height:5px;border-radius:4px;background:#3a3126}.dots i.on{background:var(--am)}
+.btn{border:none;cursor:pointer;background:var(--am);color:#1a0f02;font-weight:600;font-size:14px;padding:13px 22px;border-radius:14px;box-shadow:0 8px 24px rgba(255,178,61,.25);transition:.15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}.today.fin .btn{background:transparent;color:var(--am);box-shadow:none;border:1px solid rgba(255,178,61,.4)}
+/* cajón */
+.drawer{margin-top:22px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd)}
+.tab{background:none;border:none;color:var(--t3);font-size:13px;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--tx);border-color:var(--am)}
+.pane{padding:18px 4px;display:none}.pane.on{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #211d17;font-size:14px}
+.row span{color:var(--t2)}.row em{font-style:normal;color:var(--t3);font-size:12px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini div{background:var(--c1);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.mini b{font-size:22px;font-weight:600;display:block}.mini span{font-size:11px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:640px){.say{font-size:28px}.top{flex-direction:column}.today{flex-direction:column;align-items:stretch}.sheet{grid-template-columns:1fr}.big{text-align:left}}
+</style></head><body><div class="wrap">
+<div class="note">Maqueta con datos inventados · toca los banderines, el botón de hoy y las pestañas</div>
+<a class="back">← Metas</a>
+<div class="top"><div><div class="k">Meta personal · hasta el 30 jun</div><h1>Entrenar con constancia</h1></div><div class="pill"><i></i><span id="st">Al día</span></div></div>
+
+<div class="say" id="say"></div><div class="sub" id="sub"></div>
+
+<div class="route" id="route">
+  <div class="line"></div><div class="done" id="done"></div>
+  <div class="plan" id="plan"><span>Plan</span></div>
+  <div class="me" id="me">Tú</div>
+</div>
+<div class="ends"><span>Inicio · 1 ene</span><span>Meta · 30 jun</span></div>
+
+<div class="sheet" id="sheet"></div>
+
+<div class="today" id="today"></div>
+
+<div class="drawer">
+  <div class="tabs"><button class="tab on" data-t="a">Resumen</button><button class="tab" data-t="b">Lo que alimenta la meta</button><button class="tab" data-t="c">Historial</button></div>
+  <div class="pane on" id="a"><div class="mini"><div><b id="m1"></b><span>Sesiones hechas</span></div><div><b id="m2"></b><span>Plan a hoy</span></div><div><b>5 sem</b><span>Racha</span></div></div></div>
+  <div class="pane" id="b"><div class="row"><span>Hábito · Ir al gimnasio</span><em>Lu a Vi · 07:00</em></div><div class="row"><span>Hábito · Correr 10 minutos</span><em>Ma y Ju</em></div><div class="row"><span>Hábito · Medir avance del mes</span><em>Mensual</em></div></div>
+  <div class="pane" id="c"><div class="row"><span>Banderín 1 · alcanzado</span><em>31 ene</em></div><div class="row"><span>Banderín 2 · alcanzado</span><em>28 feb</em></div><div class="row"><span>Banderín 3 · en curso</span><em>31 mar</em></div></div>
+</div>
+</div>
+<script>
+const TOT=120,flags=[{n:1,at:20,l:'31 ene',t:'Primer mes'},{n:2,at:44,l:'28 feb',t:'Hábito instalado'},{n:3,at:68,l:'31 mar',t:'Ritmo de crucero'},{n:4,at:92,l:'30 abr',t:'Resultados visibles'},{n:5,at:106,l:'31 may',t:'Última subida'},{n:6,at:120,l:'30 jun',t:'Meta'}];
+let done=62,plan=58,hoy=0,sel=3,todayN=2;
+const R=document.getElementById('route'),pc=v=>v/TOT*100+'%';
+function draw(){
+  R.querySelectorAll('.flag').forEach(x=>x.remove());
+  flags.forEach(f=>{const d=document.createElement('div');d.className='flag'+(done>=f.at?' ok':f.n==3?' now':'')+(sel==f.n?' sel':'');d.style.left=pc(f.at);
+   d.innerHTML='<div class="pole"></div><div class="cl"><b>'+f.at+'</b><small>Hito '+f.n+'</small></div>';d.onclick=()=>{sel=f.n;draw();sheet()};R.appendChild(d)});
+  document.getElementById('done').style.width=pc(done);document.getElementById('me').style.left=pc(done);document.getElementById('plan').style.left=pc(plan);
+  const diff=done-plan;
+  document.getElementById('say').innerHTML=diff>=0?'Vas <em>'+diff+' sesiones adelantado</em> de lo planeado.':'Te faltan <em>'+(-diff)+' sesiones</em> para ir al día.';
+  document.getElementById('sub').textContent='Llevas '+done+' de '+TOT+' sesiones. El próximo banderín es el '+flags.find(f=>f.at>done).n+', a '+(flags.find(f=>f.at>done).at-done)+' sesiones.';
+  document.getElementById('st').textContent=diff>=0?'Al día':'Ajustar el plan';
+  document.getElementById('m1').textContent=done;document.getElementById('m2').textContent=plan;
+  const t=document.getElementById('today'),fin=hoy>=todayN;t.className='today'+(fin?' fin':'');
+  t.innerHTML='<div><h4>'+(fin?'Sesión de hoy completa':'Sesión de hoy')+'</h4><p>'+hoy+' de '+todayN+' hábitos hechos</p><div class="dots">'+Array.from({length:todayN},(_,i)=>'<i class="'+(i<hoy?'on':'')+'"></i>').join('')+'</div></div><button class="btn" id="go">'+(fin?'Deshacer':'Completar sesión')+'</button>';
+  document.getElementById('go').onclick=()=>{if(fin){hoy=0;done--}else{hoy=todayN;done++}draw();sheet()};
+}
+function sheet(){const f=flags[sel-1],falta=f.at-done;
+ document.getElementById('sheet').innerHTML='<div><div class="k">Banderín '+f.n+' · '+f.l+'</div><h3 style="margin-top:6px">'+f.t+'</h3><p>'+(falta<=0?'Ya lo alcanzaste. ¡Bien!':'Te faltan '+falta+' sesiones. Al ritmo de ahora llegas en '+Math.ceil(falta/0.8)+' días.')+'</p></div><div class="big"><b>'+f.at+'</b><span>sesiones acumuladas</span></div>'}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
+draw();sheet();
+</script></body></html>
