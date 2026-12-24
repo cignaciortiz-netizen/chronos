@@ -7645,7 +7645,7 @@ function App(){
             fmtWhen,pStats
           })
         :view==='sistemas'
-        ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},e(SistemasView,{sis:juego.sis,onChange:fn=>{setJuego(P=>({...P,sis:fn(P.sis||[])}));forceSync();},projects,habits,onCreateHabit:h=>{setHabits(hs=>[...hs,h]);forceSync();},onPatchHabit:(id,patch)=>{setHabits(hs=>hs.map(x=>x.id===id?{...x,...patch}:x));forceSync();}}))
+        ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},e(SistemasView,{sis:juego.sis,onChange:fn=>{setJuego(P=>({...P,sis:fn(P.sis||[])}));forceSync();},projects,habits,onCreateHabit:h=>{setHabits(hs=>[...hs,h]);forceSync();},onPatchHabit:(id,patch)=>{setHabits(hs=>hs.map(x=>x.id===id?{...x,...patch}:x));forceSync();},onDeleteHabit:id=>{setHabits(hs=>hs.filter(x=>x.id!==id));forceSync();}}))
         :view==='notas'
         ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},e(NotasHub,{nbk,setNbk,projects:projects.filter(p=>p.status!=='archived'),tasks,onPatchProject:(pid,patch)=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,...patch}:p));forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();}}))
         :view==='finanzas'
@@ -18345,15 +18345,15 @@ function sxGear(r,teeth,rev){let p='';const a=Math.PI*2/(teeth*2);for(let i=0;i<
 function sxHabEvents(habits,keys,skipIds){const out=[];(habits||[]).forEach(h=>{if(skipIds&&skipIds.has(h.id)||!h.time)return;keys.forEach((k,d)=>{let occ=false;try{occ=habitOccursOn(h,dateFromDayKey(k));}catch(err){}if(!occ||(h.skipLog||[]).includes(k))return;const s=sxTm(h.time);out.push({h,d,s,e:s+(h.durMin||30)});});});return out;}
 function sxEvents(sys){const ev=[];(sys.rows||[]).forEach(r=>(r.d||[]).forEach(d=>ev.push({r,d,s:sxTm(r.t),e:sxTm(r.t)+(r.m||30)})));return ev;}
 function sxClashes(sys,habits){const keys=sxWeekKeys(),own=new Set((sys.rows||[]).map(r=>r.hid).filter(Boolean)),hv=sxHabEvents(habits,keys,own),ev=sxEvents(sys),out=[];
-  ev.forEach(a=>{const hit=[];
-    if(sxMine(a.r.who))hv.forEach(x=>{if(x.d===a.d&&a.s<x.e&&x.s<a.e)hit.push(x.h.name);});
-    ev.forEach(b=>{if(b!==a&&b.d===a.d&&b.r.id!==a.r.id&&a.s<b.e&&b.s<a.e&&sxWho(b.r.who)===sxWho(a.r.who))hit.push(b.r.w||'otra acción');});
+  ev.forEach(a=>{const hit=[];if(!sxMine(a.r.who))return; // lo delegado no choca con tu agenda
+    hv.forEach(x=>{if(x.d===a.d&&a.s<x.e&&x.s<a.e)hit.push(x.h.name);});
+    ev.forEach(b=>{if(b!==a&&b.d===a.d&&b.r.id!==a.r.id&&sxMine(b.r.who)&&a.s<b.e&&b.s<a.e)hit.push(b.r.w||'otra acción');});
     if(hit.length)out.push({a,hit});});
   return out;}
 function sxFree(sys,habits,row){const keys=sxWeekKeys(),own=new Set((sys.rows||[]).map(r=>r.hid).filter(Boolean)),hv=sxHabEvents(habits,keys,own),ev=sxEvents(sys).filter(x=>x.r.id!==row.id),o=sxTm(row.t),c=[];
   for(let s=360;s<=1260;s+=15)c.push(s);c.sort((a,b)=>Math.abs(a-o)-Math.abs(b-o));
   for(const s of c){const en=s+(row.m||30);if(en>1320)continue;
-    if((row.d||[]).every(d=>{if(sxMine(row.who)&&hv.some(x=>x.d===d&&s<x.e&&x.s<en))return false;if(ev.some(x=>x.d===d&&s<x.e&&x.s<en&&sxWho(x.r.who)===sxWho(row.who)))return false;return true;}))return s;}
+    if((row.d||[]).every(d=>{if(sxMine(row.who)&&hv.some(x=>x.d===d&&s<x.e&&x.s<en))return false;if(sxMine(row.who)&&ev.some(x=>x.d===d&&s<x.e&&x.s<en&&sxMine(x.r.who)))return false;return true;}))return s;}
   return null;}
 function sxLayout(sys,open){const nodes=[{t:'c',x:0,y:0}],lines=[],sides=[[],[]];(sys.phases||[]).forEach((p,i)=>sides[i%2].push(p));
   sides.forEach((list,si)=>{const sg=si?-1:1,hs=list.map(p=>{const n=(sys.rows||[]).filter(r=>r.ph===p).length;return open[sys.id+p]?Math.max(1,n)*68+22:92;}),H=hs.reduce((a,b)=>a+b,0)+24*Math.max(0,list.length-1);let y=-H/2;
@@ -18392,7 +18392,7 @@ function SxBoard({sys,habits,person,open,setOpen,onGoto}){
       e('div',{className:'sx-zc'},e('button',{onClick:()=>zoom(1.3),title:'Acercar'},'＋'),e('button',{onClick:()=>zoom(1/1.3),title:'Alejar'},'−'),e('button',{onClick:fit,title:'Ver todo'},'⤢')),
       e('div',{className:'sx-hint'},'Arrastra para moverte · rueda del mouse para acercar')));
 }
-function SistemasView({sis,onChange,projects,habits,onCreateHabit,onPatchHabit}){
+function SistemasView({sis,onChange,projects,habits,onCreateHabit,onPatchHabit,onDeleteHabit}){
   const[sel,setSel]=useState(null),[nw,setNw]=useState(null),[tab,setTab]=useState('tabla'),[person,setPerson]=useState(null),[modal,setModal]=useState(null),[msg,setMsg]=useState(''),[open,setOpen]=useState({}),[hl,setHl]=useState(null),[drag,setDrag]=useState(null),[ghost,setGhost]=useState(null);
   const list=sis||[],accs=(projects||[]).filter(p=>p.status!=='archived'),accName=id=>(((projects||[]).find(p=>p.id===id))||{}).name||'Sin cuenta';
   const sys=list.find(s=>s.id===sel),flash=t=>{setMsg(t);clearTimeout(flash.t);flash.t=setTimeout(()=>setMsg(''),3200);};
@@ -18401,6 +18401,30 @@ function SistemasView({sis,onChange,projects,habits,onCreateHabit,onPatchHabit})
   const edIn=(v,on,cls,ph)=>e('input',{className:cls,defaultValue:v||'',placeholder:ph,key:String(v),onBlur:ev=>{if(ev.target.value!==(v||''))on(ev.target.value);},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}});
   const toolbar=(inner)=>e('div',{className:'sx'},inner,msg&&e('div',{className:'sx-toast'},msg));
   // ── LISTA ──
+  // Tus acciones (Tú / sin asignar, con día) viven como hábitos en la cuenta del sistema; lo delegado no. Se mantienen solos.
+  const inflight=useRef({});
+  const syncSig=JSON.stringify(list.map(s=>[s.id,s.acc,(s.rows||[]).map(r=>[r.id,r.w,r.d,r.t,r.m,r.who,r.hid])]))+'|'+(habits||[]).filter(h=>h.sysId).map(h=>h.id+(h.projectId||'')+(h.name||'')+(h.time||'')+(h.durMin||'')+JSON.stringify((h.recurrence||{}).days||[])).join(',');
+  useEffect(()=>{
+    const hs=habits||[],fix={},refd=new Set();let ch=false;
+    list.forEach(s=>{const pid=s.acc||(accs[0]||{}).id;(s.rows||[]).forEach(r=>{
+      const mine=sxMine(r.who)&&(r.d||[]).length>0,ex=r.hid&&hs.find(h=>h.id===r.hid);
+      if(ex)refd.add(ex.id);
+      const rec={type:'weekly',interval:1,days:(r.d||[]).map(i=>SX_DK[i]),monthMode:'same',monthDay:1},nm=r.w||'Acción del sistema';
+      if(mine){
+        if(ex){const same=ex.name===nm&&ex.time===r.t&&ex.durMin===r.m&&ex.projectId===pid&&JSON.stringify((ex.recurrence||{}).days||[])===JSON.stringify(rec.days);
+          if(!same)onPatchHabit&&onPatchHabit(ex.id,{name:nm,time:r.t,durMin:r.m,recurrence:rec,projectId:pid});}
+        else if(pid&&!inflight.current[r.id]&&onCreateHabit){const hid=uid();inflight.current[r.id]=1;
+          onCreateHabit({id:hid,projectId:pid,name:nm,time:r.t,fixed:true,durMin:r.m,recurrence:rec,reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null,sysId:s.id});
+          fix[s.id+'|'+r.id]=hid;ch=true;}
+      }else if(ex){ // dejó de ser tuya o sin día: se quita su hábito si no tiene historial; si lo tiene, se conserva sin vínculo
+        if(!(ex.log||[]).length&&onDeleteHabit)onDeleteHabit(ex.id);
+        fix[s.id+'|'+r.id]=null;ch=true;}
+    });});
+    // hábitos de sistemas cuya acción ya no existe (fila o sistema borrados), sin historial
+    hs.filter(h=>h.sysId&&!refd.has(h.id)&&!(h.log||[]).length&&!Object.values(fix).includes(h.id)).forEach(h=>{if(onDeleteHabit)onDeleteHabit(h.id);});
+    if(ch)onChange(ls=>ls.map(s=>({...s,rows:(s.rows||[]).map(r=>{const k=s.id+'|'+r.id;if(!(k in fix))return r;const{hid,...rest}=r;return fix[k]?{...rest,hid:fix[k]}:rest;})})));
+    setTimeout(()=>{inflight.current={};},400);
+  },[syncSig]);
   if(!sys){
     const tot=list.reduce((a,s)=>a+(s.rows||[]).length,0),ck=list.reduce((a,s)=>a+sxClashes(s,habits).length,0),ppl=new Set();list.forEach(s=>(s.rows||[]).forEach(r=>ppl.add(sxWho(r.who))));
     const gids=[...new Set(list.map(s=>s.acc))];
@@ -18484,14 +18508,10 @@ function SistemasView({sis,onChange,projects,habits,onCreateHabit,onPatchHabit})
         e('div',{className:'sx-pl'},pend.length?pend.map(pcard):e('div',{className:'sx-okb'},'✓ Todo colocado')),
         placed.length>0&&e('details',{className:'sx-pd'},e('summary',null,'Ya colocadas ('+placed.length+') · arrastra para repetir en otro día'),e('div',{className:'sx-pl'},placed.map(pcard))),
         e('div',{className:'sx-sep'}),e('h4',null,clist.length?'Hay '+clist.length+' acción'+(clist.length>1?'es':'')+' que choca'+(clist.length>1?'n':''):'Todo cabe en tu semana'),
-        e('p',null,clist.length?'Muévelas arrastrando en el calendario o con el botón de cada una.':'Ninguna acción se pisa con tus hábitos ni con otra del mismo responsable.'),
+        e('p',null,clist.length?'Muévelas arrastrando en el calendario o con el botón de cada una.':'Ninguna acción tuya se pisa con tus hábitos ni con otra tuya.'),
         clist.length?clist.map(c=>{const r=c.a.r,fs=sxFree(sys,habits,r);return e('div',{key:r.id,className:'cx'},e('b',null,r.w||'(sin nombre)'),e('br'),e('small',null,(r.d||[]).map(d=>SX_DF[d]).join(', ')+' '+r.t+' choca con '+c.hit[0]),e('br'),fs!=null?e('button',{className:'sx-btn sm',onClick:()=>{setRow(r.id,{t:sxFt(fs)});flash('Movida a las '+sxFt(fs)+': ya no choca');}},'Mover a las '+sxFt(fs)):e('small',null,'No encontré un horario libre.'));}):e('div',{className:'sx-okb'},'✓ Sin choques'),
-        e('div',{className:'rcap'},e('b',null,mineRows.length),' hábitos para ti · ',e('b',null,rows.reduce((a,r)=>a+(r.d||[]).length,0)),' repeticiones por semana',deleg>0&&e('div',null,deleg+' acción'+(deleg>1?'es':'')+' delegada'+(deleg>1?'s':'')+' no se crea'+(deleg>1?'n':'')+' como hábito tuyo.'),pend.length>0&&e('div',{style:{color:'var(--accent)'}},pend.length+' sin colocar: no se cargan todavía.'),rows.some(r=>!r.who)&&e('div',{style:{color:'var(--accent)'}},'Hay acciones sin responsable: se crean como tuyas.')),
-        e('button',{className:'sx-btn pri',style:{width:'100%',marginTop:14},disabled:!mineRows.length,onClick:()=>{let n=0,u=0;const pid=sys.acc||(accs[0]||{}).id,upr={};
-          mineRows.forEach(r=>{const rec={type:'weekly',interval:1,days:(r.d||[]).map(i=>SX_DK[i]),monthMode:'same',monthDay:1},ex=r.hid&&(habits||[]).find(h=>h.id===r.hid);
-            if(ex){onPatchHabit(ex.id,{name:r.w||ex.name,time:r.t,durMin:r.m,recurrence:rec});u++;}
-            else{const hid=uid();onCreateHabit({id:hid,projectId:pid,name:r.w||'Acción del sistema',time:r.t,fixed:true,durMin:r.m,recurrence:rec,reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null,sysId:sys.id});upr[r.id]=hid;n++;}});
-          upd(s=>({...s,loaded:true,rows:s.rows.map(r=>upr[r.id]?{...r,hid:upr[r.id]}:r)}));flash((n?n+' hábito'+(n>1?'s':'')+' creado'+(n>1?'s':'')+' en tu calendario':'')+(n&&u?' · ':'')+(u?u+' actualizado'+(u>1?'s':''):'')+(cl.length?' (quedan choques por revisar)':''));}},sys.loaded?'Actualizar en mi calendario de hábitos':'Cargar a mi calendario de hábitos'))));
+        e('div',{className:'rcap'},e('b',null,mineRows.length),' hábitos para ti · ',e('b',null,rows.reduce((a,r)=>a+(r.d||[]).length,0)),' repeticiones por semana',deleg>0&&e('div',null,deleg+(deleg>1?' acciones':' acción')+' delegada'+(deleg>1?'s':'')+' no aparece'+(deleg>1?'n':'')+' en tu calendario.'),pend.length>0&&e('div',{style:{color:'var(--accent)'}},pend.length+' sin colocar: aún no son hábitos.'),rows.some(r=>!r.who)&&e('div',{style:{color:'var(--accent)'}},'Hay acciones sin responsable: se crean como tuyas.')),
+        e('div',{className:'rcap',style:{marginTop:12,color:'var(--accent)'}},'✓ Tus acciones se mantienen solas como hábitos en la cuenta «'+accName(sys.acc)+'».'))));
   }
   return toolbar(e('div',{className:'sx-sys'},head,body,ghost&&e('div',{className:'sx-ghost',style:{left:ghost.x+12,top:ghost.y+8}},ghost.t)));
 }

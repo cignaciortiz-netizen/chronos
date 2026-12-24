@@ -855,3 +855,8 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Bug: Sistemas no dejaba añadir otra persona
 - «＋ Otra persona…» usaba `window.prompt`, bloqueado en el celular/APK. Ahora aparece un campo de texto dentro de la fila (Enter o ✓ guarda, Esc o × cancela) y el nombre queda disponible en las demás filas. Verificado en la copia simulada.
+
+### Sistemas: hábitos automáticos solo para lo tuyo + choques solo de lo tuyo
+- Las acciones «Tú»/sin asignar que tienen día se crean y mantienen solas como hábitos en la cuenta del sistema (nombre, hora, duración, días y cuenta se actualizan al editar). Ya no hace falta pulsar «Cargar»: se quitó el botón.
+- Lo delegado (Claude, otra persona) no crea hábito ni choca con tu agenda. Si una acción pasa a otra persona o se borra, su hábito se elimina solo si no tiene historial; si tiene historial se conserva sin vínculo.
+- Los avisos de choque comparan solo acciones tuyas contra tus hábitos y entre sí.
