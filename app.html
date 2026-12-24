@@ -18353,19 +18353,19 @@ function sxHabEvents(habits,keys,skipIds){const out=[],L=SX_CTX.lotes||[],DB=SX_
   const grouped=keys.map((k,d)=>{const g=new Set();L.forEach(l=>{if((l.days||[]).includes(d+1))(l.habitIds||[]).forEach(id=>g.add(id));});return g;});
   (habits||[]).forEach(h=>{if(skipIds&&skipIds.has(h.id)||!(h.fixed&&h.time))return; // solo hábitos con hora que tú fijaste
     keys.forEach((k,d)=>{if(grouped[d].has(h.id))return;let occ=false;try{occ=habitOccursOn(h,dateFromDayKey(k));}catch(err){}if(!occ||(h.skipLog||[]).includes(k))return;const s=sxTm(h.time);out.push({h,d,s,e:s+(h.durMin||30)});});});
-  L.forEach(l=>{if(typeof l.s!=='number')return;if(skipIds&&(l.habitIds||[]).length&&(l.habitIds||[]).every(id=>skipIds.has(id)))return;keys.forEach((k,d)=>{if(!(l.days||[]).includes(d+1))return;out.push({h:{id:'L'+l.id,name:l.name||'Paquete de hábitos',lote:true},d,s:l.s,e:l.s+Math.max(15,l.dur||15)});});});
+  L.forEach(l=>{if(typeof l.s!=='number')return;if(skipIds&&(l.habitIds||[]).length&&(l.habitIds||[]).every(id=>skipIds.has(id)))return;keys.forEach((k,d)=>{if(!(l.days||[]).includes(d+1))return;out.push({h:{id:'L'+l.id,name:l.name||'Paquete de hábitos',lote:true,habitIds:l.habitIds||[]},d,s:l.s,e:l.s+Math.max(15,l.dur||15)});});});
   return out;}
 function sxEvents(sys){const ev=[];(sys.rows||[]).forEach(r=>(r.d||[]).forEach(d=>ev.push({r,d,s:sxTm(r.t),e:sxTm(r.t)+(r.m||30)})));return ev;}
 function sxClashes(sys,habits){const keys=sxWeekKeys(),own=new Set((sys.rows||[]).map(r=>r.hid).filter(Boolean)),hv=sxHabEvents(habits,keys,own),ev=sxEvents(sys),out=[];
   ev.forEach(a=>{const hit=[];if(!sxMine(a.r.who))return; // lo delegado no choca con tu agenda
-    hv.forEach(x=>{if(x.d===a.d&&a.s<x.e&&x.s<a.e)hit.push(x.h.name);});
+    hv.forEach(x=>{if(x.h.habitIds&&a.r.hid&&x.h.habitIds.includes(a.r.hid))return;if(x.d===a.d&&a.s<x.e&&x.s<a.e)hit.push(x.h.name);});
     ev.forEach(b=>{if(b!==a&&b.d===a.d&&b.r.id!==a.r.id&&sxMine(b.r.who)&&a.s<b.e&&b.s<a.e)hit.push(b.r.w||'otra acción');});
     if(hit.length)out.push({a,hit});});
   return out;}
 function sxFree(sys,habits,row){const keys=sxWeekKeys(),own=new Set((sys.rows||[]).map(r=>r.hid).filter(Boolean)),hv=sxHabEvents(habits,keys,own),ev=sxEvents(sys).filter(x=>x.r.id!==row.id),o=sxTm(row.t),c=[];
   for(let s=360;s<=1260;s+=15)c.push(s);c.sort((a,b)=>Math.abs(a-o)-Math.abs(b-o));
   for(const s of c){const en=s+(row.m||30);if(en>1320)continue;
-    if((row.d||[]).every(d=>{if(sxMine(row.who)&&hv.some(x=>x.d===d&&s<x.e&&x.s<en))return false;if(sxMine(row.who)&&ev.some(x=>x.d===d&&s<x.e&&x.s<en&&sxMine(x.r.who)))return false;return true;}))return s;}
+    if((row.d||[]).every(d=>{if(sxMine(row.who)&&hv.some(x=>!(x.h.habitIds&&row.hid&&x.h.habitIds.includes(row.hid))&&x.d===d&&s<x.e&&x.s<en))return false;if(sxMine(row.who)&&ev.some(x=>x.d===d&&s<x.e&&x.s<en&&sxMine(x.r.who)))return false;return true;}))return s;}
   return null;}
 function sxLayout(sys,open){const nodes=[{t:'c',x:0,y:0}],lines=[],sides=[[],[]];(sys.phases||[]).forEach((p,i)=>sides[i%2].push(p));
   sides.forEach((list,si)=>{const sg=si?-1:1,hs=list.map(p=>{const n=(sys.rows||[]).filter(r=>r.ph===p).length;return open[sys.id+p]?Math.max(1,n)*68+22:92;}),H=hs.reduce((a,b)=>a+b,0)+24*Math.max(0,list.length-1);let y=-H/2;
@@ -18499,7 +18499,7 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
     const today=dayKey();
     // soltar una tarjeta sobre otra tuya = ofrecer juntarlas en un paquete de hábitos
     const overRow=(r,d,s0)=>rows.find(o=>o.id!==r.id&&sxMine(o.who)&&(o.d||[]).includes(d)&&s0<sxTm(o.t)+(o.m||30)&&sxTm(o.t)<s0+(r.m||30));
-    const overHabEv=(r,d,s0)=>hv.find(x=>x.d===d&&s0<x.e&&x.s<s0+(r.m||30));
+    const overHabEv=(r,d,s0)=>hv.find(x=>{const pad=x.h.lote?20:0;return x.d===d&&s0<x.e+pad&&x.s-pad<s0+(r.m||30);});
     const dropOn=(r,d,s0)=>{if(!r||!sxMine(r.who))return null;const o=overRow(r,d,s0);if(o)return{k:'r'+o.id,o};const x=overHabEv(r,d,s0);return x?{k:'h'+x.h.id+'-'+x.d,x}:null;};
     const tryGroup=(r,d,s0)=>{const t=dropOn(r,d,s0);if(!t)return false;
       if(t.o)setGrp({a:r.id,b:t.o.id,d,name:(t.o.pk&&((lotes||[]).find(l=>l.id===t.o.pk)||{}).name)||'',extra:[]});
@@ -18531,21 +18531,21 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
         placed.length>0&&e('details',{className:'sx-pd'},e('summary',null,'Ya colocadas ('+placed.length+') · arrastra para repetir en otro día'),e('div',{className:'sx-pl'},placed.map(pcard))),
         e('div',{className:'sx-sep'}),e('h4',null,clist.length?'Hay '+clist.length+' acción'+(clist.length>1?'es':'')+' que choca'+(clist.length>1?'n':''):'Todo cabe en tu semana'),
         e('p',null,clist.length?'Muévelas arrastrando en el calendario o con el botón de cada una.':'Ninguna acción tuya se pisa con tus hábitos ni con otra tuya.'),
-        clist.length?clist.map(c=>{const r=c.a.r,fs=sxFree(sys,habits,r);return e('div',{key:r.id,className:'cx'},e('b',null,r.w||'(sin nombre)'),e('br'),e('small',null,(r.d||[]).map(d=>SX_DF[d]).join(', ')+' '+r.t+' choca con '+c.hit[0]),e('br'),fs!=null?e('button',{className:'sx-btn sm',onClick:()=>{setRow(r.id,{t:sxFt(fs)});flash('Movida a las '+sxFt(fs)+': ya no choca');}},'Mover a las '+sxFt(fs)):e('small',null,'No encontré un horario libre.'));}):e('div',{className:'sx-okb'},'✓ Sin choques'),
+        clist.length?clist.map(c=>{const r=c.a.r,fs=sxFree(sys,habits,r);return e('div',{key:r.id,className:'cx'},e('b',null,r.w||'(sin nombre)'),e('br'),e('small',null,(r.d||[]).map(d=>SX_DF[d]).join(', ')+' '+r.t+' choca con '+c.hit[0]),e('br'),fs!=null?e('button',{className:'sx-btn sm',onClick:()=>{setRow(r.id,{t:sxFt(fs)});flash('Movida a las '+sxFt(fs)+': ya no choca');}},'Mover a las '+sxFt(fs)):e('small',null,'No encontré un horario libre.'),(lotes||[]).filter(l=>(l.days||[]).includes(c.a.d+1)&&!(r.pk===l.id)).slice(0,3).map(l=>e('button',{key:l.id,className:'sx-btn sm',style:{marginLeft:6,marginTop:6},title:'La acción pasa a formar parte del paquete y deja de chocar',onClick:()=>mkPack({a:r.id,b:null,d:c.a.d,tgt:{id:'L'+l.id,lote:true},name:'',extra:[]})},'▤ Meter en «'+l.name+'»')));}):e('div',{className:'sx-okb'},'✓ Sin choques'),
         e('div',{className:'rcap'},e('b',null,mineRows.length),' hábitos para ti · ',e('b',null,rows.reduce((a,r)=>a+(r.d||[]).length,0)),' repeticiones por semana',deleg>0&&e('div',null,deleg+(deleg>1?' acciones':' acción')+' delegada'+(deleg>1?'s':'')+' no aparece'+(deleg>1?'n':'')+' en tu calendario.'),pend.length>0&&e('div',{style:{color:'var(--accent)'}},pend.length+' sin colocar: aún no son hábitos.'),rows.some(r=>!r.who)&&e('div',{style:{color:'var(--accent)'}},'Hay acciones sin responsable: se crean como tuyas.')),
         e('div',{className:'rcap',style:{marginTop:12,color:'var(--accent)'}},'✓ Tus acciones se mantienen solas como hábitos en la cuenta «'+accName(sys.acc)+'».'))));
   }
-  const mkPack=()=>{if(!grp||!onSaveLote)return;const A=(sys.rows||[]).find(r=>r.id===grp.a),B=grp.b&&(sys.rows||[]).find(r=>r.id===grp.b);if(!A||(grp.b&&!B)){setGrp(null);return;}
+  const mkPack=gg=>{const G=gg&&gg.a?gg:G;if(!G||!onSaveLote)return;const A=(sys.rows||[]).find(r=>r.id===G.a),B=G.b&&(sys.rows||[]).find(r=>r.id===G.b);if(!A||(G.b&&!B)){setGrp(null);return;}
     const pid=sys.acc||(accs[0]||{}).id,mk=r=>{const hid=uid();onCreateHabit({id:hid,projectId:pid,name:r.w||'Acción del sistema',time:r.t,fixed:true,durMin:r.m,recurrence:{type:'weekly',interval:1,days:(r.d||[]).map(i=>SX_DK[i]),monthMode:'same',monthDay:1},reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null,sysId:sys.id});return hid;};
-    const hA=A.hid||mk(A),hB=B?(B.hid||mk(B)):null,nm=(grp.name||'').trim()||'Paquete de hábitos';
+    const hA=A.hid||mk(A),hB=B?(B.hid||mk(B)):null,nm=(G.name||'').trim()||'Paquete de hábitos';
     let old=null,baseIds=[],start=0,dur=0;
     if(B){old=B.pk&&(lotes||[]).find(l=>l.id===B.pk)||null;if(old){baseIds=old.habitIds||[];start=old.s;dur=old.dur||0;}else{baseIds=[hB];start=sxTm(B.t);dur=B.m||30;}}
-    else if(grp.tgt.lote){old=(lotes||[]).find(l=>'L'+l.id===grp.tgt.id)||null;if(!old){setGrp(null);return;}baseIds=old.habitIds||[];start=old.s;dur=old.dur||0;}
-    else{const hb=(habits||[]).find(h=>h.id===grp.tgt.id);if(!hb){setGrp(null);return;}baseIds=[hb.id];start=sxTm(hb.time);dur=hb.durMin||30;}
-    const aT=start+dur,ex=(grp.extra||[]).filter(id=>!baseIds.includes(id)&&id!==hA),exDur=ex.reduce((t,id)=>t+(((habits||[]).find(h=>h.id===id)||{}).durMin||15),0);
+    else if(G.tgt.lote){old=(lotes||[]).find(l=>'L'+l.id===G.tgt.id)||null;if(!old){setGrp(null);return;}baseIds=old.habitIds||[];start=old.s;dur=old.dur||0;}
+    else{const hb=(habits||[]).find(h=>h.id===G.tgt.id);if(!hb){setGrp(null);return;}baseIds=[hb.id];start=sxTm(hb.time);dur=hb.durMin||30;}
+    const aT=old?start:start+dur,ex=(G.extra||[]).filter(id=>!baseIds.includes(id)&&id!==hA),exDur=ex.reduce((t,id)=>t+(((habits||[]).find(h=>h.id===id)||{}).durMin||15),0);
     const ids=[...new Set([...baseIds,hA,...ex])],pk=old?old.id:uid();
-    onSaveLote({...(old||{}),id:pk,name:old?old.name:nm,habitIds:ids,s:start,days:old?[...new Set([...(old.days||[]),grp.d+1])]:[grp.d+1],dur:dur+(A.m||30)+exDur,rem:old?old.rem:false});
-    upd(S=>({...S,rows:S.rows.map(r=>r.id===A.id?{...r,hid:hA,pk,d:(r.d||[]).includes(grp.d)?r.d:[...(r.d||[]),grp.d].sort(),t:sxFt(aT)}:(B&&r.id===B.id)?{...r,hid:hB,pk}:r)}));
+    onSaveLote({...(old||{}),id:pk,name:old?old.name:nm,habitIds:ids,s:start,days:old?[...new Set([...(old.days||[]),G.d+1])]:[G.d+1],dur:old?dur+exDur:dur+(A.m||30)+exDur,rem:old?old.rem:false});
+    upd(S=>({...S,rows:S.rows.map(r=>r.id===A.id?{...r,hid:hA,pk,d:(r.d||[]).includes(G.d)?r.d:[...(r.d||[]),G.d].sort(),t:sxFt(aT)}:(B&&r.id===B.id)?{...r,hid:hB,pk}:r)}));
     flash('Paquete «'+(old?old.name:nm)+'» con '+ids.length+' hábitos');setGrp(null);};
   const grpA=grp&&(sys.rows||[]).find(r=>r.id===grp.a),grpB=grp&&grp.b&&(sys.rows||[]).find(r=>r.id===grp.b);
   const grpTgtLote=grp&&!grp.b&&grp.tgt&&grp.tgt.lote?(lotes||[]).find(l=>'L'+l.id===grp.tgt.id):null;

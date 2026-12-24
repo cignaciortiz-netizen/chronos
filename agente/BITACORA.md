@@ -877,3 +877,8 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - Se puede soltar sobre un hábito suelto (crea paquete con él), sobre un paquete existente (se añade) o sobre otra acción del sistema. El panel permite incorporar además hábitos de la rutina del día (chips ＋/✓) que ocurren ese día y no están ya en un paquete.
 - Los paquetes se dibujan distintos en el calendario (▤ nombre · N hábitos).
 - Bug propio corregido: la clase `pk` (panel lateral) chocaba con mi marca de paquete; renombrada a `pkg`.
+
+### Sistemas · meter acciones dentro de un paquete (p. ej. «Tareas Rutinarias»)
+- En cada aviso de choque aparece «▤ Meter en «paquete»» para los paquetes que aplican ese día: la acción pasa a ser un hábito más del paquete (sin alargarlo) y deja de chocar.
+- Soltar sobre un paquete tiene zona más generosa (±20 min). Un paquete que contiene la acción ya no cuenta como choque con ella (ni en «Mover a…»).
+- Al añadir a un paquete existente se conserva su horario y duración.
