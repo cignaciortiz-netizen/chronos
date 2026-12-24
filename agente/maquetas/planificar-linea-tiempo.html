@@ -11,8 +11,8 @@
 .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.hd h3{margin:0;font-size:15px;flex:1}.hint{color:var(--t3);font-size:12px}
 .chk{display:flex;gap:6px;align-items:center;color:var(--t2);font-size:12.5px;cursor:pointer}.chk input{accent-color:var(--ac)}
 .tl{overflow-x:auto;padding-bottom:6px}.tin{position:relative;min-width:max-content}
-.wk{display:flex;height:22px}.wk div{border-left:1px solid var(--line);font-size:10.5px;color:var(--t3);padding-left:6px;flex:none}
-.dy{display:flex;height:20px}.dy div{flex:none;text-align:center;font-size:10px;color:var(--t3);border-left:1px solid #1d1a17}.dy .we{color:#4a443d}.dy .td{color:var(--ac);font-weight:700}
+.wk{position:relative;height:20px}.wk div{border-left:1px solid var(--line);font-size:11px;color:var(--t2);padding-left:6px;text-transform:capitalize;white-space:nowrap;overflow:hidden}
+.dy{display:flex;height:36px}.dy div{flex:none;text-align:center;font-size:10px;line-height:15px;padding-top:2px;color:var(--t3);border-left:1px solid #1d1a17}.dy em{font-style:normal;font-size:11px;color:var(--t2)}.dy .we em{color:#4a443d}.dy .td em{color:var(--ac)}.dy .we{color:#4a443d}.dy .td{color:var(--ac);font-weight:700}
 .rows{position:relative}.rw{position:relative;height:58px;border-top:1px solid var(--line)}
 .we-bg{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.018);pointer-events:none}
 .today{position:absolute;top:0;bottom:0;width:2px;background:var(--ac);box-shadow:0 0 14px var(--ac);z-index:4;pointer-events:none}.today::before{content:'Hoy';position:absolute;top:-2px;left:5px;font-size:10px;color:var(--ac);font-weight:700}
@@ -31,50 +31,70 @@
 .dayc h5{margin:0 0 4px;font-size:12px;color:var(--t2);font-weight:600;display:flex;justify-content:space-between}.dayc h5 span{color:var(--t3);font-weight:400}
 .tk{display:flex;gap:9px;align-items:flex-start;padding:4px 0;font-size:13px;cursor:pointer}.tk .cb{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--t3);flex:none;margin-top:2px;display:grid;place-items:center;font-size:10px;color:#000}.tk.done .cb{background:var(--ac);border-color:var(--ac)}.tk.done span{text-decoration:line-through;color:var(--t3)}
 .btn{border:1px solid var(--line);background:var(--bg3);color:var(--t0);border-radius:12px;padding:9px 13px;cursor:pointer;font:inherit;font-size:13px}.btn:hover{border-color:var(--acbd)}
+.btn.pri{background:var(--ac);color:#1a1100;border-color:var(--ac);font-weight:600}#wt{width:100%;background:var(--bg3);color:var(--t0);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:13px;resize:vertical}#wd{background:var(--bg3);color:var(--t0);border:1px solid var(--line);border-radius:10px;padding:7px;font:inherit}.ren{background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--t0);font:inherit;font-weight:600;font-size:15px;width:100%;padding:2px 0}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:var(--bg3);color:var(--t2);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:12.5px}.tabs button.on{background:var(--acbg);border-color:var(--ac);color:var(--ac)}
 </style></head><body>
 <div class="top"><small>Maqueta · datos inventados</small><h1>Proyecto musical · línea de tiempo</h1><p>Para fases que duran días o semanas: arrastra y estira cada fase; las tareas se reparten solas según tu ritmo.</p></div>
 <div class="page">
+ <div class="card" id="wiz"><div class="hd"><h3>① Escribe todo lo que hay que hacer</h3><span class="hint">Una cosa por línea, en cualquier orden</span></div>
+  <textarea id="wt" rows="7" placeholder="Ej: Definir concepto del álbum&#10;Elegir canciones&#10;Grabar voces..."></textarea>
+  <div class="hint" style="margin:6px 0 10px">¿Ya tienes etapas? Escribe una línea con # (ej. <b>#Grabación</b>) y lo que va debajo queda en esa fase. Si no, yo las armo.</div>
+  <div class="row"><label>② ¿Para cuándo?</label><input type="date" id="wd" value="2027-02-12"><span class="hint" id="wr"></span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="wg">③ Armar mi plan</button><button class="btn" id="wa">+ Añadir como fase nueva</button><button class="btn" id="wc">Ejemplo</button></div>
+  <div class="msg" id="wm" style="display:none;margin-top:10px"></div></div>
  <div class="card"><div class="hd"><h3>Fases en el tiempo</h3><label class="chk"><input type="checkbox" id="chain" checked> Encadenar fases</label><label class="chk"><input type="checkbox" id="wkend"> Contar fines de semana</label></div>
   <div class="tl"><div class="tin" id="tin"></div></div>
   <div class="lg"><span>Arrastra la barra para moverla · estira los bordes para alargarla o acortarla · toca una barra para ver su detalle</span></div></div>
  <div class="rate"><div class="card" id="rate"></div><div class="card"><div class="hd"><h3 id="agt">Agenda de la fase</h3></div><div class="ag" id="ag"></div></div></div>
 </div>
 <script>
-const D0=new Date(2026,11,21),NDAYS=63,DW=26,TODAY=3,DN=['Do','Lu','Ma','Mi','Ju','Vi','Sa'];
+const D0=new Date(2026,11,21),NDAYS0=63,DW=26,TODAY=3,DN=['Do','Lu','Ma','Mi','Ju','Vi','Sa'];
 const mk=(a,d,m)=>a.map((x,i)=>({n:x,d:i<d,m}));
 const ph=[
  {id:1,n:'Fase 1 · Preparación',s:0,e:6,rate:2,t:mk(['Definir el concepto del álbum','Elegir 8 canciones','Contactar al estudio','Reservar fechas de grabación','Armar presupuesto','Crear carpeta de referencias'],3,30)},
  {id:2,n:'Fase 2 · Producción',s:7,e:27,rate:2,t:mk(['Grabar guitarras base','Grabar voces tema 1','Grabar voces tema 2','Grabar bajo','Grabar percusión','Arreglos de cuerdas','Revisar mezcla 1','Revisar mezcla 2','Ajustar masterización','Elegir portada','Escribir créditos','Preparar versión en vivo','Probar sonido en escenario','Backup de sesiones'],0,45)},
  {id:3,n:'Fase 3 · Difusión',s:28,e:38,rate:2,t:mk(['Escribir nota de prensa','Crear 9 piezas para redes','Calendarizar publicaciones','Enviar a radios','Preparar lanzamiento','Responder primeros mensajes','Medir resultados','Agradecer a colaboradores','Planificar gira'],0,30)}
 ];
-let sel=2;const $=s=>document.querySelector(s),dt=i=>new Date(D0.getTime()+i*864e5),we=i=>[0,6].includes(dt(i).getDay()),cw=()=>$('#wkend').checked;
+let NDAYS=NDAYS0,sel=1;const $=s=>document.querySelector(s),dt=i=>new Date(D0.getTime()+i*864e5),we=i=>[0,6].includes(dt(i).getDay()),cw=()=>$('#wkend').checked;
 const work=(a,b)=>{const o=[];for(let i=a;i<=b;i++)if(cw()||!we(i))o.push(i);return o;};
-const pend=p=>p.t.filter(x=>!x.d);
+const short=p=>p.n.includes('·')?p.n.split('·')[1].trim():p.n;const pend=p=>p.t.filter(x=>!x.d);
 function dist(p){const days=work(Math.max(p.s,TODAY),p.e),pd=pend(p),out=new Map();if(!days.length){return out;}pd.forEach((t,k)=>{const di=days[Math.min(days.length-1,Math.floor(k*days.length/pd.length))];(out.get(di)||out.set(di,[]).get(di)).push(t);});return out;}
-function draw(){const T=$('#tin');const W=NDAYS*DW;T.style.width=W+'px';let h='<div class="wk">';
- for(let w=0;w<NDAYS/7;w++){const a=dt(w*7),b=dt(w*7+6);h+=`<div style="width:${7*DW}px">Sem ${w+1} · ${a.getDate()}/${a.getMonth()+1}–${b.getDate()}/${b.getMonth()+1}</div>`;}
- h+='</div><div class="dy">';for(let i=0;i<NDAYS;i++)h+=`<div class="${we(i)?'we':''} ${i===TODAY?'td':''}" style="width:${DW}px">${DN[dt(i).getDay()][0]}</div>`;h+='</div><div class="rows">';
+function draw(){const T=$('#tin');const W=NDAYS*DW;T.style.width=W+'px';let h='<div class="wk">';const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ for(let i=0;i<NDAYS;i++){const d=dt(i);if(i===0||d.getDate()===1){let j=i;while(j<NDAYS&&(j===i||dt(j).getDate()!==1))j++;h+=`<div style="position:absolute;left:${i*DW}px;width:${(j-i)*DW}px">${MES[d.getMonth()]}${d.getMonth()===0&&d.getDate()===1?' '+d.getFullYear():''}</div>`;}}
+ h+='</div><div class="dy">';for(let i=0;i<NDAYS;i++){const d=dt(i);h+=`<div class="${we(i)?'we':''} ${i===TODAY?'td':''}" style="width:${DW}px">${DN[d.getDay()][0]}<br><em>${d.getDate()}</em></div>`;}
+ h+='</div><div class="rows">';
  for(let i=0;i<NDAYS;i++)if(we(i))h+=`<div class="we-bg" style="left:${i*DW}px;width:${DW}px"></div>`;
  h+=`<div class="today" style="left:${TODAY*DW+DW/2-1}px"></div>`;
  ph.forEach(p=>{const pd=pend(p),days=work(Math.max(p.s,TODAY),p.e),per=days.length?pd.length/days.length:0,over=per>4,done=p.t.length-pd.length;
-  const nw=(p.e-p.s+1)*DW<190;h+=`<div class="rw">${nw?`<div class="nm" style="left:${(p.e+1)*DW+10}px">${p.n.split('·')[1].trim()} · ${done}/${p.t.length} · ${per.toFixed(1)}/día</div>`:''}<div class="bar ${sel===p.id?'sel':''} ${over?'ov':''}" data-id="${p.id}" style="left:${p.s*DW}px;width:${(p.e-p.s+1)*DW}px"><div class="pg" style="width:${done/p.t.length*100}%"></div><div class="hdl l" data-h="l"></div>${nw?'':`<b>${p.n.split('·')[1].trim()}</b><small>${done}/${p.t.length} · ${per.toFixed(1)}/día</small>`}<div class="hdl r" data-h="r"></div></div></div>`;});
+  const nw=(p.e-p.s+1)*DW<190;h+=`<div class="rw">${nw?`<div class="nm" style="left:${(p.e+1)*DW+10}px">${short(p)} · ${done}/${p.t.length} · ${per.toFixed(1)}/día</div>`:''}<div class="bar ${sel===p.id?'sel':''} ${over?'ov':''}" data-id="${p.id}" style="left:${p.s*DW}px;width:${(p.e-p.s+1)*DW}px"><div class="pg" style="width:${done/p.t.length*100}%"></div><div class="hdl l" data-h="l"></div>${nw?'':`<b>${short(p)}</b><small>${done}/${p.t.length} · ${per.toFixed(1)}/día</small>`}<div class="hdl r" data-h="r"></div></div></div>`;});
  h+='</div>';T.innerHTML=h;
  T.querySelectorAll('.bar').forEach(b=>{b.onpointerdown=e=>drag(e,+b.dataset.id,e.target.dataset.h||'m');});drawSide();}
 function drawSide(){const p=ph.find(x=>x.id===sel),pd=pend(p),days=work(Math.max(p.s,TODAY),p.e),per=days.length?pd.length/days.length:0;
- $('#rate').innerHTML=`<div class="hd"><h3>${p.n}</h3></div>
- <div class="row"><label>Tareas por día</label><input type="range" id="rt" min="1" max="6" step=".5" value="${Math.min(6,Math.max(1,per||p.rate)).toFixed(1)}"><b id="rtv">${(Math.min(6,Math.max(1,per||p.rate))).toFixed(1)}</b></div>
+ $('#rate').innerHTML=`<div class="hd"><input class="ren" id="rn" value="${p.n}" title="Toca para renombrar"></div>
+ <div class="row"><label>Tareas por día</label><input type="range" id="rt" min=".2" max="6" step=".1" value="${Math.min(6,Math.max(.2,per||p.rate)).toFixed(1)}"><b id="rtv">${(Math.min(6,Math.max(.2,per||p.rate))).toFixed(1)}</b></div>
  <div class="hint" style="margin-bottom:10px">Mueve el ritmo y la barra se alarga o se acorta sola. O al revés: estira la barra y el ritmo se recalcula.</div>
- <div class="msg ${per>4?'warn':''}">${pd.length?`Quedan <b>${pd.length} tareas</b> (${Math.round(pd.reduce((a,x)=>a+x.m,0)/60*10)/10} h) en <b>${days.length} días hábiles</b> → <b>${per.toFixed(1)} tareas/día</b>.${per>4?' Es mucho para un día: alarga la fase o baja el ritmo.':' Es un ritmo llevadero.'}`:'Fase completa 🎉'}</div>
- <div class="lbl">Hoy toca</div>${ph.map(q=>(dist(q).get(TODAY)||[]).map(t=>`<div class="tk" data-p="${q.id}" data-n="${t.n}"><div class="cb"></div><span>${t.n} <small style="color:var(--t3)">· ${q.n.split('·')[1].trim()}</small></span></div>`).join('')).join('')||'<div class="hint">Nada agendado para hoy.</div>'}`;
+ <div class="msg ${per>4?'warn':''}">${pd.length?`Quedan <b>${pd.length} ${pd.length>1?'tareas':'tarea'}</b> (${Math.round(pd.reduce((a,x)=>a+x.m,0)/60*10)/10} h) en <b>${days.length} ${days.length===1?'día hábil':'días hábiles'}</b> → <b>${per.toFixed(1)} tareas/día</b>.${per>4?' Es mucho para un día: alarga la fase o baja el ritmo.':' Es un ritmo llevadero.'}`:'Fase completa 🎉'}</div>
+ <div class="lbl">Hoy toca</div>${ph.map(q=>(dist(q).get(TODAY)||[]).map(t=>`<div class="tk" data-p="${q.id}" data-n="${t.n}"><div class="cb"></div><span>${t.n} <small style="color:var(--t3)">· ${short(q)}</small></span></div>`).join('')).join('')||'<div class="hint">Nada agendado para hoy.</div>'}`;
+ $('#rn').oninput=e=>{p.n=e.target.value||'Fase';draw0();};
  $('#rt').oninput=e=>{const r=+e.target.value;$('#rtv').textContent=r.toFixed(1);const need=Math.max(1,Math.ceil(pd.length/r));let c=0,i=Math.max(p.s,TODAY);while(c<need&&i<NDAYS){if(cw()||!we(i))c++;if(c<need)i++;}const ne=i,delta=ne-p.e;p.e=ne;if($('#chain').checked)ph.filter(q=>q.s>p.s).forEach(q=>{q.s+=delta;q.e+=delta;});draw();};
  document.querySelectorAll('#rate .tk').forEach(el=>el.onclick=()=>{const q=ph.find(x=>x.id===+el.dataset.p),t=q.t.find(x=>x.n===el.dataset.n);t.d=true;el.classList.add('done');el.querySelector('.cb').textContent='✓';setTimeout(draw,350);});
- $('#agt').textContent='Agenda · '+p.n.split('·')[1].trim();const m=dist(p);let h='';[...m.keys()].sort((a,b)=>a-b).forEach(i=>{const d=dt(i);h+=`<div class="dayc ${i===TODAY?'td':''}"><h5>${i===TODAY?'Hoy · ':''}${['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]} ${d.getDate()}/${d.getMonth()+1}<span>${m.get(i).length} ${m.get(i).length>1?'tareas':'tarea'} · ${m.get(i).reduce((a,x)=>a+x.m,0)} min</span></h5>${m.get(i).map(t=>`<div class="tk"><div class="cb"></div><span>${t.n}</span></div>`).join('')}</div>`;});
+ $('#agt').textContent='Agenda · '+short(p);const m=dist(p);let h='';[...m.keys()].sort((a,b)=>a-b).forEach(i=>{const d=dt(i);h+=`<div class="dayc ${i===TODAY?'td':''}"><h5>${i===TODAY?'Hoy · ':''}${['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]} ${d.getDate()}/${d.getMonth()+1}<span>${m.get(i).length} ${m.get(i).length>1?'tareas':'tarea'} · ${m.get(i).reduce((a,x)=>a+x.m,0)} min</span></h5>${m.get(i).map(t=>`<div class="tk"><div class="cb"></div><span>${t.n}</span></div>`).join('')}</div>`;});
  $('#ag').innerHTML=h||'<div class="hint">No hay tareas pendientes.</div>';}
 function drag(e,id,mode){e.preventDefault();sel=id;const p=ph.find(x=>x.id===id),x0=e.clientX,s0=p.s,e0=p.e,snap=ph.map(q=>({s:q.s,e:q.e}));let mv=false;
  const mm=ev=>{const d=Math.round((ev.clientX-x0)/DW);if(!d&&!mv)return;mv=true;let ds=0;
   if(mode==='m'){p.s=Math.max(0,s0+d);p.e=p.s+(e0-s0);ds=p.s-s0;}else if(mode==='r'){p.e=Math.max(p.s,e0+d);ds=p.e-e0;}else{p.s=Math.min(p.e,Math.max(0,s0+d));}
   if($('#chain').checked&&mode!=='l'){ph.forEach((q,i)=>{if(q.s>snap[ph.indexOf(p)].s&&q!==p){q.s=snap[i].s+ds;q.e=snap[i].e+ds;}});}draw();};
  const up=()=>{removeEventListener('pointermove',mm);removeEventListener('pointerup',up);draw();};addEventListener('pointermove',mm);addEventListener('pointerup',up);draw();}
+function draw0(){const a=document.activeElement&&document.activeElement.id==='rn';const v=$('#rn')&&$('#rn').value,pos=a?$('#rn').selectionStart:0;draw();if(a){const el=$('#rn');el.focus();el.setSelectionRange(pos,pos);}}
+function parse(off){off=off||0;const lines=$('#wt').value.split('\n').map(x=>x.trim()).filter(Boolean),groups=[];let cur=null;lines.forEach(l=>{if(l[0]==='#'){cur={n:l.replace(/^#+\s*/,''),t:[]};groups.push(cur);}else{if(!cur){cur={n:null,t:[]};groups.push(cur);}cur.t.push({n:l,d:false,m:30});}});
+ const flat=groups.filter(g=>g.n===null).flatMap(g=>g.t);if(flat.length){const k=Math.max(1,Math.round(flat.length/6)),size=Math.ceil(flat.length/k);const auto=[];for(let i=0;i<k;i++)auto.push({n:'Fase '+(off+i+1),t:flat.slice(i*size,(i+1)*size)});const named=groups.filter(g=>g.n!==null);return groups[0].n===null?[...auto,...named]:[...named,...auto];}return groups;}
+function build(groups,append){const meta=new Date($('#wd').value+'T00:00:00'),mi=Math.round((meta-D0)/864e5);NDAYS=Math.max(NDAYS0,Math.min(150,mi+7));
+ const total=groups.reduce((a,g)=>a+g.t.length,0),days=work(append&&ph.length?ph[ph.length-1].e+1:TODAY,Math.max(TODAY,mi)).length||1,rate=Math.min(6,Math.max(.1,total/days));let cur=append&&ph.length?ph[ph.length-1].e+1:TODAY;if(!append)ph.length=0;
+ groups.forEach(g=>{const n=g.t.length,need=Math.max(1,Math.round(n*days/total));let c=0,i=cur;while(!cw()&&we(i))i++;const st=i;while(c<need){if(cw()||!we(i))c++;if(c<need)i++;}ph.push({id:Date.now()+ph.length,n:g.n,s:st,e:i,rate,t:g.t});cur=i+1;});
+ sel=ph[ph.length-1].id;if(!append)sel=ph[0].id;draw();const m=$('#wm');m.style.display='block';m.innerHTML=`Listo: <b>${groups.length} fase${groups.length>1?'s':''}</b> con <b>${total} tareas</b>. Para llegar a la meta basta con <b>${rate>=1?rate.toFixed(1)+' tareas por día':'1 tarea cada '+(1/rate).toFixed(0)+' días'}</b>. Ahora puedes mover o estirar cada barra si quieres otro ritmo.`;}
+$('#wg').onclick=()=>{const g=parse();if(!g.length){return;}build(g,false);};
+$('#wa').onclick=()=>{const g=parse(ph.length);if(!g.length)return;const gg=g.map(x=>({n:x.n||'Fase nueva',t:x.t}));build(gg,true);};
+$('#wc').onclick=()=>{$('#wt').value=['Definir el concepto','Elegir las canciones','Contactar al estudio','Armar presupuesto','Grabar guitarras','Grabar voces','Grabar bajo','Grabar percusión','Revisar mezcla','Ajustar masterización','Elegir portada','Escribir nota de prensa','Crear piezas para redes','Calendarizar publicaciones','Enviar a radios','Preparar el lanzamiento'].join('\n');$('#wg').click();};
+$('#wd').onchange=()=>{const m=new Date($('#wd').value+'T00:00:00'),n=Math.round((m-D0)/864e5);$('#wr').textContent='Faltan '+Math.max(0,work(TODAY,n).length)+' días hábiles';};$('#wd').onchange();
 $('#wkend').onchange=draw;draw();
 </script></body></html>
