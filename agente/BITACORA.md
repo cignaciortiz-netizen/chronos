@@ -885,3 +885,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Sistemas · soltar sobre el paquete tiene prioridad
 - Al soltar una acción, si bajo ella hay un paquete y también un hábito suelto (o otra acción), el paquete gana. Antes se elegía el primero encontrado y podía ofrecer crear un paquete nuevo con un hábito suelto en vez de entrar a «Tareas Rutinarias».
+
+### Sistemas · fix: «Añadir» al paquete no hacía nada
+- Error mío al refactorizar `mkPack` (variable que se referenciaba a sí misma → excepción silenciosa). Corregido; probado pulsando «Añadir» tras arrastrar: el paquete recibe la acción y los hábitos marcados.

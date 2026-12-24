@@ -18535,7 +18535,7 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
         e('div',{className:'rcap'},e('b',null,mineRows.length),' hábitos para ti · ',e('b',null,rows.reduce((a,r)=>a+(r.d||[]).length,0)),' repeticiones por semana',deleg>0&&e('div',null,deleg+(deleg>1?' acciones':' acción')+' delegada'+(deleg>1?'s':'')+' no aparece'+(deleg>1?'n':'')+' en tu calendario.'),pend.length>0&&e('div',{style:{color:'var(--accent)'}},pend.length+' sin colocar: aún no son hábitos.'),rows.some(r=>!r.who)&&e('div',{style:{color:'var(--accent)'}},'Hay acciones sin responsable: se crean como tuyas.')),
         e('div',{className:'rcap',style:{marginTop:12,color:'var(--accent)'}},'✓ Tus acciones se mantienen solas como hábitos en la cuenta «'+accName(sys.acc)+'».'))));
   }
-  const mkPack=gg=>{const G=gg&&gg.a?gg:G;if(!G||!onSaveLote)return;const A=(sys.rows||[]).find(r=>r.id===G.a),B=G.b&&(sys.rows||[]).find(r=>r.id===G.b);if(!A||(G.b&&!B)){setGrp(null);return;}
+  const mkPack=gg=>{const G=gg&&gg.a?gg:grp;if(!G||!onSaveLote)return;const A=(sys.rows||[]).find(r=>r.id===G.a),B=G.b&&(sys.rows||[]).find(r=>r.id===G.b);if(!A||(G.b&&!B)){setGrp(null);return;}
     const pid=sys.acc||(accs[0]||{}).id,mk=r=>{const hid=uid();onCreateHabit({id:hid,projectId:pid,name:r.w||'Acción del sistema',time:r.t,fixed:true,durMin:r.m,recurrence:{type:'weekly',interval:1,days:(r.d||[]).map(i=>SX_DK[i]),monthMode:'same',monthDay:1},reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null,sysId:sys.id});return hid;};
     const hA=A.hid||mk(A),hB=B?(B.hid||mk(B)):null,nm=(G.name||'').trim()||'Paquete de hábitos';
     let old=null,baseIds=[],start=0,dur=0;
