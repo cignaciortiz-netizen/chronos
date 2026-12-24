@@ -900,3 +900,8 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Sistemas · acciones dentro de un paquete no cuentan como choque
 - Una acción que forma parte de un paquete de hábitos (ese día) ya no se marca como choque ni contra tus hábitos ni contra otras acciones; tampoco bloquea el cálculo de horarios libres de las demás.
+
+### Sistemas · sacar de un paquete, ocultar «+N más», prioridad al juntar tarjetas
+- Panel derecho «En paquetes»: lista tus acciones que están dentro de un paquete con botón «Sacar» (sale del paquete y vuelve a ser tarjeta suelta; el paquete conserva su duración).
+- Casilla «Mostrar «+N más»» en la leyenda del calendario (se recuerda en el dispositivo).
+- Al soltar: una tarjeta tuya suelta tiene prioridad (para armar paquetes nuevos); el paquete ya no tiene margen extra de ±20 min que "se tragaba" las tarjetas cercanas.
