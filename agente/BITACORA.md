@@ -911,3 +911,7 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - Línea de tiempo: barras por fase con día (letra+número), meses, «Hoy» y línea «Meta» (= fecha de cierre del proyecto). Arrastrar mueve (y corre las fases siguientes y las fechas de sus tareas), estirar los bordes cambia duración. Chip «Entrega: dd/mm · a tiempo / después de tu meta».
 - Toque en barra: agenda de la fase por día (tareas sin fecha se reparten en días hábiles; con fecha, en su día), marcar/desmarcar (sección «Hechas»). Doble toque: abre la lista de esa fase.
 - Un botón de ícono alterna lista ↔ tiempo con transición: en la lista se renombran fases, se añaden/quitan tareas (Enter), se marcan/desmarcan, se arrastran entre fases y se agregan fases nuevas. Las demás vistas (Plan, Lote, Detallada, Mapa, Pizarra, Libreta) siguen igual.
+
+### Vista Fases · ritmo por día y mover tareas de día
+- En la agenda de una fase: control «− N + por día» (reparte las tareas pendientes en bloques de N por día hábil y ajusta la fecha de cierre de la fase, corriendo las siguientes) y botón «Repartir parejo» (reparte dentro de las fechas actuales). Se guarda `perDay` en la fase y la fecha de cada tarea.
+- Cada tarea tiene flechas ‹ › para pasarla al día anterior/siguiente (dentro de la fase, saltando fines de semana) y también se puede arrastrar a otro día.
