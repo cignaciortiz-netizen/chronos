@@ -894,3 +894,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Sistemas · calendario legible con paquetes
 - Si una acción del sistema está dentro de un paquete, ya no se dibuja encima del bloque del paquete (textos pisados): se muestra UN solo bloque «▤ Nombre de la acción» con segunda línea «+ N más · Nombre del paquete». Textos en una línea con elipsis y tooltip con la lista completa.
+
+### Sistemas · calendario menos apretado
+- Escala vertical más generosa (34→60 px por hora) y los bloques que coinciden en el mismo horario se reparten en carriles lado a lado en vez de apilarse (ningún texto queda tapado por otro). Altura mínima mayor en bloques cortos.
