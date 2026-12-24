@@ -1928,6 +1928,21 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .sx-pl{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.sx-pc{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--accent-border);border-radius:11px;padding:8px 10px;cursor:grab;touch-action:none;user-select:none}.sx-pc:hover{border-color:var(--accent)}.sx-pc.pl{border-color:var(--border);opacity:.8}.sx-pc b{display:block;font-size:12.5px;font-weight:500;line-height:1.3}.sx-pc span:not(.sx-av){font-size:11px;color:var(--text3)}.sx-pc .sx-av{margin:0;border-color:var(--bg2)}.sx-pc i{margin-left:auto;color:var(--text4);font-style:normal}
 .sx-pd{margin:6px 0}.sx-pd summary{font-size:12px;color:var(--text3);cursor:pointer;margin-bottom:8px}.sx-sep{height:1px;background:var(--border);margin:14px 0}
 .sx-ghost{position:fixed;z-index:300;pointer-events:none;background:var(--accent);color:#1a0f02;font-weight:600;font-size:12px;border-radius:9px;padding:6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Meta · La Cumbre */
+.cmb-top,.cmb-tabs,.cmb-pane,.cmb-bar{flex-shrink:0}.cmb-top{display:flex;flex-direction:column}.cmb-k{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--text4)}
+.cmb-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}.cmb-h{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.15}
+.cmb-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--accent-border);background:var(--accent-bg);color:var(--accent);font-size:12px;padding:6px 12px;border-radius:99px;white-space:nowrap}.cmb-pill i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.cmb-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:22px 0 4px}.cmb-pct{font-size:68px;line-height:.9;font-weight:600;letter-spacing:-.04em}.cmb-pct small{font-size:26px;color:var(--accent);margin-left:2px}
+.cmb-say{font-size:14px;color:var(--text3);text-align:right;max-width:210px;line-height:1.4}.cmb-say b{color:var(--accent);font-weight:600}
+.cmb-chart{margin-top:12px;border:1px solid var(--border);border-radius:22px;background:var(--bg2);padding:10px 4px 6px;overflow:hidden}.cmb-svg{display:block;max-width:100%}.cmb-fl{cursor:pointer}
+.cmb-leg{display:flex;gap:16px;padding:4px 14px 8px;font-size:11px;color:var(--text4)}.cmb-leg span{display:flex;align-items:center;gap:6px}.cmb-leg i{width:14px;height:0;border-top:2px solid #ffb23d}.cmb-leg i.p{border-top:2px dashed #7d7466}
+.cmb-det{margin-top:12px;border:1px solid var(--border);border-radius:18px;background:var(--bg2);padding:14px 16px;display:flex;align-items:center;gap:14px}.cmb-dn{font-size:30px;font-weight:600;color:var(--accent);letter-spacing:-.02em;min-width:58px}.cmb-det h3{font-size:15px;font-weight:600;margin:0}.cmb-det p{font-size:12.5px;color:var(--text3);margin:3px 0 0}
+.cmb-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;margin-bottom:-8px}.cmb-tab{background:none;border:none;color:var(--text4);font:inherit;font-size:13px;padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}.cmb-tab.on{color:var(--text0);border-color:var(--accent)}
+.cmb-pane{display:flex;flex-direction:column;gap:18px}.cmb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cmb-st{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 10px}.cmb-st b{font-size:20px;font-weight:600;display:block}.cmb-st span{font-size:10.5px;color:var(--text4);letter-spacing:.07em;text-transform:uppercase}.cmb-hint{font-size:12px;color:var(--text4)}
+.cmb-bar{position:sticky;bottom:-42px;margin:0 -8px;padding:10px 0 4px;background:linear-gradient(0deg,var(--bg1) 60%,transparent);z-index:5}.cmb-bi{display:flex;align-items:center;gap:14px;background:#1a1510;border:1px solid var(--accent-border);border-radius:20px;padding:10px 10px 10px 18px;box-shadow:0 12px 40px rgba(0,0,0,.6)}.cmb-bar.fin .cmb-bi{border-color:var(--border)}
+.cmb-bt{flex:1;min-width:0}.cmb-bt h4{font-size:14px;font-weight:600;margin:0}.cmb-bt p{font-size:12px;color:var(--text3);margin:2px 0 0}.cmb-dots{display:flex;gap:4px;margin-top:7px}.cmb-dots i{width:18px;height:4px;border-radius:3px;background:#3a3126}.cmb-dots i.on{background:var(--accent)}
+.cmb-btn{border:none;cursor:pointer;background:var(--accent);color:#1a0f02;font:inherit;font-weight:600;font-size:14px;padding:14px 20px;border-radius:14px;white-space:nowrap}.cmb-bar.fin .cmb-btn{background:transparent;color:var(--accent);border:1px solid var(--accent-border)}
+@media(max-width:640px){.cmb-bar{margin:0 -4px;bottom:-140px}.cmb-pct{font-size:56px}.cmb-h{font-size:21px}.cmb-say{font-size:13px;max-width:160px}.cmb-hd{flex-wrap:wrap}}
 /* Paquetes de hábitos */
 .hb-act{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:11.5px;color:var(--text3);flex-wrap:wrap}
 .hb-gh2{border:1px solid var(--border2);background:none;border-radius:99px;padding:5px 12px;font-size:12px;color:var(--accent2);cursor:pointer;font-family:inherit}
@@ -18470,7 +18485,9 @@ function SistemasView({sis,onChange,projects,habits,onCreateHabit,onPatchHabit})
   return toolbar(e('div',{className:'sx-sys'},head,body,ghost&&e('div',{className:'sx-ghost',style:{left:ghost.x+12,top:ghost.y+8}},ghost.t)));
 }
 function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}){
-  const[stepsFor,setStepsFor]=useState(null);
+  const[stepsFor,setStepsFor]=useState(null),[tab,setTab]=useState('res'),[selF,setSelF]=useState(null),[cw,setCw]=useState(340);
+  const cvR=useRef(null);
+  useEffect(()=>{const el=cvR.current;if(!el)return;const f=()=>setCw(Math.max(240,el.clientWidth||340));f();window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f);},[tab,refK]);
   const openRef=useRef({});
   const[np,setNp]=useState(null),[nh,setNh]=useState(null),[hf,setHf]=useState(null),[menu,setMenu]=useState(null),[acO,setAcO0]=useState(null),[rv,setRv]=useState(''),[allLog,setAllLog]=useState(false),[hEd,setHEd]=useState(null),[pq,setPq]=useState('');
   openRef.current={stepsFor,hf};
@@ -18551,16 +18568,7 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
     const hoyx=X(today>to?to:today);
     const last=lg.slice(allLog?-200:-4).reverse(),vs=lg.map(x=>x.v),best=vs.length?(up?Math.max(...vs):Math.min(...vs)):null,worst=vs.length?(up?Math.min(...vs):Math.max(...vs)):null,lo30=addDaysToDateKey(today,-30),r30=lg.filter(x=>x.d>=lo30).map(x=>x.v),av30=r30.length?r30.reduce((a,b)=>a+b,0)/r30.length:null,pr30=lg.filter(x=>x.d<lo30&&x.d>=addDaysToDateKey(today,-60)).map(x=>x.v),avp=pr30.length?pr30.reduce((a,b)=>a+b,0)/pr30.length:null;
     return e('div',{className:'mcm'},
-      e('div',{className:'mcm-h'},'El camino',e('small',null,' plan (punteado) contra lo que realmente mediste')),
-      e('svg',{viewBox:'0 0 '+W+' '+H,width:'100%',className:'mcm-svg',role:'img','aria-label':'Plan contra real'},
-        ticks.map((v,i)=>e('g',{key:i},e('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--bg4)'}),e('text',{x:L-6,y:Y(v)+3,textAnchor:'end',fill:'var(--text4)',fontSize:10},nf(v)))),
-        e('line',{x1:hoyx,x2:hoyx,y1:T,y2:H-B,stroke:'var(--text4)',strokeDasharray:'3 4',opacity:.6}),e('text',{x:hoyx,y:T-5,textAnchor:'middle',fill:'var(--text3)',fontSize:10},'hoy'),
-        e('defs',null,e('clipPath',{id:'mcmclip'},e('rect',{x:L-2,y:0,width:W-L-R+4,height:H}))),e('g',{clipPath:'url(#mcmclip)'},e('polyline',{points:pp,fill:'none',stroke:'var(--text3)',strokeWidth:1.3,strokeDasharray:'5 5'})),
-        rl.length>0&&e('polyline',{points:rp,fill:'none',stroke:'#e8c46a',strokeWidth:1.8,strokeLinejoin:'round'}),
-        rl.map((p,i)=>e('circle',{key:i,cx:X(p.d),cy:Y(p.v),r:2.6,fill:'#e8c46a'})),
-        pl.slice(1).map((p,i)=>{if(dm(p[0])<t0)return null;const x=X(p[0]),y=Y(p[1]),ht=nodes[i].hit,col=ht?'#e8c46a':'var(--text3)';return e('g',{key:'h'+i},e('title',null,'T'+(i+1)+' · '+fd(p[0])+' · debería estar en '+nf(p[1])),e('line',{x1:x,x2:x,y1:y,y2:y-17,stroke:col,strokeWidth:1.4}),e('path',{d:'M'+x+' '+(y-17)+' L'+(x+12)+' '+(y-12.5)+' L'+x+' '+(y-8)+' Z',fill:ht?col:'none',stroke:col,strokeWidth:1.2,strokeLinejoin:'round'}),e('text',{x:x+(i===3?-2:6),y:y-22,textAnchor:i===3?'end':'start',fill:'#ffb23d',fontSize:12.5,fontWeight:700},nf(p[1])),e('circle',{cx:x,cy:y,r:2.2,fill:col}),e('text',{x:x+(i===3?-4:4),y:y+14,textAnchor:i===3?'end':'start',fill:'var(--text4)',fontSize:9.5},'T'+(i+1)+' · '+fd(p[0])));}),
-        !isNaN(c0)&&e('g',null,e('circle',{cx:hoyx,cy:Y(c0),r:7,fill:'none',stroke:'#e8c46a',strokeOpacity:.35,strokeWidth:2}),e('circle',{cx:hoyx,cy:Y(c0),r:3.6,fill:'#e8c46a'}),e('text',{x:hoyx-10,y:Y(c0)+17,textAnchor:'end',fill:'#e8c46a',fontSize:11,fontWeight:600},'Hoy '+nf(c0))),
-        e('text',{x:L,y:H-6,fill:'var(--text4)',fontSize:10},fd(new Date(t0).toISOString().slice(0,10))),e('text',{x:W-R,y:H-6,textAnchor:'end',fill:'var(--text4)',fontSize:10},fd(to))),
+      e('div',{className:'mcm-h'},'Registrar y ajustar',e('small',null,' tus mediciones y los banderines')),
       lg.length>0&&e('div',{className:'mcm-st'},
         e('span',null,'Mejor',e('b',null,nf(best))),e('span',null,'Más difícil',e('b',null,nf(worst))),e('span',null,'Mediciones',e('b',null,lg.length)),
         av30!=null&&e('span',null,'Promedio 30 d',e('b',null,nf(av30),avp!=null&&Math.abs(av30-avp)>0&&e('small',null,(((up?av30>avp:av30<avp))?' ▲':' ▼')+' vs. los 30 d antes')))),
@@ -18575,24 +18583,13 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
     );})():null;
   const row=(l,v)=>e('div',{className:'pk-r'},e('span',{className:'pk-l'},l),e('span',{className:'pk-v'},v));
   const num=k=>e('input',{className:'pk-in',type:'number',step:'any',value:m[k]==null?'':m[k],disabled:true});
-  const hero=e('div',{className:'mh'},
-    e('div',{className:'mh-top'},
+    const hTop=e('div',{className:'mh-top'},
       e('span',{className:'hp-ai a-'+ar,title:ar==='Musical'?'Música':ar},e(Ic,{d:AIC[ar]||IC.target,s:16})),
-      e('div',{className:'pk-title mh-t'},e('input',{className:'pk-tin',defaultValue:m.name||'',placeholder:ar==='Musical'?'Música':ar,key:'n'+(m.name||''),onBlur:ev=>{if(ev.target.value!==(m.name||''))pk({name:ev.target.value});},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}}))),
-    e('div',{className:'mh-big'},
+      e('div',{className:'pk-title mh-t'},e('input',{className:'pk-tin',defaultValue:m.name||'',placeholder:ar==='Musical'?'Música':ar,key:'n'+(m.name||''),onBlur:ev=>{if(ev.target.value!==(m.name||''))pk({name:ev.target.value});},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}})));
+    const hBig=e('div',{className:'mh-big'},
       auto?e('b',{className:'mh-num'},nf(c0)):e('input',{className:'mh-num mh-in',type:'number',step:'any',placeholder:'0',title:'Lo que llevas',defaultValue:hoyStr,key:'h'+hoyStr,style:{width:(Math.max(1,hoyStr.length)+.6)+'ch'},onBlur:ev=>{if(ev.target.value!==hoyStr)pk({cur:ev.target.value});},onKeyDown:ev=>{if(ev.key==='Enter')ev.target.blur();}}),
-      e('span',{className:'mh-of'},e(Ic,{d:IC.flag,s:15}),ed(m.target,v=>pk({target:v}),{type:'number',cls:'mh-tg',k:'mt',ph:'Meta'}))),
-    showCam?[camino,resPlan,sesBar]:e('div',{className:'mh-road'},
-      e('div',{className:'mh-track'},e('i',{className:'f'+(done?' gold':''),style:{width:(pg>0?Math.max(2,Math.min(100,pg)):0)+'%'}}),fr>0&&!done&&e('s',{style:{left:(fr*100)+'%'},title:'Dónde deberías ir hoy'})),
-      nodes.map(n=>e('div',{key:n.q,className:'mh-n'+(n.hit?' hit':n===nextN?' next':'')+(n.q===qN?' cur':''),style:{left:(n.q*25)+'%'}},
-        e('span',{className:'mh-dot'},n.hit?e(Ic,{d:n.q===4?IC.trophy:IC.check,s:13,w:3}):n.q===4?e(Ic,{d:IC.trophy,s:12}):null),
-        e('b',null,cp(n.v)),e('small',null,'T'+n.q)))),
-    e('div',{className:'mh-chips'},
-      chip(IC.hour,days>=0?days+' d':'−'+(-days)+' d',days<0?'lag':'','Días que faltan'),
-      ok&&fr>0&&!done&&chip(IC.trend,(good?'▲ ':'▼ ')+cp(Math.abs(c0-exp)),good?'ok':'',good?'Vas por delante del plan':'Estás algo por debajo del plan. El progreso no es lineal: mira la tendencia.'),
-      (()=>{const ac=m.kind==='proy'||m.kind==='hab'?null:metAcc(refK,tasks,habits,projects);return ac&&(ac.n>0||ac.h>0)&&chip(IC.target,'Lo que hago '+(ac.pct!=null?ac.pct+'%':'—')+(ac.items.length?' · '+ac.items[0].n+(ac.items.length>1?' +'+(ac.items.length-1):''):''),'ok',ac.items.map(x=>x.k==='p'?x.n+' · '+x.d+'/'+x.t:x.n+' · '+x.wk+' esta semana').join('\n'));})(),
-      done&&chip(IC.trophy,'',  'gold','Completada')),
-    e('div',{className:'mh-set'},
+      e('span',{className:'mh-of'},e(Ic,{d:IC.flag,s:15}),ed(m.target,v=>pk({target:v}),{type:'number',cls:'mh-tg',k:'mt',ph:'Meta'})));
+    const hSet=e('div',{className:'mh-set'},
       e('label',{className:'mh-chip',title:'Fecha límite'},e(Ic,{d:IC.cal,s:13}),e('input',{className:'pk-dt',type:'date',value:to,onChange:ev=>{if(ev.target.value)pk({to:ev.target.value});}})),
       e('label',{className:'mh-chip',title:'Cómo avanza'},e(Ic,{d:kindIc,s:13}),e('select',{className:'pk-sel',value:m.kind||'med',onChange:ev=>pk({kind:ev.target.value})},e('option',{value:'med'},'Manual'),e('option',{value:'proy'},'Proyectos'),e('option',{value:'hab'},'Hábitos'))),
       e('label',{className:'mh-chip',title:'Enfoque: 1er semestre = ene–jun, 2º = jul–dic'},e(Ic,{d:IC.flag,s:13}),e('select',{className:'pk-sel',value:m.foco||'',onChange:ev=>{const f=ev.target.value;pk(f==='S1'?{foco:f,from:'2027-01-01',to:'2027-06-30'}:f==='S2'?{foco:f,from:'2027-07-01',to:'2027-12-31'}:f==='A'?{foco:'',from:'2027-01-01',to:'2027-12-31'}:{foco:f});}},e('option',{value:''},'Todo el año'),e('option',{value:'S1'},'1er semestre'),e('option',{value:'S2'},'2º semestre'))),
@@ -18600,14 +18597,62 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
       !auto&&e('label',{className:'mh-chip',title:'Inicio: solo importa en metas que bajan (peso)'},e(Ic,{d:IC.back,s:13}),ed(m.start,v=>pk({start:v}),{type:'number',cls:'mh-ini',k:'ms',ph:'Inicio'})),
       (projects||[]).filter(p=>p.metaId===refK&&p.status!=='archived').map(p=>e('span',{key:p.id,className:'pk-chip',title:'Cuenta completa'},p.name,e('button',{title:'Quitar esta cuenta de la meta',onClick:()=>onLinkAccount&&onLinkAccount(p.id,null)},'×'))),
       onLinkAccount&&e('select',{className:'pk-sel pk-pill',value:'',title:'Toda una cuenta responde a esta meta: sus proyectos cuentan solos',onChange:ev=>{if(ev.target.value)onLinkAccount(ev.target.value,refK);}},e('option',{value:''},'＋ Cuenta'),
-        (projects||[]).filter(p=>p.status!=='archived'&&p.metaId!==refK).map(p=>e('option',{key:p.id,value:p.id},p.name+(p.metaId?' (cambiar de meta)':''))))),
-    (krs.length>0||true)&&e('div',{className:'mh-kr'},
+        (projects||[]).filter(p=>p.status!=='archived'&&p.metaId!==refK).map(p=>e('option',{key:p.id,value:p.id},p.name+(p.metaId?' (cambiar de meta)':'')))));
+    const hKr=e('div',{className:'mh-kr'},
       krs.map(k=>{const p=metPct1(k.start,k.cur,k.target);return e('div',{key:k.id,className:'mh-kri'},
         ed(k.name,v=>pkr(k.id,{name:v}),{ph:'Resultado clave',k:k.id+'n',cls:'mh-krn'}),
         e('span',{className:'mh-krv'},ed(k.cur,v=>pkr(k.id,{cur:v}),{type:'number',k:k.id+'c',ph:'Hoy'}),e('em',null,'/'),ed(k.target,v=>pkr(k.id,{target:v}),{type:'number',k:k.id+'t',ph:'Meta'})),
         e('span',{className:'mh-krb'},e('i',{style:{width:(p>0?Math.max(3,p):0)+'%'}})),
         e('button',{className:'hg-x',title:'Quitar este resultado clave',onClick:()=>pk({krs:krs.filter(x=>x.id!==k.id)})},'×'));}),
-      e('button',{className:'pk-addrow',onClick:()=>pk({krs:[...krs,{id:uid(),name:'',start:'',cur:'',target:''}]})},'+ Resultado clave')));
+      e('button',{className:'pk-addrow',onClick:()=>pk({krs:[...krs,{id:uid(),name:'',start:'',cur:'',target:''}]})},'+ Resultado clave'));
+  // ── Rediseño «La Cumbre»: porcentaje grande, gráfica plan contra realidad con banderines, sesión de hoy fija y pestañas ──
+  const mhist=(juego&&juego.mhist)||{},t0=dm(from),t1=Math.max(dm(to),t0+864e5),spn=t1-t0,clamp01=v=>Math.max(0,Math.min(1,v));
+  const toPct=v=>Math.max(0,Math.min(100,(v-s0)/(tg-s0)*100));
+  const realPts=(()=>{let r=[];if(showCam&&lg.length)r=lg.filter(x=>x.d>=from).map(x=>({d:x.d,p:toPct(x.v)}));
+    else r=Object.keys(mhist).sort().filter(d=>d>=from&&mhist[d]&&mhist[d][refK]!=null).map(d=>({d,p:Math.max(0,Math.min(100,mhist[d][refK]))}));
+    r=r.filter(x=>x.d<today);r.unshift({d:from,p:0});r.push({d:today<from?from:today>to?to:today,p:Math.max(0,Math.min(100,pg))});return r;})();
+  const fl4=nodes.map(n=>({q:n.q,d:new Date(t0+spn*n.q/4).toISOString().slice(0,10),lab:showCam?cp(n.v):(n.q*25)+'%',pc:n.q*25,hit:showCam?!!n.hit:pg>=n.q*25,gap:showCam?nf(Math.abs(n.v-c0)):Math.max(0,Math.ceil(n.q*25-pg))+' puntos'}));
+  const nextF=fl4.find(f=>!f.hit)||fl4[3],curF=fl4.find(f=>f.q===selF)||nextF;
+  const diffP=Math.round(pg-fr*100),verd=lastV&&lastV.v?MET_LV[lastV.v.k]:(diffP>=0?'Al día':'Ajustar el plan');
+  const cvH=Math.min(400,Math.round(cw*0.8)),G={L:14,R:28,T:74,B:26},iw=cw-G.L-G.R,ih=cvH-G.T-G.B,GX=d=>G.L+iw*clamp01((dm(d)-t0)/spn),GY=p=>G.T+ih-ih*p/100;
+  const mons=(()=>{const o=[],d0=new Date(t0);let y=d0.getUTCFullYear(),mo=d0.getUTCMonth();for(let i=0;i<14;i++){const a=Date.UTC(y,mo,1),b=Date.UTC(y,mo+1,1);if(a>t1)break;const mid=Math.max(t0,Math.min(t1,(Math.max(a,t0)+Math.min(b,t1))/2));if(Math.min(b,t1)-Math.max(a,t0)>spn*0.045)o.push({x:G.L+iw*(mid-t0)/spn,l:new Date(a).toLocaleDateString('es-CL',{month:'short',timeZone:'UTC'}).replace('.','')});mo++;if(mo>11){mo=0;y++;}}return o;})();
+  const hx=GX(today<from?from:today>to?to:today),hy=GY(Math.max(0,Math.min(100,pg)));
+  const AM='#ffb23d';
+  const rl=realPts.map(p=>GX(p.d).toFixed(1)+','+GY(p.p).toFixed(1)).join(' ');
+  const chart=e('svg',{viewBox:'0 0 '+cw+' '+cvH,width:cw,height:cvH,className:'cmb-svg',role:'img','aria-label':'Plan contra lo que llevas'},
+    e('defs',null,e('linearGradient',{id:'mcg',x1:0,y1:0,x2:0,y2:1},e('stop',{offset:0,stopColor:AM,stopOpacity:.32}),e('stop',{offset:1,stopColor:AM,stopOpacity:0}))),
+    [0,50,100].map(v=>e('line',{key:'g'+v,x1:G.L,x2:cw-G.R,y1:GY(v),y2:GY(v),stroke:'var(--bg4)'})),
+    mons.map((o,i)=>e('text',{key:'m'+i,x:o.x,y:cvH-8,textAnchor:'middle',fill:'var(--text4)',fontSize:10},o.l)),
+    e('line',{x1:GX(from),y1:GY(0),x2:GX(to),y2:GY(100),stroke:'#7d7466',strokeWidth:1.6,strokeDasharray:'4 5'}),
+    e('polygon',{points:GX(from)+','+GY(0)+' '+rl+' '+hx+','+GY(0),fill:'url(#mcg)'}),
+    e('polyline',{points:rl,fill:'none',stroke:AM,strokeWidth:3,strokeLinecap:'round',strokeLinejoin:'round'}),
+    e('line',{x1:hx,x2:hx,y1:G.T-6,y2:GY(0),stroke:AM,strokeOpacity:.25,strokeDasharray:'2 4'}),
+    e('circle',{cx:hx,cy:hy,r:11,fill:AM,fillOpacity:.18}),e('circle',{cx:hx,cy:hy,r:5.5,fill:AM}),
+    fl4.map(f=>{const px=GX(f.d),py=GY(f.pc),top=py-40,on=curF.q===f.q,col=f.hit?AM:on?'#f3ece0':'#8a8174';
+      return e('g',{key:'f'+f.q,className:'cmb-fl',onClick:()=>setSelF(f.q)},
+        e('rect',{x:px-18,y:top-22,width:36,height:64,fill:'transparent'}),
+        e('line',{x1:px,x2:px,y1:py,y2:top,stroke:col,strokeWidth:1.6}),
+        e('path',{d:'M'+px+','+top+' l18,7 -18,7z',fill:f.hit?AM:'var(--bg1)',stroke:col,strokeWidth:1.6,strokeLinejoin:'round'}),
+        e('text',{x:px,y:top-8,textAnchor:'middle',fontSize:on?15:13,fontWeight:700,fill:f.hit||on?AM:'var(--text3)'},f.lab),
+        e('circle',{cx:px,cy:py,r:3.2,fill:f.hit?AM:'var(--bg1)',stroke:col,strokeWidth:1.6}),
+        on&&e('circle',{cx:px,cy:py,r:9,fill:'none',stroke:AM,strokeOpacity:.4}));}),
+    e('text',{x:hx-6,y:GY(0)-6,textAnchor:'end',fontSize:10,fill:AM,opacity:.8,letterSpacing:1},'HOY'));
+  const mcStat=(b,l)=>e('div',{className:'cmb-st'},e('b',null,b),e('span',null,l));
+  const mcHero=e('div',{className:'cmb-top'},
+    e('div',{className:'cmb-k'},'Meta '+(ar==='Musical'?'musical':ar.toLowerCase())+' · hasta el '+fmtD(to)),
+    e('div',{className:'cmb-hd'},e('h2',{className:'cmb-h'},m.name||ar),e('span',{className:'cmb-pill'},e('i',null),verd)),
+    e('div',{className:'cmb-hero'},e('div',{className:'cmb-pct'},Math.round(pg),e('small',null,'%')),
+      e('div',{className:'cmb-say'},done?'¡Meta completada!':fr<=0?'El plazo aún no empieza':diffP>=0?e(React.Fragment,null,e('b',null,diffP+' puntos'),' por delante del plan'):e(React.Fragment,null,e('b',null,(-diffP)+' puntos'),' por debajo del plan'))),
+    e('div',{className:'cmb-chart',ref:cvR},chart,e('div',{className:'cmb-leg'},e('span',null,e('i',null),'Lo que llevas'),e('span',null,e('i',{className:'p'}),'El plan'))),
+    e('div',{className:'cmb-det'},e('div',{className:'cmb-dn'},curF.lab),e('div',null,e('h3',null,'Banderín '+curF.q+' · '+fmtD(curF.d)),e('p',null,curF.hit?'Ya lo alcanzaste. ¡Bien!':parseFloat(String(curF.gap).replace(',','.'))===0?'Estás a un paso de alcanzarlo.':'Te faltan '+curF.gap+' para llegar.'))));
+  const mcTabs=e('div',{className:'cmb-tabs'},[['res','Resumen'],['alim','Lo que alimenta la meta'],['aj','Ajustes']].map(([k,l])=>e('button',{key:k,className:'cmb-tab'+(tab===k?' on':''),onClick:()=>setTab(k)},l)));
+  const mcRes=tab==='res'&&e('div',{className:'cmb-pane'},
+    e('div',{className:'cmb-stats'},mcStat(days>=0?days:'−'+(-days),days>=0?'Días que faltan':'Días de atraso'),mcStat(Math.round(Math.max(0,Math.min(100,fr*100)))+'%','Plan a hoy'),plan.tot>0?mcStat(plan.done+'/'+plan.tot,'Sesiones del plan'):mcStat(Math.round(pg)+'%','Avance')),
+    camino,hKr);
+  const mcBar=sesH.length&&onToggleHabitLog?e('div',{className:'cmb-bar'+(sesP.length?'':' fin')},e('div',{className:'cmb-bi'},
+      e('div',{className:'cmb-bt'},e('h4',null,sesP.length?'Sesión de hoy':'Sesión de hoy completa ✓'),e('p',null,(sesH.length-sesP.length)+' de '+sesH.length+' hábitos'),e('div',{className:'cmb-dots'},sesH.map((h,i)=>e('i',{key:h.id,className:(h.log||[]).includes(today)?'on':''})))),
+      sesP.length?e('button',{className:'cmb-btn',onClick:()=>sesP.forEach(h=>onToggleHabitLog(h.id,today))},'Completar sesión'):e('button',{className:'cmb-btn',onClick:()=>sesH.forEach(h=>{if((h.log||[]).includes(today))onToggleHabitLog(h.id,today);})},'Deshacer')))
+    :e('div',{className:'cmb-bar fin'},e('div',{className:'cmb-bi'},e('div',{className:'cmb-bt'},e('h4',null,'Sin sesión para hoy'),e('p',null,'Vincula un hábito para registrar tu sesión')),e('button',{className:'cmb-btn',onClick:()=>setTab('alim')},'Vincular')));
   return shell(e(React.Fragment,null,
     e('div',{className:'pk-bar'},
       e('span',{className:'pk-bl'},
@@ -18621,10 +18666,9 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
           e('button',{onClick:openNH},'Hábito nuevo'),
           e('button',{onClick:()=>{setMenu(null);delMeta();}},'Eliminar meta'),
           e('button',{onClick:onBack},'Cerrar')))),
-    hero,
-    !showCam&&resPlan,
-    !showCam&&sesBar,
-    acOpen&&e('div',null,secHead('Proyectos','p'),
+    mcHero,mcTabs,mcRes,
+    tab==='aj'&&e('div',{className:'cmb-pane'},hTop,hBig,hSet,e('div',{className:'cmb-hint'},'Aquí editas el nombre, el valor de meta, las fechas y cómo avanza. El plan y los banderines se redibujan solos.')),
+    tab==='alim'&&e('div',null,secHead('Proyectos','p'),
       e('div',{className:'mp-l'},
         np&&e('div',{className:'pk-tr pk-pj pk-draft',onBlur:rowBlur(mkProj)},
           e('input',{className:'pk-in',autoFocus:true,placeholder:'Nuevo proyecto (Enter)',value:np.name,onChange:ev=>setNp({...np,name:ev.target.value}),onKeyDown:rowKeys(mkProj,()=>setNp(null))}),
@@ -18640,7 +18684,7 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
             e('button',{className:'hg-x',title:'Quitar de esta meta',onClick:ev=>{ev.stopPropagation();onLinkTask(t.id,null);}},'×'));}),
         e('div',{className:'pk-addrw',style:{position:'relative',display:'flex',gap:14}},!np&&e('button',{className:'pk-addrow',onClick:openNP},'+ Proyecto'),e('button',{className:'pk-addrow',onClick:ev=>{ev.stopPropagation();setPq('');setMenu(menu==='pf'?null:'pf');}},'↳ Vincular existente'),menu==='pf'&&picker('p',{left:0,bottom:36})),
         hid>0&&e('div',{className:'pk-hid'},e(Ic,{d:IC.check,s:11}),' '+hid))),
-    acOpen&&e('div',null,
+    tab==='alim'&&e('div',null,
       e('div',{className:'pk-sh'},e('div',{className:'pk-h'},'Hábitos'),
         e('span',{style:{display:'inline-flex',alignItems:'center',gap:2,position:'relative'}},
           e('button',{className:'ghost-btn',title:'Nuevo hábito',onClick:openNH},'\uFF0B'),
@@ -18663,7 +18707,8 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
           accSel(nh.cuenta,v=>setNh({...nh,cuenta:v})),
           e('button',{className:'hg-x',title:'Cancelar',onMouseDown:ev=>ev.preventDefault(),onClick:()=>setNh(null)},'×')),
         e('div',{className:'pk-addrw',style:{position:'relative',display:'flex',gap:14}},!nh&&e('button',{className:'pk-addrow',onClick:openNH},'+ Hábito'),e('button',{className:'pk-addrow',onClick:ev=>{ev.stopPropagation();setPq('');setMenu(menu==='hb'?null:'hb');}},'↳ Vincular existente'),menu==='hb'&&picker('h',{left:0,bottom:36})))),
-    e('button',{className:'pk-del',onClick:delMeta},'Eliminar meta'))
+    tab==='aj'&&e('button',{className:'pk-del',onClick:delMeta},'Eliminar meta'),
+    mcBar)
   ,e(React.Fragment,null,hEd&&onPatchHabit&&(projects||[]).find(p=>p.id===hEd.projectId)&&e(HabitFormModal,{habit:hEd,project:(projects||[]).find(p=>p.id===hEd.projectId),onSave:h=>{onPatchHabit(h.id,h);setHEd(null);},onDelete:id=>{if(onDeleteHabit)onDeleteHabit(id);setHEd(null);},onClose:()=>setHEd(null)}),hf&&pj[hf]&&e(HabitFormModal,{habit:null,project:pj[hf],defaultMetaId:refK,onSave:h=>{onCreateHabit(h);setHf(null);},onDelete:()=>setHf(null),onClose:()=>setHf(null)}),
     stepsFor&&onUpdateTaskSteps&&e(TaskStepsModal,{task:(tasks||[]).find(x=>x.id===stepsFor.id)||stepsFor,noun:'proyecto',pSystems:[],templates:templates||[],onAddTemplate,onUpdateTemplate,onDeleteTemplate,onClose:()=>setStepsFor(null),onSave:st=>onUpdateTaskSteps(stepsFor.id,st),onUpdateTask:patch=>onUpdateTask(stepsFor.id,patch)})));
 }

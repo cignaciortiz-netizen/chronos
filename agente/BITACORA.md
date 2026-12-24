@@ -838,3 +838,8 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ## Sistemas: calendarizar arrastrando desde el panel derecho
 - Las acciones nuevas nacen «por colocar» (sin día). El panel derecho del Calendario las lista y se arrastran al día/hora (snap 15 min, con tarjeta flotante); ya colocadas quedan en un desplegable para repetirlas en otro día. «Cargar a mi calendario» solo carga las colocadas.
+
+## Meta (panel de detalle): reemplazo completo por «La Cumbre»
+- `HomeMetaView` ya no muestra el hero/camino/Plan cumplido anteriores. Nueva cabecera: % grande + frase «X puntos por delante/debajo del plan» + estado; gráfica plan (punteado) contra lo que llevas (relleno ámbar) con 4 banderines sobre el plan y su número esperado encima; tarjeta del banderín elegido; pestañas Resumen / Lo que alimenta la meta / Ajustes; barra fija «Sesión de hoy» con Completar sesión / Deshacer.
+- Se conservan todas las funciones: registrar avance, hitos editables, resultados clave, vincular proyectos y hábitos, editar nombre/meta/fechas, eliminar (ahora repartidas en las pestañas).
+- Clases nuevas `cmb-*` (ojo: `mc-hd` y `cb-*` ya existían en otros componentes).
