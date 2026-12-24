@@ -6649,6 +6649,9 @@ function App(){
   const forceSync=()=>{ sbUrgentRef.current=true; };
   // Acciones del horario: las comparten «Inicio» y «Mi semana»
   const[calItems,setCalItems]=useState([]);
+  // Widget del celular: se actualiza al instante con cada cambio, estés en la pantalla que estés
+  const wgLast=useRef('');const wgDay=dayKey();
+  useEffect(()=>{try{if(!(window.AndroidBridge&&AndroidBridge.widget))return;const j=wgBuild(wgDay,{projects,tasks:tasksM,habits,reminders,lotes,dayBlocks,calItems,sessions,juego});if(j!==wgLast.current){wgLast.current=j;AndroidBridge.widget(j);}}catch(_){}},[projects,tasksM,habits,reminders,lotes,dayBlocks,calItems,sessions,juego,wgDay]);
   useEffect(()=>{const load=()=>{if(!SB.configured())return;const t=dayKey(),from=addDaysToDateKey(t,-6),to=addDaysToDateKey(t,200);
       fetch(`${SB.url}/rest/v1/contenido_editorial?fecha=gte.${from}&fecha=lte.${to}&order=fecha.asc`,{headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon}}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d))setCalItems(d);}).catch(()=>{});};
     load();const iv=setInterval(load,300000);window.addEventListener('cal-changed',load);window.addEventListener('focus',load);
@@ -19372,6 +19375,34 @@ function HomeConstancia({juego,day}){
     e('div',{className:'bn-hm'},cells.map((c,i)=>e('i',{key:i,className:'l'+lv(c.v),title:c.k+(c.v>0?' · '+c.v+' XP':'')}))),
     e('div',{className:'bn-foot'},e('b',null,jgStreak(juego,day)),' racha actual · ',e('b',null,dias?Math.round(act/dias*100)+'%':'0%'),' de días activos'));
 }
+// Resumen del día (misiones de hoy): lo usan el Inicio y el widget del celular, así siempre coinciden
+function homeItems(day,{projects,tasks,habits,reminders,lotes,dayBlocks,calItems}){
+  const today=dayKey(),isToday=day===today,live=projects.filter(x=>x.status!=='archived');
+  const items0=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
+  // Hábitos con hora fija o dentro de un lote no salen en wkData.items (van como bloques del horario); también cuentan como pendientes del día
+  const items1=(()=>{const inLote=new Set(),inBlk=new Set();(lotes||[]).forEach(l=>(l.habitIds||[]).forEach(id=>inLote.add(id)));Object.values((dayBlocks&&dayBlocks[day])||{}).forEach(b=>(b&&b.hs||[]).forEach(id=>inBlk.add(id)));const have=new Set(items0.map(i=>i.k));const ex=[];
+    (habits||[]).forEach(h=>{const k='h'+h.id;if(have.has(k))return;if(!(inLote.has(h.id)||inBlk.has(h.id)||(h.fixed&&h.time)))return;if(!habitOccursOn(h,dateFromDayKey(day)))return;
+      const proj=live.find(x=>x.id===h.projectId);if(!proj)return;const done=(h.log||[]).includes(day),skipped=!done&&(h.skipLog||[]).includes(day);
+      ex.push({k,type:'hab',h,proj,name:h.name,done,handled:done||skipped,skipped,due:day});});
+    return ex.length?items0.concat(ex):items0;})();
+  // calendario de la cuenta: publicaciones del día y sus pasos de preparación
+  const items=(()=>{const out=[],lo=addDaysToDateKey(day,-3);
+    (calItems||[]).forEach(c=>{const proj=live.find(x=>x.id===c.project_id);if(!proj||!c.fecha)return;const showPub=c.tipo!=='WhatsApp'&&CAL_TIPOS.includes(calTipoN(c.tipo));const pd=c.status==='publicado';
+      if(showPub&&(c.fecha===day||(isToday&&!pd&&c.fecha<day&&c.fecha>=lo)))out.push({k:'ce'+c.id,type:'cal',card:c,proj,name:c.title,done:pd,handled:pd,due:c.fecha,label:'Publicar · '+(c.tipo||'')});
+      if(!pd)calSteps(proj,c).forEach(st=>{const d=addDaysToDateKey(c.fecha,-st.off);if(d===c.fecha)return;if(d===day||(isToday&&!st.done&&d<day&&d>=lo))out.push({k:'ce'+c.id+':'+st.id,type:'cal',card:c,step:st,proj,name:st.label+' · '+c.title,done:!!st.done,handled:!!st.done,due:d,label:st.label+' · '+(c.tipo||'')});});});
+    return out.length?items1.concat(out):items1;})();
+  return items;
+}
+// Lo que se le manda al widget del celular. Se calcula en la app completa (no solo en el Inicio) para que no se atrase
+function wgBuild(day,ctx){
+  const items=homeItems(day,ctx),ok=i=>i.done||i.handled,J=ctx.juego||{},dn=items.filter(i=>ok(i)&&!i.skipped).length,tot=items.length;
+  const ordIx=new Map((J.ord||[]).map((k,n)=>[k,n])),oi=i=>ordIx.has(i.k)?ordIx.get(i.k):1e6;
+  const sorted=items.slice().sort((a,b)=>(ok(a)?1:0)-(ok(b)?1:0)||(a.type==='hab'?1:0)-(b.type==='hab'?1:0)||oi(a)-oi(b));
+  const sess=(ctx.sessions||[]).filter(x=>x.day===day&&x.endAt),secs=sess.reduce((a,x)=>a+(x.duration||0),0),pomos=sess.reduce((a,x)=>a+(x.pomos||0),0);
+  const xpHoy=Object.values(J.led||{}).reduce((a,en)=>a+(en&&en.d===day?(en.xp||0):0),0);
+  const pend=sorted.filter(i=>!ok(i)&&!i.skipped).slice(0,5).map(i=>({k:i.k,n:String(i.name||'').slice(0,60),a:String((i.proj&&i.proj.name)||'').slice(0,30)}));
+  return JSON.stringify({d:day,dn,tot,p:tot?Math.round(dn/tot*100):0,t:pend,f:Math.round(secs/60),po:pomos,xp:xpHoy});
+}
 function HomePanel(P){
   const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit,onDeleteHabit,onDeleteReminder,onPostpone,onSaveLote,onDeleteLote}=P;
   const[adding,setAdding]=useState(null),[addTx,setAddTx]=useState('');
@@ -19414,19 +19445,7 @@ function HomePanel(P){
   useEffect(()=>{if(!cm)return;const c=()=>setCm(null),k=ev=>{if(ev.key==='Escape')setCm(null);};window.addEventListener('click',c);window.addEventListener('keydown',k);window.addEventListener('scroll',c,true);window.addEventListener('blur',c);return()=>{window.removeEventListener('click',c);window.removeEventListener('keydown',k);window.removeEventListener('scroll',c,true);window.removeEventListener('blur',c);};},[cm]);
   const today=dayKey(),isToday=day===today;
   const live=projects.filter(x=>x.status!=='archived');
-  const items0=wkData(day,{projects,tasks,habits,reminders,lotes,dayBlocks},true).items;
-  // Hábitos con hora fija o dentro de un lote no salen en wkData.items (van como bloques del horario); también cuentan como pendientes del día
-  const items1=(()=>{const inLote=new Set(),inBlk=new Set();(lotes||[]).forEach(l=>(l.habitIds||[]).forEach(id=>inLote.add(id)));Object.values((dayBlocks&&dayBlocks[day])||{}).forEach(b=>(b&&b.hs||[]).forEach(id=>inBlk.add(id)));const have=new Set(items0.map(i=>i.k));const ex=[];
-    (habits||[]).forEach(h=>{const k='h'+h.id;if(have.has(k))return;if(!(inLote.has(h.id)||inBlk.has(h.id)||(h.fixed&&h.time)))return;if(!habitOccursOn(h,dateFromDayKey(day)))return;
-      const proj=live.find(x=>x.id===h.projectId);if(!proj)return;const done=(h.log||[]).includes(day),skipped=!done&&(h.skipLog||[]).includes(day);
-      ex.push({k,type:'hab',h,proj,name:h.name,done,handled:done||skipped,skipped,due:day});});
-    return ex.length?items0.concat(ex):items0;})();
-  // calendario de la cuenta: publicaciones del día y sus pasos de preparación
-  const items=(()=>{const out=[],lo=addDaysToDateKey(day,-3);
-    (calItems||[]).forEach(c=>{const proj=live.find(x=>x.id===c.project_id);if(!proj||!c.fecha)return;const showPub=c.tipo!=='WhatsApp'&&CAL_TIPOS.includes(calTipoN(c.tipo));const pd=c.status==='publicado';
-      if(showPub&&(c.fecha===day||(isToday&&!pd&&c.fecha<day&&c.fecha>=lo)))out.push({k:'ce'+c.id,type:'cal',card:c,proj,name:c.title,done:pd,handled:pd,due:c.fecha,label:'Publicar · '+(c.tipo||'')});
-      if(!pd)calSteps(proj,c).forEach(st=>{const d=addDaysToDateKey(c.fecha,-st.off);if(d===c.fecha)return;if(d===day||(isToday&&!st.done&&d<day&&d>=lo))out.push({k:'ce'+c.id+':'+st.id,type:'cal',card:c,step:st,proj,name:st.label+' · '+c.title,done:!!st.done,handled:!!st.done,due:d,label:st.label+' · '+(c.tipo||'')});});});
-    return out.length?items1.concat(out):items1;})();
+  const items=homeItems(day,{projects,tasks,habits,reminders,lotes,dayBlocks,calItems});
   const ok=i=>i.done||i.handled;
   const metaOf=i=>{if(i.type!=='sub')return null;{const mo=META_OPTS.find(o=>o.ref===i.t.metaId);if(mo)return mo.name;}for(const m of ((juego&&juego.metas)||[]))for(const h of (m.hitos||[]))if(h.link&&h.link.tid===i.t.id&&h.link.sid===i.st.id)return m.name;return null;};
   const secs=(sessions||[]).filter(x=>x.day===day&&x.endAt).reduce((a,x)=>a+(x.duration||0),0);
@@ -19494,8 +19513,6 @@ function HomePanel(P){
   const canSkip=i=>(i.type==='hab'&&!!onToggleHabitSkip)||(i.type==='sub'&&!!onSubAct);
   // Widgets de la pantalla de inicio (app Android): le mandamos el resumen del día y aplicamos lo que se marcó desde el widget
   const wgR=useRef({});wgR.current={items,toggle,ok,sorted};
-  const wgPayload=(()=>{const pend=sorted.filter(i=>!ok(i)&&!i.skipped).slice(0,5).map(i=>({k:i.k,n:String(i.name||'').slice(0,60),a:String((i.proj&&i.proj.name)||'').slice(0,30)}));return JSON.stringify({d:day,dn,tot,p:tot?Math.round(dn/tot*100):0,t:pend,f:Math.round(secs/60),po:pomos,xp:xpHoy});})();
-  useEffect(()=>{try{if(window.AndroidBridge&&AndroidBridge.widget&&day===dayKey())AndroidBridge.widget(wgPayload);}catch(_){}},[wgPayload]);
   useEffect(()=>{const aplicar=()=>{try{if(!(window.AndroidBridge&&AndroidBridge.pendientes))return;const R=wgR.current;if(!R.items.length)return;const ks=JSON.parse(AndroidBridge.pendientes()||'[]');ks.forEach(k=>{const it=R.items.find(i=>i.k===k);if(it&&!R.ok(it))R.toggle(it);});}catch(_){}};aplicar();const iv=setInterval(aplicar,2500);const v=()=>{if(document.visibilityState==='visible')aplicar();};document.addEventListener('visibilitychange',v);window.addEventListener('focus',aplicar);return()=>{clearInterval(iv);document.removeEventListener('visibilitychange',v);window.removeEventListener('focus',aplicar);};},[]);
   const[ren,setRen]=useState(null),[shMsg,setShMsg]=useState(null);
   const canRen=i=>(i.type==='sub'&&!!onUpdateTaskSteps)||(i.type==='hab'&&!!onPatchHabit);

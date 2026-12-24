@@ -831,3 +831,7 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - Nueva pestaña «Sistemas» en el menú izquierdo. Los datos viven en `juego.sis` (misma sincronización que las metas; sin cambios en la base de datos).
 - Cada sistema: cuenta, nombre, objetivo, detalle, carpetas (fases) y acciones {qué, días, hora, duración, quién}. Vistas: Tabla (3 columnas), Pizarra (zoom/arrastre, carpetas expandibles, filtro por persona) y Calendario semanal con TODOS los hábitos, choques marcados, botón «Mover a las…» y arrastre para reubicar.
 - «Cargar a mi calendario de hábitos» crea un hábito semanal por cada acción propia (Tú o sin asignar), guarda su id en la fila (`hid`) para actualizarlo después; las delegadas no se crean como hábito.
+
+## Widget del celular casi en tiempo real
+- El resumen del día para el widget (`wgBuild`, que usa `homeItems`, la misma lista de misiones del Inicio) se calcula ahora en la app completa y se envía con cada cambio, esté abierta la pantalla que esté. Antes solo se enviaba mientras estaba abierto el Inicio, por eso se atrasaba al marcar hábitos desde otras vistas.
+- Límite conocido: si Android congela la app en segundo plano, o el cambio se hizo en otro dispositivo, el widget se pone al día al volver a abrir la app (no hay sincronización nativa).
