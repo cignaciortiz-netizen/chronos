@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Planificar por fases (datos inventados)</title>
+<style>
+:root{--bg:#0b0a09;--bg2:#141210;--bg3:#1c1916;--line:#2a2621;--t0:#f4efe8;--t2:#b9b1a6;--t3:#7d766c;--ac:#ffb23d;--acbg:rgba(255,178,61,.12);--acbd:rgba(255,178,61,.38)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t0);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.top{padding:18px 22px 6px}.top small{color:var(--t3);letter-spacing:.12em;text-transform:uppercase;font-size:11px}.top h1{margin:2px 0 0;font-size:22px;font-weight:600}.top p{margin:4px 0 0;color:var(--t3);font-size:12.5px}
+.wrap{display:grid;grid-template-columns:400px 1fr;gap:18px;padding:14px 22px 40px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.ph{margin-bottom:14px}.ph.act{border-color:var(--acbd)}
+.phh{display:flex;align-items:center;gap:10px}.phh h3{margin:0;font-size:15px;font-weight:600;flex:1}
+.pill{font-size:11px;color:var(--t3);border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.bar{height:5px;border-radius:9px;background:var(--bg3);margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .4s}
+.lbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin:2px 0 6px}
+.tk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.tk:first-of-type{border-top:0}.tk .cb{width:17px;height:17px;border-radius:6px;border:1.5px solid var(--t3);flex:none;margin-top:1px;display:grid;place-items:center;font-size:11px;color:#000}
+.tk.done .cb{background:var(--ac);border-color:var(--ac)}.tk.done span{text-decoration:line-through;color:var(--t3)}.tk em{font-style:normal;color:var(--t3);font-size:11.5px;margin-left:auto;white-space:nowrap}
+.tk .sch{color:var(--ac)}
+.more{width:100%;margin-top:8px;background:var(--bg3);border:1px dashed var(--line);color:var(--t2);border-radius:12px;padding:8px;cursor:pointer;font:inherit;font-size:12.5px}.more:hover{border-color:var(--acbd);color:var(--ac)}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg3);color:var(--t0);border-radius:12px;padding:9px 13px;cursor:pointer;font:inherit;font-size:13px;transition:.15s}.btn:hover{border-color:var(--acbd)}
+.btn.pri{background:var(--ac);color:#1a1100;border-color:var(--ac);font-weight:600}.btn.drag{cursor:grab;touch-action:none;user-select:none}
+.auto{border-color:var(--acbd);background:linear-gradient(180deg,var(--acbg),transparent)}.auto h4{margin:0 0 4px;font-size:15px}.auto p{margin:0 0 12px;color:var(--t2);font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:13px}.row label{color:var(--t2);min-width:72px}.row select,.row input[type=range]{flex:1;background:var(--bg3);color:var(--t0);border:1px solid var(--line);border-radius:10px;padding:7px}
+.row input[type=range]{padding:0;accent-color:var(--ac)}.row b{min-width:48px;text-align:right}
+.sum{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg3);color:var(--t2);font-size:12.5px;display:none}.sum b{color:var(--ac)}
+.cal{overflow:auto}.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.calh h3{margin:0;font-size:15px}.hint{color:var(--t3);font-size:12px}
+.grid{position:relative;display:grid;grid-template-columns:42px repeat(7,minmax(70px,1fr));min-width:640px}
+.gh{padding:6px 0;text-align:center;color:var(--t3);font-size:12px;position:sticky;top:0;background:var(--bg2);z-index:2}.gh.td{color:var(--ac)}
+.hr{height:48px;font-size:10px;color:var(--t3);text-align:right;padding-right:6px;transform:translateY(-6px)}
+.col{position:relative;border-left:1px solid var(--line);height:calc(48px*10)}.col .ln{position:absolute;left:0;right:0;border-top:1px solid #1d1a17}
+.ev{position:absolute;left:3px;right:3px;border-radius:9px;padding:3px 7px;font-size:11px;overflow:hidden;line-height:1.25}
+.ev.h{background:var(--bg3);border:1px solid var(--line);color:var(--t3)}
+.ev.p{background:linear-gradient(135deg,var(--acbd),var(--acbg));border:1px solid var(--ac);color:var(--t0);cursor:pointer;animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+.ev.p b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.p small{color:var(--t2);font-size:10px}
+.ev.p.sel{box-shadow:0 0 0 2px var(--ac),0 0 22px rgba(255,178,61,.45)}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.ghost{position:fixed;pointer-events:none;z-index:50;background:var(--ac);color:#1a1100;border-radius:12px;padding:8px 12px;font-weight:600;font-size:12.5px;box-shadow:0 14px 34px rgba(0,0,0,.6);transform:translate(-50%,-50%)}
+.slot{position:absolute;left:3px;right:3px;border-radius:9px;background:var(--acbg);border:1px dashed var(--ac);pointer-events:none;z-index:1}
+.det{margin-top:14px;display:none}.det h4{margin:0 0 6px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ac);color:#1a1100;font-weight:600;padding:11px 18px;border-radius:99px;z-index:60;box-shadow:0 12px 40px rgba(0,0,0,.5);opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
+</style></head><body>
+<div class="top"><small>Maqueta · datos inventados</small><h1>Proyecto musical · planificar por fases</h1><p>Tres ideas juntas: ver solo lo que toca, planificar la fase como bloque y dejar que la app reparta.</p></div>
+<div class="wrap">
+ <div id="left"></div>
+ <div class="card cal"><div class="calh"><h3>Tu semana</h3><span class="hint" id="hint">Arrastra «Planificar fase» sobre un hueco, o usa «Planificar por mí»</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="card det" id="det" style="margin-top:14px"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DAYS=['Lu 21','Ma 22','Mi 23','Ju 24','Vi 25','Sa 26','Do 27'],H0=8,HP=48,N=10;
+const phases=[
+ {id:1,n:'Fase 1 · Preparación',t:['Definir el concepto del álbum','Elegir 8 canciones','Contactar al estudio','Reservar fechas de grabación','Armar presupuesto','Crear carpeta de referencias'].map((x,i)=>({n:x,d:i<3,m:30}))},
+ {id:2,n:'Fase 2 · Producción',t:['Grabar guitarras base','Grabar voces tema 1','Grabar voces tema 2','Grabar bajo','Grabar percusión','Arreglos de cuerdas','Revisar mezcla 1','Revisar mezcla 2','Ajustar masterización','Elegir portada','Escribir créditos','Preparar versión en vivo','Probar sonido en escenario','Backup de sesiones'].map((x,i)=>({n:x,d:i<2,m:45}))},
+ {id:3,n:'Fase 3 · Difusión',t:['Escribir nota de prensa','Crear 9 piezas para redes','Calendarizar publicaciones','Enviar a radios','Preparar lanzamiento','Responder primeros mensajes','Medir resultados','Agradecer a colaboradores','Planificar gira'].map(x=>({n:x,d:false,m:30}))}
+];
+let open={},blocks=[],sel=null,mode=null,auto={ph:2,h:5};
+const hab=[[0,8,9,'Ir al Gym'],[1,8,9,'Ir al Gym'],[2,8,9,'Ir al Gym'],[3,8,9,'Ir al Gym'],[4,8,9,'Ir al Gym'],[0,13,14,'Almuerzo'],[1,13,14,'Almuerzo'],[2,13,14,'Almuerzo'],[3,13,14,'Almuerzo'],[4,13,14,'Almuerzo'],[0,9.25,9.75,'Rutina matutina'],[2,9.25,9.75,'Rutina matutina'],[4,9.25,9.75,'Rutina matutina'],[1,16,17,'Entrenamiento Voz'],[3,16,17,'Entrenamiento Voz'],[5,10,12,'Familia'],[6,10,12,'Familia']];
+const $=s=>document.querySelector(s),pend=p=>p.t.filter(x=>!x.d),toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2600);};
+const mins=p=>pend(p).reduce((a,x)=>a+x.m,0),fmt=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0');};
+function drawLeft(){const L=$('#left');L.innerHTML='';
+ phases.forEach(p=>{const pd=pend(p),done=p.t.length-pd.length,isOpen=open[p.id],show=isOpen?pd:pd.slice(0,4),sch=new Set(blocks.filter(b=>b.ph===p.id).flatMap(b=>b.tasks));
+  const c=document.createElement('div');c.className='card ph'+(p.id===auto.ph?' act':'');
+  c.innerHTML=`<div class="phh"><h3>${p.n}</h3><span class="pill">${done}/${p.t.length} · ${(mins(p)/60).toFixed(1).replace('.0','')} h por hacer</span></div><div class="bar"><i style="width:${done/p.t.length*100}%"></i></div>
+  <div class="lbl">${pd.length?'Lo que toca ahora':'Fase completa 🎉'}</div>`;
+  show.forEach(x=>{const r=document.createElement('div');r.className='tk';r.innerHTML=`<div class="cb"></div><span>${x.n}</span><em class="${sch.has(x.n)?'sch':''}">${sch.has(x.n)?'● agendada':x.m+' min'}</em>`;r.onclick=()=>{x.d=true;r.classList.add('done');r.querySelector('.cb').textContent='✓';setTimeout(()=>{drawLeft();drawGrid();},350);};c.appendChild(r);});
+  if(pd.length>4){const m=document.createElement('button');m.className='more';m.textContent=isOpen?'Ver menos':`+ ${pd.length-4} siguientes (se desbloquean al avanzar)`;m.onclick=()=>{open[p.id]=!open[p.id];drawLeft();};c.appendChild(m);}
+  if(pd.length){const a=document.createElement('div');a.className='acts';a.innerHTML=`<button class="btn drag" data-ph="${p.id}">⠿ Planificar fase como bloque</button>`;c.appendChild(a);}
+  L.appendChild(c);});
+ const au=document.createElement('div');au.className='card auto';au.innerHTML=`<h4>✦ Planificar por mí</h4><p>Dime cuánto tiempo le das por semana. Yo reparto las tareas en tus huecos libres.</p>
+  <div class="row"><label>Fase</label><select id="aph">${phases.map(p=>`<option value="${p.id}" ${p.id===auto.ph?'selected':''}>${p.n}</option>`).join('')}</select></div>
+  <div class="row"><label>Horas / semana</label><input type="range" id="ah" min="1" max="12" value="${auto.h}"><b id="ahv">${auto.h} h</b></div>
+  <div class="acts"><button class="btn pri" id="go">Planificar por mí</button><button class="btn" id="undo">Deshacer</button></div><div class="sum" id="sum"></div>`;L.appendChild(au);
+ $('#aph').onchange=e=>{auto.ph=+e.target.value;drawLeft();};$('#ah').oninput=e=>{auto.h=+e.target.value;$('#ahv').textContent=auto.h+' h';};
+ $('#go').onclick=runAuto;$('#undo').onclick=()=>{blocks=blocks.filter(b=>!b.auto);sel=null;drawAll();toast('Listo, quité lo que repartí');};
+ document.querySelectorAll('.drag').forEach(b=>{b.onpointerdown=e=>startDrag(e,+b.dataset.ph);});}
+function free(day,s,e){return !hab.some(h=>h[0]===day&&s<h[2]&&h[1]<e)&&!blocks.some(b=>b.day===day&&s<b.e&&b.s<e);}
+function takeTasks(p,minutes){const used=new Set(blocks.filter(b=>b.ph===p.id).flatMap(b=>b.tasks)),out=[];let m=0;for(const x of pend(p)){if(used.has(x.n))continue;if(m+x.m>minutes&&out.length)break;out.push(x.n);m+=x.m;}return {out,m};}
+function place(p,day,s,len){const t=takeTasks(p,len*60);if(!t.out.length)return null;const e=s+Math.max(.5,Math.round(t.m/30)/2);return {ph:p.id,day,s,e,tasks:t.out,name:p.n.split('·')[1].trim()};}
+function runAuto(){const p=phases.find(x=>x.id===auto.ph);blocks=blocks.filter(b=>!(b.auto&&b.ph===p.id));let budget=auto.h*60,placed=0,weeks=1;
+ const days=[0,1,2,3,4,5,6];outer:for(const day of [0,2,4,1,3,5,6]){for(let s=8;s<=17.5;s+=.5){if(budget<=0)break outer;const len=Math.min(1.5,budget/60);if(free(day,s,s+Math.max(.5,len))&&free(day,s,s+.5)){const b=place(p,day,s,len);if(!b)break outer;b.auto=true;blocks.push(b);budget-=(b.e-b.s)*60;placed+=b.tasks.length;s=b.e;}}}
+ const left=pend(p).length-new Set(blocks.filter(b=>b.ph===p.id).flatMap(b=>b.tasks)).size;weeks=left>0?Math.ceil(left/Math.max(placed,1))+1:1;
+ drawAll();const sm=$('#sum');sm.style.display='block';sm.innerHTML=left>0?`Esta semana agendé <b>${placed} tareas</b> en ${blocks.filter(b=>b.auto&&b.ph===p.id).length} bloques. Quedan ${left}: a este ritmo, la fase termina en unas <b>${weeks} semanas</b>.`:`Agendé <b>todas las tareas (${placed})</b> en ${blocks.filter(b=>b.auto&&b.ph===p.id).length} bloques.`;toast('Repartí '+placed+' tareas en tu semana');}
+function drawGrid(){const g=$('#grid');g.innerHTML='<div class="gh"></div>'+DAYS.map((d,i)=>`<div class="gh ${i===3?'td':''}">${d}</div>`).join('');
+ const hc=document.createElement('div');hc.innerHTML=Array.from({length:N},(_,i)=>`<div class="hr">${fmt(H0+i)}</div>`).join('');g.appendChild(hc);
+ DAYS.forEach((_,d)=>{const c=document.createElement('div');c.className='col';c.dataset.day=d;let h=Array.from({length:N},(_,i)=>`<div class="ln" style="top:${i*HP}px"></div>`).join('');
+  hab.filter(x=>x[0]===d).forEach(x=>{h+=`<div class="ev h" style="top:${(x[1]-H0)*HP}px;height:${(x[2]-x[1])*HP-2}px">${x[3]}</div>`;});
+  blocks.forEach((b,i)=>{if(b.day!==d)return;h+=`<div class="ev p ${sel===i?'sel':''}" data-i="${i}" style="top:${(b.s-H0)*HP}px;height:${Math.max(30,(b.e-b.s)*HP-2)}px"><b>▤ ${b.name}</b><small>${b.tasks.length} tareas · ${fmt(b.s)}–${fmt(b.e)}</small></div>`;});
+  c.innerHTML=h;g.appendChild(c);});
+ g.querySelectorAll('.ev.p').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;drawGrid();drawDet();});}
+function drawDet(){const d=$('#det');if(sel==null||!blocks[sel]){d.style.display='none';return;}const b=blocks[sel];d.style.display='block';
+ d.innerHTML=`<h4>▤ ${b.name} · ${DAYS[b.day]} ${fmt(b.s)}–${fmt(b.e)}</h4><div class="lbl">Dentro de este bloque</div>`+b.tasks.map(t=>`<div class="tk"><div class="cb"></div><span>${t}</span></div>`).join('')+`<div class="acts"><button class="btn" id="rm">Quitar bloque</button><button class="btn" id="cl">Cerrar</button></div>`;
+ $('#rm').onclick=()=>{blocks.splice(sel,1);sel=null;drawAll();};$('#cl').onclick=()=>{sel=null;drawAll();};}
+function drawAll(){drawLeft();drawGrid();drawDet();}
+let ghost=null;function startDrag(e,phId){e.preventDefault();const p=phases.find(x=>x.id===phId);ghost=document.createElement('div');ghost.className='ghost';ghost.textContent='▤ '+p.n.split('·')[1].trim();document.body.appendChild(ghost);
+ const slot=document.createElement('div');slot.className='slot';let tgt=null;
+ const pos=ev=>{ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';slot.remove();tgt=null;const col=document.elementsFromPoint(ev.clientX,ev.clientY).find(x=>x.classList&&x.classList.contains('col'));if(!col)return;const r=col.getBoundingClientRect(),h=Math.max(H0,Math.min(H0+N-1.5,Math.round(((ev.clientY-r.top)/HP+H0)*2)/2)),len=Math.min(1.5,Math.max(.5,Math.round(mins(p)/30)/2)),d=+col.dataset.day;tgt={d,h,len,ok:free(d,h,h+len)};slot.style.top=(h-H0)*HP+'px';slot.style.height=len*HP-2+'px';slot.style.borderColor=tgt.ok?'':'#a55';col.appendChild(slot);};
+ const mv=ev=>pos(ev),up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);ghost.remove();slot.remove();if(!tgt)return;if(!tgt.ok){toast('Ahí ya hay algo: prueba otro hueco');return;}const b=place(p,tgt.d,tgt.h,tgt.len);if(b){blocks.push(b);sel=blocks.length-1;drawAll();toast('Bloque creado con '+b.tasks.length+' tareas dentro');}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);pos(e);}
+drawAll();
+</script></body></html>
