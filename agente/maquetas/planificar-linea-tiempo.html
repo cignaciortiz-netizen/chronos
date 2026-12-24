@@ -23,7 +23,7 @@
 .hdl{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;display:grid;place-items:center}.hdl.l{left:0}.hdl.r{right:0}.hdl::after{content:'';width:3px;height:16px;border-radius:3px;background:rgba(255,255,255,.5)}
 .lab{position:sticky;left:0;z-index:5}
 .lg{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--t3);margin-top:8px}
-.rate{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.rate{grid-template-columns:1fr}}
+.rate{display:grid;grid-template-columns:1fr;gap:16px}@media(max-width:700px){.rate{grid-template-columns:1fr}}
 .row{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:13px}.row label{color:var(--t2);min-width:96px}.row input[type=range]{flex:1;accent-color:var(--ac)}.row b{min-width:64px;text-align:right}
 .msg{padding:10px 12px;border-radius:12px;background:var(--bg3);color:var(--t2);font-size:12.5px}.msg b{color:var(--ac)}.msg.warn{border:1px solid #d9604b}.msg.warn b{color:#ff8a70}
 .lbl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin:10px 0 6px}
@@ -42,18 +42,17 @@
 .chip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--t2)}.chip.ok{border-color:var(--acbd);color:var(--ac)}.chip.bad{border-color:#d9604b;color:#ff8a70}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:var(--bg3);color:var(--t2);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:12.5px}.tabs button.on{background:var(--acbg);border-color:var(--ac);color:var(--ac)}
 </style></head><body>
-<div class="top"><small>Maqueta · datos inventados</small><h1>Proyecto musical · línea de tiempo</h1><p>Para fases que duran días o semanas: arrastra y estira cada fase; las tareas se reparten solas según tu ritmo.</p></div>
+<div class="top"><small>Maqueta · datos inventados</small><h1>Proyecto musical · línea de tiempo</h1><p>Arma tus fases en la lista y míralas en el tiempo.</p></div>
+<div class="tabs" style="padding:8px 22px 0"><button id="tL" class="on">Lista</button><button id="tT">Línea de tiempo</button></div>
 <div class="page">
- <div class="card" id="wiz"><div class="hd"><h3>① Tu lista de bases</h3><span class="hint">Escribe cada cosa y pulsa Enter · arrástrala a otra fase si quieres</span></div>
+ <div class="card" id="wiz"><div class="hd"><h3>Fases y tareas</h3><button class="btn" id="wnf">+ Nueva fase</button></div>
   <div id="dr"></div>
-  <div class="row" style="margin-top:14px"><label>② Entrega meta</label><input type="date" id="wd" value="2027-02-12"><span class="hint" id="wr"></span></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="wg">③ Armar mi plan</button><button class="btn" id="wnf">+ Nueva fase</button></div>
-  <div class="msg" id="wm" style="display:none;margin-top:10px"></div></div>
- <div class="card"><div class="hd"><h3>Fases en el tiempo</h3><span class="chip" id="eta"></span><label class="chk"><input type="checkbox" id="chain" checked> Encadenar fases</label><label class="chk"><input type="checkbox" id="wkend"> Contar fines de semana</label></div>
-  <div class="mode"><span class="hint" style="align-self:center">Si alargo una fase:</span><button id="m1" class="on">Que se corra la entrega</button><button id="m2">Mantener la entrega y subir el ritmo</button></div>
+  <div class="row" style="margin-top:14px"><label>Entrega meta</label><input type="date" id="wd" value="2027-02-12"><span class="hint" id="wr" style="display:none"></span><button class="btn pri" id="wg" style="margin-left:auto">Ver en la línea de tiempo →</button></div></div>
+ <div class="card" id="vTL" style="display:none"><div class="hd"><h3>Línea de tiempo</h3><span class="chip" id="eta"></span></div>
+  <div style="display:none"><input type="checkbox" id="chain" checked><input type="checkbox" id="wkend"><button id="m1"></button><button id="m2"></button></div>
   <div class="tl"><div class="tin" id="tin"></div></div>
-  <div class="lg"><span>Arrastra la barra para moverla · estira los bordes para alargarla o acortarla · toca una barra para ver su detalle</span></div></div>
- <div class="rate"><div class="card" id="rate"></div><div class="card"><div class="hd"><h3 id="agt">Agenda de la fase</h3></div><div class="ag" id="ag"></div></div></div>
+  <div class="lg"><span>Arrastra una barra para moverla · estira los bordes para cambiar su duración · tócala para ver sus tareas</span></div></div>
+ <div class="rate" id="vAg" style="display:none"><div class="card" id="rate" style="display:none"></div><div class="card"><div class="hd"><h3 id="agt">Agenda de la fase</h3></div><div class="ag" id="ag"></div></div></div>
 </div>
 <script>
 const D0=new Date(2026,11,21),NDAYS0=63,DW=26,TODAY=3,DN=['Do','Lu','Ma','Mi','Ju','Vi','Sa'];
@@ -63,7 +62,7 @@ const ph=[
  {id:2,n:'Fase 2 · Producción',s:7,e:27,rate:2,t:mk(['Grabar guitarras base','Grabar voces tema 1','Grabar voces tema 2','Grabar bajo','Grabar percusión','Arreglos de cuerdas','Revisar mezcla 1','Revisar mezcla 2','Ajustar masterización','Elegir portada','Escribir créditos','Preparar versión en vivo','Probar sonido en escenario','Backup de sesiones'],0,45)},
  {id:3,n:'Fase 3 · Difusión',s:28,e:38,rate:2,t:mk(['Escribir nota de prensa','Crear 9 piezas para redes','Calendarizar publicaciones','Enviar a radios','Preparar lanzamiento','Responder primeros mensajes','Medir resultados','Agradecer a colaboradores','Planificar gira'],0,30)}
 ];
-let NDAYS=NDAYS0,sel=1;const $=s=>document.querySelector(s),dt=i=>new Date(D0.getTime()+i*864e5),we=i=>[0,6].includes(dt(i).getDay()),cw=()=>$('#wkend').checked;
+let NDAYS=NDAYS0,sel=1,usel=false,vw='l';const $=s=>document.querySelector(s),dt=i=>new Date(D0.getTime()+i*864e5),we=i=>[0,6].includes(dt(i).getDay()),cw=()=>$('#wkend').checked;
 const work=(a,b)=>{const o=[];for(let i=a;i<=b;i++)if(cw()||!we(i))o.push(i);return o;};
 const short=p=>p.n.includes('·')?p.n.split('·')[1].trim():p.n;const pend=p=>p.t.filter(x=>!x.d);
 function dist(p){const days=work(Math.max(p.s,TODAY),p.e),pd=pend(p),out=new Map();if(!days.length){return out;}pd.forEach((t,k)=>{const di=days[Math.min(days.length-1,Math.floor(k*days.length/pd.length))];(out.get(di)||out.set(di,[]).get(di)).push(t);});return out;}
@@ -74,8 +73,8 @@ function draw(){const T=$('#tin');const W=NDAYS*DW;T.style.width=W+'px';let h='<
  for(let i=0;i<NDAYS;i++)if(we(i))h+=`<div class="we-bg" style="left:${i*DW}px;width:${DW}px"></div>`;
  h+=`<div class="today" style="left:${TODAY*DW+DW/2-1}px"></div>`;if(metaIdx()>=0&&metaIdx()<NDAYS)h+=`<div class="meta" style="left:${metaIdx()*DW+DW-1}px"></div>`;
  ph.forEach(p=>{const pd=pend(p),days=work(Math.max(p.s,TODAY),p.e),per=days.length?pd.length/days.length:0,over=per>4,done=p.t.length-pd.length;
-  const nw=(p.e-p.s+1)*DW<190;h+=`<div class="rw">${nw?`<div class="nm" style="left:${(p.e+1)*DW+10}px">${short(p)} · ${done}/${p.t.length} · ${per.toFixed(1)}/día</div>`:''}<div class="bar ${sel===p.id?'sel':''} ${over?'ov':''}" data-id="${p.id}" style="left:${p.s*DW}px;width:${(p.e-p.s+1)*DW}px"><div class="pg" style="width:${done/p.t.length*100}%"></div><div class="hdl l" data-h="l"></div>${nw?'':`<b>${short(p)}</b><small>${done}/${p.t.length} · ${per.toFixed(1)}/día</small>`}<div class="hdl r" data-h="r"></div></div></div>`;});
- h+='</div>';T.innerHTML=h;{const last=Math.max(...ph.map(q=>q.e)),over=work(metaIdx()+1,last).length,e=$('#eta'),d=dt(last);e.className='chip '+(over>0?'bad':'ok');e.textContent='Entrega estimada: '+d.getDate()+'/'+(d.getMonth()+1)+(over>0?' · ⚠ '+over+' días hábiles después de tu meta':' · a tiempo');}
+  const nw=(p.e-p.s+1)*DW<190;h+=`<div class="rw">${nw?`<div class="nm" style="left:${(p.e+1)*DW+10}px">${short(p)} · ${done}/${p.t.length}</div>`:''}<div class="bar ${sel===p.id?'sel':''} ${over?'ov':''}" data-id="${p.id}" style="left:${p.s*DW}px;width:${(p.e-p.s+1)*DW}px"><div class="pg" style="width:${done/p.t.length*100}%"></div><div class="hdl l" data-h="l"></div>${nw?'':`<b>${short(p)}</b><small>${done}/${p.t.length}</small>`}<div class="hdl r" data-h="r"></div></div></div>`;});
+ h+='</div>';T.innerHTML=h;$('#vAg').style.display=(vw==='t'&&usel)?'grid':'none';{const last=Math.max(...ph.map(q=>q.e)),over=work(metaIdx()+1,last).length,e=$('#eta'),d=dt(last);e.className='chip '+(over>0?'bad':'ok');e.textContent='Entrega: '+d.getDate()+'/'+(d.getMonth()+1)+(over>0?' · después de tu meta':' · a tiempo');}
  T.querySelectorAll('.bar').forEach(b=>{b.onpointerdown=e=>drag(e,+b.dataset.id,e.target.dataset.h||'m');});drawSide();}
 function drawSide(){const p=ph.find(x=>x.id===sel),pd=pend(p),days=work(Math.max(p.s,TODAY),p.e),per=days.length?pd.length/days.length:0;
  $('#rate').innerHTML=`<div class="hd"><input class="ren" id="rn" value="${p.n}" title="Toca para renombrar"></div>
@@ -88,7 +87,7 @@ function drawSide(){const p=ph.find(x=>x.id===sel),pd=pend(p),days=work(Math.max
  document.querySelectorAll('#rate .tk').forEach(el=>el.onclick=()=>{const q=ph.find(x=>x.id===+el.dataset.p),t=q.t.find(x=>x.n===el.dataset.n);t.d=true;el.classList.add('done');el.querySelector('.cb').textContent='✓';setTimeout(draw,350);});
  $('#agt').textContent='Agenda · '+short(p);const m=dist(p);let h='';[...m.keys()].sort((a,b)=>a-b).forEach(i=>{const d=dt(i);h+=`<div class="dayc ${i===TODAY?'td':''}"><h5>${i===TODAY?'Hoy · ':''}${['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]} ${d.getDate()}/${d.getMonth()+1}<span>${m.get(i).length} ${m.get(i).length>1?'tareas':'tarea'} · ${m.get(i).reduce((a,x)=>a+x.m,0)} min</span></h5>${m.get(i).map(t=>`<div class="tk"><div class="cb"></div><span>${t.n}</span></div>`).join('')}</div>`;});
  $('#ag').innerHTML=h||'<div class="hint">No hay tareas pendientes.</div>';}
-function drag(e,id,mode){e.preventDefault();sel=id;const p=ph.find(x=>x.id===id),x0=e.clientX,s0=p.s,e0=p.e,snap=ph.map(q=>({s:q.s,e:q.e}));let mv=false;
+function drag(e,id,mode){e.preventDefault();sel=id;usel=true;const p=ph.find(x=>x.id===id),x0=e.clientX,s0=p.s,e0=p.e,snap=ph.map(q=>({s:q.s,e:q.e}));let mv=false;
  const mm=ev=>{const d=Math.round((ev.clientX-x0)/DW);if(!d&&!mv)return;mv=true;let ds=0;
   if(mode==='m'){p.s=Math.max(0,s0+d);p.e=p.s+(e0-s0);ds=p.s-s0;}else if(mode==='r'){p.e=Math.max(p.s,e0+d);ds=p.e-e0;}else{p.s=Math.min(p.e,Math.max(0,s0+d));}
   if(fm==='corre'&&$('#chain').checked&&mode!=='l'){ph.forEach((q,i)=>{if(q.s>snap[ph.indexOf(p)].s&&q!==p){q.s=snap[i].s+ds;q.e=snap[i].e+ds;}});}if(fm==='fija'&&mode!=='l')refit(p);draw();};
@@ -113,14 +112,16 @@ function metaIdx(){return Math.round((new Date($('#wd').value+'T00:00:00')-D0)/8
 function build(){const groups=draft.filter(g=>g.t.length).map(g=>({n:g.n,t:g.t.map(n=>({n,d:false,m:30}))}));if(!groups.length)return;const mi=metaIdx();NDAYS=Math.max(NDAYS0,Math.min(150,mi+10));ph.length=0;
  const total=groups.reduce((a,g)=>a+g.t.length,0),days=work(TODAY,Math.max(TODAY,mi)).length||1,rate=Math.min(6,Math.max(.1,total/days));let cur=TODAY;
  groups.forEach(g=>{const n=g.t.length,need=Math.max(1,Math.round(n*days/total));let c=0,i=cur;while(!cw()&&we(i))i++;const st=i;while(c<need){if(cw()||!we(i))c++;if(c<need)i++;}ph.push({id:Date.now()+ph.length,n:g.n,s:st,e:i,rate,t:g.t});cur=i+1;});
- sel=ph[0].id;draw();const m=$('#wm');m.style.display='block';m.innerHTML=`Listo: <b>${groups.length} fase${groups.length>1?'s':''}</b> con <b>${total} tareas</b>, repartidas hasta tu meta (${rate>=1?'≈ '+rate.toFixed(1)+' tareas por día':'1 tarea cada '+(1/rate).toFixed(0)+' días'}).`;}
-$('#wg').onclick=build;
+ sel=ph[0].id;draw();return;const m=$('#wm');m.innerHTML=`Listo: <b>${groups.length} fase${groups.length>1?'s':''}</b> con <b>${total} tareas</b>, repartidas hasta tu meta (${rate>=1?'≈ '+rate.toFixed(1)+' tareas por día':'1 tarea cada '+(1/rate).toFixed(0)+' días'}).`;}
+$('#wg').onclick=()=>{build();setTab('t');};
+function setTab(t){vw=t;$('#wiz').style.display=t==='l'?'block':'none';$('#vTL').style.display=t==='t'?'block':'none';$('#tL').classList.toggle('on',t==='l');$('#tT').classList.toggle('on',t==='t');draw();}
+$('#tL').onclick=()=>setTab('l');$('#tT').onclick=()=>{if(!ph.length)build();setTab('t');};
 $('#wd').onchange=()=>{$('#wr').textContent='Faltan '+Math.max(0,work(TODAY,metaIdx()).length)+' días hábiles';draw();};
 function refit(p){if(fm!=='fija')return;const mi=metaIdx(),after=ph.filter(q=>q.s>p.s&&q!==p).sort((a,b)=>a.s-b.s);if(!after.length)return;
  const avail=work(p.e+1,mi).length,lens=after.map(q=>work(q.s,q.e).length||1),sum=lens.reduce((a,b)=>a+b,0);let cur=p.e+1;
  after.forEach((q,k)=>{const need=Math.max(1,Math.round(lens[k]*avail/sum));let c=0,i=cur;while(!cw()&&we(i))i++;q.s=i;while(c<need){if(cw()||!we(i))c++;if(c<need)i++;}q.e=i;cur=i+1;});}
 $('#m1').onclick=()=>{fm='corre';$('#m1').classList.add('on');$('#m2').classList.remove('on');};
 $('#m2').onclick=()=>{fm='fija';$('#m2').classList.add('on');$('#m1').classList.remove('on');};
-drawDraft();$('#wd').onchange();
+drawDraft();build();setTab('l');
 $('#wkend').onchange=draw;draw();
 </script></body></html>
