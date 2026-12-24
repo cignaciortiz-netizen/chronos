@@ -24505,21 +24505,23 @@ function ProjectWhy({value,onSave}){
 }
 // ── Fases: lista y línea de tiempo en un solo panel (vista por defecto al abrir un proyecto) ──
 function FlowView({steps,commit,updateStep,deleteStep,onAddPhase,projDeadline}){
-  const DW=26,today=dayKey(),MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],LT=['D','L','M','M','J','V','S'],NM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const today=dayKey(),MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],LT=['D','L','M','M','J','V','S'],NM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   const[mode,setMode]=useState('t'),[sel,setSel]=useState(null),[ov,setOv]=useState(null),[opn,setOpn]=useState({}),[nv,setNv]=useState({}),[np,setNp]=useState(''),[cf,setCf]=useState(null);
+  const[W,setW]=useState(0),wrapR=useRef(null);useEffect(()=>{const el=wrapR.current;if(!el)return;const f=()=>setW(el.clientWidth);f();if(window.ResizeObserver){const ro=new ResizeObserver(f);ro.observe(el);return()=>ro.disconnect();}window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f);},[]);
   const dg=useRef(null),lastTap=useRef({id:null,t:0});
   const add=(k,n)=>addDaysToKey(k,n),diff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
   const dow=k=>new Date(k+'T00:00:00').getDay(),we=k=>dow(k)===0||dow(k)===6;
   const rng=st=>{if(ov&&ov[st.id])return ov[st.id];const n=st.dueDate||st.startDate||today;let s=st.startDate||n;if(s>n)s=n;return{s,n};};
   const rs=steps.map(rng);
   const minK=add([today,...rs.map(r=>r.s)].sort()[0],-2),maxK=add([today,projDeadline||today,...rs.map(r=>r.n)].sort().slice(-1)[0],14),ND=Math.min(400,Math.max(30,diff(minK,maxK)+1));
+  const DW=Math.max(24,W?Math.floor(W/ND*100)/100:26);
   const days=Array.from({length:ND},(_,i)=>add(minK,i));
   const prog=st=>{const t=st.subtasks||[];return t.length?{d:t.filter(x=>x.done||st.done).length,n:t.length}:{d:st.done?1:0,n:1};};
   const lastEnd=rs.length?rs.map(r=>r.n).sort().slice(-1)[0]:null;
   const late=projDeadline&&lastEnd&&lastEnd>projDeadline;
   const fmtD=k=>{const d=new Date(k+'T00:00:00');return d.getDate()+'/'+(d.getMonth()+1);};
   // reparto de las tareas pendientes de una fase en sus días hábiles (solo para mostrar)
-  const dist=st=>{const r=rng(st),a=r.s>today?r.s:today,b=r.n<a?a:r.n,ds=[];for(let k=a;k<=b;k=add(k,1))if(!we(k))ds.push(k);if(!ds.length)ds.push(a);
+  const dist=st=>{const r=rng(st),a=r.s>today?r.s:today,b=r.n<a?a:r.n,ds=[];for(let k=a;k<=b;k=add(k,1))ds.push(k);if(!ds.length)ds.push(a);
     const pend=(st.subtasks||[]).filter(x=>!(x.done||st.done)),m=new Map(),free=[];
     pend.forEach(x=>{if(x.dueDate){const k=x.dueDate<a?a:(x.dueDate>b?b:x.dueDate);(m.get(k)||m.set(k,[]).get(k)).push(x);}else free.push(x);});
     free.forEach((x,i)=>{const k=ds[Math.min(ds.length-1,Math.floor(i*ds.length/free.length))];(m.get(k)||m.set(k,[]).get(k)).push(x);});return m;};
@@ -24538,16 +24540,16 @@ function FlowView({steps,commit,updateStep,deleteStep,onAddPhase,projDeadline}){
   const moveTask=(toSid,beforeId)=>{const g=dg.current;dg.current=null;if(!g)return;let item=null;
     const rem=steps.map(s=>{if(s.id!==g.sid)return s;const t=(s.subtasks||[]);item=t.find(x=>x.id===g.id);return{...s,subtasks:t.filter(x=>x.id!==g.id)};});if(!item)return;
     commit(rem.map(s=>{if(s.id!==toSid)return s;const t=[...(s.subtasks||[])],i=beforeId?t.findIndex(x=>x.id===beforeId):-1;if(i<0)t.push(item);else t.splice(i,0,item);return{...s,subtasks:t};}));};
-  const wdays=(a,n)=>{const o=[];let k=a;while(o.length<n){if(!we(k))o.push(k);k=add(k,1);}return o;};
+  const wdays=(a,n)=>{const o=[];let k=a;while(o.length<n){o.push(k);k=add(k,1);}return o;};
   const shiftStep=(s,i,dl)=>{const r=rs[i];return{...s,startDate:add(r.s,dl),dueDate:add(r.n,dl),subtasks:(s.subtasks||[]).map(x=>({...x,startDate:x.startDate?add(x.startDate,dl):x.startDate,dueDate:x.dueDate?add(x.dueDate,dl):x.dueDate}))};};
   const spread=(st,per)=>{const r=rng(st),a=r.s>today?r.s:today,pend=(st.subtasks||[]).filter(x=>!(x.done||st.done));if(!pend.length)return;let ds,nd=r.n;
-    if(per){ds=wdays(a,Math.max(1,Math.ceil(pend.length/per)));nd=ds[ds.length-1];}else{ds=[];for(let k=a;k<=(r.n<a?a:r.n);k=add(k,1))if(!we(k))ds.push(k);if(!ds.length)ds=wdays(a,1);}
+    if(per){ds=wdays(a,Math.max(1,Math.ceil(pend.length/per)));nd=ds[ds.length-1];}else{ds=[];for(let k=a;k<=(r.n<a?a:r.n);k=add(k,1))ds.push(k);if(!ds.length)ds=wdays(a,1);}
     const asg=new Map();pend.forEach((x,i)=>asg.set(x.id,ds[per?Math.floor(i/per):Math.min(ds.length-1,Math.floor(i*ds.length/pend.length))]));
     const dl=per?diff(r.n,nd):0;
     commit(steps.map((s0,i)=>{if(s0.id===st.id)return{...s0,perDay:per||null,dueDate:per?nd:s0.dueDate,startDate:s0.startDate||r.s,subtasks:(s0.subtasks||[]).map(x=>asg.has(x.id)?{...x,startDate:asg.get(x.id),dueDate:asg.get(x.id)}:x)};
       if(dl&&rs[i].s>r.s)return shiftStep(s0,i,dl);return s0;}));};
   const setDay=(st,x,k)=>setSub(st.id,x.id,{startDate:k,dueDate:k});
-  const moveDay=(st,x,k,dir)=>{const r=rng(st),lo=r.s>today?r.s:today;let n=add(k,dir);while((we(n))&&n>=lo&&n<=r.n)n=add(n,dir);if(n<lo||n>r.n||we(n))return;setDay(st,x,n);};
+  const moveDay=(st,x,k,dir)=>{const r=rng(st),lo=r.s>today?r.s:today;const n=add(k,dir);if(n<lo||n>r.n)return;setDay(st,x,n);};
   const SW=e('button',{className:'fv-ic',title:mode==='t'?'Ver como lista':'Ver en el tiempo',onClick:()=>setMode(mode==='t'?'l':'t')},
     e('svg',{viewBox:'0 0 24 24'},e('g',{className:'a'},e('path',{d:'M4 6h16M4 12h16M4 18h10'})),e('g',{className:'b'},e('path',{d:'M4 7h9M9 12h11M6 17h8'}))));
   // ── línea de tiempo ──
@@ -24567,7 +24569,7 @@ function FlowView({steps,commit,updateStep,deleteStep,onAddPhase,projDeadline}){
             !nw&&e('b',null,st.name),!nw&&e('small',null,p.d+'/'+p.n),e('div',{className:'fv-hdl r','data-h':'r'})));}))));
   const selSt=steps.find(x=>x.id===sel);
   const agenda=selSt&&(()=>{const m=dist(selSt),keys=[...m.keys()].sort(),dn=(selSt.subtasks||[]).filter(x=>x.done||selSt.done),npend=(selSt.subtasks||[]).length-dn.length,r0=rng(selSt),a0=r0.s>today?r0.s:today;
-    let nd=0;for(let k=a0;k<=(r0.n<a0?a0:r0.n);k=add(k,1))if(!we(k))nd++;nd=Math.max(1,nd);const per=selSt.perDay||Math.max(1,Math.round(npend/nd)),setPer=v=>spread(selSt,Math.max(1,Math.min(10,v)));
+    let nd=0;for(let k=a0;k<=(r0.n<a0?a0:r0.n);k=add(k,1))nd++;nd=Math.max(1,nd);const per=selSt.perDay||Math.max(1,Math.round(npend/nd)),setPer=v=>spread(selSt,Math.max(1,Math.min(10,v)));
     return e('div',{className:'fv-ag'},e('div',{className:'fv-agh'},e('h4',null,'Agenda · '+selSt.name),
       npend>0&&e('div',{className:'fv-per',title:'Cuántas tareas quieres hacer por día. La fase se alarga o se acorta sola.'},e('button',{onClick:()=>setPer(per-1)},'−'),e('b',null,per),e('button',{onClick:()=>setPer(per+1)},'+'),e('span',null,'por día'),e('button',{className:'fv-ev',title:'Repartir las tareas parejo dentro de las fechas actuales',onClick:()=>spread(selSt,null)},'Repartir parejo'))),
       e('div',{className:'fv-sc'},
@@ -24592,7 +24594,7 @@ function FlowView({steps,commit,updateStep,deleteStep,onAddPhase,projDeadline}){
         t.length>3&&e('button',{className:'fv-mo',onClick:()=>setOpn(o=>({...o,[st.id]:!open}))},open?'Ver menos':'+ '+(t.length-3)+' más'),
         e('input',{className:'fv-addi',placeholder:'＋ Añadir una tarea y Enter',value:nv[st.id]||'',onChange:ev=>setNv(v=>({...v,[st.id]:ev.target.value})),onKeyDown:ev=>{const v=(nv[st.id]||'').trim();if(ev.key==='Enter'&&v){updateStep(st.id,s0=>({subtasks:[...(s0.subtasks||[]),{id:uid(),name:v,done:false}]}));setNv(o=>({...o,[st.id]:''}));setOpn(o=>({...o,[st.id]:true}));}}}));}),
     e('input',{className:'fv-addi fv-np',placeholder:'＋ Nueva fase y Enter',value:np,onChange:ev=>setNp(ev.target.value),onKeyDown:ev=>{if(ev.key==='Enter'&&np.trim()){onAddPhase(np.trim());setNp('');}}}));
-  return e('div',{className:'fv-wrap','data-m':mode},
+  return e('div',{className:'fv-wrap','data-m':mode,ref:wrapR},
     e('div',{className:'fv-hd'},e('span',{className:'fv-chip '+(late?'bad':'ok')},lastEnd?('Entrega: '+fmtD(lastEnd)+(projDeadline?(late?' · después de tu meta':' · a tiempo'):'')):'Sin fechas aún'),SW),
     steps.length===0&&mode==='t'&&e('div',{className:'fv-none',style:{padding:'18px 4px'}},'Este proyecto aún no tiene fases. Cambia a la lista con el botón de arriba y escribe la primera.'),
     e('div',{className:'fv-body','data-m':mode},lp,e('div',{className:'fv-tp'},steps.length>0&&tl,e('div',{className:'fv-agw'+(selSt&&mode==='t'?' on':'')},agenda),e('div',{className:'fv-hint'},'Arrastra una barra para moverla · estira los bordes para cambiar su duración · toca una barra para ver su agenda · doble toque para abrir su lista'))));

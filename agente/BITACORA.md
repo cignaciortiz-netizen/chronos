@@ -915,3 +915,7 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 ### Vista Fases · ritmo por día y mover tareas de día
 - En la agenda de una fase: control «− N + por día» (reparte las tareas pendientes en bloques de N por día hábil y ajusta la fecha de cierre de la fase, corriendo las siguientes) y botón «Repartir parejo» (reparte dentro de las fechas actuales). Se guarda `perDay` en la fase y la fecha de cada tarea.
 - Cada tarea tiene flechas ‹ › para pasarla al día anterior/siguiente (dentro de la fase, saltando fines de semana) y también se puede arrastrar a otro día.
+
+### Vista Fases · días corridos y línea de tiempo a todo el ancho
+- El reparto de tareas, «N por día» y las flechas ‹ › usan días consecutivos (ya no saltan sábado ni domingo).
+- La línea de tiempo ajusta el ancho de cada día para llenar el espacio disponible (mínimo 24 px; si hay muchos días, desliza).
