@@ -835,3 +835,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 ## Widget del celular casi en tiempo real
 - El resumen del día para el widget (`wgBuild`, que usa `homeItems`, la misma lista de misiones del Inicio) se calcula ahora en la app completa y se envía con cada cambio, esté abierta la pantalla que esté. Antes solo se enviaba mientras estaba abierto el Inicio, por eso se atrasaba al marcar hábitos desde otras vistas.
 - Límite conocido: si Android congela la app en segundo plano, o el cambio se hizo en otro dispositivo, el widget se pone al día al volver a abrir la app (no hay sincronización nativa).
+
+## Sistemas: calendarizar arrastrando desde el panel derecho
+- Las acciones nuevas nacen «por colocar» (sin día). El panel derecho del Calendario las lista y se arrastran al día/hora (snap 15 min, con tarjeta flotante); ya colocadas quedan en un desplegable para repetirlas en otro día. «Cargar a mi calendario» solo carga las colocadas.
