@@ -867,3 +867,7 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Sistemas · calendario: se quitan los bloques del día
 - Solo se dibujan hábitos (con hora fijada) y paquetes de hábitos. Los bloques de tareas de «Tu día» (`dayBlocks`) ya no aparecen en este calendario.
+
+### Sistemas · armar paquetes de hábitos arrastrando
+- En el calendario de Sistemas, al soltar una tarjeta (nueva desde «Por colocar» o ya colocada) encima de otra tarjeta tuya ese mismo día, aparece «Juntar en un paquete de hábitos» (nombre + Crear paquete). Crea (o completa) el hábito de cada acción y guarda un paquete (`lotes`: nombre, habitIds, inicio, días, duración) con `onSaveLote`; las filas guardan `pk`. Si la tarjeta de destino ya está en un paquete, se agrega a él.
+- Los paquetes formados por acciones del propio sistema no se cuentan como choque contra esas mismas acciones.
