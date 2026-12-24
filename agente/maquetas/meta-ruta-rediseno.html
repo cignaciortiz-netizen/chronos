@@ -56,7 +56,7 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:6px}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mini div{background:var(--c1);border:1px solid var(--bd);border-radius:14px;padding:14px}
 .mini b{font-size:22px;font-weight:600;display:block}.mini span{font-size:11px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:640px){.say{font-size:28px}.top{flex-direction:column}.today{flex-direction:column;align-items:stretch}.sheet{grid-template-columns:1fr}.big{text-align:left}}
+@media(max-width:640px){body{padding:18px 14px 70px}.rwrap{overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rwrap::-webkit-scrollbar{display:none}.route{min-width:640px;margin-right:70px}.ends{display:none}.route{margin-bottom:0}.say{margin-top:22px}.sheet{padding:16px}.big b{font-size:26px}.mini{grid-template-columns:1fr 1fr 1fr;gap:8px}.mini div{padding:12px 10px}.mini b{font-size:18px}.tab{padding:10px 9px;font-size:12.5px}.btn{padding:15px}h1{font-size:22px}.say{font-size:28px}.top{flex-direction:column}.today{flex-direction:column;align-items:stretch}.sheet{grid-template-columns:1fr}.big{text-align:left}}
 </style></head><body><div class="wrap">
 <div class="note">Maqueta con datos inventados · toca los banderines, el botón de hoy y las pestañas</div>
 <a class="back">← Metas</a>
@@ -64,12 +64,12 @@ h1{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:6px}
 
 <div class="say" id="say"></div><div class="sub" id="sub"></div>
 
-<div class="route" id="route">
+<div class="rwrap" id="rwrap"><div class="route" id="route">
   <div class="line"></div><div class="done" id="done"></div>
   <div class="plan" id="plan"><span>Plan</span></div>
   <div class="me" id="me">Tú</div>
 </div>
-<div class="ends"><span>Inicio · 1 ene</span><span>Meta · 30 jun</span></div>
+</div><div class="ends"><span>Inicio · 1 ene</span><span>Meta · 30 jun</span></div>
 
 <div class="sheet" id="sheet"></div>
 
@@ -104,4 +104,5 @@ function sheet(){const f=flags[sel-1],falta=f.at-done;
  document.getElementById('sheet').innerHTML='<div><div class="k">Banderín '+f.n+' · '+f.l+'</div><h3 style="margin-top:6px">'+f.t+'</h3><p>'+(falta<=0?'Ya lo alcanzaste. ¡Bien!':'Te faltan '+falta+' sesiones. Al ritmo de ahora llegas en '+Math.ceil(falta/0.8)+' días.')+'</p></div><div class="big"><b>'+f.at+'</b><span>sesiones acumuladas</span></div>'}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
 draw();sheet();
+requestAnimationFrame(()=>{const w=document.getElementById('rwrap'),m=document.getElementById('me');w.scrollLeft=Math.max(0,m.offsetLeft-w.clientWidth*0.55)});
 </script></body></html>
