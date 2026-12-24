@@ -891,3 +891,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Sistemas · soltar en un paquete existente es directo
 - Soltar una acción sobre un paquete (o sobre una acción ya en paquete) la mete al instante, sin panel ni confirmación, y sin duración extra. Se eliminó la lista «Incorporar también de tu rutina». El panel solo aparece para crear un paquete nuevo (pide nombre).
+
+### Sistemas · calendario legible con paquetes
+- Si una acción del sistema está dentro de un paquete, ya no se dibuja encima del bloque del paquete (textos pisados): se muestra UN solo bloque «▤ Nombre de la acción» con segunda línea «+ N más · Nombre del paquete». Textos en una línea con elipsis y tooltip con la lista completa.
