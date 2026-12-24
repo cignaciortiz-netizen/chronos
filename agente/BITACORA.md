@@ -843,3 +843,12 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - `HomeMetaView` ya no muestra el hero/camino/Plan cumplido anteriores. Nueva cabecera: % grande + frase «X puntos por delante/debajo del plan» + estado; gráfica plan (punteado) contra lo que llevas (relleno ámbar) con 4 banderines sobre el plan y su número esperado encima; tarjeta del banderín elegido; pestañas Resumen / Lo que alimenta la meta / Ajustes; barra fija «Sesión de hoy» con Completar sesión / Deshacer.
 - Se conservan todas las funciones: registrar avance, hitos editables, resultados clave, vincular proyectos y hábitos, editar nombre/meta/fechas, eliminar (ahora repartidas en las pestañas).
 - Clases nuevas `cmb-*` (ojo: `mc-hd` y `cb-*` ya existían en otros componentes).
+
+## Corrida nocturna 2026-12-24
+### Bugs encontrados y reparados
+- Cronómetro: probado el ciclo completo foco → descanso → foco con pausa/reanudar (reloj simulado): todo correcto, no se reprodujo ningún fallo del botón del descanso.
+- Recorrido de 8 vistas + cuentas en escritorio (1280) y móvil (390): sin desbordes ni errores de consola (solo los 2 esperados de la copia simulada).
+- Panel de meta «La Cumbre» con 7 metas de todos los tipos: sin «NaN»/«undefined» en ninguna pestaña.
+- Fallo propio detectado al probar: el aviso «Banderín alcanzado» no se quitaba del DOM (un re-render cancelaba su temporizador). Separado en dos efectos; verificado.
+### Mejora (dirección videojuego)
+- Meta: el % da un «pop» dorado al cambiar; el punto de HOY respira; los banderines alcanzados ondean suavemente; al completar la sesión la barra emite un destello y dice «¡Sesión de hoy completa!»; si el avance cruza un banderín nuevo sale «🚩 ¡Banderín N alcanzado!» sobre la gráfica (se retira solo a los 3 s). Respeta «reducir movimiento».
