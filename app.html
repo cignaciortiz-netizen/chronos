@@ -7645,7 +7645,7 @@ function App(){
             fmtWhen,pStats
           })
         :view==='sistemas'
-        ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},e(SistemasView,{sis:juego.sis,onChange:fn=>{setJuego(P=>({...P,sis:fn(P.sis||[])}));forceSync();},projects,habits,onCreateHabit:h=>{setHabits(hs=>[...hs,h]);forceSync();},onPatchHabit:(id,patch)=>{setHabits(hs=>hs.map(x=>x.id===id?{...x,...patch}:x));forceSync();},onDeleteHabit:id=>{setHabits(hs=>hs.filter(x=>x.id!==id));forceSync();}}))
+        ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},e(SistemasView,{lotes,dayBlocks,sis:juego.sis,onChange:fn=>{setJuego(P=>({...P,sis:fn(P.sis||[])}));forceSync();},projects,habits,onCreateHabit:h=>{setHabits(hs=>[...hs,h]);forceSync();},onPatchHabit:(id,patch)=>{setHabits(hs=>hs.map(x=>x.id===id?{...x,...patch}:x));forceSync();},onDeleteHabit:id=>{setHabits(hs=>hs.filter(x=>x.id!==id));forceSync();}}))
         :view==='notas'
         ?e('div',{className:'dashboard-view',style:{padding:0,overflow:'hidden',height:'100%'}},e(NotasHub,{nbk,setNbk,projects:projects.filter(p=>p.status!=='archived'),tasks,onPatchProject:(pid,patch)=>{setProjects(ps=>ps.map(p=>p.id===pid?{...p,...patch}:p));forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();}}))
         :view==='finanzas'
@@ -18342,7 +18342,15 @@ const sxMine=w=>!w||w==='Tú',sxWho=w=>w||'Tú';
 function sxWeekKeys(){const t=dayKey(),d=dateFromDayKey(t),wd=(d.getUTCDay()+6)%7,out=[];for(let i=0;i<7;i++)out.push(addDaysToDateKey(t,i-wd));return out;}
 function sxGear(r,teeth,rev){let p='';const a=Math.PI*2/(teeth*2);for(let i=0;i<teeth*2;i++){const rr=i%2?r*.8:r,x=Math.cos(a*i-a/2)*rr,y=Math.sin(a*i-a/2)*rr;p+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
   return e('svg',{width:r*2+4,height:r*2+4,viewBox:(-r-2)+' '+(-r-2)+' '+(r*2+4)+' '+(r*2+4)},e('g',{className:'sx-spin'+(rev?' r':'')},e('path',{d:p+'Z',fill:'rgba(255,178,61,.08)',stroke:'var(--accent)',strokeWidth:1.8,strokeLinejoin:'round'}),e('circle',{r:r*.28,fill:'none',stroke:'var(--accent)',strokeWidth:1.6})));}
-function sxHabEvents(habits,keys,skipIds){const out=[];(habits||[]).forEach(h=>{if(skipIds&&skipIds.has(h.id)||!h.time)return;keys.forEach((k,d)=>{let occ=false;try{occ=habitOccursOn(h,dateFromDayKey(k));}catch(err){}if(!occ||(h.skipLog||[]).includes(k))return;const s=sxTm(h.time);out.push({h,d,s,e:s+(h.durMin||30)});});});return out;}
+let SX_CTX={lotes:[],dayBlocks:{}}; // paquetes de hábitos y bloques por día, para que el calendario de Sistemas los muestre como un solo bloque
+function sxHabEvents(habits,keys,skipIds){const out=[],L=SX_CTX.lotes||[],DB=SX_CTX.dayBlocks||{};
+  // lo que ya está agrupado en un paquete o bloque ese día no se cuenta suelto
+  const grouped=keys.map((k,d)=>{const g=new Set();L.forEach(l=>{if((l.days||[]).includes(d+1))(l.habitIds||[]).forEach(id=>g.add(id));});Object.values(DB[k]||{}).forEach(b=>(b&&b.hs||[]).forEach(id=>g.add(id)));return g;});
+  (habits||[]).forEach(h=>{if(skipIds&&skipIds.has(h.id)||!(h.fixed&&h.time))return; // solo hábitos con hora que tú fijaste
+    keys.forEach((k,d)=>{if(grouped[d].has(h.id))return;let occ=false;try{occ=habitOccursOn(h,dateFromDayKey(k));}catch(err){}if(!occ||(h.skipLog||[]).includes(k))return;const s=sxTm(h.time);out.push({h,d,s,e:s+(h.durMin||30)});});});
+  L.forEach(l=>{if(typeof l.s!=='number')return;keys.forEach((k,d)=>{if(!(l.days||[]).includes(d+1))return;out.push({h:{id:'L'+l.id,name:l.name||'Paquete de hábitos',lote:true},d,s:l.s,e:l.s+Math.max(15,l.dur||15)});});});
+  keys.forEach((k,d)=>{Object.keys(DB[k]||{}).forEach(id=>{const b=DB[k][id];if(!b||typeof b.s!=='number')return;out.push({h:{id:'D'+id,name:b.n||'Bloque',lote:true},d,s:b.s,e:Math.max(b.e||b.s+30,b.s+15)});});});
+  return out;}
 function sxEvents(sys){const ev=[];(sys.rows||[]).forEach(r=>(r.d||[]).forEach(d=>ev.push({r,d,s:sxTm(r.t),e:sxTm(r.t)+(r.m||30)})));return ev;}
 function sxClashes(sys,habits){const keys=sxWeekKeys(),own=new Set((sys.rows||[]).map(r=>r.hid).filter(Boolean)),hv=sxHabEvents(habits,keys,own),ev=sxEvents(sys),out=[];
   ev.forEach(a=>{const hit=[];if(!sxMine(a.r.who))return; // lo delegado no choca con tu agenda
@@ -18392,7 +18400,8 @@ function SxBoard({sys,habits,person,open,setOpen,onGoto}){
       e('div',{className:'sx-zc'},e('button',{onClick:()=>zoom(1.3),title:'Acercar'},'＋'),e('button',{onClick:()=>zoom(1/1.3),title:'Alejar'},'−'),e('button',{onClick:fit,title:'Ver todo'},'⤢')),
       e('div',{className:'sx-hint'},'Arrastra para moverte · rueda del mouse para acercar')));
 }
-function SistemasView({sis,onChange,projects,habits,onCreateHabit,onPatchHabit,onDeleteHabit}){
+function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabit,onPatchHabit,onDeleteHabit}){
+  SX_CTX={lotes:lotes||[],dayBlocks:dayBlocks||{}};
   const[sel,setSel]=useState(null),[nw,setNw]=useState(null),[tab,setTab]=useState('tabla'),[person,setPerson]=useState(null),[modal,setModal]=useState(null),[msg,setMsg]=useState(''),[open,setOpen]=useState({}),[hl,setHl]=useState(null),[drag,setDrag]=useState(null),[ghost,setGhost]=useState(null);
   const list=sis||[],accs=(projects||[]).filter(p=>p.status!=='archived'),accName=id=>(((projects||[]).find(p=>p.id===id))||{}).name||'Sin cuenta';
   const sys=list.find(s=>s.id===sel),flash=t=>{setMsg(t);clearTimeout(flash.t);flash.t=setTimeout(()=>setMsg(''),3200);};

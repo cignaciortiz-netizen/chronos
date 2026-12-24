@@ -860,3 +860,7 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - Las acciones «Tú»/sin asignar que tienen día se crean y mantienen solas como hábitos en la cuenta del sistema (nombre, hora, duración, días y cuenta se actualizan al editar). Ya no hace falta pulsar «Cargar»: se quitó el botón.
 - Lo delegado (Claude, otra persona) no crea hábito ni choca con tu agenda. Si una acción pasa a otra persona o se borra, su hábito se elimina solo si no tiene historial; si tiene historial se conserva sin vínculo.
 - Los avisos de choque comparan solo acciones tuyas contra tus hábitos y entre sí.
+
+### Sistemas · calendario: solo lo que tú colocaste
+- Solo se muestran como ocupados los hábitos con hora fijada por el usuario (`fixed` y `time`); los que tienen una hora «de relleno» sin fijar ya no aparecen ni cuentan para choques.
+- Paquetes de hábitos (`lotes`) y bloques del día (`dayBlocks`) se dibujan como un único bloque con su nombre y horario (sus hábitos no se repiten sueltos esos días). Se pasan a `SistemasView` por props y `SX_CTX`.
