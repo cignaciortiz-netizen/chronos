@@ -18357,10 +18357,11 @@ function sxHabEvents(habits,keys,skipIds){const out=[],L=SX_CTX.lotes||[],DB=SX_
   L.forEach(l=>{if(typeof l.s!=='number')return;if(skipIds&&(l.habitIds||[]).length&&(l.habitIds||[]).every(id=>skipIds.has(id)))return;keys.forEach((k,d)=>{if(!(l.days||[]).includes(d+1))return;out.push({h:{id:'L'+l.id,name:l.name||'Paquete de hábitos',lote:true,habitIds:l.habitIds||[]},d,s:l.s,e:l.s+Math.max(15,l.dur||15)});});});
   return out;}
 function sxEvents(sys){const ev=[];(sys.rows||[]).forEach(r=>(r.d||[]).forEach(d=>ev.push({r,d,s:sxTm(r.t),e:sxTm(r.t)+(r.m||30)})));return ev;}
+function sxInPack(r,d){return ((SX_CTX&&SX_CTX.lotes)||[]).some(l=>(l.days||[]).includes(d+1)&&(l.id===r.pk||(r.hid&&(l.habitIds||[]).includes(r.hid))));}
 function sxClashes(sys,habits){const keys=sxWeekKeys(),own=new Set((sys.rows||[]).map(r=>r.hid).filter(Boolean)),hv=sxHabEvents(habits,keys,own),ev=sxEvents(sys),out=[];
-  ev.forEach(a=>{const hit=[];if(!sxMine(a.r.who))return; // lo delegado no choca con tu agenda
+  ev.forEach(a=>{const hit=[];if(!sxMine(a.r.who)||sxInPack(a.r,a.d))return; // lo delegado no choca con tu agenda
     hv.forEach(x=>{if(x.h.habitIds&&a.r.hid&&x.h.habitIds.includes(a.r.hid))return;if(x.d===a.d&&a.s<x.e&&x.s<a.e)hit.push(x.h.name);});
-    ev.forEach(b=>{if(b!==a&&b.d===a.d&&b.r.id!==a.r.id&&sxMine(b.r.who)&&a.s<b.e&&b.s<a.e)hit.push(b.r.w||'otra acción');});
+    ev.forEach(b=>{if(b!==a&&b.d===a.d&&b.r.id!==a.r.id&&sxMine(b.r.who)&&!sxInPack(b.r,b.d)&&a.s<b.e&&b.s<a.e)hit.push(b.r.w||'otra acción');});
     if(hit.length)out.push({a,hit});});
   return out;}
 function sxFree(sys,habits,row){const keys=sxWeekKeys(),own=new Set((sys.rows||[]).map(r=>r.hid).filter(Boolean)),hv=sxHabEvents(habits,keys,own),ev=sxEvents(sys).filter(x=>x.r.id!==row.id),o=sxTm(row.t),c=[];

@@ -897,3 +897,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Sistemas · calendario menos apretado
 - Escala vertical más generosa (34→60 px por hora) y los bloques que coinciden en el mismo horario se reparten en carriles lado a lado en vez de apilarse (ningún texto queda tapado por otro). Altura mínima mayor en bloques cortos.
+
+### Sistemas · acciones dentro de un paquete no cuentan como choque
+- Una acción que forma parte de un paquete de hábitos (ese día) ya no se marca como choque ni contra tus hábitos ni contra otras acciones; tampoco bloquea el cálculo de horarios libres de las demás.
