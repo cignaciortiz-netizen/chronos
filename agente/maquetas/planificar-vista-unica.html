@@ -12,10 +12,10 @@
 .chip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--t2);white-space:nowrap}.chip.ok{border-color:var(--acbd);color:var(--ac)}.chip.bad{border-color:#d9604b;color:#ff8a70}
 .ic{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg3);color:var(--t0);cursor:pointer;display:grid;place-items:center;transition:.2s}.ic:hover{border-color:var(--ac);color:var(--ac)}.ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
 .ic .a,.ic .b{grid-area:1/1;transition:opacity .25s,transform .35s var(--ease)}[data-m=t] .ic .b{opacity:0;transform:rotate(-90deg) scale(.6)}[data-m=l] .ic .a{opacity:0;transform:rotate(90deg) scale(.6)}
-.body{display:grid;grid-template-columns:210px minmax(0,1fr);transition:grid-template-columns .5s var(--ease)}[data-m=l].body{grid-template-columns:minmax(0,1fr) 0fr}
-@media(max-width:700px){.body{grid-template-columns:104px minmax(0,1fr)}}
+.body{display:grid;grid-template-columns:0fr minmax(0,1fr);transition:grid-template-columns .5s var(--ease)}[data-m=l].body{grid-template-columns:minmax(0,1fr) 0fr}
+
 .tp{min-width:0;overflow:hidden;transition:opacity .35s}[data-m=l] .tp{opacity:0;pointer-events:none}
-.lp{min-width:0;overflow:hidden;padding-right:8px}
+.lp{min-width:0;overflow:hidden}[data-m=l] .lp{padding-right:0}
 .sp{height:56px;transition:height .4s var(--ease)}[data-m=l] .sp{height:0}
 .lr{max-height:58px;overflow:hidden;border-top:1px solid var(--line);transition:max-height .5s var(--ease)}[data-m=l] .lr{max-height:1400px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--bg3);padding:6px 12px}
 .lh{height:57px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:height .4s var(--ease)}[data-m=l] .lh{height:42px;cursor:default}
@@ -46,7 +46,7 @@
   <button class="ic" id="sw" title="Cambiar vista"><svg viewBox="0 0 24 24"><g class="a"><path d="M4 6h16M4 12h16M4 18h10"/></g><g class="b"><path d="M4 7h9M9 12h11M6 17h8"/></g></svg></button></div>
  <div class="body" id="body" data-m="t">
   <div class="lp" id="lp"></div>
-  <div class="tp"><div class="tl"><div class="tin" id="tin"></div></div><div class="hint">Arrastra una barra para moverla · estira los bordes para cambiar su duración</div></div>
+  <div class="tp"><div class="tl"><div class="tin" id="tin"></div></div><div class="hint">Arrastra una barra para moverla · estira los bordes para cambiar su duración · doble toque para ver sus tareas</div></div>
  </div></div></div>
 <script>
 const D0=new Date(2026,11,21),NDAYS=84,DW=26,TODAY=3,DN=['D','L','M','M','J','V','S'],MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -67,7 +67,7 @@ function drawTL(){const Tn=$('#tin');Tn.style.width=NDAYS*DW+'px';let h='<div cl
  h+='</div><div class="rows">';for(let i=0;i<NDAYS;i++)if(we(i))h+=`<div class="we-bg" style="left:${i*DW}px;width:${DW}px"></div>`;
  h+=`<div class="today" style="left:${TODAY*DW+DW/2-1}px"></div>`;if(metaIdx()>=0&&metaIdx()<NDAYS)h+=`<div class="meta" style="left:${metaIdx()*DW+DW-1}px"></div>`;
  ph.forEach(p=>{const done=p.t.filter(x=>x.d).length,nw=(p.e-p.s+1)*DW<150;h+=`<div class="rw">${nw?`<div class="nm" style="left:${(p.e+1)*DW+10}px">${p.n} · ${done}/${p.t.length}</div>`:''}<div class="bar" data-id="${p.id}" style="left:${p.s*DW}px;width:${(p.e-p.s+1)*DW}px"><div class="pg" style="width:${done/Math.max(1,p.t.length)*100}%"></div><div class="hdl l" data-h="l"></div>${nw?'':`<b>${p.n}</b><small>${done}/${p.t.length}</small>`}<div class="hdl r" data-h="r"></div></div></div>`;});
- Tn.innerHTML=h+'</div>';Tn.querySelectorAll('.bar').forEach(b=>b.onpointerdown=e=>drag(e,+b.dataset.id,e.target.dataset.h||'m'));eta();}
+ Tn.innerHTML=h+'</div>';Tn.querySelectorAll('.bar').forEach(b=>{b.onpointerdown=e=>drag(e,+b.dataset.id,e.target.dataset.h||'m');b.ondblclick=()=>{opn[+b.dataset.id]=true;setMode('l');};});eta();}
 function drawLP(focus){const L=$('#lp');L.innerHTML='<div class="sp"></div>';
  ph.forEach((p,i)=>{const c=document.createElement('div');c.className='lr';const open=opn[p.id];
   c.innerHTML=`<div class="lh"><input class="ren" value="${p.n.replace(/"/g,'&quot;')}"><span class="cnt">${p.t.length} ${p.t.length===1?'tarea':'tareas'}</span><button class="x" title="Quitar fase">✕</button></div>`+
