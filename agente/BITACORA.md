@@ -871,3 +871,9 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 ### Sistemas · armar paquetes de hábitos arrastrando
 - En el calendario de Sistemas, al soltar una tarjeta (nueva desde «Por colocar» o ya colocada) encima de otra tarjeta tuya ese mismo día, aparece «Juntar en un paquete de hábitos» (nombre + Crear paquete). Crea (o completa) el hábito de cada acción y guarda un paquete (`lotes`: nombre, habitIds, inicio, días, duración) con `onSaveLote`; las filas guardan `pk`. Si la tarjeta de destino ya está en un paquete, se agrega a él.
 - Los paquetes formados por acciones del propio sistema no se cuentan como choque contra esas mismas acciones.
+
+### Sistemas · paquetes más fluidos y con hábitos de la rutina
+- Al arrastrar una tarjeta sobre otra (o sobre un hábito/paquete gris tuyo) el destino brilla, la tarjeta se eleva y dice «✦ Soltar para juntar». Entra un panel animado.
+- Se puede soltar sobre un hábito suelto (crea paquete con él), sobre un paquete existente (se añade) o sobre otra acción del sistema. El panel permite incorporar además hábitos de la rutina del día (chips ＋/✓) que ocurren ese día y no están ya en un paquete.
+- Los paquetes se dibujan distintos en el calendario (▤ nombre · N hábitos).
+- Bug propio corregido: la clase `pk` (panel lateral) chocaba con mi marca de paquete; renombrada a `pkg`.

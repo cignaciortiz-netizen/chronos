@@ -1927,6 +1927,10 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 @media(max-width:780px){.sx-page,.sx-top,.sx-tabs,.sx-pw{padding-left:14px;padding-right:14px}}
 .sx-pl{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.sx-pc{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--accent-border);border-radius:11px;padding:8px 10px;cursor:grab;touch-action:none;user-select:none}.sx-pc:hover{border-color:var(--accent)}.sx-pc.pl{border-color:var(--border);opacity:.8}.sx-pc b{display:block;font-size:12.5px;font-weight:500;line-height:1.3}.sx-pc span:not(.sx-av){font-size:11px;color:var(--text3)}.sx-pc .sx-av{margin:0;border-color:var(--bg2)}.sx-pc i{margin-left:auto;color:var(--text4);font-style:normal}
 .sx-grp{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(420px,calc(100vw - 28px));z-index:320;background:var(--bg2);border:1px solid var(--accent-border);border-radius:18px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.65)}.sx-gt{font-weight:600;font-size:14px}.sx-gs{font-size:12px;color:var(--text3);margin-top:4px}
+.sx-ev{transition:box-shadow .18s,transform .18s,filter .18s,border-color .18s}.sx-ev.tgt{box-shadow:0 0 0 2px var(--accent),0 0 26px rgba(255,178,61,.6)!important;transform:scale(1.04);z-index:6;filter:brightness(1.25)}.sx-ev.h.pkg{background:linear-gradient(135deg,rgba(255,178,61,.10),rgba(255,255,255,.04));border:1px dashed var(--border2)}.sx-ev.s.pkg{border-style:double;border-width:3px}
+.sx-ev.drag{box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px var(--accent);transform:scale(1.03)}
+@keyframes sxUp{0%{transform:translate(-50%,24px) scale(.96);opacity:0}100%{transform:translate(-50%,0);opacity:1}}.sx-grp{animation:sxUp .28s cubic-bezier(.2,.9,.3,1.15)}
+.sx-gl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text4);margin:12px 0 6px}.sx-gc{display:flex;flex-wrap:wrap;gap:6px;max-height:96px;overflow:auto}.sx-chipb{border:1px solid var(--border2);background:var(--bg3);color:var(--text2);border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;transition:.15s}.sx-chipb:hover{border-color:var(--accent)}.sx-chipb.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
 .sx-pd{margin:6px 0}.sx-pd summary{font-size:12px;color:var(--text3);cursor:pointer;margin-bottom:8px}.sx-sep{height:1px;background:var(--border);margin:14px 0}
 .sx-ghost{position:fixed;z-index:300;pointer-events:none;background:var(--accent);color:#1a0f02;font-weight:600;font-size:12px;border-radius:9px;padding:6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Meta · La Cumbre */
@@ -18495,11 +18499,17 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
     const today=dayKey();
     // soltar una tarjeta sobre otra tuya = ofrecer juntarlas en un paquete de hábitos
     const overRow=(r,d,s0)=>rows.find(o=>o.id!==r.id&&sxMine(o.who)&&(o.d||[]).includes(d)&&s0<sxTm(o.t)+(o.m||30)&&sxTm(o.t)<s0+(r.m||30));
-    const tryGroup=(r,d,s0)=>{if(!sxMine(r.who))return false;const o=overRow(r,d,s0);if(!o)return false;setGrp({a:r.id,b:o.id,d,name:(o.pk&&((lotes||[]).find(l=>l.id===o.pk)||{}).name)||''});return true;};
+    const overHabEv=(r,d,s0)=>hv.find(x=>x.d===d&&s0<x.e&&x.s<s0+(r.m||30));
+    const dropOn=(r,d,s0)=>{if(!r||!sxMine(r.who))return null;const o=overRow(r,d,s0);if(o)return{k:'r'+o.id,o};const x=overHabEv(r,d,s0);return x?{k:'h'+x.h.id+'-'+x.d,x}:null;};
+    const tryGroup=(r,d,s0)=>{const t=dropOn(r,d,s0);if(!t)return false;
+      if(t.o)setGrp({a:r.id,b:t.o.id,d,name:(t.o.pk&&((lotes||[]).find(l=>l.id===t.o.pk)||{}).name)||'',extra:[]});
+      else setGrp({a:r.id,b:null,d,tgt:{id:t.x.h.id,lote:!!t.x.h.lote},name:'',extra:[]});
+      return true;};
     const startDrag=(ev0,x)=>{ev0.preventDefault();const el=document.querySelector('.sx-cb'),box=el.getBoundingClientRect(),colW=(box.width-46)/7;let moved=false;
       const mv=e2=>{const dx=e2.clientX-ev0.clientX,dy=e2.clientY-ev0.clientY;if(!moved&&Math.abs(dx)+Math.abs(dy)<4)return;moved=true;const nd=Math.max(0,Math.min(6,Math.round(x.d+dx/colW))),ns=Math.max(R0,Math.min(1320-x.r.m,Math.round((x.s+dy/HP*60)/15)*15));setDrag({id:x.r.id,d0:x.d,d:nd,s:ns});};
       const up=e2=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);setDrag(cur=>{if(cur&&moved&&tryGroup(x.r,cur.d,cur.s))return null;if(cur&&moved){const r=x.r,nd=cur.d,days=nd===x.d?r.d:[...r.d.filter(z=>z!==x.d),nd].filter((v,i,a)=>a.indexOf(v)===i).sort();setTimeout(()=>setRow(r.id,{d:days,t:sxFt(cur.s)}),0);}return null;});};
       window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);};
+    const tgtK=drag?(()=>{const r=rows.find(z=>z.id===drag.id),t=dropOn(r,drag.d,drag.s);return t?t.k:null;})():null;
     const pend=rows.filter(r=>!(r.d||[]).length),placed=rows.filter(r=>(r.d||[]).length);
     const startPick=(ev0,r)=>{ev0.preventDefault();let last=null,moved=false;
       const pos=e2=>{const el=document.querySelector('.sx-cb');if(!el)return null;const b=el.getBoundingClientRect();if(e2.clientX<b.left+46||e2.clientX>b.right||e2.clientY<b.top||e2.clientY>b.bottom)return null;const colW=(b.width-46)/7,d=Math.max(0,Math.min(6,Math.floor((e2.clientX-b.left-46)/colW))),s0=Math.max(R0,Math.min(1320-(r.m||30),Math.round(((e2.clientY-b.top)/HP*60+R0-(r.m||30)/2)/15)*15));return{d,s:s0};};
@@ -18512,9 +18522,9 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
       e('div',{className:'sx-cal'},e('div',{className:'sx-ch'},e('div'),SX_D.map((d,i)=>e('div',{key:i,className:keys[i]===today?'td':''},d+' '+keys[i].slice(8)))),
         e('div',{className:'sx-cb',style:{height:hrs*HP}},e('div',{className:'sx-hrs'},Array.from({length:hrs},(_,i)=>e('div',{key:i,style:{height:HP}},String(6+i).padStart(2,'0')+':00'))),
           SX_D.map((_,d)=>e('div',{key:d,className:'sx-col',style:{backgroundSize:'100% '+HP+'px'}},
-            hv.filter(x=>x.d===d).map((x,i)=>e('div',{key:'h'+i,className:'sx-ev h',style:{top:(x.s-R0)/60*HP,height:Math.max(14,(x.e-x.s)/60*HP-2)}},e('b',null,x.h.name))),
-            ev.filter(x=>x.d===d&&!(drag&&drag.id===x.r.id&&drag.d0===d)).map(x=>e('div',{key:x.r.id+d,className:'sx-ev s'+(ckId.has(x.r.id+'-'+d)?' ck':''),title:(x.r.w||'')+' · arrastra para mover',style:{top:(x.s-R0)/60*HP,height:Math.max(14,(x.e-x.s)/60*HP-2)},onPointerDown:e2=>startDrag(e2,x)},e('b',null,x.r.w||'(sin nombre)'),x.r.who?' · '+x.r.who:'')))),
-          drag&&(()=>{const r=rows.find(z=>z.id===drag.id);return r&&e('div',{className:'sx-ev s drag',style:{left:'calc(46px + (100% - 46px)/7*'+drag.d+' + 3px)',width:'calc((100% - 46px)/7 - 6px)',top:(drag.s-R0)/60*HP,height:Math.max(14,r.m/60*HP-2)}},e('b',null,r.w||'(sin nombre)'),e('div',null,sxFt(drag.s)+'–'+sxFt(drag.s+r.m)));})())),
+            hv.filter(x=>x.d===d).map((x,i)=>e('div',{key:'h'+i,className:'sx-ev h'+(x.h.lote?' pkg':'')+(tgtK==='h'+x.h.id+'-'+x.d?' tgt':''),style:{top:(x.s-R0)/60*HP,height:Math.max(14,(x.e-x.s)/60*HP-2)}},e('b',null,(x.h.lote?'▤ ':'')+x.h.name+(x.h.lote?' · '+((((lotes||[]).find(l=>'L'+l.id===x.h.id)||{}).habitIds||[]).length)+' hábitos':'')))),
+            ev.filter(x=>x.d===d&&!(drag&&drag.id===x.r.id&&drag.d0===d)).map(x=>e('div',{key:x.r.id+d,className:'sx-ev s'+(ckId.has(x.r.id+'-'+d)?' ck':'')+(tgtK==='r'+x.r.id?' tgt':'')+(x.r.pk?' pkg':''),title:(x.r.w||'')+' · arrastra para mover',style:{top:(x.s-R0)/60*HP,height:Math.max(14,(x.e-x.s)/60*HP-2)},onPointerDown:e2=>startDrag(e2,x)},e('b',null,x.r.w||'(sin nombre)'),x.r.who?' · '+x.r.who:'')))),
+          drag&&(()=>{const r=rows.find(z=>z.id===drag.id);return r&&e('div',{className:'sx-ev s drag',style:{left:'calc(46px + (100% - 46px)/7*'+drag.d+' + 3px)',width:'calc((100% - 46px)/7 - 6px)',top:(drag.s-R0)/60*HP,height:Math.max(14,r.m/60*HP-2)}},e('b',null,r.w||'(sin nombre)'),e('div',null,tgtK?'✦ Soltar para juntar':sxFt(drag.s)+'–'+sxFt(drag.s+r.m)));})())),
       e('div',{className:'sx-leg'},e('span',null,e('i',{style:{background:'var(--bg3)',border:'1px solid var(--border2)'}}),'Todos tus hábitos'),e('span',null,e('i',{style:{background:'var(--accent-bg)',border:'1px solid var(--accent)'}}),'Este sistema (arrástralo para moverlo)'),e('span',null,e('i',{style:{background:'repeating-linear-gradient(135deg,#ffb23d66 0 3px,#ffb23d22 3px 6px)',border:'1px dashed var(--accent)'}}),'Choque'))),
       e('div',{className:'sx-panel'},e('h4',null,'Por colocar'+(pend.length?' ('+pend.length+')':'')),e('p',null,pend.length?'Arrastra cada acción al día y la hora que quieras.':'Todas las acciones ya tienen su lugar.'),
         e('div',{className:'sx-pl'},pend.length?pend.map(pcard):e('div',{className:'sx-okb'},'✓ Todo colocado')),
@@ -18525,20 +18535,32 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
         e('div',{className:'rcap'},e('b',null,mineRows.length),' hábitos para ti · ',e('b',null,rows.reduce((a,r)=>a+(r.d||[]).length,0)),' repeticiones por semana',deleg>0&&e('div',null,deleg+(deleg>1?' acciones':' acción')+' delegada'+(deleg>1?'s':'')+' no aparece'+(deleg>1?'n':'')+' en tu calendario.'),pend.length>0&&e('div',{style:{color:'var(--accent)'}},pend.length+' sin colocar: aún no son hábitos.'),rows.some(r=>!r.who)&&e('div',{style:{color:'var(--accent)'}},'Hay acciones sin responsable: se crean como tuyas.')),
         e('div',{className:'rcap',style:{marginTop:12,color:'var(--accent)'}},'✓ Tus acciones se mantienen solas como hábitos en la cuenta «'+accName(sys.acc)+'».'))));
   }
-  const mkPack=()=>{if(!grp||!onSaveLote)return;const A=(sys.rows||[]).find(r=>r.id===grp.a),B=(sys.rows||[]).find(r=>r.id===grp.b);if(!A||!B){setGrp(null);return;}
+  const mkPack=()=>{if(!grp||!onSaveLote)return;const A=(sys.rows||[]).find(r=>r.id===grp.a),B=grp.b&&(sys.rows||[]).find(r=>r.id===grp.b);if(!A||(grp.b&&!B)){setGrp(null);return;}
     const pid=sys.acc||(accs[0]||{}).id,mk=r=>{const hid=uid();onCreateHabit({id:hid,projectId:pid,name:r.w||'Acción del sistema',time:r.t,fixed:true,durMin:r.m,recurrence:{type:'weekly',interval:1,days:(r.d||[]).map(i=>SX_DK[i]),monthMode:'same',monthDay:1},reminder:false,log:[],color:'#2fb87a',icon:'target',createdAt:Date.now(),lastFiredDate:null,sysId:sys.id});return hid;};
-    const hA=A.hid||mk(A),hB=B.hid||mk(B),old=B.pk&&(lotes||[]).find(l=>l.id===B.pk),nm=(grp.name||'').trim()||'Paquete de hábitos';
-    const ids=old?[...new Set([...(old.habitIds||[]),hA])]:[hB,hA],start=old?old.s:sxTm(B.t),dur=old?(old.dur||0)+(A.m||30):(B.m||30)+(A.m||30),pk=old?old.id:uid();
-    onSaveLote({...(old||{}),id:pk,name:old?old.name:nm,habitIds:ids,s:start,days:old?[...new Set([...(old.days||[]),grp.d+1])]:[grp.d+1],dur,rem:old?old.rem:false});
-    const aT=old?start+(old.dur||0):start+(B.m||30);
-    upd(S=>({...S,rows:S.rows.map(r=>r.id===A.id?{...r,hid:hA,pk,d:(r.d||[]).includes(grp.d)?r.d:[...(r.d||[]),grp.d].sort(),t:sxFt(aT)}:r.id===B.id?{...r,hid:hB,pk}:r)}));
-    flash('Paquete «'+(old?old.name:nm)+'» creado con '+ids.length+' hábitos');setGrp(null);};
-  const grpA=grp&&(sys.rows||[]).find(r=>r.id===grp.a),grpB=grp&&(sys.rows||[]).find(r=>r.id===grp.b);
-  return toolbar(e('div',{className:'sx-sys'},head,body,grp&&grpA&&grpB&&e('div',{className:'sx-grp'},
-    e('div',{className:'sx-gt'},'Juntar en un paquete de hábitos'),
-    e('div',{className:'sx-gs'},'«'+(grpB.w||'sin nombre')+'» + «'+(grpA.w||'sin nombre')+'» · '+SX_DF[grp.d]+' a las '+(grpB.pk?'su horario':grpB.t)),
-    !grpB.pk&&e('input',{className:'tm',autoFocus:true,placeholder:'Nombre del paquete (ej. Rutina de mañana)',value:grp.name,style:{width:'100%',margin:'8px 0'},onChange:ev=>setGrp({...grp,name:ev.target.value}),onKeyDown:ev=>{if(ev.key==='Enter')mkPack();else if(ev.key==='Escape')setGrp(null);}}),
-    e('div',{style:{display:'flex',gap:8}},e('button',{className:'sx-btn pri',style:{flex:1},onClick:mkPack},'Crear paquete'),e('button',{className:'sx-btn',onClick:()=>setGrp(null)},'Cancelar'))),ghost&&e('div',{className:'sx-ghost',style:{left:ghost.x+12,top:ghost.y+8}},ghost.t)));
+    const hA=A.hid||mk(A),hB=B?(B.hid||mk(B)):null,nm=(grp.name||'').trim()||'Paquete de hábitos';
+    let old=null,baseIds=[],start=0,dur=0;
+    if(B){old=B.pk&&(lotes||[]).find(l=>l.id===B.pk)||null;if(old){baseIds=old.habitIds||[];start=old.s;dur=old.dur||0;}else{baseIds=[hB];start=sxTm(B.t);dur=B.m||30;}}
+    else if(grp.tgt.lote){old=(lotes||[]).find(l=>'L'+l.id===grp.tgt.id)||null;if(!old){setGrp(null);return;}baseIds=old.habitIds||[];start=old.s;dur=old.dur||0;}
+    else{const hb=(habits||[]).find(h=>h.id===grp.tgt.id);if(!hb){setGrp(null);return;}baseIds=[hb.id];start=sxTm(hb.time);dur=hb.durMin||30;}
+    const aT=start+dur,ex=(grp.extra||[]).filter(id=>!baseIds.includes(id)&&id!==hA),exDur=ex.reduce((t,id)=>t+(((habits||[]).find(h=>h.id===id)||{}).durMin||15),0);
+    const ids=[...new Set([...baseIds,hA,...ex])],pk=old?old.id:uid();
+    onSaveLote({...(old||{}),id:pk,name:old?old.name:nm,habitIds:ids,s:start,days:old?[...new Set([...(old.days||[]),grp.d+1])]:[grp.d+1],dur:dur+(A.m||30)+exDur,rem:old?old.rem:false});
+    upd(S=>({...S,rows:S.rows.map(r=>r.id===A.id?{...r,hid:hA,pk,d:(r.d||[]).includes(grp.d)?r.d:[...(r.d||[]),grp.d].sort(),t:sxFt(aT)}:(B&&r.id===B.id)?{...r,hid:hB,pk}:r)}));
+    flash('Paquete «'+(old?old.name:nm)+'» con '+ids.length+' hábitos');setGrp(null);};
+  const grpA=grp&&(sys.rows||[]).find(r=>r.id===grp.a),grpB=grp&&grp.b&&(sys.rows||[]).find(r=>r.id===grp.b);
+  const grpTgtLote=grp&&!grp.b&&grp.tgt&&grp.tgt.lote?(lotes||[]).find(l=>'L'+l.id===grp.tgt.id):null;
+  const grpTgtHab=grp&&!grp.b&&grp.tgt&&!grp.tgt.lote?(habits||[]).find(h=>h.id===grp.tgt.id):null;
+  const grpCand=grp?(()=>{const k=sxWeekKeys()[grp.d],inL=new Set();(lotes||[]).forEach(l=>{if((l.days||[]).includes(grp.d+1))(l.habitIds||[]).forEach(id=>inL.add(id));});
+    const used=new Set([grp.tgt&&grp.tgt.id].filter(Boolean));
+    return(habits||[]).filter(h=>!h.sysId&&!inL.has(h.id)&&!used.has(h.id)&&!(grpA&&grpA.hid===h.id)).filter(h=>{try{return habitOccursOn(h,dateFromDayKey(k));}catch(err){return false;}}).slice(0,14);})():[];
+  const grpTitle=grp&&grpA?(grpB?'«'+(grpB.w||'sin nombre')+'»':grpTgtLote?'el paquete «'+grpTgtLote.name+'»':grpTgtHab?'«'+grpTgtHab.name+'»':'el hábito'):'';
+  const needName=grp&&!(grpB&&grpB.pk)&&!grpTgtLote;
+  return toolbar(e('div',{className:'sx-sys'},head,body,grp&&grpA&&(grpB||grpTgtLote||grpTgtHab)&&e('div',{className:'sx-grp'},
+    e('div',{className:'sx-gt'},needName?'Juntar en un paquete de hábitos':'Añadir al paquete'),
+    e('div',{className:'sx-gs'},'«'+(grpA.w||'sin nombre')+'» + '+grpTitle+' · '+SX_DF[grp.d]),
+    needName&&e('input',{className:'tm',autoFocus:true,placeholder:'Nombre del paquete (ej. Rutina de mañana)',value:grp.name,style:{width:'100%',margin:'10px 0 4px'},onChange:ev=>setGrp({...grp,name:ev.target.value}),onKeyDown:ev=>{if(ev.key==='Enter')mkPack();else if(ev.key==='Escape')setGrp(null);}}),
+    grpCand.length>0&&e('div',{className:'sx-gx'},e('div',{className:'sx-gl'},'Incorporar también de tu rutina'),e('div',{className:'sx-gc'},grpCand.map(h=>{const on=(grp.extra||[]).includes(h.id);return e('button',{key:h.id,className:'sx-chipb'+(on?' on':''),onClick:()=>setGrp({...grp,extra:on?grp.extra.filter(z=>z!==h.id):[...(grp.extra||[]),h.id]})},(on?'✓ ':'＋ ')+h.name);}))),
+    e('div',{style:{display:'flex',gap:8,marginTop:12}},e('button',{className:'sx-btn pri',style:{flex:1},onClick:mkPack},needName?'Crear paquete':'Añadir'),e('button',{className:'sx-btn',onClick:()=>setGrp(null)},'Cancelar'))),ghost&&e('div',{className:'sx-ghost',style:{left:ghost.x+12,top:ghost.y+8}},ghost.t)));
 }
 function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habits,items,day,onBack,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount}){
   const[stepsFor,setStepsFor]=useState(null),[tab,setTab]=useState('res'),[selF,setSelF]=useState(null),[cw,setCw]=useState(340),[cel,setCel]=useState(null),[flash,setFlash]=useState(0);
