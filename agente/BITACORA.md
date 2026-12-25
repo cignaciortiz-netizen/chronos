@@ -919,3 +919,7 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 ### Vista Fases · días corridos y línea de tiempo a todo el ancho
 - El reparto de tareas, «N por día» y las flechas ‹ › usan días consecutivos (ya no saltan sábado ni domingo).
 - La línea de tiempo ajusta el ancho de cada día para llenar el espacio disponible (mínimo 24 px; si hay muchos días, desliza).
+
+### Metas · activar / pausar
+- Cada meta tiene un interruptor «Activa» (en Metas). Al pausarla se guarda `off:true` en la meta (no se borra nada: avance, fechas y vínculos quedan).
+- Inicio (tarjeta Metas y panel por áreas) muestra solo las activas y, debajo, una línea tenue «En pausa: …» para no perderlas de vista. En la pantalla Metas, las pausadas quedan en un cajón plegable «En pausa (N)» con % y botón «Activar».
