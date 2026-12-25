@@ -923,3 +923,8 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 ### Metas · activar / pausar
 - Cada meta tiene un interruptor «Activa» (en Metas). Al pausarla se guarda `off:true` en la meta (no se borra nada: avance, fechas y vínculos quedan).
 - Inicio (tarjeta Metas y panel por áreas) muestra solo las activas y, debajo, una línea tenue «En pausa: …» para no perderlas de vista. En la pantalla Metas, las pausadas quedan en un cajón plegable «En pausa (N)» con % y botón «Activar».
+
+## 2026-12-25 · Mejora nocturna
+- **Caza de bugs:** recorrí Inicio y el ciclo del cronómetro (foco → descanso → foco ×2, pausa/reanudar en foco y en descanso, pausa no cuenta como tiempo trabajado) sobre datos inventados, escritorio; consola sin errores. No reproduje ningún fallo del play del descanso. Nota de prueba: con reloj simulado los estados se refrescan con un paso de retraso (artefacto de la prueba, no de la app).
+- **Mejora (videojuego/dopamina):** al marcar la última tarea pendiente de una fase en la vista Fases, la barra de la fase pulsa en dorado dos veces y aparece «✦ ¡Fase completa!» (se apaga sola; respeta «reducir movimiento»). Solo celebra, no castiga.
+- Sin probar: móvil real, ni datos reales. Pendiente: investigar la pérdida de datos que reportó Tristán (esperando respuesta sobre dispositivo y autorización de lectura de fechas de guardado).

@@ -1962,6 +1962,8 @@ body.ec-dragging,body.ec-dragging *{cursor:grabbing!important;user-select:none!i
 .fv-tk{display:flex;gap:9px;align-items:flex-start;padding:3px 0;font-size:13px;cursor:pointer}.fv-tk .cb{margin-top:2px}.fv-tk.done span{text-decoration:line-through;color:var(--text3)}.fv-none{color:var(--text3);font-size:12.5px}
 .fv-agh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.fv-agh h4{margin:0!important}.fv-per{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)}.fv-per>button:not(.fv-ev){width:24px;height:24px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text0);cursor:pointer;padding:0}.fv-per>button:not(.fv-ev):hover{border-color:var(--accent);color:var(--accent)}.fv-per b{color:var(--text0);min-width:14px;text-align:center}.fv-ev{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;font-size:12px;margin-left:6px;padding:2px 4px}
 .fv-mv{margin-left:auto;display:flex;gap:2px;opacity:.35;transition:opacity .15s;flex:none}.fv-tk:hover .fv-mv{opacity:1}.fv-mv button{width:22px;height:22px;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;padding:0;line-height:1}.fv-mv button:hover{border-color:var(--accent);color:var(--accent)}@media(hover:none){.fv-mv{opacity:1}}
+.fv-cel{margin-left:10px;font-size:12px;font-weight:600;color:var(--accent);animation:fvcel 2.6s ease both}@keyframes fvcel{0%{opacity:0;transform:translateY(6px) scale(.9)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.fv-bar.cel{animation:fvbar 1.4s ease 2}@keyframes fvbar{0%,100%{box-shadow:0 0 0 0 rgba(255,178,61,0)}50%{box-shadow:0 0 0 4px rgba(255,178,61,.55),0 0 26px rgba(255,178,61,.6)}}@media(prefers-reduced-motion:reduce){.fv-bar.cel,.fv-cel{animation:none}}
 .fv-hint{color:var(--text3);font-size:12px;margin-top:8px}.fv-body[data-m=l] .fv-hint{display:none}
 .mo-sw{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border2);background:transparent;color:var(--text3);border-radius:99px;padding:3px 10px 3px 4px;font:inherit;font-size:11.5px;cursor:pointer;flex:none}.mo-sw i{width:22px;height:13px;border-radius:99px;background:var(--bg4);position:relative;transition:.2s}.mo-sw i::after{content:'';position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--text3);transition:.2s}.mo-sw.on{color:var(--accent);border-color:var(--accent-border)}.mo-sw.on i{background:var(--accent-border)}.mo-sw.on i::after{left:11px;background:var(--accent)}.mo-sw:hover{border-color:var(--accent)}
 .mo-box{margin-top:8px;border:1px dashed var(--border2);border-radius:12px;padding:2px 10px}.mo-hd{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--text3);font:inherit;font-size:12.5px;padding:8px 0;cursor:pointer;text-align:left}.mo-hd i{margin-left:auto;font-style:normal}.mo-dot{width:7px;height:7px;border-radius:50%;background:var(--text4)}
@@ -24524,6 +24526,7 @@ function ProjectWhy({value,onSave}){
 // ── Fases: lista y línea de tiempo en un solo panel (vista por defecto al abrir un proyecto) ──
 function FlowView({steps,commit,updateStep,deleteStep,onAddPhase,projDeadline}){
   const today=dayKey(),MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],LT=['D','L','M','M','J','V','S'],NM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const[cel,setCel]=useState(null),celT=useRef(null);
   const[mode,setMode]=useState('t'),[sel,setSel]=useState(null),[ov,setOv]=useState(null),[opn,setOpn]=useState({}),[nv,setNv]=useState({}),[np,setNp]=useState(''),[cf,setCf]=useState(null);
   const[W,setW]=useState(0),wrapR=useRef(null);useEffect(()=>{const el=wrapR.current;if(!el)return;const f=()=>setW(el.clientWidth);f();if(window.ResizeObserver){const ro=new ResizeObserver(f);ro.observe(el);return()=>ro.disconnect();}window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f);},[]);
   const dg=useRef(null),lastTap=useRef({id:null,t:0});
@@ -24544,7 +24547,11 @@ function FlowView({steps,commit,updateStep,deleteStep,onAddPhase,projDeadline}){
     pend.forEach(x=>{if(x.dueDate){const k=x.dueDate<a?a:(x.dueDate>b?b:x.dueDate);(m.get(k)||m.set(k,[]).get(k)).push(x);}else free.push(x);});
     free.forEach((x,i)=>{const k=ds[Math.min(ds.length-1,Math.floor(i*ds.length/free.length))];(m.get(k)||m.set(k,[]).get(k)).push(x);});return m;};
   const setSub=(sid,id,patch)=>updateStep(sid,st=>({subtasks:(st.subtasks||[]).map(x=>x.id===id?{...x,...patch}:x)}));
-  const toggle=(sid,x)=>setSub(sid,x.id,x.done?{done:false}:{done:true,actLog:{...(x.actLog||{}),[today]:'yes'}});
+  const toggle=(sid,x)=>{
+    if(!x.done){const st=steps.find(z=>z.id===sid),left=((st&&st.subtasks)||[]).filter(z=>z.id!==x.id&&!(z.done||(st&&st.done))).length;
+      if(st&&!st.done&&left===0){setCel(sid);clearTimeout(celT.current);celT.current=setTimeout(()=>setCel(null),2600);}}
+    setSub(sid,x.id,x.done?{done:false}:{done:true,actLog:{...(x.actLog||{}),[today]:'yes'}});};
+  useEffect(()=>()=>clearTimeout(celT.current),[]);
   const tap=id=>{const now=Date.now(),lt=lastTap.current;if(lt.id===id&&now-lt.t<320){lastTap.current={id:null,t:0};setOpn(o=>({...o,[id]:true}));setSel(null);setMode('l');return;}lastTap.current={id,t:now};setSel(s=>s===id?null:id);};
   const drag=(ev,st,md)=>{ev.preventDefault();const x0=ev.clientX,all=steps.map(s=>({id:s.id,...rng(s)})),me=all.find(a=>a.id===st.id);let moved=false,cur=null;
     const mm=e2=>{const d=Math.round((e2.clientX-x0)/DW);if(!d&&!moved)return;moved=true;const o={};all.forEach(a=>{o[a.id]={s:a.s,n:a.n};});let dl=0;
@@ -24582,13 +24589,13 @@ function FlowView({steps,commit,updateStep,deleteStep,onAddPhase,projDeadline}){
       steps.map((st,i)=>{const r=rs[i],p=prog(st),nw=(diff(r.s,r.n)+1)*DW<150;
         return e('div',{key:st.id,className:'fv-rw'},
           nw&&e('div',{className:'fv-nm',style:{left:(diff(minK,r.n)+1)*DW+10}},st.name+' · '+p.d+'/'+p.n),
-          e('div',{className:'fv-bar'+(sel===st.id?' sel':''),style:{left:diff(minK,r.s)*DW,width:(diff(r.s,r.n)+1)*DW},onPointerDown:ev=>drag(ev,st,ev.target.dataset.h||'m')},
+          e('div',{className:'fv-bar'+(sel===st.id?' sel':'')+(cel===st.id?' cel':''),style:{left:diff(minK,r.s)*DW,width:(diff(r.s,r.n)+1)*DW},onPointerDown:ev=>drag(ev,st,ev.target.dataset.h||'m')},
             e('div',{className:'fv-pg',style:{width:(p.d/Math.max(1,p.n)*100)+'%'}}),e('div',{className:'fv-hdl l','data-h':'l'}),
             !nw&&e('b',null,st.name),!nw&&e('small',null,p.d+'/'+p.n),e('div',{className:'fv-hdl r','data-h':'r'})));}))));
   const selSt=steps.find(x=>x.id===sel);
   const agenda=selSt&&(()=>{const m=dist(selSt),keys=[...m.keys()].sort(),dn=(selSt.subtasks||[]).filter(x=>x.done||selSt.done),npend=(selSt.subtasks||[]).length-dn.length,r0=rng(selSt),a0=r0.s>today?r0.s:today;
     let nd=0;for(let k=a0;k<=(r0.n<a0?a0:r0.n);k=add(k,1))nd++;nd=Math.max(1,nd);const per=selSt.perDay||Math.max(1,Math.round(npend/nd)),setPer=v=>spread(selSt,Math.max(1,Math.min(10,v)));
-    return e('div',{className:'fv-ag'},e('div',{className:'fv-agh'},e('h4',null,'Agenda · '+selSt.name),
+    return e('div',{className:'fv-ag'},e('div',{className:'fv-agh'},e('h4',null,'Agenda · '+selSt.name,cel===selSt.id&&e('span',{className:'fv-cel'},'✦ ¡Fase completa!')),
       npend>0&&e('div',{className:'fv-per',title:'Cuántas tareas quieres hacer por día. La fase se alarga o se acorta sola.'},e('button',{onClick:()=>setPer(per-1)},'−'),e('b',null,per),e('button',{onClick:()=>setPer(per+1)},'+'),e('span',null,'por día'),e('button',{className:'fv-ev',title:'Repartir las tareas parejo dentro de las fechas actuales',onClick:()=>spread(selSt,null)},'Repartir parejo'))),
       e('div',{className:'fv-sc'},
       keys.map(k=>e('div',{key:k,className:'fv-dc'+(k===today?' td':''),onDragOver:ev=>ev.preventDefault(),onDrop:ev=>{ev.preventDefault();const g=dg.current;dg.current=null;if(g&&g.sid===selSt.id){const x=(selSt.subtasks||[]).find(z=>z.id===g.id);if(x)setDay(selSt,x,k);}}},e('h5',null,(k===today?'Hoy · ':'')+NM[dow(k)]+' '+fmtD(k)),
