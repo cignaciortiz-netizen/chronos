@@ -932,3 +932,18 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 ### Misiones de hoy · arrastrar tarjetas de contenido al horario
 - Las filas de contenido (publicaciones y sus pasos de preparación: «Grabar video · …», «Publicar · Reel») no se podían arrastrar al «Horario de hoy»: el arrastre solo aceptaba tareas y hábitos. Ahora también las acepta (fila suelta y cabecera de cuenta), y el contador «Encajando N de M» las cuenta. Probado: la tarjeta cae como bloque y muestra 0/1.
 - Los recordatorios del día también se arrastran al horario (igual que tareas, hábitos y contenido) y cuentan como pendientes en «Encajando N de M». Probado: bloque con 0/1.
+
+## 2026-12-26 · Mejora nocturna
+**Bug / datos (reproducido):** con la nube más nueva que lo local y sin cambios «pendientes de subir», al abrir la app se reemplazan las tareas locales por las de la nube (en la prueba, 4 tareas hechas pasaron a 1). Es el mismo síntoma que reportó Tristán. La causa de fondo (otro dispositivo con copia vieja subiendo después) no se puede confirmar sin ver los datos reales.
+1. (datos) Antes de reemplazar lo local con lo de la nube, se guarda una copia de seguridad en el equipo (tareas, hábitos, paquetes, Sistemas/metas, horario; las 2 últimas, solo si difieren).
+2. (datos) Botón «↶ Restaurar copia de este equipo» en Sincronización; deja lo actual guardado como otra copia (reversible). Probado: vuelve de 1 a 4 tareas hechas.
+3. (visual) Selección de texto en dorado.
+4. (visual/accesibilidad) Anillo dorado de foco con teclado en botones y selects.
+5. (visual) Microinteracción de presión (scale .96) en botones.
+6. (visual) Filas de misiones con transición suave de fondo.
+7. (visual) Tarjetas clicables de Inicio se elevan al pasar el cursor.
+8. (visual) Vista Fases: las barras se animan al reacomodarse (sin lag al arrastrar).
+9. (visual) Vista Fases: tarjetas de agenda entran con fundido; checkbox con «pop» al marcar; hover en filas de la lista.
+10. (simplifica) Vista Fases: la línea de ayuda «Arrastra una barra…» se muestra solo hasta la primera vez que se usa.
+11. (accesibilidad) «Reducir movimiento» desactiva las animaciones nuevas.
+Pruebas: Playwright sobre copia simulada (escritorio y móvil 390 px), consola sin errores, sin desborde horizontal. Sin probar: dispositivos reales.
