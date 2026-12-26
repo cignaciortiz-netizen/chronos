@@ -928,3 +928,6 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 - **Caza de bugs:** recorrí Inicio y el ciclo del cronómetro (foco → descanso → foco ×2, pausa/reanudar en foco y en descanso, pausa no cuenta como tiempo trabajado) sobre datos inventados, escritorio; consola sin errores. No reproduje ningún fallo del play del descanso. Nota de prueba: con reloj simulado los estados se refrescan con un paso de retraso (artefacto de la prueba, no de la app).
 - **Mejora (videojuego/dopamina):** al marcar la última tarea pendiente de una fase en la vista Fases, la barra de la fase pulsa en dorado dos veces y aparece «✦ ¡Fase completa!» (se apaga sola; respeta «reducir movimiento»). Solo celebra, no castiga.
 - Sin probar: móvil real, ni datos reales. Pendiente: investigar la pérdida de datos que reportó Tristán (esperando respuesta sobre dispositivo y autorización de lectura de fechas de guardado).
+
+### Misiones de hoy · arrastrar tarjetas de contenido al horario
+- Las filas de contenido (publicaciones y sus pasos de preparación: «Grabar video · …», «Publicar · Reel») no se podían arrastrar al «Horario de hoy»: el arrastre solo aceptaba tareas y hábitos. Ahora también las acepta (fila suelta y cabecera de cuenta), y el contador «Encajando N de M» las cuenta. Probado: la tarjeta cae como bloque y muestra 0/1.
