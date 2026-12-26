@@ -4669,7 +4669,17 @@ function dayKey(){const d=nowSCL();return`${d.getFullYear()}-${String(d.getMonth
 function sclShort(){const d=nowSCL();return d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short',timeZone:'America/Santiago'});}
 function sclOffset(){try{const p=new Intl.DateTimeFormat('en',{timeZone:'America/Santiago',timeZoneName:'short'}).formatToParts(new Date());return(p.find(x=>x.type==='timeZoneName')||{}).value||'CLT';}catch{return'CLT';}}
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+function save(k,v){let s;try{s=JSON.stringify(v);}catch{return;}
+  try{localStorage.setItem(k,s);return;}catch(err){
+    try{localStorage.removeItem('chr4_prepull_bk');localStorage.setItem(k,s);return;}catch(e2){}
+    window.__lsFull=Date.now();try{window.dispatchEvent(new Event('cronos-ls-full'));}catch(_){}}}
+// Copias de seguridad en IndexedDB (mucho más espacio que localStorage, que se llena a los ~5 MB y deja de guardar)
+try{localStorage.removeItem('chr4_prepull_bk');}catch(_){}
+const BK={_o(){return new Promise((res,rej)=>{const r=indexedDB.open('cronos_bk',1);r.onupgradeneeded=()=>r.result.createObjectStore('bk');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
+  async get(){try{const db=await this._o();return await new Promise(res=>{const q=db.transaction('bk').objectStore('bk').get('list');q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([]);});}catch(_){return[];}},
+  async put(a){try{const db=await this._o();await new Promise(res=>{const t=db.transaction('bk','readwrite');t.objectStore('bk').put(a,'list');t.oncomplete=res;t.onerror=res;t.onabort=res;});}catch(_){}}};
+function RestoreBkBtn(){const[b,setB]=useState(null);useEffect(()=>{let ok=true;BK.get().then(a=>{if(ok&&a.length)setB(a[0].t);});return()=>{ok=false;};},[]);
+  return b?e('button',{className:'btn',style:{fontSize:11},title:'Vuelve a lo que tenías en este equipo justo antes de la última actualización desde la nube',onClick:()=>{window.dispatchEvent(new Event('cronos-restore-bk'));}},'↶ Restaurar copia de este equipo ('+new Date(b).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+')'):null;}
 
 // ── FUSIÓN DE CAMBIOS (3 vías) ──
 // Si dos dispositivos editan a la vez, no se descarta ninguno: se compara contra la última versión
@@ -6471,17 +6481,20 @@ function App(){
   // no re-suba como "cambio propio" lo que acaba de bajar.
   // Respaldo de seguridad: antes de reemplazar lo local por lo de la nube, se guarda una copia de lo local si es distinto (las 2 últimas)
   function backupLocal(remote){try{const L=sbLatestRef.current;if(!L||!remote)return;const pick=d=>({tasks:SB.stripTaskImages(d.tasks||[]),habits:d.habits||[],lotes:d.lotes||[],juego:d.juego||{},dayBlocks:d.dayBlocks||{}});
-    const a=JSON.stringify(pick(L));if(a.length>1.4e6||a===JSON.stringify(pick(remote)))return;
-    const arr=JSON.parse(localStorage.getItem('chr4_prepull_bk')||'[]');arr.unshift({t:Date.now(),d:a});localStorage.setItem('chr4_prepull_bk',JSON.stringify(arr.slice(0,2)));}catch(_){}}
+    const a=JSON.stringify(pick(L));if(a===JSON.stringify(pick(remote)))return;
+    BK.get().then(arr=>{arr.unshift({t:Date.now(),d:a});return BK.put(arr.slice(0,3));});}catch(_){}}
   // Restaurar la copia local guardada antes de la última actualización desde la nube (botón en Sincronización). Lo actual queda guardado como otra copia, así se puede volver.
-  useEffect(()=>{const h=()=>{try{const arr=JSON.parse(localStorage.getItem('chr4_prepull_bk')||'[]');if(!arr.length)return;
+  useEffect(()=>{const h=async()=>{try{const arr=await BK.get();if(!arr.length)return;
       if(!window.confirm('¿Restaurar la copia de '+new Date(arr[0].t).toLocaleString('es-CL')+'? Lo que ves ahora quedará guardado como copia por si quieres volver.'))return;
       const bk=JSON.parse(arr[0].d),L=sbLatestRef.current;
-      if(L){const cur=JSON.stringify({tasks:SB.stripTaskImages(L.tasks||[]),habits:L.habits||[],lotes:L.lotes||[],juego:L.juego||{},dayBlocks:L.dayBlocks||{}});arr.splice(0,1,{t:Date.now(),d:cur},arr[0]);localStorage.setItem('chr4_prepull_bk',JSON.stringify(arr.slice(0,3)));}
+      if(L){const cur=JSON.stringify({tasks:SB.stripTaskImages(L.tasks||[]),habits:L.habits||[],lotes:L.lotes||[],juego:L.juego||{},dayBlocks:L.dayBlocks||{}});arr.splice(0,1,{t:Date.now(),d:cur},arr[0]);await BK.put(arr.slice(0,4));}
       setTasks(prev=>(bk.tasks||[]).map(t=>{const lt=prev.find(x=>x.id===t.id);return lt&&lt.board&&lt.board.images&&lt.board.images.length?{...t,board:{...t.board,images:lt.board.images}}:t;}));
       if(bk.habits)setHabits(bk.habits);if(bk.lotes)setLotes(bk.lotes);if(bk.juego&&bk.juego.led)setJuego(bk.juego);if(bk.dayBlocks)setDayBlocks(bk.dayBlocks);
       showNotif('✓ Copia restaurada',3500);}catch(err){console.warn('[bk]',err);}};
-    window.addEventListener('cronos-restore-bk',h);return()=>window.removeEventListener('cronos-restore-bk',h);});
+    window.addEventListener('cronos-restore-bk',h);
+    const full=()=>showNotif('⚠ La memoria del navegador está llena: tus últimos cambios podrían no guardarse en este equipo',9000);
+    window.addEventListener('cronos-ls-full',full);if(window.__lsFull&&Date.now()-window.__lsFull<60000)full();
+    return()=>{window.removeEventListener('cronos-restore-bk',h);window.removeEventListener('cronos-ls-full',full);};});
   function applyRemote(remote){
     backupLocal(remote);
     sbApplyingRemoteRef.current=true;
@@ -13103,8 +13116,7 @@ function SbModal({status,onClose,onSaved,onDisconnect,onManualSync,syncing}){
                   onClick:()=>{onDisconnect();onClose();}
                 },'Desconectar')
               ),
-              (()=>{let n=0,t=0;try{const a=JSON.parse(localStorage.getItem('chr4_prepull_bk')||'[]');n=a.length;t=n?a[0].t:0;}catch(_){}
-                return n>0&&e('button',{className:'btn',style:{fontSize:11},title:'Vuelve a lo que tenías en este equipo justo antes de la última actualización desde la nube',onClick:()=>{window.dispatchEvent(new Event('cronos-restore-bk'));}},'↶ Restaurar copia de este equipo ('+new Date(t).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+')');})()
+              e(RestoreBkBtn)
             )
           : e(React.Fragment,null,
               e('div',{style:{fontSize:12,color:'var(--text2)',lineHeight:1.65}},
