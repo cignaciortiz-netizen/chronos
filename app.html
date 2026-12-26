@@ -1983,6 +1983,13 @@ div.hp .hm-card.go:hover{transform:translateY(-2px);border-color:var(--accent-bo
 .fv-dit{transition:background .15s}.fv-dit:hover{background:rgba(255,255,255,.03);border-radius:8px}
 .mo-sw,.mo-hd{transition:border-color .2s,color .2s,transform .12s}
 @media(prefers-reduced-motion:reduce){.fv-dc,.fv-dit .cb,.fv-tk .cb{animation:none!important}.fv-bar,.fv-lr{transition:none!important}}
+
+.bkc{border:1px solid var(--border2);border-radius:12px;padding:10px 12px;background:var(--bg3);display:flex;flex-direction:column;gap:8px}
+.bkc-h{display:flex;flex-direction:column;gap:2px;font-size:12px}.bkc-h span{color:var(--text3);font-size:11px}
+.bkc-bar{height:4px;border-radius:4px;background:var(--bg4);overflow:hidden}.bkc-bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
+.bkc-mem{font-size:10.5px;color:var(--text3)}.bkc-bt{display:flex;flex-wrap:wrap;gap:6px}.bkc-bt .btn{font-size:11px}
+.bkc-ls{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px}.bkc-r{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--border)}
+.bkc-t{display:flex;gap:8px;align-items:baseline;font-size:12px}.bkc-t small{color:var(--text3)}.bkc-s{grid-column:1;font-size:10.5px;color:var(--text3)}.bkc-r .btn{grid-row:1/3;grid-column:2;font-size:11px}
 .sx-pd{margin:6px 0}.sx-pd summary{font-size:12px;color:var(--text3);cursor:pointer;margin-bottom:8px}.sx-sep{height:1px;background:var(--border);margin:14px 0}
 .sx-ghost{position:fixed;z-index:300;pointer-events:none;background:var(--accent);color:#1a0f02;font-weight:600;font-size:12px;border-radius:9px;padding:6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Meta · La Cumbre */
@@ -4675,11 +4682,57 @@ function save(k,v){let s;try{s=JSON.stringify(v);}catch{return;}
     window.__lsFull=Date.now();try{window.dispatchEvent(new Event('cronos-ls-full'));}catch(_){}}}
 // Copias de seguridad en IndexedDB (mucho más espacio que localStorage, que se llena a los ~5 MB y deja de guardar)
 try{localStorage.removeItem('chr4_prepull_bk');}catch(_){}
-const BK={_o(){return new Promise((res,rej)=>{const r=indexedDB.open('cronos_bk',1);r.onupgradeneeded=()=>r.result.createObjectStore('bk');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
-  async get(){try{const db=await this._o();return await new Promise(res=>{const q=db.transaction('bk').objectStore('bk').get('list');q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([]);});}catch(_){return[];}},
-  async put(a){try{const db=await this._o();await new Promise(res=>{const t=db.transaction('bk','readwrite');t.objectStore('bk').put(a,'list');t.oncomplete=res;t.onerror=res;t.onabort=res;});}catch(_){}}};
-function RestoreBkBtn(){const[b,setB]=useState(null);useEffect(()=>{let ok=true;BK.get().then(a=>{if(ok&&a.length)setB(a[0].t);});return()=>{ok=false;};},[]);
-  return b?e('button',{className:'btn',style:{fontSize:11},title:'Vuelve a lo que tenías en este equipo justo antes de la última actualización desde la nube',onClick:()=>{window.dispatchEvent(new Event('cronos-restore-bk'));}},'↶ Restaurar copia de este equipo ('+new Date(b).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+')'):null;}
+const SNK=['projects','intenciones','tasks','blocks','habits','reminders','ctxs','systems','notes','templates','sysTemplates','dayBlocks','lotes','juego','nbk'];
+const SN={
+  _p:null,
+  _o(){if(!this._p)this._p=new Promise((res,rej)=>{const r=indexedDB.open('cronos_bk',2);r.onupgradeneeded=()=>{const d=r.result;['bk'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n);});['snap','meta'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'});});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});return this._p;},
+  async _z(str){try{if(window.CompressionStream){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();return await new Response(cs.readable).arrayBuffer();}}catch(_){}return str;},
+  async _unz(z){if(typeof z==='string')return z;const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(z);w.close();return await new Response(ds.readable).text();},
+  async metas(){try{const db=await this._o();return await new Promise(res=>{const q=db.transaction('meta').objectStore('meta').getAll();q.onsuccess=()=>res((q.result||[]).sort((a,b)=>b.t-a.t));q.onerror=()=>res([]);});}catch(_){return[];}},
+  async load(id){try{const db=await this._o();const rec=await new Promise(res=>{const q=db.transaction('snap').objectStore('snap').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});if(!rec)return null;return JSON.parse(await this._unz(rec.z));}catch(_){return null;}},
+  pick(st){const o={};SNK.forEach(k=>{if(st&&st[k]!==undefined)o[k]=st[k];});return o;},
+  stat(o,j){let done=0,subs=0,nb=0;(o.tasks||[]).forEach(k=>{(k.steps||[]).forEach(s0=>(s0.subtasks||[]).forEach(x=>{subs++;if(x.done)done++;}));if(k.notebook){try{nb+=JSON.stringify(k.notebook).length;}catch(_){}}});
+    try{if(o.nbk)nb+=JSON.stringify(o.nbk).length;}catch(_){}
+    let im=0,i=-1;while((i=j.indexOf('data:image',i+1))>=0)im++;
+    return{tareas:(o.tasks||[]).length,hechas:done,subs,libreta:nb,imgs:im,habitos:(o.habits||[]).length,kb:Math.round(j.length/1024)};},
+  async _put(recs,dels){const db=await this._o();await new Promise(res=>{const t=db.transaction(['snap','meta'],'readwrite');(recs||[]).forEach(r=>{if(r.z)t.objectStore('snap').put({id:r.id,z:r.z});t.objectStore('meta').put(r.meta);});(dels||[]).forEach(id=>{t.objectStore('snap').delete(id);t.objectStore('meta').delete(id);});t.oncomplete=res;t.onerror=res;t.onabort=res;});},
+  // Guarda una copia completa (con imágenes, comprimida). No repite si nada cambió. Devuelve {id,alerta}: alerta = bajó la información respecto de la copia anterior (esa copia queda fijada).
+  async take(st,why,pin){try{if(!st||!st.tasks)return null;const o=this.pick(st),j=JSON.stringify(o);let h=0;for(let i=0;i<j.length;i+=5)h=(h*31+j.charCodeAt(i))|0;h=h+':'+j.length;
+    const ms=await this.metas(),last=ms[0];if(last&&last.h===h&&why!=='manual'&&!pin)return{id:last.id,alerta:false};
+    const m=this.stat(o,j),id=Date.now(),z=await this._z(j);
+    let alerta=false;if(last&&last.m&&!/antes de restaurar|importado/.test(why)){alerta=m.hechas<last.m.hechas-3||m.libreta<last.m.libreta*0.7-200||m.imgs<last.m.imgs||m.tareas<last.m.tareas-2;}
+    const recs=[{id,z,meta:{id,t:id,why,h,m,pin:!!pin}}];
+    if(alerta&&last&&!last.pin)recs.push({id:last.id,meta:{...last,pin:true}});
+    await this._put(recs);await this.prune();return{id,alerta};}catch(_){return null;}},
+  async prune(){const ms=await this.metas(),now=Date.now(),H=36e5,D=864e5,keep=new Set(),hs=new Set(),ds=new Set();let rec=0;
+    ms.forEach(m=>{const age=now-m.t;if(m.pin||(/antes|importado/.test(m.why||'')&&age<3*D)){keep.add(m.id);return;}
+      if(age<2*H&&rec<24){rec++;keep.add(m.id);return;}
+      if(age<24*H){const k=Math.floor(m.t/H);if(!hs.has(k)){hs.add(k);keep.add(m.id);}return;}
+      if(age<35*D){const k=Math.floor(m.t/D);if(!ds.has(k)){ds.add(k);keep.add(m.id);}}});
+    const del=ms.filter(m=>!keep.has(m.id)).map(m=>m.id);if(del.length)await this._put(null,del);},
+  fmtAgo(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'justo ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' d';},
+  lsUse(){try{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=(k.length+(localStorage.getItem(k)||'').length)*2;}return n;}catch(_){return 0;}}
+};
+function BackupCenter(){
+  const[ms,setMs]=useState([]),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[,tick]=useState(0);
+  const refresh=()=>SN.metas().then(setMs);
+  useEffect(()=>{refresh();const h=()=>refresh();window.addEventListener('cronos-bk-changed',h);return()=>window.removeEventListener('cronos-bk-changed',h);},[]);
+  const mb=(SN.lsUse()/1048576),pct=Math.min(100,Math.round(mb/5*100));
+  const fl=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);window.dispatchEvent(new CustomEvent('cronos-restore-snap',{detail:{state:o.state||o,label:'archivo '+f.name}}));}catch(_){window.alert('Ese archivo no es un respaldo válido.');}};r.readAsText(f);ev.target.value='';};
+  return e('div',{className:'bkc'},
+    e('div',{className:'bkc-h'},e('b',null,'Copias de seguridad'),e('span',null,ms.length?'Última: '+SN.fmtAgo(ms[0].t)+' · '+ms.length+' guardadas en este equipo':'Aún sin copias')),
+    e('div',{className:'bkc-bar',title:'Memoria del navegador usada (límite aprox. 5 MB)'},e('i',{style:{width:pct+'%',background:pct>85?'#d9604b':undefined}})),
+    e('div',{className:'bkc-mem'},'Memoria del navegador: '+mb.toFixed(1)+' MB de ~5 MB'+(pct>85?' · casi llena':'')),
+    e('div',{className:'bkc-bt'},
+      e('button',{className:'btn',disabled:busy,onClick:()=>{setBusy(true);window.dispatchEvent(new Event('cronos-bk-now'));setTimeout(()=>{setBusy(false);refresh();},900);}},busy?'Guardando…':'Hacer copia ahora'),
+      e('button',{className:'btn',onClick:()=>window.dispatchEvent(new Event('cronos-export'))},'↓ Descargar respaldo'),
+      e('label',{className:'btn',style:{cursor:'pointer'}},'↑ Importar',e('input',{type:'file',accept:'.json,application/json',style:{display:'none'},onChange:fl})),
+      ms.length>0&&e('button',{className:'btn',onClick:()=>{setOpen(v=>!v);refresh();}},open?'Ocultar copias':'Ver copias ('+ms.length+')')),
+    open&&e('div',{className:'bkc-ls'},ms.slice(0,40).map(m=>e('div',{key:m.id,className:'bkc-r'},
+      e('div',{className:'bkc-t'},e('b',null,new Date(m.t).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})),e('small',null,(m.pin?'★ ':'')+(m.why||''))),
+      e('div',{className:'bkc-s'},m.m?(m.m.tareas+(m.m.tareas===1?' tarea · ':' tareas · ')+m.m.hechas+(m.m.hechas===1?' hecha · ':' hechas · ')+m.m.imgs+(m.m.imgs===1?' imagen · ':' imágenes · ')+m.m.kb+' KB'):''),
+      e('button',{className:'btn',onClick:()=>window.dispatchEvent(new CustomEvent('cronos-restore-snap',{detail:{id:m.id}}))},'Restaurar')))));
+}
 
 // ── FUSIÓN DE CAMBIOS (3 vías) ──
 // Si dos dispositivos editan a la vez, no se descarta ninguno: se compara contra la última versión
@@ -4792,6 +4845,12 @@ const SB = {
     return rows.length ? (Date.parse(rows[0].updated_at)||0) : 0;
   },
 
+  // Copia diaria en la nube: 14 ranuras que rotan (la de hoy pisa la de hace 14 días). Mismo tabla, sin tocar el esquema ni la fila principal.
+  async dailyBackup(data){try{if(!this.configured()||!data)return;const day=new Date().toISOString().slice(0,10);if(this._load('chr4_bk_cloud_day')===day)return;
+    const {sessions,liveCheckpoint,...rest}=data.tasks?{...data,tasks:this.stripTaskImages(data.tasks)}:data;
+    const slot=Math.floor(Date.now()/864e5)%14;
+    const resp=await fetch(`${this.url}/rest/v1/chronos`,{method:'POST',headers:{'apikey':this.anon,'Authorization':'Bearer '+this.anon,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({user_id:this.uid+':bk:'+slot,data:rest,updated_at:new Date().toISOString()})});
+    if(resp.ok)this._save('chr4_bk_cloud_day',day);}catch(_){}},
   async push(data, opts){
     if(!this.configured()) return;
     // Antes de subir: si lo remoto es más nuevo que lo que esta pestaña
@@ -6480,21 +6539,34 @@ function App(){
   // volver a esta pestaña. Marca sbApplyingRemoteRef para que el auto-push
   // no re-suba como "cambio propio" lo que acaba de bajar.
   // Respaldo de seguridad: antes de reemplazar lo local por lo de la nube, se guarda una copia de lo local si es distinto (las 2 últimas)
-  function backupLocal(remote){try{const L=sbLatestRef.current;if(!L||!remote)return;const pick=d=>({tasks:SB.stripTaskImages(d.tasks||[]),habits:d.habits||[],lotes:d.lotes||[],juego:d.juego||{},dayBlocks:d.dayBlocks||{}});
-    const a=JSON.stringify(pick(L));if(a===JSON.stringify(pick(remote)))return;
-    BK.get().then(arr=>{arr.unshift({t:Date.now(),d:a});return BK.put(arr.slice(0,3));});}catch(_){}}
-  // Restaurar la copia local guardada antes de la última actualización desde la nube (botón en Sincronización). Lo actual queda guardado como otra copia, así se puede volver.
-  useEffect(()=>{const h=async()=>{try{const arr=await BK.get();if(!arr.length)return;
-      if(!window.confirm('¿Restaurar la copia de '+new Date(arr[0].t).toLocaleString('es-CL')+'? Lo que ves ahora quedará guardado como copia por si quieres volver.'))return;
-      const bk=JSON.parse(arr[0].d),L=sbLatestRef.current;
-      if(L){const cur=JSON.stringify({tasks:SB.stripTaskImages(L.tasks||[]),habits:L.habits||[],lotes:L.lotes||[],juego:L.juego||{},dayBlocks:L.dayBlocks||{}});arr.splice(0,1,{t:Date.now(),d:cur},arr[0]);await BK.put(arr.slice(0,4));}
-      setTasks(prev=>(bk.tasks||[]).map(t=>{const lt=prev.find(x=>x.id===t.id);return lt&&lt.board&&lt.board.images&&lt.board.images.length?{...t,board:{...t.board,images:lt.board.images}}:t;}));
-      if(bk.habits)setHabits(bk.habits);if(bk.lotes)setLotes(bk.lotes);if(bk.juego&&bk.juego.led)setJuego(bk.juego);if(bk.dayBlocks)setDayBlocks(bk.dayBlocks);
-      showNotif('✓ Copia restaurada',3500);}catch(err){console.warn('[bk]',err);}};
-    window.addEventListener('cronos-restore-bk',h);
-    const full=()=>showNotif('⚠ La memoria del navegador está llena: tus últimos cambios podrían no guardarse en este equipo',9000);
-    window.addEventListener('cronos-ls-full',full);if(window.__lsFull&&Date.now()-window.__lsFull<60000)full();
-    return()=>{window.removeEventListener('cronos-restore-bk',h);window.removeEventListener('cronos-ls-full',full);};});
+  function backupLocal(remote){try{const L=sbLatestRef.current;if(!L||!remote)return;const pk=d=>JSON.stringify({t:(d.tasks||[]).length,h:d.habits||[],l:d.lotes||[],j:d.juego||{},b:d.dayBlocks||{},n:d.nbk||{}});
+    if(pk(L)===pk(remote)&&JSON.stringify((L.tasks||[]).map(t=>t.notebook||null))===JSON.stringify((remote.tasks||[]).map(t=>t.notebook||null)))return;
+    SN.take(L,'antes de bajar de la nube').then(r=>{window.dispatchEvent(new Event('cronos-bk-changed'));if(r&&r.alerta)showNotif('⚠ Al sincronizar noté que bajó la información (tareas hechas, libreta o imágenes). Guardé la copia anterior: Sincronización › Copias de seguridad › Restaurar.',10000);});}catch(_){}}
+  // ── Centro de respaldos: copias automáticas, restaurar, exportar/importar ──
+  function applySnapshot(bk){
+    setTasks(prev=>(bk.tasks||[]).map(t=>{const lt=prev.find(x=>x.id===t.id);const noImg=!(t.board&&t.board.images&&t.board.images.length);return noImg&&lt&&lt.board&&lt.board.images&&lt.board.images.length?{...t,board:{...(t.board||{}),images:lt.board.images}}:t;}));
+    if(bk.projects)setProjects(bk.projects);if(bk.intenciones)setIntenciones(bk.intenciones);if(bk.blocks)setBlocks(bk.blocks);if(bk.habits)setHabits(bk.habits);if(bk.reminders)setReminders(bk.reminders);
+    if(bk.ctxs)setCtxs(bk.ctxs);if(bk.systems)setSystems(bk.systems);if(bk.notes)setNotes(bk.notes);if(bk.templates)setTemplates(bk.templates);if(bk.sysTemplates)setSysTemplates(bk.sysTemplates);
+    if(bk.dayBlocks)setDayBlocks(bk.dayBlocks);if(bk.lotes)setLotes(bk.lotes);if(bk.juego&&bk.juego.led)setJuego(bk.juego);if(bk.nbk&&Array.isArray(bk.nbk.notes))setNbk(bk.nbk);
+    forceSync();}
+  useEffect(()=>{
+    const snap=async(why)=>{const L=sbLatestRef.current;if(!L||!sbPullDoneRef.current&&SB.configured())return;const r=await SN.take(L,why);if(r){window.dispatchEvent(new Event('cronos-bk-changed'));if(r.alerta)showNotif('⚠ Noté que bajó la información (tareas hechas, libreta o imágenes). Guardé la copia anterior; la ves en Sincronización › Copias de seguridad.',9000);}return r;};
+    const first=setTimeout(()=>snap('automática'),25000),iv=setInterval(()=>snap('automática'),300000);
+    const vis=()=>{if(document.visibilityState==='hidden')snap('al salir');};document.addEventListener('visibilitychange',vis);
+    const now=async()=>{const L=sbLatestRef.current;const r=L&&await SN.take(L,'manual',true);window.dispatchEvent(new Event('cronos-bk-changed'));showNotif(r?'✓ Copia guardada':'No se pudo guardar la copia',2500);};
+    const exp=()=>{try{const L=sbLatestRef.current;if(!L)return;const o={app:'cronos',version:2,exportedAt:new Date().toISOString(),state:SN.pick(L)};const url=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='cronos-respaldo-'+dayKey()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},1000);showNotif('✓ Respaldo descargado',3000);}catch(err){showNotif('No se pudo descargar',3000);}};
+    const rest=async(ev)=>{try{const d=ev.detail||{};let bk=d.state,when=d.label||'';
+      if(d.id){bk=await SN.load(d.id);when=new Date(d.id).toLocaleString('es-CL');}
+      if(!bk||!bk.tasks){window.alert('No pude leer esa copia.');return;}
+      if(!window.confirm('¿Restaurar '+(d.id?'la copia del ':'el ')+when+'? Lo que ves ahora se guarda antes como copia, así puedes volver.'))return;
+      const L=sbLatestRef.current;if(L)await SN.take(L,'antes de restaurar',true);
+      applySnapshot(bk);window.dispatchEvent(new Event('cronos-bk-changed'));showNotif('✓ Copia restaurada',3500);}catch(err){console.warn('[bk]',err);}};
+    const full=()=>showNotif('⚠ La memoria del navegador está llena: tus últimos cambios podrían no guardarse en este equipo. Descarga un respaldo en Sincronización.',10000);
+    window.addEventListener('cronos-bk-now',now);window.addEventListener('cronos-export',exp);window.addEventListener('cronos-restore-snap',rest);window.addEventListener('cronos-ls-full',full);
+    if(window.__lsFull&&Date.now()-window.__lsFull<60000)full();
+    window.__cronosBk=SN;
+    return()=>{clearTimeout(first);clearInterval(iv);document.removeEventListener('visibilitychange',vis);window.removeEventListener('cronos-bk-now',now);window.removeEventListener('cronos-export',exp);window.removeEventListener('cronos-restore-snap',rest);window.removeEventListener('cronos-ls-full',full);};
+  },[]);
   function applyRemote(remote){
     backupLocal(remote);
     sbApplyingRemoteRef.current=true;
@@ -6704,6 +6776,7 @@ function App(){
         sbPendingRef.current=false;
         SB.markSynced();
         sbFailStreakRef.current=0;
+        SB.dailyBackup({projects,intenciones,tasks,blocks,habits,reminders,ctxs,systems,notes,panelLabels,panelVisibility,panelSortModes,templates,sysTemplates,subStatuses,dayBlocks,lotes,juego,nbk});
       }catch(e){
         if(e&&e.conflict){
           // Otra pestaña/dispositivo guardó algo más nuevo: no lo pisamos,
@@ -13116,9 +13189,10 @@ function SbModal({status,onClose,onSaved,onDisconnect,onManualSync,syncing}){
                   onClick:()=>{onDisconnect();onClose();}
                 },'Desconectar')
               ),
-              e(RestoreBkBtn)
+              e(BackupCenter)
             )
           : e(React.Fragment,null,
+              e(BackupCenter),
               e('div',{style:{fontSize:12,color:'var(--text2)',lineHeight:1.65}},
                 'Pega tu ',e('strong',null,'Project URL'),' y la ',e('strong',null,'Anon key'),' de Supabase. Solo una vez — después todo es automático.'
               ),

@@ -947,3 +947,12 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 10. (simplifica) Vista Fases: la línea de ayuda «Arrastra una barra…» se muestra solo hasta la primera vez que se usa.
 11. (accesibilidad) «Reducir movimiento» desactiva las animaciones nuevas.
 Pruebas: Playwright sobre copia simulada (escritorio y móvil 390 px), consola sin errores, sin desborde horizontal. Sin probar: dispositivos reales.
+
+### Sistema de respaldo por capas («Copias de seguridad»)
+1. **Copias completas en el equipo (IndexedDB `cronos_bk`)**: todo el estado (tareas con Libreta y Pizarra con imágenes, hábitos, sistemas, metas, horario, notas…) comprimido (gzip). Se guardan: a los 25 s de abrir, cada 5 min, al salir de la pestaña, justo antes de bajar datos de la nube y antes de restaurar. Si nada cambió no repite.
+2. **Detector de pérdidas**: si una copia nueva trae menos tareas hechas, menos Libreta o menos imágenes que la anterior, la anterior queda ★ fijada (no se poda) y aparece un aviso.
+3. **Poda inteligente**: últimas 2 h todas (máx. 24), 1 por hora hasta 24 h, 1 por día hasta 35 días; las fijadas (manuales, antes de restaurar, alertas) se conservan.
+4. **Panel en ☁ Sincronización › Copias de seguridad** (también sin conexión): hacer copia ahora, descargar respaldo (.json con imágenes), importar, ver y restaurar cualquier copia (antes de restaurar se guarda lo actual), medidor de memoria del navegador.
+5. **Copia diaria en la nube**: 14 ranuras rotativas (`<uid>:bk:N`) en la misma tabla, sin imágenes de Pizarra; no toca la fila principal ni el esquema.
+6. Si la memoria del navegador se llena, `save()` avisa en vez de fallar en silencio.
+- Pruebas con datos inventados: copia, detección de caída, restaurar (con imagen), exportar, importar, poda 60→1.
