@@ -931,3 +931,4 @@ Pestaña «Sistemas» en el menú; lista por cuenta; sistema = objetivo + detall
 
 ### Misiones de hoy · arrastrar tarjetas de contenido al horario
 - Las filas de contenido (publicaciones y sus pasos de preparación: «Grabar video · …», «Publicar · Reel») no se podían arrastrar al «Horario de hoy»: el arrastre solo aceptaba tareas y hábitos. Ahora también las acepta (fila suelta y cabecera de cuenta), y el contador «Encajando N de M» las cuenta. Probado: la tarjeta cae como bloque y muestra 0/1.
+- Los recordatorios del día también se arrastran al horario (igual que tareas, hábitos y contenido) y cuentan como pendientes en «Encajando N de M». Probado: bloque con 0/1.
