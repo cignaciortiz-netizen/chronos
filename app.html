@@ -1984,6 +1984,21 @@ div.hp .hm-card.go:hover{transform:translateY(-2px);border-color:var(--accent-bo
 .mo-sw,.mo-hd{transition:border-color .2s,color .2s,transform .12s}
 @media(prefers-reduced-motion:reduce){.fv-dc,.fv-dit .cb,.fv-tk .cb{animation:none!important}.fv-bar,.fv-lr{transition:none!important}}
 
+/* ── Pulido nocturno 2026-12-27 ── */
+.overlay{animation:ovIn .18s ease}.modal{animation:mdIn .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}@keyframes mdIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.hm-bar i,.bkc-bar i{transition:width .7s cubic-bezier(.4,0,.2,1)}
+body{font-variant-numeric:tabular-nums}
+*{scrollbar-width:thin;scrollbar-color:var(--bg5) transparent}
+.modal-x{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .2s}
+.modal-x:hover{background:rgba(255,255,255,.07);color:var(--text0);transform:rotate(90deg)}
+.hm-card.go:active,.bkc-r .btn:active{transform:scale(.985)}
+.bkc-r.pin .bkc-t b::before{content:'★ ';color:var(--accent);font-weight:400}
+.bkc-r .btn,.bkc-bt .btn{transition:border-color .15s,background .15s,transform .12s}
+.bkc-ls{animation:fvin .25s both}
+.jg-toast{animation:jgIn .32s cubic-bezier(.2,.9,.3,1.2) both}@keyframes jgIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
+@media(max-width:768px){html .jg-toast{bottom:88px}}
+@media(prefers-reduced-motion:reduce){.overlay,.modal,.jg-toast,.bkc-ls{animation:none!important}.hm-bar i,.bkc-bar i,.modal-x{transition:none!important}}
 .bkc{border:1px solid var(--border2);border-radius:12px;padding:10px 12px;background:var(--bg3);display:flex;flex-direction:column;gap:8px}
 .bkc-h{display:flex;flex-direction:column;gap:2px;font-size:12px}.bkc-h span{color:var(--text3);font-size:11px}
 .bkc-bar{height:4px;border-radius:4px;background:var(--bg4);overflow:hidden}.bkc-bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
@@ -4717,7 +4732,7 @@ function BackupCenter(){
   const[ms,setMs]=useState([]),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[,tick]=useState(0);
   const refresh=()=>SN.metas().then(setMs);
   useEffect(()=>{refresh();const h=()=>refresh();window.addEventListener('cronos-bk-changed',h);return()=>window.removeEventListener('cronos-bk-changed',h);},[]);
-  const mb=(SN.lsUse()/1048576),pct=Math.min(100,Math.round(mb/5*100));
+  const mb=useMemo(()=>SN.lsUse()/1048576,[ms.length]),pct=Math.min(100,Math.round(mb/5*100));
   const fl=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);window.dispatchEvent(new CustomEvent('cronos-restore-snap',{detail:{state:o.state||o,label:'archivo '+f.name}}));}catch(_){window.alert('Ese archivo no es un respaldo válido.');}};r.readAsText(f);ev.target.value='';};
   return e('div',{className:'bkc'},
     e('div',{className:'bkc-h'},e('b',null,'Copias de seguridad'),e('span',null,ms.length?'Última: '+SN.fmtAgo(ms[0].t)+' · '+ms.length+' guardadas en este equipo':'Aún sin copias')),
@@ -4728,8 +4743,8 @@ function BackupCenter(){
       e('button',{className:'btn',onClick:()=>window.dispatchEvent(new Event('cronos-export'))},'↓ Descargar respaldo'),
       e('label',{className:'btn',style:{cursor:'pointer'}},'↑ Importar',e('input',{type:'file',accept:'.json,application/json',style:{display:'none'},onChange:fl})),
       ms.length>0&&e('button',{className:'btn',onClick:()=>{setOpen(v=>!v);refresh();}},open?'Ocultar copias':'Ver copias ('+ms.length+')')),
-    open&&e('div',{className:'bkc-ls'},ms.slice(0,40).map(m=>e('div',{key:m.id,className:'bkc-r'},
-      e('div',{className:'bkc-t'},e('b',null,new Date(m.t).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})),e('small',null,(m.pin?'★ ':'')+(m.why||''))),
+    open&&e('div',{className:'bkc-ls'},ms.slice(0,40).map(m=>e('div',{key:m.id,className:'bkc-r'+(m.pin?' pin':'')},
+      e('div',{className:'bkc-t'},e('b',null,new Date(m.t).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})),e('small',null,m.why||'')),
       e('div',{className:'bkc-s'},m.m?(m.m.tareas+(m.m.tareas===1?' tarea · ':' tareas · ')+m.m.hechas+(m.m.hechas===1?' hecha · ':' hechas · ')+m.m.imgs+(m.m.imgs===1?' imagen · ':' imágenes · ')+m.m.kb+' KB'):''),
       e('button',{className:'btn',onClick:()=>window.dispatchEvent(new CustomEvent('cronos-restore-snap',{detail:{id:m.id}}))},'Restaurar')))));
 }
@@ -6551,7 +6566,7 @@ function App(){
     forceSync();}
   useEffect(()=>{
     const snap=async(why)=>{const L=sbLatestRef.current;if(!L||!sbPullDoneRef.current&&SB.configured())return;const r=await SN.take(L,why);if(r){window.dispatchEvent(new Event('cronos-bk-changed'));if(r.alerta)showNotif('⚠ Noté que bajó la información (tareas hechas, libreta o imágenes). Guardé la copia anterior; la ves en Sincronización › Copias de seguridad.',9000);}return r;};
-    const first=setTimeout(()=>snap('automática'),25000),iv=setInterval(()=>snap('automática'),300000);
+    const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:8000}):setTimeout(f,50);const first=setTimeout(()=>idle(()=>snap('automática')),25000),iv=setInterval(()=>idle(()=>snap('automática')),300000);
     const vis=()=>{if(document.visibilityState==='hidden')snap('al salir');};document.addEventListener('visibilitychange',vis);
     const now=async()=>{const L=sbLatestRef.current;const r=L&&await SN.take(L,'manual',true);window.dispatchEvent(new Event('cronos-bk-changed'));showNotif(r?'✓ Copia guardada':'No se pudo guardar la copia',2500);};
     const exp=()=>{try{const L=sbLatestRef.current;if(!L)return;const o={app:'cronos',version:2,exportedAt:new Date().toISOString(),state:SN.pick(L)};const url=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='cronos-respaldo-'+dayKey()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},1000);showNotif('✓ Respaldo descargado',3000);}catch(err){showNotif('No se pudo descargar',3000);}};
@@ -13177,11 +13192,7 @@ function SbModal({status,onClose,onSaved,onDisconnect,onManualSync,syncing}){
                   e('div',{style:{fontSize:10,color:'var(--text3)',marginTop:2}},SB.url)
                 )
               ),
-              e('div',{style:{fontSize:11,color:'var(--text2)',lineHeight:1.7,background:'var(--bg3)',borderRadius:'var(--r-md)',padding:'10px 12px'}},
-                '🔄 ',e('strong',null,'Sync automático'),' — cada cambio se guarda solo',e('br',null),
-                '☁ ',e('strong',null,'Auto-restauración'),' — al abrir la app tus datos vuelven',e('br',null),
-                '🔒 Solo tú accedes a tus datos'
-              ),
+              e('div',{style:{fontSize:11,color:'var(--text3)',lineHeight:1.5}},'Cada cambio se guarda solo y al abrir la app tus datos vuelven. Solo tú accedes a ellos.'),
               e('div',{style:{display:'flex',gap:8}},
                 e('button',{className:'btn',style:{flex:1},onClick:onManualSync,disabled:syncing},
                   syncing?'↻ Sincronizando…':'↻ Sincronizar ahora'),

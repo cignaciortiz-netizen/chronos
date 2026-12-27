@@ -956,3 +956,7 @@ Pruebas: Playwright sobre copia simulada (escritorio y móvil 390 px), consola s
 5. **Copia diaria en la nube**: 14 ranuras rotativas (`<uid>:bk:N`) en la misma tabla, sin imágenes de Pizarra; no toca la fila principal ni el esquema.
 6. Si la memoria del navegador se llena, `save()` avisa en vez de fallar en silencio.
 - Pruebas con datos inventados: copia, detección de caída, restaurar (con imagen), exportar, importar, poda 60→1.
+
+### Corrida nocturna 2026-12-27
+Caza de bugs: recorrido de Inicio, Analíticas, Finanzas, Mi semana, Hábitos, Calendario, Sistemas y Notas en escritorio y móvil sobre la copia simulada: consola limpia. Pruebas de respaldo (copia, caída detectada con aviso, restaurar con imagen, exportar/importar, poda) pasan. Sin bugs nuevos reproducidos.
+Mejoras (11): modales con entrada suave (visual); barras de progreso que se animan (visual); números de ancho fijo en cronómetros y contadores (visual); scrollbars finas grafito (visual); botón ✕ de modales con giro y fondo (visual); pulsación en tarjetas (visual); copias fijadas con ★ dorada (visual); aviso de recompensa con entrada elástica y, en móvil, por encima de la barra inferior (visual); texto de Sincronización reducido a una línea (simplifica); medidor de memoria calculado una vez (rendimiento); copia automática en tiempo libre del navegador para no trabar la pantalla (rendimiento).
