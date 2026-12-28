@@ -1984,6 +1984,16 @@ div.hp .hm-card.go:hover{transform:translateY(-2px);border-color:var(--accent-bo
 .mo-sw,.mo-hd{transition:border-color .2s,color .2s,transform .12s}
 @media(prefers-reduced-motion:reduce){.fv-dc,.fv-dit .cb,.fv-tk .cb{animation:none!important}.fv-bar,.fv-lr{transition:none!important}}
 
+/* ── Pulido nocturno 2026-12-28 ── */
+.btn{transition:background .15s,color .15s,border-color .15s,transform .12s}.btn:hover{border-color:var(--border3)}
+.gs-input:focus,.finput:focus,.rem-q-input:focus{box-shadow:0 0 0 3px rgba(255,178,61,.08);transition:border-color .15s,box-shadow .15s}
+.hp-tk:hover{background:var(--bg2)}
+.task-row{transition:background .15s}.task-row:hover{background:rgba(255,255,255,.025)}
+a,button,[role=button],.proj-item,.hp-tk{-webkit-tap-highlight-color:transparent}
+::placeholder{color:var(--text4);opacity:1}
+.proj-item:active{transform:scale(.985)}
+html .jg-toast{max-width:min(420px,calc(100vw - 32px))}
+@media(max-width:768px){html .jg-toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}.modal-x{width:34px;height:34px}.notif{top:calc(46px + env(safe-area-inset-top,0px))}}
 /* ── Pulido nocturno 2026-12-27 ── */
 .overlay{animation:ovIn .18s ease}.modal{animation:mdIn .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes ovIn{from{opacity:0}to{opacity:1}}@keyframes mdIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
@@ -4737,7 +4747,7 @@ function BackupCenter(){
   return e('div',{className:'bkc'},
     e('div',{className:'bkc-h'},e('b',null,'Copias de seguridad'),e('span',null,ms.length?'Última: '+SN.fmtAgo(ms[0].t)+' · '+ms.length+' guardadas en este equipo':'Aún sin copias')),
     e('div',{className:'bkc-bar',title:'Memoria del navegador usada (límite aprox. 5 MB)'},e('i',{style:{width:pct+'%',background:pct>85?'#d9604b':undefined}})),
-    e('div',{className:'bkc-mem'},'Memoria del navegador: '+mb.toFixed(1)+' MB de ~5 MB'+(pct>85?' · casi llena':'')),
+    pct>60&&e('div',{className:'bkc-mem'},'Memoria del navegador: '+mb.toFixed(1)+' MB de ~5 MB'+(pct>85?' · casi llena':'')),
     e('div',{className:'bkc-bt'},
       e('button',{className:'btn',disabled:busy,onClick:()=>{setBusy(true);window.dispatchEvent(new Event('cronos-bk-now'));setTimeout(()=>{setBusy(false);refresh();},900);}},busy?'Guardando…':'Hacer copia ahora'),
       e('button',{className:'btn',onClick:()=>window.dispatchEvent(new Event('cronos-export'))},'↓ Descargar respaldo'),
