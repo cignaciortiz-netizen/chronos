@@ -974,3 +974,10 @@ Mejoras (10): botones con transición más suave y borde al pasar (visual); anil
 - Cada área muestra 3 metas y «Ver N más» / «Ver menos». Anillo y filas más pequeños.
 - Botón ☆ en la pantalla Metas: las marcadas como principales van primero (campo `main` en la meta; no cambia nada más). Sin estrella, el orden es el de siempre.
 - Probado en simulada, escritorio y móvil.
+
+### Corrida nocturna 2026-12-29
+**Bugs encontrados y reparados** (reproducidos con datos inventados):
+1. Antes de bajar de la nube se comparaba «por encima» (cantidad de tareas, hábitos, etc.) sin mirar qué subtareas estaban marcadas: si solo cambiaban las marcas, **no se guardaba copia** y lo marcado se perdía. Ahora siempre se copia lo que había (no repite si no cambió).
+2. Un recordatorio creado con el widget y borrado en los primeros 20 s reaparecía. Ahora al borrarlo se confirma a la app nativa.
+Mejoras: ★ visible en las metas principales; «Ver más» con mejor zona de toque; metas y botón + con microinteracción; barra inferior del móvil con animación al elegir; aviso superior con borde dorado; metas más juntas en móvil; «En pausa» reducido a «N en pausa»; las metas ocultas ya no se calculan (rendimiento).
+Probado: Fases, mover tareas, arrastre al horario, respaldo, widget (simulado), metas en escritorio y móvil. Consola limpia.

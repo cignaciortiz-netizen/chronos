@@ -44,3 +44,5 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
   - Hacer primero la versión mínima usable (nodos + conectores + ficha del agente + lista), probarla con Playwright en escritorio y móvil, publicar; las mejoras (plantillas de organigrama, auto-ordenar, exportar imagen) quedan para después.
 - [x] (2026-12-25) «¡Fase completa!» en la vista Fases al marcar la última tarea.
 - [x] (dirección permanente) Meta: pop del %, banderines que ondean y aviso «¡Banderín N alcanzado!» (2026-12-24). Siguiente: mini versión de la gráfica en el Inicio (reemplazaría el doble anillo; esperando visto bueno de Tristán).
+
+- [ ] Metas por sesiones con tramos y medición (maqueta `sesiones-y-medicion.html`, 2026-12-29). Esperando visto bueno.

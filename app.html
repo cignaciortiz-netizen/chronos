@@ -2009,6 +2009,17 @@ body{font-variant-numeric:tabular-nums}
 .jg-toast{animation:jgIn .32s cubic-bezier(.2,.9,.3,1.2) both}@keyframes jgIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:768px){html .jg-toast{bottom:88px}}
 @media(prefers-reduced-motion:reduce){.overlay,.modal,.jg-toast,.bkc-ls{animation:none!important}.hm-bar i,.bkc-bar i,.modal-x{transition:none!important}}
+/* ── Pulido nocturno 2026-12-29 ── */
+.hp .mtb.main .mtb-n::before{content:'★ ';color:var(--accent);font-size:10px;vertical-align:1px}
+.hp-mm{min-height:30px;padding:4px 8px;margin-left:-8px;border-radius:8px;transition:background .15s,color .15s}.hp-mm:hover{background:var(--bg1)}
+.hp .hp-am .mt.mtb{transition:background .15s,transform .12s}.hp .hp-am .mt.mtb:active{transform:scale(.99)}
+.hp-add{transition:color .15s,transform .2s}.hp-add:hover{color:var(--accent);transform:rotate(90deg)}
+.hp-tab{transition:color .2s,border-color .2s}
+.mnav button{transition:color .2s,background .2s,transform .12s}.mnav button:active{transform:scale(.92)}
+.mnav button svg{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.mnav button.on svg{transform:translateY(-1px) scale(1.08)}
+.notif{border-color:var(--accent-border)}
+@media(max-width:700px){.hp-ah{margin-bottom:6px!important}.hp-acol{padding-top:8px!important}.hp-mm{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.hp-add,.mnav button,.mnav button svg,.hp .hp-am .mt.mtb{transition:none!important}}
 /* ── Metas del Inicio compactas: 3 por área ── */
 .hp .hp-am .mt.mtb{grid-template-columns:42px 1fr!important;column-gap:11px!important;padding:5px 6px!important}
 .hp .hp-am .mtb .mtb-p.dr{width:42px;height:42px;display:grid;place-items:center}.hp .hp-am .mtb-p.dr svg{width:42px;height:42px}.hp .hp-am .mtb-p.dr b{font-size:9.5px;text-align:center}
@@ -6367,6 +6378,10 @@ function App(){
     document.addEventListener('visibilitychange',v);
     return()=>{clearTimeout(t);clearInterval(iv);document.removeEventListener('visibilitychange',v);};
   },[]);
+  // si borras un recordatorio del widget antes de que se confirme, se confirma al borrarlo para que no vuelva
+  const wgPrev=useRef(new Set());
+  useEffect(()=>{const B=window.AndroidBridge,now=new Set((reminders||[]).filter(r=>r.rapid).map(r=>r.id)),gone=[...wgPrev.current].filter(id=>!now.has(id));wgPrev.current=now;
+    if(gone.length&&B&&B.rapidosOk){try{B.rapidosOk(JSON.stringify(gone));}catch(_){}}},[reminders]);
   // Avisos programados en el propio teléfono (APK): hábitos, recordatorios, paquetes y bloques de tiempo
   useEffect(()=>{
     const B=window.AndroidBridge;if(!B||!B.programar)return;
@@ -6590,8 +6605,8 @@ function App(){
   // volver a esta pestaña. Marca sbApplyingRemoteRef para que el auto-push
   // no re-suba como "cambio propio" lo que acaba de bajar.
   // Respaldo de seguridad: antes de reemplazar lo local por lo de la nube, se guarda una copia de lo local si es distinto (las 2 últimas)
-  function backupLocal(remote){try{const L=sbLatestRef.current;if(!L||!remote)return;const pk=d=>JSON.stringify({t:(d.tasks||[]).length,h:d.habits||[],l:d.lotes||[],j:d.juego||{},b:d.dayBlocks||{},n:d.nbk||{}});
-    if(pk(L)===pk(remote)&&JSON.stringify((L.tasks||[]).map(t=>t.notebook||null))===JSON.stringify((remote.tasks||[]).map(t=>t.notebook||null)))return;
+  function backupLocal(remote){try{const L=sbLatestRef.current;if(!L||!remote)return;
+    // siempre se copia lo que había (take no repite si nada cambió); compararlo «por encima» con la nube dejaba pasar tareas desmarcadas
     SN.take(L,'antes de bajar de la nube').then(r=>{window.dispatchEvent(new Event('cronos-bk-changed'));if(r&&r.alerta)showNotif('⚠ Al sincronizar noté que bajó la información (tareas hechas, libreta o imágenes). Guardé la copia anterior: Sincronización › Copias de seguridad › Restaurar.',10000);});}catch(_){}}
   // ── Centro de respaldos: copias automáticas, restaurar, exportar/importar ──
   function applySnapshot(bk){
@@ -18521,7 +18536,7 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
     const acEl=hasAc?e('div',{className:'mt-ac',title:'Lo que haces por esta meta:\n'+ac.items.map(acTx).join('\n')},e('span',{className:'mt-an'},ac.items[0].n,ac.items.length>1&&e('em',null,' +'+(ac.items.length-1))),e('div',{className:'mt-at'},e('i',{style:{width:(ac.pct||0)+'%'}})),e('b',null,ac.items.length===1&&ac.items[0].k==='p'?ac.items[0].d+'/'+ac.items[0].t:ac.items.length===1&&ac.items[0].k==='h'?'+'+ac.items[0].wk+' sem':ac.pct!=null?ac.pct+'%':'—')):null;
     const pl=metPlan(a+':'+m.id,m,tasks,habits,projects,today),fx=metFlags(a,m,tasks,habits,projects,today,pl),lv=fx&&fx.last?fx.last.v:null;
     const bp=Math.round(pg),acTt=hasAc?'Lo que haces por esta meta:\n'+ac.items.map(acTx).join('\n'):'';
-    return e('div',{key:'m'+m.id,className:'mt mtb'+(done?' done':'')+(pg>=50||done?' hi':''),style:{'--p':ok?Math.min(100,Math.max(0,pg)):0},'data-meta':a+':'+m.id,title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):'')+(acTt?'\n'+acTt:''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
+    return e('div',{key:'m'+m.id,className:'mt mtb'+(done?' done':'')+(pg>=50||done?' hi':'')+(m.main?' main':''),style:{'--p':ok?Math.min(100,Math.max(0,pg)):0},'data-meta':a+':'+m.id,title:(m.name||'Meta sin nombre')+' · '+nf(c0)+(ok?' / '+nf(tg):'')+(acTt?'\n'+acTt:''),onClick:ev=>{if(onPick){ev.stopPropagation();onPick(a+':'+m.id);}}},
       e('span',{className:'mtb-n'+(m.name?'':' em')},m.name||'Meta sin nombre',hasAc&&e('i',{className:'mtb-ac'}),lv&&lv.k!=='np'&&e('span',{className:'mtb-st '+lv.k,title:lv.x},MET_LV[lv.k])),
       e('span',{className:'mtb-v'},e('b',null,cp(c0)),ok&&e('em',null,(up?' / ':' → ')+cp(tg))),
       e('span',{className:'mtb-bar'},e('i',{style:{width:(pg>0?Math.max(3,Math.min(100,pg)):0)+'%'}})),
@@ -18535,16 +18550,16 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
     tabs?e('div',{className:'hm-ct hm-tabs'},[['metas','Metas'],['proy','Proyectos activos'],...(tabs.noMis?[]:[['mis','Misiones de hoy'+(tabs.mis||'')]])].map(x=>e('span',{key:x[0],className:'hm-tab'+(tabs.tab===x[0]?' on':''),onClick:()=>tabs.setTab(x[0])},x[1])))
     :e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
     tabs&&tabs.tab==='mis'?null:e('div',{className:'hp-ar'},AR.map(x=>{const a=x[0],l=by[a],all=open[a],list=all?l:l.slice(0,4);
-      const mets=metList((J.metr||{})[a]).filter(m=>!m.off).sort((x,y)=>(y.main?1:0)-(x.main?1:0)).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a),mOff=metList((J.metr||{})[a]).filter(m=>m.off&&m.name);
+      const mets=metList((J.metr||{})[a]).filter(m=>!m.off).sort((x,y)=>(y.main?1:0)-(x.main?1:0)),hm=metas.filter(m=>m.area===a),mOff=metList((J.metr||{})[a]).filter(m=>m.off&&m.name);
       return e('div',{key:a,className:'hp-acol'},
         part!=='proyectos'&&(()=>{const ml=metList((J.metr||{})[a]).filter(m=>!m.off),avg=ml.length?Math.round(ml.reduce((t,m)=>t+metPct(a,m,tasks,habits),0)/ml.length):null;
           return e('div',{className:'hp-ah'},e('span',{className:'hp-ai a-'+a,title:x[1]},e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]}))),e('span',{className:'hp-al'},x[1]),e('span',{className:'hp-aa'}),onAddMeta&&e('button',{className:'hp-add',title:'Nueva meta en '+x[1],onClick:ev=>{ev.stopPropagation();onAddMeta(a);}},'+'));})(),
-        part!=='proyectos'&&(()=>{const its=[...mets,...hm.map(m=>e('div',{key:m.id,className:'hm-mi'},
+        part!=='proyectos'&&(()=>{const its=[...mets.map(m=>()=>metric(a,m)),...hm.map(m=>()=>e('div',{key:m.id,className:'hm-mi'},
             e('div',{className:'hm-mt'},e('b',null,pctH(m)+'%')),e('div',{className:'hm-mn'},m.name),e('div',{className:'hm-mb'},e('i',{style:{width:pctH(m)+'%'}}))))],x3=open['m'+a];
           if(!its.length)return null;
-          return e(React.Fragment,null,e('div',{className:'hp-am'},x3?its:its.slice(0,3)),
+          return e(React.Fragment,null,e('div',{className:'hp-am'},(x3?its:its.slice(0,3)).map(f=>f())),
             its.length>3&&e('button',{className:'hp-more hp-mm'+(x3?' on':''),'aria-expanded':!!x3,onClick:ev=>{ev.stopPropagation();setOpen(q=>({...q,['m'+a]:!q['m'+a]}));}},x3?'Ver menos':'Ver '+(its.length-3)+' más',e('i',null,'▾')));})(),
-        part!=='proyectos'&&mOff.length>0&&e('div',{className:'mo-line',title:mOff.map(m=>m.name).join(' · ')},'En pausa: '+mOff.map(m=>m.name).slice(0,2).join(' · ')+(mOff.length>2?' +'+(mOff.length-2):'')),
+        part!=='proyectos'&&mOff.length>0&&e('div',{className:'mo-line',title:'En pausa: '+mOff.map(m=>m.name).join(' · ')},mOff.length+' en pausa'),
         part!=='metas'&&(l.length?list.map(t=>{const c=pj[t.projectId]||{},pc=taskCompletionPct(t)||0,ph=phase(t);
           return e('div',{key:t.id,className:'hp-ap',title:(c.name||'')+' · '+pc+'%',onClick:()=>onOpenProject&&onOpenProject(t.projectId)},
             e(ProjIconSVG,{iconKey:c.icon||DEFAULT_ICON,size:13,color:c.color}),
