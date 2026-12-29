@@ -6341,14 +6341,32 @@ function App(){
         window.__sysNotify&&window.__sysNotify('Empieza: '+l.name,(l.habitIds||[]).length+' hábitos · '+(l.dur||15)+' min','L'+l.id);});}catch(_){}};
     chk();const iv=setInterval(chk,30000);return()=>clearInterval(iv);
   },[lotes,soundCfg]);
+  // Recordatorios creados con el botón del teléfono (APK ≥1.5). Se confirman a la app nativa solo cuando ya llevan un rato guardados,
+  // y se importan después de bajar la nube para que la sincronización de arranque no los pise.
+  const wgRem=useRef({});wgRem.current={reminders};const wgSeen=useRef({});
+  useEffect(()=>{
+    const B=window.AndroidBridge;if(!B||!B.rapidos)return;
+    const traer=()=>{try{
+      if(SB.configured()&&!sbPullDoneRef.current)return;
+      const q=JSON.parse(B.rapidos()||'[]');if(!q.length)return;
+      const tengo=new Set((wgRem.current.reminders||[]).map(r=>r.id)),now=Date.now(),nuevos=[],ok=[];
+      q.forEach(x=>{if(!tengo.has(x.id)){wgSeen.current[x.id]=now;nuevos.push({id:x.id,title:x.title,projId:null,dueAt:x.dueAt,done:false,overdue:false,rapid:true,createdAt:x.createdAt});}
+        else if(!wgSeen.current[x.id])wgSeen.current[x.id]=now;else if(now-wgSeen.current[x.id]>20000)ok.push(x.id);});
+      if(nuevos.length){setReminders(prev=>{const h=new Set(prev.map(r=>r.id));return[...nuevos.filter(r=>!h.has(r.id)),...prev];});forceSync();showNotif(nuevos.length===1?'✓ Recordatorio guardado: '+nuevos[0].title:'✓ '+nuevos.length+' recordatorios guardados',3500);}
+      if(ok.length)B.rapidosOk(JSON.stringify(ok));
+    }catch(_){}};
+    const t=setTimeout(traer,800),iv=setInterval(traer,2500),v=()=>{if(document.visibilityState==='visible')traer();};
+    document.addEventListener('visibilitychange',v);
+    return()=>{clearTimeout(t);clearInterval(iv);document.removeEventListener('visibilitychange',v);};
+  },[]);
   // Avisos programados en el propio teléfono (APK): hábitos, recordatorios, paquetes y bloques de tiempo
   useEffect(()=>{
     const B=window.AndroidBridge;if(!B||!B.programar)return;
     const t=setTimeout(()=>{try{
       const sc=nowSCL(),off=Date.now()-sc.getTime(),out=[],now=Date.now();
       const at=(day,min)=>{const d=new Date(day);d.setHours(0,0,0,0);return d.getTime()+min*60000+off;};
-      const push=(id,t0,n,b,k)=>{if(t0>now+2000&&t0<now+60*3600e3)out.push({i:id,t:Math.round(t0),n,b,k:k||''});};
-      (reminders||[]).forEach(r=>{if(!r.done&&!r.silent&&r.dueAt){const p=projects.find(x=>x.id===r.projId);push('r'+r.id,r.dueAt,r.title,p?p.name:'Recordatorio',r.title);}});
+      const push=(id,t0,n,b,k,h)=>{if(t0>now+2000&&t0<now+(h||60)*3600e3)out.push({i:id,t:Math.round(t0),n,b,k:k||''});};
+      (reminders||[]).forEach(r=>{if(!r.done&&!r.silent&&r.dueAt){const p=projects.find(x=>x.id===r.projId);push('r'+r.id,r.dueAt,r.title,p?p.name:'Recordatorio',r.title,r.rapid?2160:0);}});
       for(let k=0;k<3;k++){const day=new Date(sc.getFullYear(),sc.getMonth(),sc.getDate()+k),ds=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0'),dow=(day.getDay()+6)%7+1;
         (habits||[]).forEach(h=>{if(!(h.reminder||h.fixed)||!h.time||!habitOccursOn(h,day))return;const[hh,mm]=String(h.time).split(':').map(Number);const p=projects.find(x=>x.id===h.projectId);push('h'+h.id+ds,at(day,(hh||0)*60+(mm||0)),'Hábito: '+h.name,(p?p.name+' · ':'')+(h.durMin||h.dur||'')+(h.durMin||h.dur?' min':'Empieza ahora'),h.name);});
         (lotes||[]).forEach(l=>{if(l.rem&&(l.days||[]).includes(dow))push('L'+l.id+ds,at(day,l.s),'Empieza: '+l.name,(l.habitIds||[]).length+' hábitos · '+(l.dur||15)+' min',l.name);});

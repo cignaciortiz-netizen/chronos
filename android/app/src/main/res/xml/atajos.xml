@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="recordatorio" android:enabled="true" android:icon="@drawable/ic_rapido" android:shortcutShortLabel="@string/atajo">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="app.cronos.mobile" android:targetClass="app.cronos.mobile.RapidoActivity"/>
+  </shortcut>
+</shortcuts>

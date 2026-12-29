@@ -10,7 +10,10 @@
   <application android:label="Cron OS" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="false" android:allowBackup="true" android:theme="@android:style/Theme.Material.NoActionBar">
     <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/atajos"/>
     </activity>
+    <activity android:name=".RapidoActivity" android:exported="true" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@style/Rapido" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"/>
+    <receiver android:name=".WidgetRapido" android:label="@string/w_rapido_nombre" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rapido_info"/></receiver>
     <receiver android:name=".AlarmaReceiver" android:exported="false"/>
     <receiver android:name=".ArranqueReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
     <receiver android:name=".Instalador" android:exported="false"/>

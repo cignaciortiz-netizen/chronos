@@ -35,6 +35,12 @@ public class Alarmas {
       }
       // 2) programar lo futuro (máx. 60)
       JSONArray a = new JSONArray(s.getString("lista", "[]"));
+      // recordatorios del widget que la app todavía no recibe (mismo id que usará la web: no se duplican)
+      JSONArray q = new JSONArray(Rapidos.leer(c));
+      for (int k = q.length() - 1; k >= 0; k--) {
+        JSONObject r = q.getJSONObject(k);
+        a = primero(new JSONObject().put("i", "r" + r.getString("id")).put("t", r.getLong("dueAt")).put("n", r.getString("title")).put("b", "Recordatorio"), a);
+      }
       long now = System.currentTimeMillis();
       boolean exacta = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
       StringBuilder ids = new StringBuilder();
@@ -52,6 +58,13 @@ public class Alarmas {
       }
       s.edit().putString("ids", ids.toString()).apply();
     } catch (Exception e) { /* nunca romper la app por un aviso */ }
+  }
+
+  /** Antepone un aviso (así nunca queda fuera del máximo de 60) y quita el repetido de la lista. */
+  static JSONArray primero(JSONObject o, JSONArray a) throws org.json.JSONException {
+    JSONArray n = new JSONArray().put(o);
+    for (int i = 0; i < a.length(); i++) if (!o.getString("i").equals(a.getJSONObject(i).optString("i"))) n.put(a.get(i));
+    return n;
   }
 
   /** ¿La web quiere mostrar un aviso que ya cubre una alarma nativa cercana? (evita duplicados) */

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Compila el APK de Cron OS sin Gradle. Uso: ANDROID_HOME=/ruta/sdk ./construir.sh [llave.jks]
 set -e
-VC=5; VN=1.4
+VC=6; VN=1.5
 cd "$(dirname "$0")"
 SDK=${ANDROID_HOME:?define ANDROID_HOME}; BT=$SDK/build-tools/34.0.0; AJ=$SDK/platforms/android-34/android.jar
 KS=${1:-$HOME/cronos-llave.jks}

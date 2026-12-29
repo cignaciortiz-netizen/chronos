@@ -2,4 +2,7 @@
 <resources>
   <string name="w_dia">Tu día: % cumplido y las 3 tareas siguientes para marcar</string>
   <string name="w_anillo">Anillo del día con misiones y foco</string>
+  <string name="w_rapido">Botón para anotar un recordatorio al instante</string>
+  <string name="w_rapido_nombre">Recordatorio rápido</string>
+  <string name="atajo">Recordatorio</string>
 </resources>

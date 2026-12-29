@@ -39,4 +39,8 @@ public class Bridge {
   public void actualizar(String url) { new Thread(new Descarga(a, url)).start(); }
   @JavascriptInterface
   public String pendientes() { return Datos.pendientes(a.getApplicationContext()); }
+  @JavascriptInterface
+  public String rapidos() { return Rapidos.leer(a.getApplicationContext()); }
+  @JavascriptInterface
+  public void rapidosOk(String ids) { Rapidos.confirmar(a.getApplicationContext(), ids); }
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_rapido" android:padding="18dp">
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Recordatorio" android:textColor="#9A9087" android:textSize="12sp"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+    <EditText android:id="@+id/texto" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:hint="¿Qué quieres recordar?" android:textColor="#F5F0E8" android:textColorHint="#6E665E" android:textSize="18sp" android:backgroundTint="#FFFFB23D" android:inputType="textCapSentences" android:imeOptions="actionDone" android:maxLength="200"/>
+    <ImageButton android:id="@+id/mic" android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_mic" android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="Dictar"/>
+  </LinearLayout>
+  <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:scrollbars="none">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+      <TextView android:id="@+id/c1" android:layout_width="wrap_content" android:layout_height="36dp" android:gravity="center" android:paddingLeft="14dp" android:paddingRight="14dp" android:layout_marginRight="8dp" android:textSize="13sp" android:text="En 1 hora"/>
+      <TextView android:id="@+id/c2" android:layout_width="wrap_content" android:layout_height="36dp" android:gravity="center" android:paddingLeft="14dp" android:paddingRight="14dp" android:layout_marginRight="8dp" android:textSize="13sp" android:text="Hoy 19:00"/>
+      <TextView android:id="@+id/c3" android:layout_width="wrap_content" android:layout_height="36dp" android:gravity="center" android:paddingLeft="14dp" android:paddingRight="14dp" android:layout_marginRight="8dp" android:textSize="13sp" android:text="Mañana 9:00"/>
+      <TextView android:id="@+id/c4" android:layout_width="wrap_content" android:layout_height="36dp" android:gravity="center" android:paddingLeft="14dp" android:paddingRight="14dp" android:layout_marginRight="8dp" android:textSize="13sp" android:text="Otra…"/>
+    </LinearLayout>
+  </HorizontalScrollView>
+  <TextView android:id="@+id/guardar" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="14dp" android:gravity="center" android:background="@drawable/chip_on" android:text="Guardar" android:textColor="#1A1006" android:textSize="15sp" android:textStyle="bold"/>
+</LinearLayout>
