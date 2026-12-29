@@ -969,3 +969,8 @@ Mejoras (10): botones con transición más suave y borde al pasar (visual); anil
 - Widget 1x1 «Recordatorio rápido» (y atajo al mantener pulsado el icono): abre una ventana nativa sobre el teléfono con texto, dictado y cuándo (En 1 hora / Hoy / Mañana 9:00 / Otra…). No carga la app.
 - El aviso se programa en el teléfono al guardar. La app lo incorpora a sus recordatorios la próxima vez que está abierta (`Bridge.rapidos` / `rapidosOk`), después de la bajada inicial de la nube, y confirma a los 20 s; hasta entonces queda en la cola nativa. Mismo id en ambos lados, sin duplicados.
 - Límites: no aparece en otros dispositivos hasta que se abre la app en el teléfono. La ventana nativa NO se probó en un teléfono ni emulador (sí compila, la firma coincide con la anterior y la parte web se probó con un puente simulado).
+
+## 2026-12-29 · Metas del Inicio compactas
+- Cada área muestra 3 metas y «Ver N más» / «Ver menos». Anillo y filas más pequeños.
+- Botón ☆ en la pantalla Metas: las marcadas como principales van primero (campo `main` en la meta; no cambia nada más). Sin estrella, el orden es el de siempre.
+- Probado en simulada, escritorio y móvil.

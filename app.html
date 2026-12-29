@@ -2009,6 +2009,14 @@ body{font-variant-numeric:tabular-nums}
 .jg-toast{animation:jgIn .32s cubic-bezier(.2,.9,.3,1.2) both}@keyframes jgIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:768px){html .jg-toast{bottom:88px}}
 @media(prefers-reduced-motion:reduce){.overlay,.modal,.jg-toast,.bkc-ls{animation:none!important}.hm-bar i,.bkc-bar i,.modal-x{transition:none!important}}
+/* ── Metas del Inicio compactas: 3 por área ── */
+.hp .hp-am .mt.mtb{grid-template-columns:42px 1fr!important;column-gap:11px!important;padding:5px 6px!important}
+.hp .hp-am .mtb .mtb-p.dr{width:42px;height:42px;display:grid;place-items:center}.hp .hp-am .mtb-p.dr svg{width:42px;height:42px}.hp .hp-am .mtb-p.dr b{font-size:9.5px;text-align:center}
+.hp .hp-am{gap:2px!important}
+.hp-mm{display:flex;align-items:center;gap:5px;margin-top:4px}.hp-mm i{font-style:normal;font-size:10px;transition:transform .2s}.hp-mm.on i{transform:rotate(180deg)}
+.hp-am>*{animation:fvin .25s both}
+.met-star{background:none;border:0;cursor:pointer;color:var(--text4);font-size:16px;line-height:1;padding:4px;flex:none;transition:color .15s,transform .12s}.met-star.on{color:var(--accent)}.met-star:active{transform:scale(.85)}
+@media(prefers-reduced-motion:reduce){.hp-am>*{animation:none!important}}
 .bkc{border:1px solid var(--border2);border-radius:12px;padding:10px 12px;background:var(--bg3);display:flex;flex-direction:column;gap:8px}
 .bkc-h{display:flex;flex-direction:column;gap:2px;font-size:12px}.bkc-h span{color:var(--text3);font-size:11px}
 .bkc-bar{height:4px;border-radius:4px;background:var(--bg4);overflow:hidden}.bkc-bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
@@ -17257,6 +17265,7 @@ function JuegoView(props){
     return e('div',{key:m.id,className:'jg-mb1'},
       e('div',{className:'row',style:{display:'flex',gap:8,alignItems:'center'}},
         e('input',{className:'jg-in',style:{flex:1,minWidth:0},placeholder:'Qué quiero medir este año',value:m.name||'',onChange:ev=>patchM(a,m.id,{name:ev.target.value})}),
+        e('button',{className:'met-star'+(m.main?' on':''),title:m.main?'Principal: aparece primero en Inicio':'Marcar como principal (se ven 3 por área en Inicio)','aria-pressed':!!m.main,onClick:()=>patchM(a,m.id,{main:!m.main})},m.main?'★':'☆'),
         e('button',{className:'mo-sw on',title:'Activa: se muestra en Inicio. Toca para pausarla (no se pierde).',onClick:()=>patchM(a,m.id,{off:true})},e('i',null),'Activa'),
         e('button',{className:'jg-mx',title:'Quitar esta meta',onClick:()=>delM(a,m)},'×')),
       e('select',{className:'jg-in',style:{marginTop:6},value:m.kind||'med',onChange:ev=>patchM(a,m.id,{kind:ev.target.value})},
@@ -18526,12 +18535,15 @@ function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAd
     tabs?e('div',{className:'hm-ct hm-tabs'},[['metas','Metas'],['proy','Proyectos activos'],...(tabs.noMis?[]:[['mis','Misiones de hoy'+(tabs.mis||'')]])].map(x=>e('span',{key:x[0],className:'hm-tab'+(tabs.tab===x[0]?' on':''),onClick:()=>tabs.setTab(x[0])},x[1])))
     :e('div',{className:'hm-ct'},part==='proyectos'?'Proyectos activos':'Metas',part!=='proyectos'&&e('button',{onClick:onOpen},'Ver todas ›')),
     tabs&&tabs.tab==='mis'?null:e('div',{className:'hp-ar'},AR.map(x=>{const a=x[0],l=by[a],all=open[a],list=all?l:l.slice(0,4);
-      const mets=metList((J.metr||{})[a]).filter(m=>!m.off).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a),mOff=metList((J.metr||{})[a]).filter(m=>m.off&&m.name);
+      const mets=metList((J.metr||{})[a]).filter(m=>!m.off).sort((x,y)=>(y.main?1:0)-(x.main?1:0)).map(m=>metric(a,m)).filter(Boolean),hm=metas.filter(m=>m.area===a),mOff=metList((J.metr||{})[a]).filter(m=>m.off&&m.name);
       return e('div',{key:a,className:'hp-acol'},
         part!=='proyectos'&&(()=>{const ml=metList((J.metr||{})[a]).filter(m=>!m.off),avg=ml.length?Math.round(ml.reduce((t,m)=>t+metPct(a,m,tasks,habits),0)/ml.length):null;
           return e('div',{className:'hp-ah'},e('span',{className:'hp-ai a-'+a,title:x[1]},e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:MI[a]}))),e('span',{className:'hp-al'},x[1]),e('span',{className:'hp-aa'}),onAddMeta&&e('button',{className:'hp-add',title:'Nueva meta en '+x[1],onClick:ev=>{ev.stopPropagation();onAddMeta(a);}},'+'));})(),
-        part!=='proyectos'&&(mets.length>0||hm.length>0)&&e('div',{className:'hp-am'},mets,hm.map(m=>e('div',{key:m.id,className:'hm-mi'},
-          e('div',{className:'hm-mt'},e('b',null,pctH(m)+'%')),e('div',{className:'hm-mn'},m.name),e('div',{className:'hm-mb'},e('i',{style:{width:pctH(m)+'%'}}))))),
+        part!=='proyectos'&&(()=>{const its=[...mets,...hm.map(m=>e('div',{key:m.id,className:'hm-mi'},
+            e('div',{className:'hm-mt'},e('b',null,pctH(m)+'%')),e('div',{className:'hm-mn'},m.name),e('div',{className:'hm-mb'},e('i',{style:{width:pctH(m)+'%'}}))))],x3=open['m'+a];
+          if(!its.length)return null;
+          return e(React.Fragment,null,e('div',{className:'hp-am'},x3?its:its.slice(0,3)),
+            its.length>3&&e('button',{className:'hp-more hp-mm'+(x3?' on':''),'aria-expanded':!!x3,onClick:ev=>{ev.stopPropagation();setOpen(q=>({...q,['m'+a]:!q['m'+a]}));}},x3?'Ver menos':'Ver '+(its.length-3)+' más',e('i',null,'▾')));})(),
         part!=='proyectos'&&mOff.length>0&&e('div',{className:'mo-line',title:mOff.map(m=>m.name).join(' · ')},'En pausa: '+mOff.map(m=>m.name).slice(0,2).join(' · ')+(mOff.length>2?' +'+(mOff.length-2):'')),
         part!=='metas'&&(l.length?list.map(t=>{const c=pj[t.projectId]||{},pc=taskCompletionPct(t)||0,ph=phase(t);
           return e('div',{key:t.id,className:'hp-ap',title:(c.name||'')+' · '+pc+'%',onClick:()=>onOpenProject&&onOpenProject(t.projectId)},
