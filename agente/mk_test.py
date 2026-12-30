@@ -5,6 +5,9 @@ window.fetch=async function(u,o){u=String(u);
  if(u.includes('/rest/v1/chronos')){
   const db=JSON.parse(localStorage.getItem('mock_remote')||'{}');
   if(o&&o.method==='POST'){const b=JSON.parse(o.body);db[b.user_id]={data:b.data,updated_at:b.updated_at};localStorage.setItem('mock_remote',JSON.stringify(db));window.__log.push(new Date().toISOString().slice(11,19)+' POST '+b.user_id.slice(-9));return new Response('',{status:201});}
+  if(o&&o.method==='PATCH'){const q=decodeURIComponent(u),id=(q.match(/user_id=eq\.([^&]+)/)||[])[1],lte=(q.match(/updated_at=lte\.([^&]+)/)||[])[1],b=JSON.parse(o.body),row=db[id];
+   let out=[];if(row&&(!lte||Date.parse(row.updated_at)<=Date.parse(lte))){db[id]={data:b.data,updated_at:b.updated_at};localStorage.setItem('mock_remote',JSON.stringify(db));out=[{updated_at:b.updated_at}];}
+   return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}});}
   const m=u.match(/user_id=eq\.([^&]+)/);const id=decodeURIComponent(m[1]);const row=db[id];
   const out=row?[u.includes('select=updated_at')?{updated_at:row.updated_at}:row]:[];
   return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}});

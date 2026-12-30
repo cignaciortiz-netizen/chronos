@@ -981,3 +981,9 @@ Mejoras (10): botones con transición más suave y borde al pasar (visual); anil
 2. Un recordatorio creado con el widget y borrado en los primeros 20 s reaparecía. Ahora al borrarlo se confirma a la app nativa.
 Mejoras: ★ visible en las metas principales; «Ver más» con mejor zona de toque; metas y botón + con microinteracción; barra inferior del móvil con animación al elegir; aviso superior con borde dorado; metas más juntas en móvil; «En pausa» reducido a «N en pausa»; las metas ocultas ya no se calculan (rendimiento).
 Probado: Fases, mover tareas, arrastre al horario, respaldo, widget (simulado), metas en escritorio y móvil. Consola limpia.
+
+### Corrida nocturna 2026-12-30
+**Bugs encontrados y reparados:**
+1. Al salir de la app con un cambio pendiente, el guardado de cierre escribía sin comprobar la nube y podía pisar lo que había guardado otro dispositivo (reproducido). Ahora es un PATCH condicionado a `updated_at`: si la nube tiene algo más nuevo no escribe, y se combina al volver a abrir. El simulador (`mk_test.py`) ahora entiende PATCH.
+2. Los escuchas de cierre/foco no se quitaban al cambiar el estado de sincronización y se acumulaban.
+Mejoras: recordatorios con entrada suave, borrar/posponer visibles y más grandes en pantallas táctiles (antes invisibles sin cursor), atrasados en dorado en vez de rojo, casilla de hábito dorada con animación y más grande en móvil, pulsación en el calendario, menos texto en la ventana de Sincronización.

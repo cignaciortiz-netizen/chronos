@@ -2009,6 +2009,17 @@ body{font-variant-numeric:tabular-nums}
 .jg-toast{animation:jgIn .32s cubic-bezier(.2,.9,.3,1.2) both}@keyframes jgIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:768px){html .jg-toast{bottom:88px}}
 @media(prefers-reduced-motion:reduce){.overlay,.modal,.jg-toast,.bkc-ls{animation:none!important}.hm-bar i,.bkc-bar i,.modal-x{transition:none!important}}
+/* ── Pulido nocturno 2026-12-30 ── */
+.rem-item{animation:fvin .22s both}
+.rem-snooze-pop{animation:mdIn .16s ease}
+.rem-item .rem-del{width:22px;height:22px;border-radius:6px}
+@media(hover:none){.rem-item .rem-del,.rem-item .rem-snooze{opacity:.75}.rem-item .rem-del{width:30px;height:30px}}
+.rem-item.rem-overdue .rem-item-title,.rem-item-meta.over{color:var(--accent)}.rem-item.rem-overdue .rem-item-stripe{background:var(--accent)!important}
+.habit-check:hover{border-color:var(--accent)}.habit-check.done{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);animation:fvpop .32s ease}
+.habit-check:active{transform:scale(.88)}
+@media(max-width:700px){.habit-check{width:22px;height:22px;border-radius:7px}}
+.cal-cell{transition:background .15s,transform .12s}.cal-cell:not(.cal-cell-empty):active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.rem-item,.rem-snooze-pop,.habit-check.done{animation:none!important}}
 /* ── Pulido nocturno 2026-12-29 ── */
 .hp .mtb.main .mtb-n::before{content:'★ ';color:var(--accent);font-size:10px;vertical-align:1px}
 .hp-mm{min-height:30px;padding:4px 8px;margin-left:-8px;border-radius:8px;transition:background .15s,color .15s}.hp-mm:hover{background:var(--bg1)}
@@ -7064,25 +7075,30 @@ function App(){
       // Tampoco al cerrar: una pestaña sin cambios propios no debe subir su
       // copia (posiblemente vieja) y pisar lo que guardó otra.
       if(!SB.isDirty())return;
+      // Si no sabemos qué versión hay en la nube, no se sube a ciegas: queda pendiente para la próxima apertura
+      if(!SB._remoteAt)return;
       try{
-        const url=`${SB.url}/rest/v1/chronos`;
+        // PATCH condicionado: solo escribe si la nube no tiene algo más nuevo que lo que esta pestaña conoce.
+        // Así cerrar la app nunca pisa lo que guardó otro dispositivo (se combina al volver a abrir).
+        const url=`${SB.url}/rest/v1/chronos?user_id=eq.${encodeURIComponent(SB.mainId)}&updated_at=lte.${encodeURIComponent(new Date(SB._remoteAt+1).toISOString())}&select=updated_at`;
         const liveCheckpoint=buildLiveCheckpoint();
         const rawData=liveCheckpoint?{...sbLatestRef.current,liveCheckpoint}:sbLatestRef.current;
         // Strip imágenes base64 igual que en push() — el beforeunload también
         // usa keepalive y no debe mandar los MB de imágenes de pizarra
         const data=rawData.tasks?{...rawData,tasks:SB.stripTaskImages(rawData.tasks)}:rawData;
         const flushTs=new Date();
-        const body=JSON.stringify({ user_id: SB.mainId, data, updated_at: flushTs.toISOString() });
+        const body=JSON.stringify({ data, updated_at: flushTs.toISOString() });
         // keepalive solo admite ~64KB: con más, el navegador rechaza el envío.
         // Solo se marca "sincronizado" cuando Supabase confirma; si no llegó,
         // queda "sucio" y se sube al volver a abrir.
-        fetch(url,{method:'POST',keepalive:body.length<60000,headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body})
-          .then(r=>{ if(r.ok){ SB.setKnown(flushTs.getTime()); SB.setBase(data); SB.markSynced(); } }).catch(()=>{});
+        fetch(url,{method:'PATCH',keepalive:body.length<60000,headers:{'apikey':SB.anon,'Authorization':'Bearer '+SB.anon,'Content-Type':'application/json','Prefer':'return=representation'},body})
+          .then(r=>r.ok?r.json():null).then(rows=>{ if(rows&&rows.length){ SB.setKnown(flushTs.getTime()); SB.setBase(data); SB.markSynced(); } }).catch(()=>{});
       }catch(e){ /* best effort */ }
     }
-    window.addEventListener('beforeunload',()=>flush(true));
-    window.addEventListener('pagehide',()=>flush(true));
-    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flush(false); });
+    const onClose=()=>flush(true),onHide=()=>{ if(document.visibilityState==='hidden') flush(false); };
+    window.addEventListener('beforeunload',onClose);
+    window.addEventListener('pagehide',onClose);
+    document.addEventListener('visibilitychange',onHide);
     // Al volver a esta pestaña (o enfocar la ventana): si otra pestaña o
     // dispositivo guardó algo más nuevo y acá no hay cambios pendientes, se
     // baja esa versión para no seguir trabajando sobre datos viejos.
@@ -7098,7 +7114,7 @@ function App(){
     document.addEventListener('visibilitychange',checkRemoteNewer);
     window.addEventListener('focus',checkRemoteNewer);
     const pollT=setInterval(checkRemoteNewer,45000); // con la pantalla abierta, mira cada 45 s si el otro dispositivo guardó algo
-    return()=>{ clearInterval(pollT); window.removeEventListener('beforeunload',flush); window.removeEventListener('pagehide',flush); };
+    return()=>{ clearInterval(pollT); window.removeEventListener('beforeunload',onClose); window.removeEventListener('pagehide',onClose); document.removeEventListener('visibilitychange',onHide); document.removeEventListener('visibilitychange',checkRemoteNewer); window.removeEventListener('focus',checkRemoteNewer); };
   },[sbStatus]);
 
   // SB: checkpoint de la sesión activa cada 3 minutos — así, si se cierra la
@@ -13229,7 +13245,7 @@ function SbModal({status,onClose,onSaved,onDisconnect,onManualSync,syncing}){
       e('div',{className:'modal-head'},
         e('div',{style:{flex:1}},
           e('div',{className:'modal-title'},'☁ Sincronización automática'),
-          e('div',{className:'modal-sub'},'Tus datos se guardan en la nube y se restauran solos')
+          e('div',{className:'modal-sub'},'Cada cambio se guarda solo y vuelve al abrir la app')
         ),
         e('button',{className:'modal-x',onClick:onClose},'✕')
       ),
@@ -13240,10 +13256,9 @@ function SbModal({status,onClose,onSaved,onDisconnect,onManualSync,syncing}){
                 e('span',{style:{fontSize:18}},'✓'),
                 e('div',null,
                   e('div',{style:{fontSize:12,fontWeight:600,color:'var(--green)'}},'Conectado'),
-                  e('div',{style:{fontSize:10,color:'var(--text3)',marginTop:2}},SB.url)
+                  null
                 )
               ),
-              e('div',{style:{fontSize:11,color:'var(--text3)',lineHeight:1.5}},'Cada cambio se guarda solo y al abrir la app tus datos vuelven. Solo tú accedes a ellos.'),
               e('div',{style:{display:'flex',gap:8}},
                 e('button',{className:'btn',style:{flex:1},onClick:onManualSync,disabled:syncing},
                   syncing?'↻ Sincronizando…':'↻ Sincronizar ahora'),
