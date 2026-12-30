@@ -992,3 +992,10 @@ Mejoras: recordatorios con entrada suave, borrar/posponer visibles y más grande
 - **Bug reparado, notas «bloqueadas»:** una nota que terminaba en línea divisoria o tabla no dejaba poner el cursor debajo (reproducido en escritorio y móvil). El editor ahora deja siempre un renglón libre al final y tocar el espacio vacío lleva el cursor ahí.
 - Panel del día: las publicaciones con estado o etapa «Listo» (y sus pasos) ya no aparecen; siguen en el calendario.
 - Memoria del navegador: la base de sincronización (una copia completa de los datos) pasa de localStorage a IndexedDB. Libera cerca de la mitad del espacio usado. Probado: combinación entre dos equipos, respaldo y cierre.
+
+### 2026-12-30 · Cuello de botella de la memoria del navegador
+- Imágenes (base64 grandes) a IndexedDB `cronos_img`; en localStorage queda una referencia `idbimg:`. Texto y marcas siguen guardándose al instante. La imagen solo sale de localStorage cuando IndexedDB confirmó la escritura.
+- Antes del primer cambio se guarda una copia exacta de las claves `chr4_` (almacén `antes`). No se borran imágenes del almacén.
+- Si el almacén no se puede leer y hay referencias, la app no arranca (botón Reintentar); nunca se sube una referencia a la nube.
+- Probado con datos inventados: migración, recarga, memoria llena, imagen nueva, fallo del almacén, respaldo/restauración, nube, notas, combinación entre equipos.
+- Pruebas: leer localStorage crudo ahora muestra referencias en vez de `data:`.

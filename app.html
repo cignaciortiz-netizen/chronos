@@ -4730,8 +4730,45 @@ function cleanMd(t){return(t||'').replace(/^\s*[>]+\s*/,'').replace(/\*\*(.+?)\*
 function dayKey(){const d=nowSCL();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function sclShort(){const d=nowSCL();return d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short',timeZone:'America/Santiago'});}
 function sclOffset(){try{const p=new Intl.DateTimeFormat('en',{timeZone:'America/Santiago',timeZoneName:'short'}).formatToParts(new Date());return(p.find(x=>x.type==='timeZoneName')||{}).value||'CLT';}catch{return'CLT';}}
-function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+// ── IMÁGENES FUERA DE LA MEMORIA CHICA ──
+// localStorage admite ~5 MB y las imágenes (base64) la llenaban. Viven en IndexedDB (cientos de MB) y en localStorage
+// queda solo una referencia «idbimg:…». El texto y las marcas se siguen guardando al instante. Una imagen sale de
+// localStorage únicamente cuando IndexedDB ya la confirmó; si algo falla, se queda donde estaba.
+const IMG={
+  byTok:new Map(),byData:new Map(),ok:new Set(),raw:new Map(),wait:new Set(),db:null,
+  RE:/data:(?:image|audio|video|application)\/[\w.+-]+;base64,[A-Za-z0-9+\/=]{2000,}/g,
+  REF:/idbimg:[0-9a-f]+-[0-9]+/g,
+  hash(x){let a=2166136261,b=5381;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c;}return 'idbimg:'+(a>>>0).toString(16)+(b>>>0).toString(16)+'-'+x.length;},
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('cronos_img',1);r.onupgradeneeded=()=>{r.result.createObjectStore('img');r.result.createObjectStore('antes');};r.onsuccess=()=>res(r.result);r.onerror=r.onblocked=()=>rej(r.error);});},
+  async init(){
+    this.db=await this.open();
+    await new Promise((res,rej)=>{const q=this.db.transaction('img').objectStore('img').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return res();this.byTok.set(c.key,c.value);this.byData.set(c.value,c.key);this.ok.add(c.key);c.continue();};q.onerror=()=>rej(q.error);});
+    // copia exacta de cómo estaba todo, una sola vez, antes de mover la primera imagen
+    await new Promise(res=>{const tx=this.db.transaction('antes','readwrite'),st=tx.objectStore('antes'),q=st.get('copia');q.onsuccess=()=>{if(q.result)return;const o={t:Date.now()};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('chr4_'))o[k]=localStorage.getItem(k);}st.put(o,'copia');};tx.oncomplete=tx.onerror=tx.onabort=()=>res();});
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){}
+  },
+  slim(k,x){
+    if(!this.db||x.indexOf(';base64,')<0){this.raw.delete(k);return x;}
+    this.raw.set(k,x);
+    return x.replace(this.RE,m=>{let t=this.byData.get(m);if(t&&this.ok.has(t))return t;if(!t){t=this.hash(m);this.byData.set(m,t);this.byTok.set(t,m);this.put(t,m);}this.wait.add(k);return m;});
+  },
+  put(t,m){try{const tx=this.db.transaction('img','readwrite');tx.objectStore('img').put(m,t);
+    tx.oncomplete=()=>{this.ok.add(t);clearTimeout(this.tm);this.tm=setTimeout(()=>{const ks=[...this.wait];this.wait.clear();ks.forEach(k=>{const r=this.raw.get(k);if(r!=null)write(k,this.slim(k,r));});},60);};
+    tx.onerror=tx.onabort=()=>{this.byData.delete(m);};}catch(_){this.byData.delete(m);}},
+  fill(x){return x.indexOf('idbimg:')<0?x:x.replace(this.REF,t=>this.byTok.get(t)||t);},
+  missing(x){this.REF.lastIndex=0;return x.indexOf('idbimg:')>=0&&this.REF.test(x);},
+  // la app arranca recién con las imágenes leídas: nunca se muestra (ni se sube) una referencia vacía
+  start(render){
+    let listo=false;const go=()=>{if(!listo){listo=true;render();}};
+    const falla=()=>{if(listo)return;let usa=false;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('chr4_')&&this.missing(localStorage.getItem(k)||''))usa=true;}
+      if(!usa)return go();listo=true;document.getElementById('root').innerHTML='<div style="font:15px system-ui;color:#eee;padding:40px;text-align:center">No pude leer tus imágenes guardadas en este equipo.<br>Tus datos no se han tocado.<br><br><button onclick="location.reload()" style="padding:10px 18px;border-radius:8px;border:0;background:#ffb23d">Reintentar</button></div>';};
+    const to=setTimeout(falla,10000);this.init().then(()=>{clearTimeout(to);go();},()=>{clearTimeout(to);this.db=null;falla();});
+  }
+};
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(IMG.fill(v)):d;}catch{return d;}}
 function save(k,v){let s;try{s=JSON.stringify(v);}catch{return;}
+  write(k,IMG.slim(k,s));}
+function write(k,s){
   try{localStorage.setItem(k,s);return;}catch(err){
     try{localStorage.removeItem('chr4_prepull_bk');localStorage.setItem(k,s);return;}catch(e2){}
     window.__lsFull=Date.now();try{window.dispatchEvent(new Event('cronos-ls-full'));}catch(_){}}}
@@ -4926,6 +4963,7 @@ const SB = {
     const payload = data.tasks ? {...data, tasks: this.stripTaskImages(data.tasks)} : data;
     const body = JSON.stringify({ user_id: this.mainId, data: payload, updated_at: pushTs.toISOString() });
     // Advertencia si el payload sigue siendo grande (útil para debug)
+    if(IMG.missing(body)) throw new Error('IMG_MISSING');
     if(body.length > 500*1024) console.warn(`[SB] payload grande: ${Math.round(body.length/1024)}KB`);
     const resp = await fetch(`${this.url}/rest/v1/chronos`, {
       method: 'POST',
@@ -7093,6 +7131,7 @@ function App(){
         const data=rawData.tasks?{...rawData,tasks:SB.stripTaskImages(rawData.tasks)}:rawData;
         const flushTs=new Date();
         const body=JSON.stringify({ data, updated_at: flushTs.toISOString() });
+        if(IMG.missing(body))return;
         // keepalive solo admite ~64KB: con más, el navegador rechaza el envío.
         // Solo se marca "sincronizado" cuando Supabase confirma; si no llegó,
         // queda "sucio" y se sube al volver a abrir.
@@ -25684,7 +25723,7 @@ document.addEventListener('click',function(ev){
   if(el)playUI('click');
 },false);
 
-createRoot(document.getElementById('root')).render(e(App));
+IMG.start(()=>createRoot(document.getElementById('root')).render(e(App)));
 </script>
 </body>
 </html>
