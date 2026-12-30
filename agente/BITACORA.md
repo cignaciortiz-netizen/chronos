@@ -991,3 +991,4 @@ Mejoras: recordatorios con entrada suave, borrar/posponer visibles y más grande
 ### 2026-12-30 (pedidos del día)
 - **Bug reparado, notas «bloqueadas»:** una nota que terminaba en línea divisoria o tabla no dejaba poner el cursor debajo (reproducido en escritorio y móvil). El editor ahora deja siempre un renglón libre al final y tocar el espacio vacío lleva el cursor ahí.
 - Panel del día: las publicaciones con estado o etapa «Listo» (y sus pasos) ya no aparecen; siguen en el calendario.
+- Memoria del navegador: la base de sincronización (una copia completa de los datos) pasa de localStorage a IndexedDB. Libera cerca de la mitad del espacio usado. Probado: combinación entre dos equipos, respaldo y cierre.

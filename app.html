@@ -4888,8 +4888,13 @@ const SB = {
   // Última versión remota que ESTE dispositivo conoció (se guarda en disco): sirve para saber, al abrir la app, si otro dispositivo guardó algo después.
   setKnown(v){ this._remoteAt=v; this._save('chr4_known_remote',String(v)); },
   // Copia de lo último que quedó igual en este dispositivo y en la nube: punto de partida para fusionar cambios de los dos lados
-  setBase(d){ try{ if(!d)return; const {sessions,liveCheckpoint,...rest}=d; const j=JSON.stringify(rest.tasks?{...rest,tasks:this.stripTaskImages(rest.tasks)}:rest); this._baseStr=j; this._save('chr4_sync_base',j); }catch(e){} },
-  getBase(){ try{ const j=this._baseStr||this._load('chr4_sync_base'); return j?JSON.parse(j):null; }catch(e){ return null; } },
+  // La base de sincronización pesa tanto como todos los datos: vive en IndexedDB para no llenar la memoria del navegador (~5 MB)
+  setBase(d){ try{ if(!d)return; const {sessions,liveCheckpoint,...rest}=d; const j=JSON.stringify(rest.tasks?{...rest,tasks:this.stripTaskImages(rest.tasks)}:rest); this._baseStr=j;
+    const fallback=()=>this._save('chr4_sync_base',j);
+    SN._o().then(db=>{const tx=db.transaction('bk','readwrite');tx.objectStore('bk').put(j,'syncbase');tx.oncomplete=()=>{try{localStorage.removeItem('chr4_sync_base');}catch(_){}};tx.onerror=tx.onabort=fallback;}).catch(fallback); }catch(e){} },
+  async getBase(){ try{ let j=this._baseStr||this._load('chr4_sync_base');
+    if(!j){ const db=await SN._o(); j=await new Promise(res=>{const q=db.transaction('bk').objectStore('bk').get('syncbase');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);}); }
+    return j?JSON.parse(j):null; }catch(e){ return null; } },
   known(){ return Number(this._load('chr4_known_remote')||0); },
   async remoteAt(){
     const resp = await fetch(`${this.url}/rest/v1/chronos?user_id=eq.${encodeURIComponent(this.mainId)}&select=updated_at`, {
@@ -6710,7 +6715,7 @@ function App(){
   // Hay cambios propios sin subir y la nube tiene otros más nuevos: se fusionan los dos (no se descarta ninguno) y se sube el resultado
   async function mergeFromRemote(notify){
     try{
-      const base=SB.getBase(); // antes de bajar: bajar la nube reemplaza la base
+      const base=await SB.getBase(); // antes de bajar: bajar la nube reemplaza la base
       const remote=await SB.pull();
       if(!remote)return;
       const local=sbLatestRef.current;
