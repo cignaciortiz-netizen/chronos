@@ -19788,6 +19788,8 @@ function homeItems(day,{projects,tasks,habits,reminders,lotes,dayBlocks,calItems
   // calendario de la cuenta: publicaciones del día y sus pasos de preparación
   const items=(()=>{const out=[],lo=addDaysToDateKey(day,-3);
     (calItems||[]).forEach(c=>{const proj=live.find(x=>x.id===c.project_id);if(!proj||!c.fecha)return;const showPub=c.tipo!=='WhatsApp'&&CAL_TIPOS.includes(calTipoN(c.tipo));const pd=c.status==='publicado';
+      // Lo que ya dice «Listo» (estado o etapa de la tarjeta) no ensucia el día: se ve solo en el calendario
+      const et=calStates(proj).find(x=>x.id===((proj.calEtapa||{})[c.id]));if(!pd&&(c.status==='listo'||(et&&/^listo$/i.test(String(et.label).trim()))))return;
       if(showPub&&(c.fecha===day||(isToday&&!pd&&c.fecha<day&&c.fecha>=lo)))out.push({k:'ce'+c.id,type:'cal',card:c,proj,name:c.title,done:pd,handled:pd,due:c.fecha,label:'Publicar · '+(c.tipo||'')});
       if(!pd)calSteps(proj,c).forEach(st=>{const d=addDaysToDateKey(c.fecha,-st.off);if(d===c.fecha)return;if(d===day||(isToday&&!st.done&&d<day&&d>=lo))out.push({k:'ce'+c.id+':'+st.id,type:'cal',card:c,step:st,proj,name:st.label+' · '+c.title,done:!!st.done,handled:!!st.done,due:d,label:st.label+' · '+(c.tipo||'')});});});
     return out.length?items1.concat(out):items1;})();
@@ -22574,10 +22576,18 @@ function NotebookBlockEditor({blocks,html,legacyText,onChange}){
       }
     });
   }
-  function schedule(){normalize();mark();clearTimeout(saveT.current);saveT.current=setTimeout(flush,450);}
+  // Si la nota termina en algo donde no cabe el cursor (línea, tabla, imagen), se deja un renglón libre debajo
+  function ensureTail(){
+    const el=ref.current;if(!el)return;
+    let n=el.lastChild;while(n&&n.nodeType===3&&!n.textContent.trim())n=n.previousSibling;
+    if(!n||n.nodeType!==1)return;
+    const soloImg=(n.tagName==='P'||n.tagName==='DIV')&&!n.textContent.trim()&&n.querySelector('img,hr,table');
+    if(['HR','TABLE','IMG'].includes(n.tagName)||soloImg){const p=document.createElement('p');p.innerHTML='<br>';el.appendChild(p);}
+  }
+  function schedule(){normalize();ensureTail();mark();clearTimeout(saveT.current);saveT.current=setTimeout(flush,450);}
   useEffect(()=>{
     const el=ref.current;if(!el)return;
-    el.innerHTML=initial;lastHtml.current=initial;mark();
+    el.innerHTML=initial;ensureTail();lastHtml.current=el.innerHTML;mark();
     try{document.execCommand('defaultParagraphSeparator',false,'p');}catch(err){}
     return()=>{clearTimeout(saveT.current);flush();};
     // eslint-disable-next-line
@@ -22749,6 +22759,9 @@ function NotebookBlockEditor({blocks,html,legacyText,onChange}){
     schedule();
   }
   function onMouseDown(ev){
+    // tocar el espacio libre bajo el texto lleva el cursor al final
+    const doc=ref.current,last=doc&&doc.lastElementChild;
+    if(last&&ev.target===doc&&ev.clientY>last.getBoundingClientRect().bottom){ev.preventDefault();ensureTail();doc.focus();const t=doc.lastElementChild,r=document.createRange(),sel=window.getSelection();r.selectNodeContents(t);const br=t.lastChild;if(br&&br.nodeName==='BR'){r.setEndBefore(br);}r.collapse(false);sel.removeAllRanges();sel.addRange(r);return;}
     // clic sobre el cuadro de una tarea: se marca/desmarca sin mover el cursor
     const li=ev.target&&ev.target.tagName==='LI'?ev.target:null;
     if(li&&li.parentElement&&li.parentElement.classList.contains('nb-check')){

@@ -987,3 +987,7 @@ Probado: Fases, mover tareas, arrastre al horario, respaldo, widget (simulado), 
 1. Al salir de la app con un cambio pendiente, el guardado de cierre escribía sin comprobar la nube y podía pisar lo que había guardado otro dispositivo (reproducido). Ahora es un PATCH condicionado a `updated_at`: si la nube tiene algo más nuevo no escribe, y se combina al volver a abrir. El simulador (`mk_test.py`) ahora entiende PATCH.
 2. Los escuchas de cierre/foco no se quitaban al cambiar el estado de sincronización y se acumulaban.
 Mejoras: recordatorios con entrada suave, borrar/posponer visibles y más grandes en pantallas táctiles (antes invisibles sin cursor), atrasados en dorado en vez de rojo, casilla de hábito dorada con animación y más grande en móvil, pulsación en el calendario, menos texto en la ventana de Sincronización.
+
+### 2026-12-30 (pedidos del día)
+- **Bug reparado, notas «bloqueadas»:** una nota que terminaba en línea divisoria o tabla no dejaba poner el cursor debajo (reproducido en escritorio y móvil). El editor ahora deja siempre un renglón libre al final y tocar el espacio vacío lleva el cursor ahí.
+- Panel del día: las publicaciones con estado o etapa «Listo» (y sus pasos) ya no aparecen; siguen en el calendario.
