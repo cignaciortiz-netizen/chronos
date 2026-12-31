@@ -1004,3 +1004,7 @@ Mejoras: recordatorios con entrada suave, borrar/posponer visibles y más grande
 **Bug reparado:** en el teléfono, la línea de tiempo de proyectos de una cuenta quedaba en ~10 px (el nombre ocupaba 290 px) y las fechas se encimaban.
 Mejoras: aviso visible si faltara una imagen (antes la subida se detenía en silencio); Analíticas sin cajas vacías ni tarjetas estiradas; Sistemas sin cuatro ceros cuando no hay sistemas; ficha de cuenta sin «0m · —»; entradas suaves en tarjetas y barras; icono vacío con movimiento leve; día de hoy del calendario más marcado y realce al pasar; pestañas de cuenta con pulsación.
 Probado: recorrido de 440 clics en escritorio y móvil sin errores, Fases, respaldo, sincronización, imágenes, notas, Pomodoro.
+
+### 2026-12-31 · Desactivar hábitos
+- Interruptor en Hábitos → «Mis hábitos» y botón «Desactivar/Activar» en la ventana del hábito. Se guardan los tramos en pausa (`pauses`, `off`): el historial no cambia y los días en pausa no cuentan en contra. La lógica vive en `habitOccursOn`.
+- **Bug reparado:** editar un hábito desde la ficha de una cuenta reemplazaba el objeto y borraba `skipLog`, `sysId`, `minV`, `timeOv`. Ahora se combina. Lo que ya se haya perdido así no se recupera solo.

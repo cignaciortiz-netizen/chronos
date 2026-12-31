@@ -2009,6 +2009,13 @@ body{font-variant-numeric:tabular-nums}
 .jg-toast{animation:jgIn .32s cubic-bezier(.2,.9,.3,1.2) both}@keyframes jgIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:768px){html .jg-toast{bottom:88px}}
 @media(prefers-reduced-motion:reduce){.overlay,.modal,.jg-toast,.bkc-ls{animation:none!important}.hm-bar i,.bkc-bar i,.modal-x{transition:none!important}}
+/* ── Desactivar hábitos ── */
+.hb-mrow{display:flex;align-items:center;gap:8px}.hb-mrow .hb-pick{flex:1;min-width:0}.hb-mrow.off .hb-pick{opacity:.45}
+.hb-sw{flex:none;width:36px;height:21px;border-radius:12px;border:1px solid var(--border3);background:transparent;padding:0;cursor:pointer;position:relative;transition:background .18s,border-color .18s}
+.hb-sw i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--text4);transition:transform .18s,background .18s}
+.hb-sw.on{background:var(--accent-bg);border-color:var(--accent)}.hb-sw.on i{transform:translateX(15px);background:var(--accent)}
+.habit-preview-row.hab-isoff>*:not(.hb-sw){opacity:.45}
+.hab-offtag{font-size:9px;color:var(--text3);border:1px solid var(--border2);border-radius:10px;padding:0 6px}
 /* ── Pulido nocturno 2026-12-31 ── */
 /* línea de tiempo de proyectos en el teléfono: el nombre ya no se come la barra */
 @media(max-width:700px){.pl-body{padding:4px 10px 12px}.pl-nm{width:188px;padding-right:6px;gap:4px}.pl-axw{margin-left:188px;margin-right:24px}.pl-row{height:40px}.pl-inl{gap:4px}.pl-acts{width:24px}.pl-row .pl-dt{display:none}}
@@ -5577,11 +5584,17 @@ function MiniProgressRing({pct,size=18,stroke=2.5,color='var(--accent2)',title})
     e('circle',{cx:size/2,cy:size/2,r,fill:'none',stroke:color,strokeWidth:stroke,strokeLinecap:'round',strokeDasharray:c,strokeDashoffset:off,transform:`rotate(-90 ${size/2} ${size/2})`})
   );
 }
+// Desactivar un hábito: se guardan los tramos en pausa. Lo anterior (historial, rachas) no cambia y la pausa no cuenta en contra.
+function habitPausedOn(h,key){return(h.pauses||[]).some(p=>key>=p.from&&(!p.to||key<p.to));}
+function habitToggleOff(h){const t=dayKey(),ps=h.pauses||[];
+  if(h.off)return{off:false,pauses:ps.map(p=>p.to?p:{...p,to:t}).filter(p=>p.from<p.to)};
+  return{off:true,pauses:[...ps,{from:(h.log||[]).includes(t)?addDaysToDateKey(t,1):t,to:null}]};}
 function habitOccursOn(habit,date){
   const r=habit.recurrence;
   if(!r||r.type==='none')return false;
   const y=date.getFullYear(),mo=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');
   const dateKey=`${y}-${mo}-${d}`;
+  if(habit.pauses&&habitPausedOn(habit,dateKey))return false;
 
   // ── legacy shapes ──
   if(r.type==='monthly_date'){
@@ -7843,7 +7856,7 @@ function App(){
             onPlayTask:taskId=>{const t=tasks.find(x=>x.id===taskId);setStartFlow({projId:selectedProjObj.id,mode:'pomo',taskId,taskName:t?t.name:null});},
             onFinishTask:handleStop,
             onAddHabit:h=>{setHabits(hs=>[...hs,{...h,id:uid(),projectId:selectedProjObj.id}]);forceSync();},
-            onUpdateHabit:h=>{setHabits(hs=>hs.map(x=>x.id===h.id?h:x));forceSync();},
+            onUpdateHabit:h=>{setHabits(hs=>hs.map(x=>x.id===h.id?{...x,...h}:x));forceSync();},
             onDeleteHabit:id=>{setHabits(hs=>hs.filter(x=>x.id!==id));forceSync();},
             onToggleHabitLog:(id,day)=>{
               const h0=habits.find(x=>x.id===id);
@@ -8116,7 +8129,7 @@ function App(){
       }
     }),
     showCtxModal&&e(CtxModal,{session:showCtxModal,project:projects.find(p=>p.id===showCtxModal.projectId),onSave:handleSaveCtx,onSkip:()=>setShowCtxModal(null)}),
-    showHist&&e(HistModal,{project:projects.find(p=>p.id===showHist),ctxs:ctxs.filter(c=>c.projectId===showHist).sort((a,b)=>b.createdAt-a.createdAt),sessions:sessions.filter(s=>s.projectId===showHist&&s.endAt),habits:habits.filter(h=>h.projectId===showHist),onAddHabit:h=>{setHabits(hs=>[...hs,h]);forceSync();},onUpdateHabit:h=>{setHabits(hs=>hs.map(x=>x.id===h.id?h:x));forceSync();},onDeleteHabit:id=>{setHabits(hs=>hs.filter(x=>x.id!==id));forceSync();},onToggleHabitLog:(id,day)=>{setHabits(hs=>hs.map(x=>{if(x.id!==id)return x;const log=x.log||[];return{...x,log:log.includes(day)?log.filter(d=>d!==day):[...log,day]};}));forceSync();},onToggleHabitSkip:(id,day)=>{setHabits(hs=>hs.map(x=>{if(x.id!==id)return x;const skipLog=x.skipLog||[];const wasSkipped=skipLog.includes(day);const log=(x.log||[]).filter(d=>d!==day);return{...x,log,skipLog:wasSkipped?skipLog.filter(d=>d!==day):[...skipLog,day]};}));setReminders(rs=>rs.map(r=>(r.habitId===id&&dayKeyFromTs(r.dueAt)===day)?{...r,done:true,overdue:false}:r));forceSync();},tasks:tasks.filter(t=>t.projectId===showHist),onAddTask:(name,recurrence)=>{setTasks(ts=>[...ts,{id:uid(),projectId:showHist,name,status:'pending',priority:'mid',createdAt:Date.now(),steps:[],recurrence:recurrence||null,dueDate:recurrence?dayKey():null}]);forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},onCycleTaskStatus:id=>{
+    showHist&&e(HistModal,{project:projects.find(p=>p.id===showHist),ctxs:ctxs.filter(c=>c.projectId===showHist).sort((a,b)=>b.createdAt-a.createdAt),sessions:sessions.filter(s=>s.projectId===showHist&&s.endAt),habits:habits.filter(h=>h.projectId===showHist),onAddHabit:h=>{setHabits(hs=>[...hs,h]);forceSync();},onUpdateHabit:h=>{setHabits(hs=>hs.map(x=>x.id===h.id?{...x,...h}:x));forceSync();},onDeleteHabit:id=>{setHabits(hs=>hs.filter(x=>x.id!==id));forceSync();},onToggleHabitLog:(id,day)=>{setHabits(hs=>hs.map(x=>{if(x.id!==id)return x;const log=x.log||[];return{...x,log:log.includes(day)?log.filter(d=>d!==day):[...log,day]};}));forceSync();},onToggleHabitSkip:(id,day)=>{setHabits(hs=>hs.map(x=>{if(x.id!==id)return x;const skipLog=x.skipLog||[];const wasSkipped=skipLog.includes(day);const log=(x.log||[]).filter(d=>d!==day);return{...x,log,skipLog:wasSkipped?skipLog.filter(d=>d!==day):[...skipLog,day]};}));setReminders(rs=>rs.map(r=>(r.habitId===id&&dayKeyFromTs(r.dueAt)===day)?{...r,done:true,overdue:false}:r));forceSync();},tasks:tasks.filter(t=>t.projectId===showHist),onAddTask:(name,recurrence)=>{setTasks(ts=>[...ts,{id:uid(),projectId:showHist,name,status:'pending',priority:'mid',createdAt:Date.now(),steps:[],recurrence:recurrence||null,dueDate:recurrence?dayKey():null}]);forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},onCycleTaskStatus:id=>{
       setTasks(ts=>{
         const t=ts.find(x=>x.id===id);
         if(!t)return ts;
@@ -9844,9 +9857,10 @@ function HabitFormModal({habit,project,defaultMetaId,onSave,onDelete,onClose}){
 
   const isValid=!!name.trim()&&!!recurrence&&recurrence.type!=='none';
 
-  function handleSave(){
+  function handleSave(extra){
     if(!isValid)return;
     onSave({
+      ...(extra&&extra.pauses?extra:null),
       id:habit?.id||uid(),
       projectId:project.id,
       name:name.trim(),
@@ -9934,8 +9948,9 @@ function HabitFormModal({habit,project,defaultMetaId,onSave,onDelete,onClose}){
       ),
       e('div',{className:'modal-foot'},
         habit&&e('button',{className:'btn btn-danger',style:{marginRight:'auto'},onClick:()=>onDelete(habit.id)},'Eliminar'),
+        habit&&e('button',{className:'btn btn-ghost hab-off',title:habit.off?'Vuelve a aparecer desde hoy':'Deja de aparecer sin borrar su historial',onClick:()=>{playUI('click');handleSave(habitToggleOff(habit));}},habit.off?'▶ Activar':'⏸ Desactivar'),
         e('button',{className:'btn btn-ghost',onClick:onClose},'Cancelar'),
-        e('button',{className:'btn btn-primary',disabled:!isValid,onClick:handleSave},habit?'Guardar':'Crear')
+        e('button',{className:'btn btn-primary',disabled:!isValid,onClick:()=>handleSave()},habit?'Guardar':'Crear')
       )
     ),
     showRec&&e(RecurrenceModal,{
@@ -19416,7 +19431,7 @@ function HabitDayPanel({day,habits,projects,lotes,onSaveLote,onDeleteLote,onPatc
   const wk=(()=>{const b=new Date(sel+'T12:00:00'),dw=(b.getDay()+6)%7,o=[];for(let i=0;i<7;i++){const d=new Date(b);d.setDate(b.getDate()-dw+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const l=hbDay(habits,k);o.push({k,l:['L','M','X','J','V','S','D'][i],n:l.length,c:Object.keys(hbClash(l)).length,dd:d.getDate()});}return o;})();
   // columnas para bloques que se cruzan
   const lanes={},nls={};(()=>{let grp=[],end=-1;const fl=()=>{const ends=[];grp.forEach(x=>{let i=ends.findIndex(t=>t<=x.a);if(i<0){i=ends.length;ends.push(0);}ends[i]=x.z;lanes[x.h.id]=i;});grp.forEach(x=>{nls[x.h.id]=ends.length;});grp=[];};list.forEach(x=>{if(grp.length&&x.a>=end)fl();grp.push(x);end=Math.max(end<0||!grp.length?-1:end,x.z);if(grp.length===1)end=x.z;});if(grp.length)fl();})();
-  const accs=(projects||[]).filter(p=>p.status!=='archived').map(p=>({p,hs:(habits||[]).filter(h=>h.projectId===p.id&&h.status!=='archived'&&!(h.fixed&&h.time)&&!inL.has(h.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'))}));
+  const accs=(projects||[]).filter(p=>p.status!=='archived').map(p=>({p,hs:(habits||[]).filter(h=>h.projectId===p.id&&!h.off&&h.status!=='archived'&&!(h.fixed&&h.time)&&!inL.has(h.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'))}));
   const slot=(cy,dur)=>{const r=tlRef.current&&tlRef.current.getBoundingClientRect();if(!r)return null;return Math.max(0,Math.min(24*60-dur,Math.round((lo*60+(cy-r.top)/PX)/15)*15));};
   const inTl=(cx,cy)=>{const r=tlRef.current&&tlRef.current.getBoundingClientRect();return !!r&&cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom;};
   const startTray=(ev,h)=>{if(ev.button>0)return;const sx=ev.clientX,sy=ev.clientY,dur=Number(h.durMin)||30;let moved=false;
@@ -19448,7 +19463,7 @@ function HabitDayPanel({day,habits,projects,lotes,onSaveLote,onDeleteLote,onPatc
         !x.pack&&e('button',{className:'hb-rm',title:'Quitar del calendario (vuelve a «Por colocar»)',onClick:()=>onPatchHabit(x.h.id,{fixed:false})},'✕'),
         cl&&e('button',{className:'hb-fx',title:'Mover al próximo hueco libre',onClick:()=>{const t=hbFree(list,x);if(t!==x.a)moveX(x,t);}},'↧ Acomodar'));}));
   const pk=openPk&&packs.find(p=>p.l.id===openPk);
-  const unplaced=(habits||[]).filter(h=>h.status!=='archived'&&!inL.has(h.id)&&!(h.fixed&&h.time));
+  const unplaced=(habits||[]).filter(h=>!h.off&&h.status!=='archived'&&!inL.has(h.id)&&!(h.fixed&&h.time));
   const pkCard=pk&&(()=>{const l=pk.l,dn=pkDone(pk),long=l.habitIds.length>5||l.dur>30,pend=pk.hs.filter(h=>!(h.log||[]).includes(sel));
     return e('div',{className:'hb-pkc'},
       e('div',{className:'hb-pkh'},e('div',null,e('b',null,l.name),e('small',null,hbFmt(l.s)+'–'+hbFmt(l.s+l.dur)+' · '+l.dur+' min'+(l.anc?' · '+l.anc:''))),e('span',{className:'hb-pc big'},dn+'/'+pk.hs.length),e('button',{className:'hb-pkx',onClick:()=>setOpenPk(null)},'✕')),
@@ -19489,10 +19504,12 @@ function HabitDayPanel({day,habits,projects,lotes,onSaveLote,onDeleteLote,onPatc
       e('button',{className:'hb-gh2 wide2',onClick:()=>{const h=habits.find(x=>x.id===eb.id);setEb(null);if(h)setHf({habit:h});}},'✎ Editar nombre, repetición, color…'),
       e('div',{className:'hb-pka'},e('button',{className:'hb-gh2',onClick:()=>{onToggleHabitLog(eb.id,sel);setEb(null);}},eb.done?'↺ Marcar pendiente':'✓ Marcar hecho'),e('button',{className:'hb-gh2',style:{color:'#ffb09c'},onClick:()=>{onPatchHabit(eb.id,{fixed:false});setEb(null);}},'Quitar del calendario'))),()=>setEb(null));
 
-  const mineSheet=hm&&shell(e('div',null,e('h3',null,'Mis hábitos'),e('div',{className:'hb-hint'},'Toca uno para editarlo, cambiar su repetición o eliminarlo.'),
+  const mineSheet=hm&&shell(e('div',null,e('h3',null,'Mis hábitos'),e('div',{className:'hb-hint'},'Toca uno para editarlo. El interruptor lo desactiva sin borrar nada.'),
     (projects||[]).filter(p=>p.status!=='archived').map(p=>{const hs=habits.filter(h=>h.projectId===p.id);return e('div',{key:p.id,className:'hb-ag'},e('div',{className:'hb-an'},e(ProjIconSVG,{iconKey:p.icon||DEFAULT_ICON,size:13,color:'currentColor'}),e('span',null,p.name),onCreateHabit&&e('button',{className:'hb-plus',title:'Nuevo hábito',onClick:()=>{setHm(false);setHf({project:p});}},'+')),
       hs.length===0&&e('div',{className:'hb-emp'},'Sin hábitos'),
-      hs.map(h=>e('button',{key:h.id,className:'hb-pick',onClick:()=>{setHm(false);setHf({habit:h});}},e('b',null,h.name),e('small',null,(h.fixed?hbFmt(hbMin(h.time||'09:00'))+' · ':'Sin hora · ')+(Number(h.durMin)||30)+' min · '+recurrenceLabel(h.recurrence)))));}),
+      [...hs].sort((x,y)=>(x.off?1:0)-(y.off?1:0)).map(h=>e('div',{key:h.id,className:'hb-mrow'+(h.off?' off':'')},
+        e('button',{className:'hb-pick',onClick:()=>{setHm(false);setHf({habit:h});}},e('b',null,h.name),e('small',null,h.off?'Desactivado':(h.fixed?hbFmt(hbMin(h.time||'09:00'))+' · ':'Sin hora · ')+(Number(h.durMin)||30)+' min · '+recurrenceLabel(h.recurrence))),
+        e('button',{className:'hb-sw'+(h.off?'':' on'),role:'switch','aria-checked':!h.off,title:h.off?'Activar':'Desactivar',onClick:()=>{playUI('click');onPatchHabit(h.id,habitToggleOff(h));}},e('i',null)))));}),
     e('button',{className:'hb-gh2',style:{marginTop:12},onClick:()=>setHm(false)},'Cerrar')),()=>setHm(false));
   const hfProj=hf&&(hf.habit?(projects||[]).find(p=>p.id===hf.habit.projectId):hf.project);
   const formModal=hf&&hfProj&&e(HabitFormModal,{habit:hf.habit||null,project:hfProj,onSave:h=>{if(hf.habit)onPatchHabit(h.id,h);else onCreateHabit(h);setHf(null);},onDelete:id=>{if(window.confirm('¿Eliminar este hábito? Se borra también su historial.')){if(onDeleteHabit)onDeleteHabit(id);setHf(null);}},onClose:()=>setHf(null)});
@@ -21321,7 +21338,7 @@ function ProjectDashboard(props){
               const doneSel=log.includes(selectedDay);
               const dueSel=habitOccursOn(h,dateFromDayKey(selectedDay))&&!doneSel&&!skipSel;
               return e('div',{
-                key:h.id,className:'habit-preview-row',style:skipSel?{opacity:.55}:null,
+                key:h.id,className:'habit-preview-row'+(h.off?' hab-isoff':''),style:skipSel?{opacity:.55}:null,
                 onContextMenu:ev=>{ev.preventDefault();ev.stopPropagation();playUI('click');setHabitCtxMenu({x:ev.clientX,y:ev.clientY,habit:h});}
               },
                 e('div',{className:'habit-preview-icon',style:{background:(h.color||'#2fb87a')+'22'}},e(ProjIconSVG,{iconKey:h.icon||'target',size:12,color:h.color||'var(--accent2)'})),
@@ -21329,7 +21346,8 @@ function ProjectDashboard(props){
                   e('div',{style:{display:'flex',alignItems:'center',gap:6}},
                     dueSel&&e(BellIcon,{active:true,size:10,color:'var(--accent2)'}),
                     e('div',{className:'habit-preview-name'},h.name),
-                    skipSel&&e('span',{style:{fontSize:9,color:'var(--text4)'}},'no cumplido')
+                    skipSel&&e('span',{style:{fontSize:9,color:'var(--text4)'}},'no cumplido'),
+                    h.off&&e('span',{className:'hab-offtag'},'desactivado')
                   ),
                   streak>0&&e('div',{className:'habit-preview-streak'},e(DashIcon,{name:'flame',size:9,color:'#e0954a',fill:'#e0954a'}),streak+' días')
                 ),
@@ -21338,7 +21356,8 @@ function ProjectDashboard(props){
                 (isRunningHere&&activeSess.habitId===h.id)
                   ?e('button',{className:'habit-play-btn stop',onClick:ev=>{ev.stopPropagation();playUI('click');onFinishTask();},title:'Finalizar sesión'},e(StopIcon,null))
                   :e('button',{className:'habit-play-btn',onClick:ev=>{ev.stopPropagation();playUI('click');onPlayHabit(h.id);},title:'Iniciar Pomodoro'},e(PlayIcon,null)),
-                e(HabitCheck,{done:doneSel,due:dueSel,onClick:()=>onToggleHabitLog(h.id,selectedDay),title:doneSel?'Hecho el '+selectedDay:'Marcar como hecho este día'})
+                h.off?e('button',{className:'hb-sw',title:'Activar',onClick:ev=>{ev.stopPropagation();playUI('click');onUpdateHabit({...h,...habitToggleOff(h)});}},e('i',null))
+                  :e(HabitCheck,{done:doneSel,due:dueSel,onClick:()=>onToggleHabitLog(h.id,selectedDay),title:doneSel?'Hecho el '+selectedDay:'Marcar como hecho este día'})
               );
             })
           )
