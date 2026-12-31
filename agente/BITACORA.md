@@ -1008,3 +1008,6 @@ Probado: recorrido de 440 clics en escritorio y móvil sin errores, Fases, respa
 ### 2026-12-31 · Desactivar hábitos
 - Interruptor en Hábitos → «Mis hábitos» y botón «Desactivar/Activar» en la ventana del hábito. Se guardan los tramos en pausa (`pauses`, `off`): el historial no cambia y los días en pausa no cuentan en contra. La lógica vive en `habitOccursOn`.
 - **Bug reparado:** editar un hábito desde la ficha de una cuenta reemplazaba el objeto y borraba `skipLog`, `sysId`, `minV`, `timeOv`. Ahora se combina. Lo que ya se haya perdido así no se recupera solo.
+
+### 2026-12-31 · Misiones del día según el horario
+- Las cuentas se ordenan: bloque en curso («ahora»), próximos por hora, atrasados (el más reciente primero) y sin hora; las terminadas al final. Usa los bloques del horario, paquetes y hábitos con hora fija. Se reordena solo cada 30 s. El widget sigue el mismo orden.

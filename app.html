@@ -2009,6 +2009,9 @@ body{font-variant-numeric:tabular-nums}
 .jg-toast{animation:jgIn .32s cubic-bezier(.2,.9,.3,1.2) both}@keyframes jgIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:768px){html .jg-toast{bottom:88px}}
 @media(prefers-reduced-motion:reduce){.overlay,.modal,.jg-toast,.bkc-ls{animation:none!important}.hm-bar i,.bkc-bar i,.modal-x{transition:none!important}}
+/* ── Misiones por hora ── */
+.hp-when{font:500 10px 'JetBrains Mono',monospace;color:var(--text3);margin-left:8px;flex:none}
+.hp-when.now{color:var(--accent);border:1px solid var(--accent-border);border-radius:10px;padding:1px 7px;animation:fvin .25s both}
 /* ── Desactivar hábitos ── */
 .hb-mrow{display:flex;align-items:center;gap:8px}.hb-mrow .hb-pick{flex:1;min-width:0}.hb-mrow.off .hb-pick{opacity:.45}
 .hb-sw{flex:none;width:36px;height:21px;border-radius:12px;border:1px solid var(--border3);background:transparent;padding:0;cursor:pointer;position:relative;transition:background .18s,border-color .18s}
@@ -19875,9 +19878,19 @@ function wgBuild(day,ctx){
   const sorted=items.slice().sort((a,b)=>(ok(a)?1:0)-(ok(b)?1:0)||(a.type==='hab'?1:0)-(b.type==='hab'?1:0)||oi(a)-oi(b));
   const sess=(ctx.sessions||[]).filter(x=>x.day===day&&x.endAt),secs=sess.reduce((a,x)=>a+(x.duration||0),0),pomos=sess.reduce((a,x)=>a+(x.pomos||0),0);
   const xpHoy=Object.values(J.led||{}).reduce((a,en)=>a+(en&&en.d===day?(en.xp||0):0),0);
-  const pend=sorted.filter(i=>!ok(i)&&!i.skipped).slice(0,5).map(i=>({k:i.k,n:String(i.name||'').slice(0,60),a:String((i.proj&&i.proj.name)||'').slice(0,30)}));
+  const bl=(ctx.dayBlocks&&ctx.dayBlocks[day])||{},now=mdNow(),rk=new Map(sorted.map((i,n)=>[i,{n,k:mdWhen(i.proj&&i.proj.id,[i],null,null,bl,day,now).k}]));
+  const pend=sorted.filter(i=>!ok(i)&&!i.skipped).sort((a,b)=>mdCmp(rk.get(a).k,rk.get(b).k)||rk.get(a).n-rk.get(b).n).slice(0,5).map(i=>({k:i.k,n:String(i.name||'').slice(0,60),a:String((i.proj&&i.proj.name)||'').slice(0,30)}));
   return JSON.stringify({d:day,dn,tot,p:tot?Math.round(dn/tot*100):0,t:pend,f:Math.round(secs/60),po:pomos,xp:xpHoy});
 }
+function mdNow(){const n=nowSCL();return n.getHours()*60+n.getMinutes();}
+function mdKey(iv,now){const[a,z,pr]=iv;return a<=now&&now<z?[0,pr,a]:a>now?[1,a,pr]:[2,-z,pr];}
+const mdCmp=(x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2];
+// tramos horarios de unas misiones: bloques del horario (por cuenta, misión o hábito) y hábitos con hora fija
+function mdWhen(pid,pend,lote,eid,blocks,day,now){const ks=new Set(pend.map(i=>i.k)),hs=new Set(pend.filter(i=>i.type==='hab').map(i=>i.h.id)),iv=[];
+  Object.entries(blocks||{}).forEach(([id,b])=>{if(!b||typeof b.s!=='number')return;if((pid&&!lote&&b.p===pid)||(eid&&id===eid)||(b.k||[]).some(k=>ks.has(k))||(b.hs||[]).some(h=>hs.has(h)))iv.push([b.s,b.e||b.s+30,0]);});
+  if(lote&&!lote.blk&&typeof lote.s==='number')iv.push([lote.s,lote.s+(lote.dur||30),0]);
+  if(!lote)pend.forEach(i=>{if(i.type!=='hab'||!i.h.fixed||!i.h.time)return;const ov=(i.h.timeOv||{})[day],t=String((ov&&ov.time)||i.h.time).split(':'),a=+t[0]*60+(+t[1]||0);iv.push([a,a+(Number((ov&&ov.durMin)||i.h.durMin)||30),1]);});
+  let best=null;iv.forEach(v=>{const k=mdKey(v,now);if(!best||mdCmp(k,best.k)<0)best={k,s:v[0],e:v[1]};});return best||{k:[3,0,0]};}
 function HomePanel(P){
   const{day,projects,tasks,habits,reminders,sessions,lotes,dayBlocks,juego,focusNode,onToggleSub,onToggleReminder,onToggleHabitLog,onSubAct,onSetDayBlock,onOpenMetas,onOpenDay,onOpenProject,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onPlayProject,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount,onToggleHabitSkip,onJuegoUpdate,onAddReminder,calItems,onToggleCal,onSyncRem,onPatchHabit,onDeleteHabit,onDeleteReminder,onPostpone,onSaveLote,onDeleteLote}=P;
   const[adding,setAdding]=useState(null),[addTx,setAddTx]=useState('');
@@ -19919,6 +19932,8 @@ function HomePanel(P){
   const[all,setAll]=useState(false);const[cl,setCl]=useState({});const[sd,setSd]=useState(false);const[cm,setCm]=useState(null);
   useEffect(()=>{if(!cm)return;const c=()=>setCm(null),k=ev=>{if(ev.key==='Escape')setCm(null);};window.addEventListener('click',c);window.addEventListener('keydown',k);window.addEventListener('scroll',c,true);window.addEventListener('blur',c);return()=>{window.removeEventListener('click',c);window.removeEventListener('keydown',k);window.removeEventListener('scroll',c,true);window.removeEventListener('blur',c);};},[cm]);
   const today=dayKey(),isToday=day===today;
+  const[minNow,setMinNow]=useState(mdNow);
+  useEffect(()=>{const f=()=>setMinNow(mdNow()),iv=setInterval(f,30000);document.addEventListener('visibilitychange',f);return()=>{clearInterval(iv);document.removeEventListener('visibilitychange',f);};},[]);
   const live=projects.filter(x=>x.status!=='archived');
   const items=homeItems(day,{projects,tasks,habits,reminders,lotes,dayBlocks,calItems});
   const ok=i=>i.done||i.handled;
@@ -19958,7 +19973,11 @@ function HomePanel(P){
     if(!grp.has(gk))grp.set(gk,{proj:bk?{id:gk,name:bk.n,color:'#e8c46a',icon:i.proj.icon}:lt?{id:gk,name:lt.name,color:'#e8c46a',icon:i.proj.icon}:i.proj,lote:bk?{s:bk.s,dur:0,blk:1}:lt||null,eid:bk?bk.id:lt?'L'+lt.id:null,l:[]});grp.get(gk).l.push(i);});
   const pendKeys=pid=>items.filter(i=>i.proj.id===pid&&!ok(i)).map(i=>i.k);
   const timesOf=pid=>Object.values((dayBlocks&&dayBlocks[day])||{}).filter(b=>b.p===pid&&typeof b.s==='number').sort((a,b)=>a.s-b.s).map(b=>wkHm(b.s)+'–'+wkHm(b.e)).join(' · ');
-  const grpAll=[...grp.values()].map(g=>({proj:g.proj,lote:g.lote,eid:g.eid,l:g.l,pend:g.l.filter(i=>!ok(i)),fin:g.l.filter(i=>ok(i))})).sort((a,b)=>(b.pend.length>0)-(a.pend.length>0)||(a.lote?a.lote.s:1e5)-(b.lote?b.lote.s:1e5));
+  const blksHoy=(dayBlocks&&dayBlocks[day])||{},refMin=isToday?minNow:-1; // otro día: simplemente por hora
+  const grpAll=[...grp.values()].map(g=>{const pend=g.l.filter(i=>!ok(i)),when=mdWhen(g.proj.id,pend,g.lote,g.eid,blksHoy,day,refMin);
+    // dentro de la cuenta, primero la misión que tiene hora más próxima
+    const orden=g.l.map((i,n)=>({i,n,k:ok(i)?[4,0,0]:mdWhen(null,[i],null,null,blksHoy,day,refMin).k})).sort((x,y)=>mdCmp(x.k,y.k)||x.n-y.n).map(x=>x.i);
+    return{proj:g.proj,lote:g.lote,eid:g.eid,l:orden,pend:orden.filter(i=>!ok(i)),fin:g.l.filter(i=>ok(i)),when};}).sort((a,b)=>(b.pend.length>0)-(a.pend.length>0)||mdCmp(a.when.k,b.when.k));
   const finN=items.filter(ok).length;
   const addRow=pr=>adding===pr.id
     ?e('div',{className:'hp-nm1 on'},e('span',null,'＋'),e('input',{autoFocus:true,value:addTx,placeholder:'Nueva misión para hoy… (Enter)',onChange:ev=>setAddTx(ev.target.value),
@@ -19973,6 +19992,7 @@ function HomePanel(P){
       e('div',{className:'hp-gh',title:LT?'Bloque de hábitos':pn?'Mantén y arrastra al horario para encajarla en tu día':'',onPointerDown:ev=>{if(LT||!pn||!g.pend.some(i=>i.type==='sub'||i.type==='hab'||i.type==='cal'||i.type==='rem'))return;encGo(ev,{pid,keys:g.pend.filter(i=>i.type==='sub'||i.type==='hab'||i.type==='cal'||i.type==='rem').map(i=>i.k),name:g.proj.name,dur:Math.max(30,Math.min(90,g.pend.reduce((a,i)=>a+(Number(i.type==='sub'?(i.x&&i.x.dur):i.h&&i.h.durMin)||30),0)))});},onClick:()=>{if(vis.length)setCl(q=>({...q,[pid]:q[pid]===false}));}},
         LT?e('svg',{width:15,height:15,viewBox:'0 0 24 24',fill:'#e8c46a',stroke:'#e8c46a',strokeWidth:1.5,strokeLinejoin:'round'},e('path',{d:'M13 2L4 14h7l-1 8 9-12h-7z'})):e(ProjIconSVG,{iconKey:g.proj.icon||DEFAULT_ICON,size:15,color:g.proj.color}),
         e('span',{className:'nm'},g.proj.name),
+        isToday&&pn>0&&g.when.k[0]<2&&e('span',{className:'hp-when'+(g.when.k[0]===0?' now':'')},g.when.k[0]===0?'ahora':wkHm(g.when.s)),
         e('span',{className:'ct'+(pn?'':' z'),title:pn?pn+(pn===1?' pendiente':' pendientes'):'Todo al día'},pn||'✓'),
         LT&&g.eid&&e('button',{className:'hp-nm2',title:'Editar el bloque (nombre, hábitos, días)',onClick:ev=>{ev.stopPropagation();window.dispatchEvent(new CustomEvent('jg-edit-block',{detail:g.eid}));}},'✎'),
         onAddReminder&&!LT&&e('button',{className:'hp-nm2',title:'Añadir una misión a '+g.proj.name,onClick:ev=>{ev.stopPropagation();setCl(q=>({...q,[pid]:false}));setAdding(pid);setAddTx('');}},'＋'),
