@@ -1011,3 +1011,7 @@ Probado: recorrido de 440 clics en escritorio y móvil sin errores, Fases, respa
 
 ### 2026-12-31 · Misiones del día según el horario
 - Las cuentas se ordenan: bloque en curso («ahora»), próximos por hora, atrasados (el más reciente primero) y sin hora; las terminadas al final. Usa los bloques del horario, paquetes y hábitos con hora fija. Se reordena solo cada 30 s. El widget sigue el mismo orden.
+
+### 2026-12-31 · Nota flotante
+- Botón «⧉ Flotar» en la barra de cualquier nota: ventana movible y redimensionable que sigue abierta al navegar y al recargar. Mientras flota, la nota no se edita a la vez en su página (evita pisarse).
+- **Bug reparado:** al salir de una nota antes de 0,4 s se podía perder lo último escrito (al desmontar, el editor ya no tenía referencia al elemento).

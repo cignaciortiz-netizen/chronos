@@ -2009,6 +2009,21 @@ body{font-variant-numeric:tabular-nums}
 .jg-toast{animation:jgIn .32s cubic-bezier(.2,.9,.3,1.2) both}@keyframes jgIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:768px){html .jg-toast{bottom:88px}}
 @media(prefers-reduced-motion:reduce){.overlay,.modal,.jg-toast,.bkc-ls{animation:none!important}.hm-bar i,.bkc-bar i,.modal-x{transition:none!important}}
+/* ── Nota flotante ── */
+.nf{position:fixed;right:18px;bottom:18px;width:360px;height:420px;min-width:260px;min-height:180px;max-width:92vw;max-height:88vh;resize:both;overflow:hidden;display:flex;flex-direction:column;background:var(--bg1);border:1px solid var(--accent-border);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:600;animation:fvin .22s both}
+.nf.min{height:auto!important;min-height:0;resize:none;width:260px!important}.nf.min .nf-b{display:none}
+.nf-h{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--border);cursor:grab;flex:none}
+.nf-t{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text0);font:600 13px 'Inter',sans-serif}
+.nf-h small{font-size:10px;color:var(--text3);max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nf-h button{flex:none;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--text2);cursor:pointer}.nf-h button:hover{background:var(--bg3);color:var(--text0)}
+.nf-b{flex:1;min-height:0;display:flex;flex-direction:column}
+.nf .nb-doc-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.nf .nb-doc-bar{position:static;flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:4px 8px}.nf .nb-doc-bar>*{flex:none}
+.nf .nb-doc{flex:1;min-height:0;overflow-y:auto;padding:8px 12px 40px;font-size:13.5px}
+.nf-btn{color:var(--accent)!important;white-space:nowrap}
+.nf-ph{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 16px;text-align:center;border:1.5px dashed var(--border2);border-radius:14px;color:var(--text3);font-size:12px}.nf-ph b{color:var(--text1);font-size:13px}
+@media(max-width:700px){.nf{left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;height:44vh;resize:none}.nf.min{left:auto;width:220px!important}}
+@media(prefers-reduced-motion:reduce){.nf{animation:none}}
 /* ── Misiones por hora ── */
 .hp-when{font:500 10px 'JetBrains Mono',monospace;color:var(--text3);margin-left:8px;flex:none}
 .hp-when.now{color:var(--accent);border:1px solid var(--accent-border);border-radius:10px;padding:1px 7px;animation:fvin .25s both}
@@ -6046,6 +6061,10 @@ function App(){
   const[lotes,setLotes]=useState(()=>load('chr4_lotes',[]));
   const[nbk,setNbk]=useState(()=>load('chr4_nbk',{folders:[],notes:[]}));
   useEffect(()=>save('chr4_nbk',nbk),[nbk]);
+  const[floatId,setFloatId]=useState(()=>{try{return localStorage.getItem('chr4_float')||null;}catch(_){return null;}});
+  window.__floatId=floatId;
+  useEffect(()=>{try{floatId?localStorage.setItem('chr4_float',floatId):localStorage.removeItem('chr4_float');}catch(_){}window.__floatId=floatId;window.dispatchEvent(new Event('cronos-float-changed'));},[floatId]);
+  useEffect(()=>{const f=ev=>setFloatId(ev.detail||null);window.addEventListener('cronos-float',f);return()=>window.removeEventListener('cronos-float',f);},[]);
   useEffect(()=>save('chr4_lotes',lotes),[lotes]);
   const[juego,setJuego]=useState(()=>load('chr4_juego',{led:{},skillOf:{}}));
   const tasksM=useMemo(()=>{const pm={};projects.forEach(p=>{if(p.metaId)pm[p.id]=p.metaId;});return tasks.map(t=>(t.metaId==null&&pm[t.projectId])?{...t,metaId:pm[t.projectId]}:t);},[tasks,projects]);
@@ -8132,6 +8151,7 @@ function App(){
       }
     }),
     showCtxModal&&e(CtxModal,{session:showCtxModal,project:projects.find(p=>p.id===showCtxModal.projectId),onSave:handleSaveCtx,onSkip:()=>setShowCtxModal(null)}),
+    floatId&&e(NotaFlotante,{id:floatId,nbk,setNbk,projects,setProjects,tasks,setTasks,onClose:()=>setFloatId(null)}),
     showHist&&e(HistModal,{project:projects.find(p=>p.id===showHist),ctxs:ctxs.filter(c=>c.projectId===showHist).sort((a,b)=>b.createdAt-a.createdAt),sessions:sessions.filter(s=>s.projectId===showHist&&s.endAt),habits:habits.filter(h=>h.projectId===showHist),onAddHabit:h=>{setHabits(hs=>[...hs,h]);forceSync();},onUpdateHabit:h=>{setHabits(hs=>hs.map(x=>x.id===h.id?{...x,...h}:x));forceSync();},onDeleteHabit:id=>{setHabits(hs=>hs.filter(x=>x.id!==id));forceSync();},onToggleHabitLog:(id,day)=>{setHabits(hs=>hs.map(x=>{if(x.id!==id)return x;const log=x.log||[];return{...x,log:log.includes(day)?log.filter(d=>d!==day):[...log,day]};}));forceSync();},onToggleHabitSkip:(id,day)=>{setHabits(hs=>hs.map(x=>{if(x.id!==id)return x;const skipLog=x.skipLog||[];const wasSkipped=skipLog.includes(day);const log=(x.log||[]).filter(d=>d!==day);return{...x,log,skipLog:wasSkipped?skipLog.filter(d=>d!==day):[...skipLog,day]};}));setReminders(rs=>rs.map(r=>(r.habitId===id&&dayKeyFromTs(r.dueAt)===day)?{...r,done:true,overdue:false}:r));forceSync();},tasks:tasks.filter(t=>t.projectId===showHist),onAddTask:(name,recurrence)=>{setTasks(ts=>[...ts,{id:uid(),projectId:showHist,name,status:'pending',priority:'mid',createdAt:Date.now(),steps:[],recurrence:recurrence||null,dueDate:recurrence?dayKey():null}]);forceSync();},onUpdateTask:(id,patch)=>{setTasks(ts=>ts.map(t=>t.id===id?{...t,...patch}:t));forceSync();},onCycleTaskStatus:id=>{
       setTasks(ts=>{
         const t=ts.find(x=>x.id===id);
@@ -9694,6 +9714,33 @@ function TaskRow({t,onCycleTaskStatus,onDeleteTask,isActive,onPlay,onFinish,onOp
   );
 }
 
+function NotaFlotante({id,nbk,setNbk,projects,setProjects,tasks,setTasks,onClose}){
+  const leer=()=>{let n=((nbk&&nbk.notes)||[]).find(x=>x.id===id);if(n)return{n,donde:'Notas',tipo:'hub'};
+    for(const p of projects||[]){n=(Array.isArray(p.notebook)?p.notebook:[]).find(x=>x.id===id);if(n)return{n,donde:p.name,tipo:'acc',cid:p.id};}
+    for(const t of tasks||[]){n=(Array.isArray(t.notebook)?t.notebook:[]).find(x=>x.id===id);if(n)return{n,donde:t.name,tipo:'tsk',cid:t.id};}return null;};
+  const f=leer();
+  const[pos,setPos]=useState(()=>{try{return JSON.parse(localStorage.getItem('chr4_float_pos'))||null;}catch(_){return null;}});
+  const[min,setMin]=useState(false);
+  useEffect(()=>{if(!f)onClose();},[!f]);
+  if(!f)return null;
+  const guardar=patch=>{const up=l=>l.map(x=>x.id===id?{...x,...patch,updatedAt:Date.now()}:x);
+    if(f.tipo==='hub')setNbk(d=>({...d,notes:up(d.notes||[])}));
+    else if(f.tipo==='acc')setProjects(ps=>ps.map(p=>p.id===f.cid?{...p,notebook:up(p.notebook||[])}:p));
+    else setTasks(ts=>ts.map(t=>t.id===f.cid?{...t,notebook:up(t.notebook||[])}:t));};
+  const mover=ev=>{if(window.innerWidth<=700||ev.target.closest('button,input'))return;const box=ev.currentTarget.parentNode.getBoundingClientRect(),dx=ev.clientX-box.left,dy=ev.clientY-box.top;let p=null;
+    const mv=m=>{p={x:Math.max(0,Math.min(window.innerWidth-120,m.clientX-dx)),y:Math.max(0,Math.min(window.innerHeight-60,m.clientY-dy))};setPos(p);};
+    const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(p)try{localStorage.setItem('chr4_float_pos',JSON.stringify(p));}catch(_){}};
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);};
+  const movil=window.innerWidth<=700;
+  const estilo=!movil&&pos?{left:Math.min(pos.x,window.innerWidth-200),top:Math.min(pos.y,window.innerHeight-80),right:'auto',bottom:'auto'}:undefined;
+  return ReactDOM.createPortal(e('div',{className:'nf'+(min?' min':''),style:estilo},
+    e('div',{className:'nf-h',onPointerDown:mover},
+      e('input',{className:'nf-t',value:f.n.title||'',placeholder:'Sin título',onChange:ev=>guardar({title:ev.target.value})}),
+      e('small',null,f.donde),
+      e('button',{title:min?'Abrir':'Minimizar',onClick:()=>{playUI('click');setMin(v=>!v);}},min?'▴':'▁'),
+      e('button',{title:'Cerrar (la nota queda guardada)',onClick:()=>{playUI('click');onClose();}},'✕')),
+    e('div',{className:'nf-b'},e(NotebookBlockEditor,{key:id,fid:id,flot:true,blocks:f.n.blocks,html:f.n.html,legacyText:f.n.text,onChange:(blocks,html)=>guardar({blocks,html})}))),document.body);
+}
 function HistModal({project,ctxs,sessions,habits,onAddHabit,onUpdateHabit,onDeleteHabit,onToggleHabitLog,onToggleHabitSkip,tasks,onAddTask,onCycleTaskStatus,onDeleteTask,onUpdateTask,onClose,tState,activeSess,onPlayTask,onFinishTask,onPlayHabit,workElapsed}){
   if(!project)return null;
   const[habitForm,setHabitForm]=useState(null); // null | 'new' | habit object being edited
@@ -14815,7 +14862,7 @@ function SystemNoteModal({system,project,onPatchProject,onClose}){
               onChange:ev=>patch({subtitle:ev.target.value})
             }),
             e(NotebookBlockEditor,{
-              key:liveEntry.id,
+              key:liveEntry.id,fid:liveEntry.id,
               blocks:liveEntry.blocks,
               html:liveEntry.html,
               legacyText:liveEntry.text,
@@ -22640,7 +22687,15 @@ function nbMdToHtml(text){
   flush();
   return out.join('');
 }
-function NotebookBlockEditor({blocks,html,legacyText,onChange}){
+function useFlotante(){const[id,setId]=useState(()=>window.__floatId||null);
+  useEffect(()=>{const f=()=>setId(window.__floatId||null);window.addEventListener('cronos-float-changed',f);f();return()=>window.removeEventListener('cronos-float-changed',f);},[]);return id;}
+function NotebookBlockEditor(props){
+  const fl=useFlotante();
+  if(props.fid&&!props.flot&&fl===props.fid)return e('div',{className:'nf-ph'},e('b',null,'Esta nota está flotando'),e('span',null,'Escríbela en la ventana pequeña mientras recorres la app.'),
+    e('button',{className:'btn',onClick:()=>{playUI('click');window.dispatchEvent(new CustomEvent('cronos-float',{detail:null}));}},'Traerla de vuelta'));
+  return e(NotebookEditorCore,props);
+}
+function NotebookEditorCore({blocks,html,legacyText,onChange,fid,flot}){
   const ref=useRef(null);
   const saveT=useRef(null);
   const lastHtml=useRef('');
@@ -22654,8 +22709,8 @@ function NotebookBlockEditor({blocks,html,legacyText,onChange}){
   },[]); // solo al montar: la página remonta por key al cambiar de entrada
   const isEmptyDoc=el=>!(el.textContent||'').trim()&&!el.querySelector('img,hr,li,table');
   function mark(){const el=ref.current;if(!el)return;el.classList.toggle('empty',isEmptyDoc(el));}
-  function flush(){
-    const el=ref.current;if(!el)return;
+  function flush(nodo){
+    const el=(nodo&&nodo.nodeType===1&&nodo)||ref.current;if(!el)return;
     const h=el.innerHTML;
     if(h===lastHtml.current)return;
     lastHtml.current=h;
@@ -22684,7 +22739,7 @@ function NotebookBlockEditor({blocks,html,legacyText,onChange}){
     const el=ref.current;if(!el)return;
     el.innerHTML=initial;ensureTail();lastHtml.current=el.innerHTML;mark();
     try{document.execCommand('defaultParagraphSeparator',false,'p');}catch(err){}
-    return()=>{clearTimeout(saveT.current);flush();};
+    return()=>{clearTimeout(saveT.current);flush(el);};
     // eslint-disable-next-line
   },[]);
   // estado de la barra (negrita activa, lista activa…) según donde esté el cursor
@@ -22878,6 +22933,7 @@ function NotebookBlockEditor({blocks,html,legacyText,onChange}){
   return e('div',{className:'nb-doc-wrap'},
     e('input',{ref:fileRef,type:'file',accept:'image/*',style:{display:'none'},onChange:ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(f){ref.current&&ref.current.focus();nbFileToBlock(f,src=>insertImg(src));}}}),
     e('div',{className:'nb-doc-bar'},
+      fid&&!flot&&e('button',{type:'button',className:'nf-btn',title:'Dejar esta nota flotando mientras usas el resto de la app',onMouseDown:ev=>ev.preventDefault(),onClick:()=>{clearTimeout(saveT.current);flush();playUI('click');window.dispatchEvent(new CustomEvent('cronos-float',{detail:fid}));}},'⧉ Flotar'),
       btn('↶','Deshacer (Ctrl+Z)',false,()=>run('undo')),
       btn('↷','Rehacer (Ctrl+Y)',false,()=>run('redo')),
       sep(),
@@ -23779,7 +23835,7 @@ function TaskNotebookPanel({task,onUpdateTask}){
         onChange:ev=>patchEntry(active.id,{subtitle:ev.target.value})
       }),
       e(NotebookBlockEditor,{
-        key:active.id,
+        key:active.id,fid:active.id,
         blocks:active.blocks,
         html:active.html,
         legacyText:active.text,
@@ -24000,7 +24056,7 @@ function NotasHub({nbk,setNbk,projects,tasks,onPatchProject,onUpdateTask}){
               e('div',{className:'nh-pl'},pickList.length===0&&e('div',{className:'nh-none',style:{padding:8}},pick==='folder'&&hubFolders.length===0?'Primero crea una carpeta en «Notas»':'Sin resultados'),
                 pickList.map(it=>e('div',{key:it.id,className:'nh-pi',onClick:()=>choose(it.id)},it.color&&e('span',{className:'nh-dot',style:{background:it.color}}),it.label))))
           ),
-          e(NotebookBlockEditor,{key:active.id,blocks:active.blocks,html:active.html,legacyText:active.text,onChange:(blocks,html)=>patchNote(active,{blocks,html})})
+          e(NotebookBlockEditor,{key:active.id,fid:active._k==='hub'?active.id:active._oid,blocks:active.blocks,html:active.html,legacyText:active.text,onChange:(blocks,html)=>patchNote(active,{blocks,html})})
         )
       )
     ),
@@ -24150,7 +24206,7 @@ function AccountNotebookPanel({project,pTasks,pSystems,onPatchProject,onUpdateTa
         onChange:ev=>patchEntry(active,{subtitle:ev.target.value})
       }),
       e(NotebookBlockEditor,{
-        key:active.id,
+        key:active.id,fid:active.id,
         blocks:active.blocks,
         html:active.html,
         legacyText:active.text,
@@ -24510,7 +24566,7 @@ function TaskBoardPanel({task,onUpdateTask}){
                 onChange:ev=>patchNotebookEntry(entry.id,{subtitle:ev.target.value})
               }),
               e(NotebookBlockEditor,{
-                key:entry.id,
+                key:entry.id,fid:entry.id,
                 blocks:entry.blocks,
                 html:entry.html,
                 legacyText:entry.text,
