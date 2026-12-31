@@ -2009,6 +2009,19 @@ body{font-variant-numeric:tabular-nums}
 .jg-toast{animation:jgIn .32s cubic-bezier(.2,.9,.3,1.2) both}@keyframes jgIn{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
 @media(max-width:768px){html .jg-toast{bottom:88px}}
 @media(prefers-reduced-motion:reduce){.overlay,.modal,.jg-toast,.bkc-ls{animation:none!important}.hm-bar i,.bkc-bar i,.modal-x{transition:none!important}}
+/* ── Pulido nocturno 2026-12-31 ── */
+/* línea de tiempo de proyectos en el teléfono: el nombre ya no se come la barra */
+@media(max-width:700px){.pl-body{padding:4px 10px 12px}.pl-nm{width:188px;padding-right:6px;gap:4px}.pl-axw{margin-left:188px;margin-right:24px}.pl-row{height:40px}.pl-inl{gap:4px}.pl-acts{width:24px}.pl-row .pl-dt{display:none}}
+.an-card,.sx-kpi{animation:fvin .26s both}.an-card:nth-child(2){animation-delay:.04s}.an-card:nth-child(3){animation-delay:.08s}
+.sx-kpi:nth-child(2){animation-delay:.04s}.sx-kpi:nth-child(3){animation-delay:.08s}.sx-kpi:nth-child(4){animation-delay:.12s}
+.bar-fill{transition:width .5s cubic-bezier(.2,.8,.2,1);animation:plg .6s cubic-bezier(.2,.8,.2,1);transform-origin:left}
+@keyframes plg{from{transform:scaleX(0)}}
+.sx-empty>svg{animation:plf 3.4s ease-in-out infinite}@keyframes plf{50%{transform:translateY(-5px)}}
+.calv .ec-cell{transition:background .14s,border-color .14s,transform .14s}.calv .ec-cell:hover{transform:translateY(-1px)}
+.calv .ec-cell.ec-today{box-shadow:0 0 18px var(--accent-bg),inset 0 0 0 1px var(--accent-border)}
+.dash-tab{transition:color .15s,background .15s,transform .1s}.dash-tab:active{transform:scale(.9)}.dash-tab.on::after{animation:plg .22s ease;transform-origin:center}
+.analytics-wrap{align-content:start}.analytics-wrap>.kpi-grid{align-self:start}.analytics-wrap>.an-card{align-self:start}.analytics-wrap>.an-card:nth-child(2):last-child{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){.an-card,.sx-kpi,.bar-fill,.sx-empty>svg,.dash-tab.on::after{animation:none!important}}
 /* ── Pulido nocturno 2026-12-30 ── */
 .rem-item{animation:fvin .22s both}
 .rem-snooze-pop{animation:mdIn .16s ease}
@@ -6906,6 +6919,7 @@ function App(){
           await mergeFromRemote(true);
         }else{
           console.warn('[SB] push error',e);
+          if(e&&e.message==='IMG_MISSING'&&!window.__imgAviso){window.__imgAviso=1;showNotif('⚠ Falta una imagen en este equipo: no subo cambios a la nube para no borrarla. Avísame para recuperarla.',12000);}
           sbFailStreakRef.current=Math.min(5,sbFailStreakRef.current+1); // tope en 5 → no pasa de 60s de espera
         }
       }
@@ -13044,17 +13058,15 @@ function AnalyticsView({projects,sessions,tasks}){
       e('div',{className:'an-title'},'Por proyecto'),
       projTotals.map(({proj,total:t})=>e('div',{key:proj.id,className:'bar-row'},e('div',{className:'bar-lbl'},proj.name),e('div',{className:'bar-track'},e('div',{className:'bar-fill',style:{width:(t/maxP*100)+'%',background:proj.color}})),e('div',{className:'bar-val'},fmtS(t))))
     ),
-    e('div',{className:'an-card'},
+    dayTotals.length>0&&e('div',{className:'an-card'},
       e('div',{className:'an-title'},'Últimos 7 días'),
       dayTotals.map(({day,total:t})=>e('div',{key:day,className:'bar-row'},e('div',{className:'bar-lbl'},new Date(day+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric'})),e('div',{className:'bar-track'},e('div',{className:'bar-fill',style:{width:(t/maxD*100)+'%',background:'var(--accent)'}})),e('div',{className:'bar-val'},fmtS(t)))),
-      dayTotals.length===0&&e('div',{style:{color:'var(--text4)',fontSize:11}},'Sin datos aún.')
     ),
-    e('div',{className:'an-card',style:{gridColumn:'1/-1'}},
+    catArr.length>0&&e('div',{className:'an-card',style:{gridColumn:'1/-1'}},
       e('div',{className:'an-title'},'Por categoría'),
       e('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'5px 20px'}},
         catArr.map(([cat,t])=>e('div',{key:cat,className:'bar-row'},e('div',{className:'bar-lbl'},cat),e('div',{className:'bar-track'},e('div',{className:'bar-fill',style:{width:(t/maxC*100)+'%',background:'var(--blue)'}})),e('div',{className:'bar-val'},fmtS(t))))
       ),
-      catArr.length===0&&e('div',{style:{color:'var(--text4)',fontSize:11}},'Sin datos.')
     )
   );
 }
@@ -18742,7 +18754,7 @@ function SistemasView({sis,onChange,projects,habits,lotes,dayBlocks,onCreateHabi
         e('div',{className:'sx-ppl'},per.map(p=>e('span',{key:p,className:'sx-av'+(p==='Tú'?' me':''),title:p},p[0]))));};
     return toolbar(e('div',{className:'sx-page'},
       e('div',{className:'sx-top'},e('div',null,e('h1',null,'Sistemas'),e('div',{className:'sx-sub'},'Lo que se repite, con su objetivo, su calendario y su responsable.')),e('div',{style:{flex:1}}),e('button',{className:'sx-btn pri',onClick:()=>setModal({acc:(accs[0]||{}).id||'',name:'',obj:''})},'＋ Nuevo sistema')),
-      e('div',{className:'sx-kpis'},e('div',{className:'sx-kpi'},e('b',null,list.length),e('span',null,'sistemas en marcha')),e('div',{className:'sx-kpi'},e('b',null,tot),e('span',null,'acciones programadas')),e('div',{className:'sx-kpi'},e('b',null,list.length?ppl.size:0),e('span',null,'personas involucradas')),e('div',{className:'sx-kpi'+(ck?' warn':'')},e('b',null,ck),e('span',null,ck?'choques por resolver':'choques con tus hábitos'))),
+      list.length>0&&e('div',{className:'sx-kpis'},e('div',{className:'sx-kpi'},e('b',null,list.length),e('span',null,'sistemas en marcha')),e('div',{className:'sx-kpi'},e('b',null,tot),e('span',null,'acciones programadas')),e('div',{className:'sx-kpi'},e('b',null,list.length?ppl.size:0),e('span',null,'personas involucradas')),e('div',{className:'sx-kpi'+(ck?' warn':'')},e('b',null,ck),e('span',null,ck?'choques por resolver':'choques con tus hábitos'))),
       !list.length&&e('div',{className:'sx-empty'},e('div',null,sxGear(34,9,0)),e('b',null,'Aún no tienes sistemas'),e('span',null,'Un sistema es algo que se repite: un objetivo, las acciones, cuándo se hacen y quién las hace. Crea el primero.'),e('button',{className:'sx-btn pri',onClick:()=>setModal({acc:(accs[0]||{}).id||'',name:'',obj:''})},'＋ Crear mi primer sistema')),
       gids.map(a=>e('div',{key:a},e('div',{className:'sx-acc'},accName(a).toUpperCase()),e('div',{className:'sx-grid'},list.filter(s=>s.acc===a).map(card),e('button',{className:'sx-add',onClick:()=>setModal({acc:a,name:'',obj:''})},e('b',null,'＋'),'Nuevo sistema en esta cuenta')))),
       modal&&e('div',{className:'sx-modal',onClick:ev=>{if(ev.target===ev.currentTarget)setModal(null);}},e('div',{className:'sx-mb'},e('h3',null,'Nuevo sistema'),
@@ -21232,7 +21244,7 @@ function ProjectDashboard(props){
             e('span',{className:'dash-status-pill '+(project.status==='archived'?'archived':'active')},project.status==='archived'?'Archivado':'Activo')
           ),
           project.description&&e('div',{className:'dash-desc'},project.description),
-          e('div',{className:'dash-meta-row'},
+          (totalSecs>0||lastActivity)&&e('div',{className:'dash-meta-row'},
             e('span',{className:'dash-meta-item',title:'Suma de todas las sesiones registradas para este proyecto, desde siempre — no es el tiempo de hoy'},'Tiempo histórico total: ',e('b',null,fmtS(totalSecs))),
             e('span',{className:'dash-meta-item'},'Última actividad: ',e('b',null,lastActivity?fmtWhen(lastActivity):'—'))
           )

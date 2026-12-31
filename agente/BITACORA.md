@@ -999,3 +999,8 @@ Mejoras: recordatorios con entrada suave, borrar/posponer visibles y más grande
 - Si el almacén no se puede leer y hay referencias, la app no arranca (botón Reintentar); nunca se sube una referencia a la nube.
 - Probado con datos inventados: migración, recarga, memoria llena, imagen nueva, fallo del almacén, respaldo/restauración, nube, notas, combinación entre equipos.
 - Pruebas: leer localStorage crudo ahora muestra referencias en vez de `data:`.
+
+### Corrida nocturna 2026-12-31
+**Bug reparado:** en el teléfono, la línea de tiempo de proyectos de una cuenta quedaba en ~10 px (el nombre ocupaba 290 px) y las fechas se encimaban.
+Mejoras: aviso visible si faltara una imagen (antes la subida se detenía en silencio); Analíticas sin cajas vacías ni tarjetas estiradas; Sistemas sin cuatro ceros cuando no hay sistemas; ficha de cuenta sin «0m · —»; entradas suaves en tarjetas y barras; icono vacío con movimiento leve; día de hoy del calendario más marcado y realce al pasar; pestañas de cuenta con pulsación.
+Probado: recorrido de 440 clics en escritorio y móvil sin errores, Fases, respaldo, sincronización, imágenes, notas, Pomodoro.
