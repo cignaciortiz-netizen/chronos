@@ -46,3 +46,5 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 - [x] (dirección permanente) Meta: pop del %, banderines que ondean y aviso «¡Banderín N alcanzado!» (2026-12-24). Siguiente: mini versión de la gráfica en el Inicio (reemplazaría el doble anillo; esperando visto bueno de Tristán).
 
 - [ ] Metas por sesiones con tramos y medición (maqueta `sesiones-y-medicion.html`, 2026-12-29). Esperando visto bueno.
+- [ ] Revisión semanal de metas: qué acciones moviste y qué cambió en cada meta (propuesta, falta maqueta).
+- [ ] Mover la seguridad de la nube a inicio de sesión (las claves están en el código publicado).
