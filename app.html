@@ -3213,7 +3213,7 @@ html.mono .jg-toast,html.mono .jg-orb,html.mono .rpg-xp i,html.mono .rpg-badge{f
 .nb-doc-bar button:hover{background:var(--bg4);color:var(--text0)}
 .nb-doc-bar button.on{background:var(--accent-bg);color:var(--accent2)}
 .nb-doc-sep{width:1px;height:16px;background:var(--border);margin:0 5px;flex-shrink:0}
-.nb-doc{position:relative;outline:none;min-height:340px;font-size:14px;line-height:1.65;color:var(--text1);padding:4px 2px 80px;word-break:break-word;caret-color:var(--accent2)}
+.nb-doc{user-select:text!important;cursor:text;position:relative;outline:none;min-height:340px;font-size:14px;line-height:1.65;color:var(--text1);padding:4px 2px 80px;word-break:break-word;caret-color:var(--accent2)}
 .nb-doc.empty::before{content:attr(data-ph);position:absolute;left:2px;top:4px;color:var(--text4);pointer-events:none}
 .nb-doc p{margin:0 0 5px}
 .nb-doc h1{font-size:26px;font-weight:600;margin:18px 0 6px;color:var(--text0);line-height:1.3}
@@ -22908,7 +22908,17 @@ function NotebookEditorCore({blocks,html,legacyText,onChange,fid,flot}){
     if(ne&&ne.inputType==='insertText'&&ne.data===' ')setTimeout(()=>{autoFormat();schedule();},0); // fuera del evento de entrada, para que el navegador acepte el cambio de formato
     schedule();
   }
+  // si el clic no dejó el cursor en la nota (algo lo retuvo), se pone a la fuerza
+  function tomarCursor(){
+    const doc=ref.current;if(!doc)return;
+    if(!doc.firstChild)doc.innerHTML='<p><br></p>';
+    setTimeout(()=>{if(!doc.isConnected)return;const sel=window.getSelection();
+      if(document.activeElement===doc&&sel.rangeCount&&doc.contains(sel.anchorNode))return;
+      doc.focus();if(sel.rangeCount&&doc.contains(sel.anchorNode))return;
+      const t=doc.lastElementChild||doc,r=document.createRange();r.selectNodeContents(t);r.collapse(false);if(t.lastChild&&t.lastChild.nodeName==='BR'){r.setStartBefore(t.lastChild);r.collapse(true);}sel.removeAllRanges();sel.addRange(r);},0);
+  }
   function onMouseDown(ev){
+    tomarCursor();
     // tocar el espacio libre bajo el texto lleva el cursor al final
     const doc=ref.current,last=doc&&doc.lastElementChild;
     if(last&&ev.target===doc&&ev.clientY>last.getBoundingClientRect().bottom){ev.preventDefault();ensureTail();doc.focus();const t=doc.lastElementChild,r=document.createRange(),sel=window.getSelection();r.selectNodeContents(t);const br=t.lastChild;if(br&&br.nodeName==='BR'){r.setEndBefore(br);}r.collapse(false);sel.removeAllRanges();sel.addRange(r);return;}

@@ -1015,3 +1015,6 @@ Probado: recorrido de 440 clics en escritorio y móvil sin errores, Fases, respa
 ### 2026-12-31 · Nota flotante
 - Botón «⧉ Flotar» en la barra de cualquier nota: ventana movible y redimensionable que sigue abierta al navegar y al recargar. Mientras flota, la nota no se edita a la vez en su página (evita pisarse).
 - **Bug reparado:** al salir de una nota antes de 0,4 s se podía perder lo último escrito (al desmontar, el editor ya no tenía referencia al elemento).
+
+### 2026-12-31 · No se podía escribir en una nota (no reproducido)
+- Reporte: en una nota nueva el clic no permite escribir. En pruebas (raíz, cuenta, proyecto) sí se puede. Refuerzo: al hacer clic el editor toma el cursor aunque otro código cancele el clic, y el texto de la nota siempre es seleccionable. Si reaparece: preguntar si el título acepta texto, si parpadea el cursor y probar en la ventana flotante.
