@@ -1018,3 +1018,15 @@ Probado: recorrido de 440 clics en escritorio y móvil sin errores, Fases, respa
 
 ### 2026-12-31 · No se podía escribir en una nota (no reproducido)
 - Reporte: en una nota nueva el clic no permite escribir. En pruebas (raíz, cuenta, proyecto) sí se puede. Refuerzo: al hacer clic el editor toma el cursor aunque otro código cancele el clic, y el texto de la nota siempre es seleccionable. Si reaparece: preguntar si el título acepta texto, si parpadea el cursor y probar en la ventana flotante.
+
+### 2027-01-01 · Rutina nocturna
+**Bugs reparados**
+- Con la nota flotante, Ctrl+Z (reproducido) y Borrar dentro de la nota también llegaban a los atajos de la Pizarra, las tarjetas y el mapa de sistemas. Ahora esos atajos ignoran el texto que se está escribiendo.
+- Tocar una nota vacía la marcaba como editada.
+- Hábitos desactivados aún aparecían al editar un bloque y en la lista «sin meta».
+- Horario en vista Horas: un hábito con hora y un bloque a la misma hora se escribían encima.
+- Ficha de cuenta: «sesiónes» y «1 De Enero».
+- Teléfono: tocar en el menú la sección actual no cerraba el menú.
+**Visual y simplificación**
+- La cuenta de «ahora» destacada; nota flotante con «✓ guardado», Esc para achicarla y oculta mientras el menú del teléfono está abierto; barra de notas en una sola línea (computador); zona de escritura más alta; «Mis hábitos» indica cuántos hay activos y desactivados.
+**Pendiente:** el reporte «no puedo escribir en una nota» sigue sin reproducirse ni confirmarse.

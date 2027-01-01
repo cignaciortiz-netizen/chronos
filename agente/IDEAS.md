@@ -48,3 +48,5 @@ Marca con [x] lo hecho y anota la fecha. Puedes añadir ideas al final.
 - [ ] Metas por sesiones con tramos y medición (maqueta `sesiones-y-medicion.html`, 2026-12-29). Esperando visto bueno.
 - [ ] Revisión semanal de metas: qué acciones moviste y qué cambió en cada meta (propuesta, falta maqueta).
 - [ ] Inicio de sesión para la sincronización.
+- [ ] Nota flotante: poder elegir desde ella otra nota reciente o crear una rápida.
+- [ ] Barra de notas en teléfono: agrupar los formatos poco usados tras un botón «más».
