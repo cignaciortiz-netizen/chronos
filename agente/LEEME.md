@@ -47,7 +47,7 @@ En la interfaz y en el código los nombres **no coinciden**:
 - En proyectos activos cada proyecto muestra icono de cuenta, anillo de avance y solo su siguiente tarea pendiente; se ocultan los que no tienen fases activas.
 - **Barra lateral**: tarjeta de nivel/XP y «Cuentas» plegable.
 - **Metas** = `JuegoView` con `JG_SOLO=true` (visión, metas, mapa, métricas). El resto del juego sigue corriendo oculto con `ghost:true` para sumar XP: no lo quites.
-- **Vista de fases** de un proyecto: línea de tiempo `PlanView` (por defecto) y `ComboView` (detallada).
+- **Proyecto** (`TaskStepsModal`), tres pestañas: Fases `FlowView` (lista y tiempo), Caja `CajaView` (pizarra creativa, `task.caja`; archivos en IndexedDB `cronos_caja`, por equipo) y Libreta `TaskNotebookPanel`.
 - Libreta = editor tipo documento (`NotebookBlockEditor`). «Pegar lista» crea fases y tareas (`parseBulkList`).
 - Código que sigue pero ya no tiene acceso: `HomeDayLine` («Tu día»), `HomeMetas`, pantallas de Juego distintas de Metas. No lo borres sin pedirlo.
 

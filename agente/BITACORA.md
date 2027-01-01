@@ -2,6 +2,15 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · La Caja: pizarra creativa por proyecto, y fuera cuatro paneles
+- Pestaña «Caja» en cada proyecto (`CajaView`, clases `.tw-`): notas, fotos, videos, audios, PDF/archivos, enlaces con portada y reproductor, notas de la libreta y zonas, todo asociable con líneas (con nombre opcional). Reemplaza a `TaskBoardPanel`.
+- Datos: `task.caja={items,links,m}` (liviano, se sincroniza y se fusiona). Los archivos van como Blob a IndexedDB `cronos_caja`, **por equipo**; en otro equipo se ve una miniatura borrosa y «Está en otro equipo».
+- La pizarra anterior se copia sola la primera vez (`a.migra`); `task.board` y `task.boardNotes` quedan intactos.
+- Fluidez: mover, acercar y arrastrar escriben directo en el DOM; el estado se guarda al soltar. Con 300 elementos, ~3 ms de trabajo por movimiento.
+- Título y portada se piden al propio sitio (YouTube, Vimeo, Spotify, SoundCloud, TikTok). Para otras páginas hay un botón que consulta microlink.io, solo al pedirlo.
+- Quitadas las pestañas Línea de tiempo, Por lote, Vista detallada y Mapa mental con su código (`PlanView`, `CampaignView`, `ComboView`, `GanttView`) y CSS. Quedan Fases, Caja y Libreta.
+- Probado con datos inventados en computador y celular simulado. No probado: teléfono real, cuadros por segundo reales. La app de Android (APK) aún no abre el selector de archivos.
+
 ## 2027-01-01 · Fluidez de Cristal y fuera el aviso «Te falta…»
 - El desenfoque y los filtros de refracción por tarjeta eran el freno. Se quitaron: las tarjetas y el menú lateral quedan con brillo y borde de vidrio; solo la cápsula del menú dobla la luz. Animaciones más cortas y sin bucles (brillos de las barras).
 - Medido sin tarjeta gráfica (1600×900): desplazamiento 125 → 40 ms por cuadro (igual que Brasa), menú 113 → 17 ms. No medido en el equipo del usuario.
