@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Fondos del tema Cristal
+- El fondo anterior (imagen WebP) se veía pixelado al estirarse en pantallas densas. Ahora son 6 fondos dibujados por el navegador (`FONDOS`: Grafito por defecto, Negro puro, Ámbar, Medianoche, Trazos, Retícula), elegibles en Apariencia con vista previa; se guarda en `chr4_theme.fondo`.
+- Refracción más suave (escala 44) y mapas de lente a mayor resolución: las líneas finas formaban ondas en los bordes.
+- Probado con datos inventados a 1x y 2x: guardar, cancelar y recargar; 440 clics y pruebas t100, t103, t105, t108, t113, t121, t125 sin errores. No probado en el equipo del usuario.
+
 ## 2027-01-01 · Tema «Cristal» y Analíticas nueva
 - La maqueta «cristal y cima» se descartó (solo gustó el vidrio). En su lugar: tema opcional «Cristal» en Ajustes → Apariencia, con las pantallas de siempre. No se activa solo.
 - Vidrio que dobla el fondo en los bordes (`CRISTAL`, filtro SVG por tarjeta; Chrome/Edge). En celular solo la barra inferior; en equipos lentos y otros navegadores queda esmerilado. Cápsula del menú que sigue al ratón (`CapsulaMenu`).
