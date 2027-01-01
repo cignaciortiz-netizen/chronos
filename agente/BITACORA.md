@@ -2,6 +2,9 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Arrastrar desde Misiones a «Mi día»
+- En la línea: pasos de 15 min (mínimo 15), la hora y duración se ven mientras arrastras y al soltar se abre un panel con 15 min a 2 h. Zona de soltado más ajustada (36 px).
+
 ## 2027-01-01 · «Mi día»: que pase la hora no es cumplir
 - El usuario vio todo en ámbar sin haber trabajado. Ahora ámbar + ✓ = cumplido (marcado como hecho; omitido no cuenta); hora pasada sin cumplir = gris punteado; la línea de avance es gris.
 
