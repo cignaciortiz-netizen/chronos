@@ -2,6 +2,13 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Inicio: «Mi día» es una sola línea sobre Misiones
+- El usuario no quería la versión horizontal alta: pide un apoyo pequeño, sin ruido y sin expandirse. Reemplaza a la entrada de abajo.
+- `JgHorario` con `mini`: línea de 40 px con un tramo por actividad, marca de «ahora», lo que sigue a la derecha y un «+» para planificar. Nombre y horas al pasar el mouse.
+- Se puede arrastrar, estirar (bloques de 30 min o más), crear arrastrando en vacío y soltar misiones cerca de la línea. Los formularios flotan (`.jg-pop`) sin mover la página.
+- La lista con todos los nombres ya no está en Inicio (sigue en la vista de juego).
+- Probado con datos inventados a 1440 y 375 px, temas Brasa y Cristal. No probado: dedo en teléfono real.
+
 ## 2027-01-01 · Inicio: «Mi día» en horizontal
 - En computador, «Mi día» va a todo el ancho bajo el nivel y el foco. Lista: línea de tiempo de izquierda a derecha (se reparte en filas). Horas: calendario horizontal con desplazamiento, parte cerca de «ahora».
 - Los ajustes siguen igual, en sentido horizontal: arrastrar la hora o la duración, mover y estirar bloques, crear arrastrando en vacío y soltar misiones.

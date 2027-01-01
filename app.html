@@ -4191,31 +4191,31 @@ html.cristal .idle-pill-dot,html.cristal .rpg-xp i::after,html.cristal .hp-pb i:
 @media(max-width:1100px){.an2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.an2{padding:18px 14px 120px;gap:12px}.an2-h h2{font-size:28px}.an2-k{grid-template-columns:1fr 1fr;gap:16px}.an2-b{height:200px}.an2-b.y .an2-t b{display:none}.an2-sg button{padding:10px 16px}}
 @media(prefers-reduced-motion:reduce){.an2 *{animation:none!important;transition:none!important}}
-/* Inicio: Mi día en horizontal, a todo el ancho bajo el nivel y el foco */
-@media(min-width:701px){.hp.bn>.bn-dia.bn-dia{grid-column:1/-1;order:2}.hp.bn>.bn-mis.bn-mis{grid-column:1/-1}}
-.jg-h .jg-mls{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));row-gap:18px;margin:2px 0 0;padding:0}.jg-h .jg-mls::before{display:none}
-.jg-h .jg-md{padding:42px 14px 0 0;min-width:0;cursor:pointer}
-.jg-h .jg-md::before{left:0;top:23px;z-index:1}
-.jg-h .jg-md::after{content:'';position:absolute;left:13px;right:3px;top:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--border2) 0)}
-.jg-h .jg-md time,.jg-h .jg-md time.jg-tm{left:0;top:0;width:auto;margin:0;padding:1px 0;text-align:left;font-size:12px;cursor:ew-resize}
-.jg-h .jg-md b{overflow-wrap:break-word;line-height:1.3}
-.jg-h .jg-md.edt{grid-column:span 2}
-.jg-h .jg-md.dzb{box-shadow:inset 2px 0 0 var(--accent)}.jg-h .jg-md.dza{box-shadow:inset -2px 0 0 var(--accent)}
-.jg-h .jg-fr{display:block;font-style:normal;font-size:10.5px;color:var(--text4);margin-top:3px}
-.jg-h .jg-nw{grid-column:1/-1;display:flex;gap:10px;margin:0 0 -8px;padding:0}.jg-h .jg-nw time{position:static;width:auto}
-.jg-h .jg-sx{overflow-x:auto;overflow-y:hidden;padding-bottom:8px}
-.jg-h .jg-tl{margin:0 48px 0 14px;border-left:0;touch-action:pan-x pan-y}
-.jg-h .jg-hr{top:0;bottom:0;right:auto;width:0;height:auto;border-top:0;border-left:1px solid var(--border)}
-.jg-h .jg-hr span{left:5px;top:1px;width:auto;text-align:left}
-.jg-h .jg-tl .jg-bk,.jg-h .jg-tl .jg-fx{right:auto;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:1px;padding:4px 14px 6px 9px;line-height:1.22;font-size:12px;touch-action:none;pointer-events:auto}
-.jg-h .jg-tl .jg-bk>b,.jg-h .jg-tl .jg-fx>b{white-space:normal;overflow-wrap:break-word;max-width:100%;font-weight:500;font-size:12px;color:var(--text0)}
-.jg-h .jg-tl .jg-fx{background:var(--bg3);border-color:var(--border3)}
-.jg-h .jg-tl .jg-bk>small,.jg-h .jg-tl .jg-fx>small{margin:0;font-size:10px;white-space:nowrap}
-.jg-h .jg-bk::after,.jg-h .jg-fx::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--dw);background:var(--accent);opacity:.6;pointer-events:none}
-.jg-h .jg-tl .jg-rz{left:auto;top:0;bottom:0;right:0;width:10px;height:auto;cursor:ew-resize}
-.jg-h .jg-tl .jg-rz::after{left:3px;top:50%;bottom:auto;width:2px;height:18px;margin:-9px 0 0}
-.jg-h .jg-now{top:0;bottom:0;left:0;right:auto;width:0;border-top:0;border-left:2px solid var(--accent)}
-.jg-h .jg-bf,.jg-h .jg-bx{max-width:640px}
+/* Inicio: «Mi día» es una sola línea, justo encima de Misiones */
+.hp.bn>.bn-dia.bn-dia{grid-column:1/-1;order:4}.hp.bn>.bn-mis.bn-mis{grid-column:1/-1}
+@media(min-width:701px){html.cristal .hp.bn>.bn-dia.bn-dia{order:3}}
+@media(max-width:700px){.hp.bn>.bn-dia.bn-dia{order:3!important}}
+.hp.bn>.bn-dia{position:relative;z-index:30}
+.jg-mini .jg-card{padding:7px 10px 7px 16px}
+.jg-mini .jg-row{display:flex;align-items:center;gap:14px}
+.jg-mini .jg-lb{font-size:12px;color:var(--text3);white-space:nowrap}
+.jg-mini .jg-tl{position:relative;flex:1;min-width:120px;height:22px;margin:0;border:0;cursor:crosshair;touch-action:pan-y}
+.jg-mini .jg-tl::before{content:'';position:absolute;left:0;right:0;top:10px;height:2px;border-radius:2px;background:var(--border2)}
+.jg-mini .jg-tl .jg-sg{position:absolute;top:7px;bottom:auto;right:auto;height:8px;min-width:5px;margin:0;padding:0;border:0;border-radius:4px;box-sizing:border-box;background:var(--text3);box-shadow:0 0 0 1.5px var(--bg2);overflow:visible;cursor:grab;touch-action:none;pointer-events:auto;z-index:2;transition:height .12s,top .12s}
+.jg-mini .jg-tl .jg-sg:hover,.jg-mini .jg-tl .jg-sg.mv{top:4px;height:14px;z-index:4}
+.jg-mini .jg-tl .jg-sg.past{opacity:.4}
+.jg-mini .jg-tl .jg-sg.act,.jg-mini .jg-tl .jg-sg.hecho{background:var(--accent)}
+.jg-mini .jg-tl .jg-sg.jg-gh{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent2);pointer-events:none}
+.jg-mini .jg-tl .jg-sg>.jg-rz{position:absolute;left:auto;right:0;top:-4px;bottom:-4px;width:8px;height:auto;cursor:ew-resize}
+.jg-mini .jg-tl .jg-sg>.jg-rz::after{display:none}
+.jg-mini .jg-now{position:absolute;top:2px;bottom:2px;right:auto;width:2px;margin-left:-1px;border:0;border-radius:2px;background:var(--accent2);z-index:3;pointer-events:none}
+.jg-mini .enc-sock{position:absolute;top:3px;height:16px;border-radius:5px}.jg-mini .enc-sock span{display:none}
+.jg-mini .jg-tip{position:absolute;bottom:calc(100% + 5px);white-space:nowrap;font-size:11.5px;color:var(--text0);background:var(--bg4,var(--bg3));border:1px solid var(--border2);border-radius:8px;padding:3px 9px;z-index:6;pointer-events:none;font-variant-numeric:tabular-nums}
+.jg-mini .jg-sig{display:flex;gap:7px;font-size:12.5px;color:var(--text1);white-space:nowrap;font-variant-numeric:tabular-nums}.jg-mini .jg-sig b{font-weight:500;color:var(--accent2)}
+.jg-mini .jg-plb{display:flex;border:0;background:none;color:var(--text3);padding:5px;border-radius:8px;cursor:pointer}.jg-mini .jg-plb:hover{color:var(--accent2);background:var(--bg3)}
+.jg-mini .jg-pop{position:absolute;right:0;top:calc(100% + 6px);width:min(440px,100%);max-height:60vh;overflow:auto;background:var(--bg1);border:1px solid var(--border3);border-radius:14px;padding:10px 12px;box-shadow:0 20px 50px #000a;z-index:40}
+.jg-mini .jg-pop>*{margin:0}
+@media(max-width:700px){.jg-mini .jg-row{flex-wrap:wrap;gap:4px 10px}.jg-mini .jg-sig{order:5;width:100%;white-space:normal;font-size:12px}}
 </style>
 </head>
 <body>
@@ -15069,7 +15069,7 @@ function JgSkillList({skills,all}){
   const top=skills.filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
   return e('div',{style:{marginTop:10}},top.length?top.map(row):e('div',{className:'jg-empty'},'Aún sin avance. Marca tu primera tarea.'));
 }
-const JG_H0=6,JG_H1=22,JG_HP=48,JG_HPX=150; // JG_HPX: ancho de una hora en la vista horizontal
+const JG_H0=6,JG_H1=22,JG_HP=48;
 let JG_OPEN_TAB=null;
 // Metas del año como destino de proyectos y hábitos: ref = Área:id; kind = med (a mano) | proy (cuenta proyectos terminados) | hab (cuenta veces del hábito)
 let META_OPTS=[];
@@ -15155,11 +15155,10 @@ function MetOffList({items,onOn,pctOf}){
 }
 function metList(v){return Array.isArray(v)?v:(v&&typeof v==='object'&&(v.name||v.target!=null||v.cur!=null)?[{id:'m0',...v}]:[]);}
 const JG_SOLO=true;
-function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixed,onFixedSave,habits,onPatchHabit,onCreateHabit,wide}){
-  // En Inicio de computador la lista y las horas van en horizontal; en el celular se mantienen en vertical
-  const[mq,setMq]=useState(()=>window.matchMedia('(min-width:701px)').matches);
-  useEffect(()=>{const m=window.matchMedia('(min-width:701px)'),f=()=>setMq(m.matches);m.addEventListener('change',f);return()=>m.removeEventListener('change',f);},[]);
-  const hz=!!wide&&mq,KX=hz?JG_HPX/60:JG_HP/60,sx=useRef(null);
+function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixed,onFixedSave,habits,onPatchHabit,onCreateHabit,mini}){
+  // mini: «Mi día» como una sola línea (Inicio). El tiempo va de izquierda a derecha y se ajusta al ancho.
+  const SPAN=(JG_H1-JG_H0)*60,card=useRef(null);
+  const[tip,setTip]=useState(null);
   const[tm,setTm]=useState(null); // ajuste de hora en la lista: {k,s,edit}
   const tmDrag=useRef(null),duDrag=useRef(null);
   const apply=(x,ns,ne,scope)=>{if(x.id){const bb=blocks&&blocks[x.id];if(bb)onSet(day,x.id,{...bb,s:ns,e:ne});}else if(x.fk!=null&&onFixedSave)onFixedSave(x.fk,ns,ne,scope||'day');};
@@ -15194,7 +15193,7 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
   };
   const[pm,setPm]=useState('hab'),[nhn,setNhn]=useState(''),[nhp,setNhp]=useState('');
   const[drag,setDrag]=useState(null);const dragRef=useRef(null);
-  const minAt=ev=>{const r=grid.current.getBoundingClientRect();return (hz?ev.clientX-r.left:ev.clientY-r.top)/KX+JG_H0*60;};
+  const minAt=ev=>{const r=grid.current.getBoundingClientRect();return mini?(ev.clientX-r.left)/r.width*SPAN+JG_H0*60:(ev.clientY-r.top)/JG_HP*60+JG_H0*60;};
   const cl15=m=>Math.max(JG_H0*60,Math.min(JG_H1*60-15,Math.floor(m/15)*15));
   const onDown=ev=>{
     if(ev.button!==0||!grid.current)return;
@@ -15210,11 +15209,11 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
   };
   const onMove=ev=>{
     const d=dragRef.current;if(!d)return;
-    if(!d.moved&&Math.abs(hz?ev.clientX-d.x0:ev.clientY-d.y0)<5)return;
+    if(!d.moved&&Math.abs(mini?ev.clientX-d.x0:ev.clientY-d.y0)<5)return;
     const n={...d,moved:true},m=cl15(minAt(ev));
     if(d.mode==='new'){n.s=Math.min(d.a,m);n.e=Math.max(d.a,m)+15;}
     else if(d.mode==='mv'||d.mode==='fmv'){const du=d.e0-d.s0;n.s=Math.max(JG_H0*60,Math.min(JG_H1*60-du,m-d.off));n.e=n.s+du;}
-    else{n.e=Math.max(d.s0+15,Math.min(JG_H1*60,hz?d.e0+Math.round((minAt(ev)-d.r0)/15)*15:Math.round(minAt(ev)/15)*15));}
+    else{n.e=Math.max(d.s0+15,Math.min(JG_H1*60,mini?d.e0+Math.round((minAt(ev)-d.r0)/15)*15:Math.round(minAt(ev)/15)*15));}
     dragRef.current=n;setDrag(n);
   };
   const onUp=()=>{
@@ -15231,12 +15230,16 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
   const blocksRef=useRef(blocks);blocksRef.current=blocks;
   useEffect(()=>{const h=ev=>{const id=ev.detail,b=blocksRef.current[id];if(!b)return;setOpenId(null);setDraft(editDraft(id,b));setTimeout(()=>{try{grid.current&&grid.current.scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}},60);};window.addEventListener('jg-edit-block',h);return()=>window.removeEventListener('jg-edit-block',h);},[]);
   const[dz,setDz]=useState(false);
+  const popOn=!!(mini&&(fe||draft||openId));
+  useEffect(()=>{if(!popOn)return;const cl=()=>{setFe(null);setDraft(null);setOpenId(null);};
+    const out=ev=>{if(card.current&&!card.current.contains(ev.target))cl();},k=ev=>{if(ev.key==='Escape')cl();};
+    document.addEventListener('pointerdown',out);window.addEventListener('keydown',k);return()=>{document.removeEventListener('pointerdown',out);window.removeEventListener('keydown',k);};},[popOn]);
   // ── Encajar mi día: al llevar una misión, la lista se transforma en horas; el hueco se imanta y la pieza «encaja» ──
   const occRef=useRef(null);occRef.current={list,fixed,blocks,day,onSet,nowM};
   const encR=useRef(false);
   const encStart=(ev0,piece)=>{
     if(encR.current||!grid)return;encR.current=true;
-    const Z=()=>occRef.current,SN=5,MAG=12,A=JG_H0*60,B=JG_H1*60,PXM=KX;
+    const Z=()=>occRef.current,SN=5,MAG=12,A=JG_H0*60,B=JG_H1*60,PXM=mini&&grid.current?grid.current.getBoundingClientRect().width/SPAN:JG_HP/60;
     let d=Math.max(5,Math.min(240,Number(piece.dur)||30)),px=ev0.clientX,py=ev0.clientY,target=null,ended=false,raf=0,lastS=undefined,lastD=0,noMag=!!ev0.altKey;
     const g=document.createElement('div');g.className='enc-ghost';g.innerHTML='<b></b><small></small>';g.firstChild.textContent=piece.name;document.body.appendChild(g);
     document.body.classList.add('enc-on');setTmpH(true);setEnc({d,s:null,name:piece.name});
@@ -15247,15 +15250,15 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
       if(!busy(st,st+d))return st;
       for(let k=SN;k<=B-A;k+=SN){for(const c of [st-k,st+k]){if(c>=A&&c+d<=B&&!busy(c,c+d))return c;}}return null;};
     const upd=()=>{const el=grid.current;if(!el)return;const r=el.getBoundingClientRect();
-      const size=()=>{if(hz){g.style.width=Math.max(120,d*PXM-3)+'px';g.style.height='54px';}else{g.style.width=Math.max(150,Math.min(r.width||240,260))+'px';g.style.height=Math.max(30,d*PXM-2)+'px';}};
-      const want=()=>A+(hz?px-r.left:py-r.top)/PXM-d/2;
-      size();g.style.left=(px-30)+'px';g.style.top=(py-12)+'px';g.lastChild.textContent=wkDur(d);
+      g.style.width=(mini?200:Math.max(150,Math.min(r.width||240,260)))+'px';g.style.height=(mini?36:Math.max(30,d*PXM-2))+'px';g.style.left=(px-30)+'px';g.style.top=(py-12)+'px';g.lastChild.textContent=wkDur(d);
+      if(mini&&(py<r.top-70||py>r.bottom+70)){target=null;g.lastChild.textContent=wkDur(d)+' · suéltala en Mi día';if(lastS!==null){lastS=null;setEnc({d,s:null,name:piece.name});}return;}
+      const want=()=>A+(mini?px-r.left:py-r.top)/PXM-d/2;
       target=best(want());
       if(target==null){let gp=0,c0=A;const bs=[];edges().forEach(([a,b])=>bs.push([a,b]));bs.sort((a,b)=>a[0]-b[0]);bs.forEach(([a,b])=>{if(a>c0)gp=Math.max(gp,a-c0);c0=Math.max(c0,b);});if(B>c0)gp=Math.max(gp,B-c0);gp=Math.floor(gp/SN)*SN;
-        if(gp>=15&&gp<d){d=gp;size();g.lastChild.textContent=wkDur(d)+' · ajustada';target=best(want());}}
+        if(gp>=15&&gp<d){d=gp;if(!mini)g.style.height=Math.max(30,d*PXM-2)+'px';g.lastChild.textContent=wkDur(d)+' · ajustada';target=best(want());}}
       if(target==null)g.lastChild.textContent='No cabe: el día está lleno';
       if(target!==lastS||d!==lastD){lastS=target;lastD=d;setEnc({d,s:target,name:piece.name});if(target!=null&&navigator.vibrate)try{navigator.vibrate(3);}catch(_){}}};
-    const loop=()=>{if(ended)return;if(py<90)window.scrollBy(0,-12);else if(py>window.innerHeight-90)window.scrollBy(0,12);const box=hz&&sx.current;if(box){const q=box.getBoundingClientRect();if(py>q.top&&py<q.bottom){const was=box.scrollLeft;if(px<q.left+70)box.scrollLeft-=12;else if(px>q.right-70)box.scrollLeft+=12;if(box.scrollLeft!==was)upd();}}raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
+    const loop=()=>{if(ended)return;if(py<90)window.scrollBy(0,-12);else if(py>window.innerHeight-90)window.scrollBy(0,12);raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
     const mv=e=>{px=e.clientX;py=e.clientY;noMag=!!e.altKey;upd();};
     const wh=e=>{e.preventDefault();d=Math.max(5,Math.min(240,d+(e.deltaY<0?5:-5)));upd();};
     const kd=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){d=Math.max(5,Math.min(240,d+(e.key==='ArrowUp'?5:-5)));upd();e.preventDefault();}if(e.key==='Escape')finish(true);};
@@ -15288,8 +15291,6 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
     if(i<0){fill.style.top=dot(0)+'px';fill.style.height='0px';return;}
     let y=dot(i);if(i<ev.length-1){const nx=ev[i+1];const f=Math.max(0,Math.min(1,(E.nowM-ev[i].s)/Math.max(1,nx.s-ev[i].s)));y=dot(i)+(dot(i+1)-dot(i))*f;}else{y=dot(i)+Math.min(1,Math.max(0,(E.nowM-ev[i].s)/Math.max(1,ev[i].e-ev[i].s)))*14;}
     fill.style.top=dot(0)+'px';fill.style.height=Math.max(0,y-dot(0))+'px';});
-  // al abrir las horas en horizontal, la vista parte una hora antes de «ahora» (o del primer bloque)
-  useEffect(()=>{const b=sx.current;if(!hz||vm!=='horas'||!b)return;const first=[...(fixed||[]).map(f=>f.s),...list.map(x=>x.s)].sort((a,c)=>a-c)[0];const t=day===dayKey()?nowM:(first!=null?first:8*60);b.scrollLeft=Math.max(0,(t-60-JG_H0*60)*KX);},[hz,vm,day]);
   const dropAt=ev=>{
     setDz(false);let data=null;try{data=JSON.parse(ev.dataTransfer.getData('text/cronos'));}catch(_){}
     if(!data||!data.pid||!data.keys||!data.keys.length)return;
@@ -15303,6 +15304,7 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
   const nextSlot=Math.max(JG_H0*60,Math.min(JG_H1*60-30,Math.ceil(nowM/15)*15));
   const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
   const opts=[];for(let m=JG_H0*60;m<=JG_H1*60;m+=15)opts.push(m);
+  const conHoras=(...h)=>[...new Set([...opts,...h])].sort((a,b)=>a-b); // las horas que no caen en cuartos (06:35) también se muestran
   const canHab=!!(onPatchHabit&&onCreateHabit);
   const dueH=h=>habitOccursOn(h,dateFromDayKey(day));
   const habPick=draft&&!draft.id&&canHab?(habits||[]).filter(h=>live.some(x=>x.id===h.projectId)&&!(h.fixed&&h.time)&&dueH(h)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es')):[];
@@ -15334,9 +15336,9 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
   const saveWith=pid=>{onSet(day,uid(),{s:draft.s,e:draft.e,p:pid,k:keysFor(pid)});setDraft(null);};
   const feDlg=fe&&e('div',{className:'jg-bf jg-fe'},e('div',{className:'jg-bfq'},fe.f.name),
     e('div',{className:'jg-bfr'},
-      e('select',{className:'jg-sel',value:fe.s,onChange:ev=>{const v=+ev.target.value;setFe(d=>({...d,s:v,e:Math.max(d.e,v+15)}));}},opts.slice(0,-1).map(m=>e('option',{key:m,value:m},wkHm(m)))),
+      e('select',{className:'jg-sel',value:fe.s,onChange:ev=>{const v=+ev.target.value;setFe(d=>({...d,s:v,e:Math.max(d.e,v+15)}));}},conHoras(fe.s,fe.e).slice(0,-1).map(m=>e('option',{key:m,value:m},wkHm(m)))),
       e('span',null,'a'),
-      e('select',{className:'jg-sel',value:fe.e,onChange:ev=>{const v=+ev.target.value;setFe(d=>({...d,e:v}));}},opts.filter(m=>m>fe.s).map(m=>e('option',{key:m,value:m},wkHm(m)))),
+      e('select',{className:'jg-sel',value:fe.e,onChange:ev=>{const v=+ev.target.value;setFe(d=>({...d,e:v}));}},conHoras(fe.s,fe.e).filter(m=>m>fe.s).map(m=>e('option',{key:m,value:m},wkHm(m)))),
       e('span',{style:{color:'var(--text3)'}},wkDur(Math.max(0,fe.e-fe.s)))),
     e('div',{className:'jg-bfq',style:{fontSize:11,color:'var(--text3)',fontWeight:400}},'¿Cambiarlo solo hoy o también los próximos días?'),
     e('div',{className:'jg-bfr'},
@@ -15369,19 +15371,15 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
     :e('select',{className:'jg-sel',value:draft.p,onChange:ev=>{const pid=ev.target.value;setDraft(d=>({...d,p:pid}));}},
       !draft.p&&e('option',{value:''},'Elegir cuenta'),accs.map(a=>e('option',{key:a.id,value:a.id},a.name))),
     e('div',{className:'jg-bfr'},
-      e('select',{className:'jg-sel',value:draft.s,onChange:ev=>{const v=+ev.target.value;setDraft(d=>({...d,s:v,e:Math.max(d.e,v+15)}));}},opts.slice(0,-1).map(m=>e('option',{key:m,value:m},wkHm(m)))),
+      e('select',{className:'jg-sel',value:draft.s,onChange:ev=>{const v=+ev.target.value;setDraft(d=>({...d,s:v,e:Math.max(d.e,v+15)}));}},conHoras(draft.s,draft.e).slice(0,-1).map(m=>e('option',{key:m,value:m},wkHm(m)))),
       e('span',null,'a'),
-      e('select',{className:'jg-sel',value:draft.e,onChange:ev=>{const v=+ev.target.value;setDraft(d=>({...d,e:v}));}},opts.filter(m=>m>draft.s).map(m=>e('option',{key:m,value:m},wkHm(m)))),
+      e('select',{className:'jg-sel',value:draft.e,onChange:ev=>{const v=+ev.target.value;setDraft(d=>({...d,e:v}));}},conHoras(draft.s,draft.e).filter(m=>m>draft.s).map(m=>e('option',{key:m,value:m},wkHm(m)))),
       e('span',{style:{color:'var(--text3)'}},wkDur(Math.max(0,draft.e-draft.s)))),
     e('div',{className:'jg-bfr'},
       draft.id&&e('button',{className:'jg-btn pri',onClick:save},'Guardar'),
       e('button',{className:'jg-btn',onClick:()=>setDraft(null)},'Cancelar'),
       draft.id&&e('button',{className:'jg-btn dng',style:{marginLeft:'auto'},onClick:()=>{onSet(day,draft.id,null);setDraft(null);}},'Quitar')));
-  const hours=[];for(let h=JG_H0;h<=JG_H1;h++)hours.push(e('div',{key:h,className:'jg-hr',style:hz?{left:(h-JG_H0)*JG_HPX}:{top:(h-JG_H0)*JG_HP}},(hz||h%2===0||h===JG_H1)&&e('span',null,String(h).padStart(2,'0')+':00')));
-  const LH=62,RH=22,lane={},minW={};let nLanes=0;
-  if(hz){const all=[...(fixed||[]).map(f=>({key:'f'+f.k,s:f.s,e:f.e,n:f.name})),...list.map(b=>{const pr=live.find(x=>x.id===b.p);return{key:'b'+b.id,s:b.s,e:b.e,n:b.n||(pr?pr.name:'Bloque')};})].sort((a,b)=>a.s-b.s||a.e-b.e),ends=[];
-    all.forEach(a=>{const n=String(a.n||''),w=Math.max(96,Math.min(240,Math.max(n.length*3.8+34,Math.max(0,...n.split(/\s+/).map(p=>p.length))*7.4+28)));minW[a.key]=w;let l=ends.findIndex(x=>x<=a.s);if(l<0){l=ends.length;ends.push(0);}ends[l]=a.s+Math.max(a.e-a.s,w/KX);lane[a.key]=l;});nLanes=ends.length;}
-  const box=(s0,e0,key)=>{const a=Math.max(s0,JG_H0*60),w=Math.max(0,(Math.min(e0,JG_H1*60)-a)*KX-3);return{left:(a-JG_H0*60)*KX,top:RH+(lane[key]!=null?lane[key]:nLanes)*LH,width:Math.max((minW[key]||96)-3,w),height:LH-6,'--dw':w+'px'};};
+  const hours=[];for(let h=JG_H0;h<=JG_H1;h++)hours.push(e('div',{key:h,className:'jg-hr',style:{top:(h-JG_H0)*JG_HP}},(h%2===0||h===JG_H1)&&e('span',null,String(h).padStart(2,'0')+':00')));
   const pisa=(a,b)=>a.s<b.e&&b.s<a.e;
   const fxOv=f=>list.some(b=>pisa(f,b)),bkOv=b=>(fixed||[]).some(f=>pisa(f,b));
   const bks=list.map(b=>{
@@ -15391,7 +15389,7 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
     const pr=live.find(x=>x.id===b.p),col=hex(pr&&pr.color);
     const br=blockRows(b),bd=br?br.filter(rok).length:0,bp=br&&br.length?bd/br.length*100:null;
     return e('div',{key:b.id,'data-id':b.id,className:'jg-bk'+(bp!=null&&bp>=100?' cum':'')+(draft&&draft.id===b.id?' sel':'')+(openId===b.id?' open':'')+(lv===drag?' mv':''),title:(b.n||(pr?pr.name:'Bloque'))+' · '+wkHm(lv.s)+'–'+wkHm(lv.e),onContextMenu:ev=>{ev.preventDefault();ev.stopPropagation();setCtx({x:ev.clientX,y:ev.clientY,id:b.id});},
-      style:hz?{...box(lv.s,lv.e,'b'+b.id),borderLeftColor:col?col+'99':undefined}:{top,height:h,left:(b.lane/nl*(bkOv(lv)?60:100))+'%',width:'calc('+((bkOv(lv)?60:100)/nl)+'% - 4px)',borderLeftColor:col?col+'99':undefined},
+      style:{top,height:h,left:(b.lane/nl*(bkOv(lv)?60:100))+'%',width:'calc('+((bkOv(lv)?60:100)/nl)+'% - 4px)',borderLeftColor:col?col+'99':undefined},
       },
       bp!=null&&e('u',{className:'jg-fl'+(bp>=100?' full':''),style:{width:bp+'%'}}),
       e('b',null,b.n||(pr?pr.name:'Bloque')),e('small',null,wkHm(lv.s)+'–'+wkHm(lv.e)+(br&&br.length?' · '+bd+'/'+br.length:'')),e('i',{className:'jg-rz'}));
@@ -15402,8 +15400,41 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
     e('div',{className:'jg-bxb'},e('i',{style:{width:(obr.length?obr.filter(rok).length/obr.length*100:0)+'%'}})),
     obr.length===0?e('div',{className:'jg-bxe'},'Este bloque no tiene tareas.'):obr.map(i=>e('div',{key:i.k,className:'jg-bxr'+(rok(i)?' dn':'')},e(PopCheck,{done:!!rok(i),onToggle:()=>onToggleRow&&onToggleRow(i)}),e('span',null,i.name))));
   const gh=drag&&drag.mode==='new'&&drag.moved?drag:(draft&&!draft.id?draft:null);
-  if(gh)bks.push(e('div',{key:'gh',className:'jg-bk jg-gh',style:hz?box(gh.s,gh.e,null):{top:(gh.s-JG_H0*60)/60*JG_HP,height:Math.max(18,(gh.e-gh.s)/60*JG_HP-2),left:0,width:'calc(100% - 4px)'}},e('b',null,'Nuevo bloque'),e('small',null,wkHm(gh.s)+'–'+wkHm(gh.e))));
-  return e('div',{className:'jg-hor'+(hz?' jg-h':'')},e('div',{className:'jg-card'},
+  if(gh)bks.push(e('div',{key:'gh',className:'jg-bk jg-gh',style:{top:(gh.s-JG_H0*60)/60*JG_HP,height:Math.max(18,(gh.e-gh.s)/60*JG_HP-2),left:0,width:'calc(100% - 4px)'}},e('b',null,'Nuevo bloque'),e('small',null,wkHm(gh.s)+'–'+wkHm(gh.e))));
+  if(mini){
+    const isT=day===dayKey(),pc=m=>(Math.max(JG_H0*60,Math.min(JG_H1*60,m))-JG_H0*60)/SPAN*100;
+    const pos=(a,b)=>({left:pc(a)+'%',width:(pc(b)-pc(a))+'%'});
+    const evs=[...(fixed||[]).map(f=>({key:'f'+f.k,f,s:f.s,e:f.e,name:f.name,done:!!f.done})),
+      ...list.map(b=>{const pr=live.find(x=>x.id===b.p),br=blockRows(b);return{key:'b'+b.id,b,s:b.s,e:b.e,name:b.n||(pr?pr.name:'Bloque'),done:!!(br&&br.length&&br.every(rok))};})
+    ].sort((a,b)=>a.s-b.s||a.e-b.e);
+    const live1=x=>drag&&drag.moved&&(x.f?drag.fid===x.f.k:drag.id===x.b.id)?drag:x;
+    const cur=isT?evs.find(x=>x.s<=nowM&&nowM<x.e):null,nx=isT?evs.find(x=>x.s>nowM):evs[0];
+    const tipX=(drag&&drag.moved&&evs.find(x=>live1(x)===drag))||evs.find(x=>x.key===tip);
+    const tipL=tipX&&live1(tipX),tipP=tipL&&pc((tipL.s+tipL.e)/2);
+    const segs=evs.map(x=>{const lv=live1(x);return e('div',{key:x.key,'data-id':x.b?x.b.id:undefined,'data-fid':x.f?String(x.f.k):undefined,
+      className:(x.f?'jg-fx':'jg-bk')+' jg-sg'+(x===cur?' act':x.done||(isT&&lv.e<=nowM)?' past':'')+(x.done?' hecho':'')+(lv===drag?' mv':'')+(fresh===x.key?' fresh':''),
+      'aria-label':x.name+' '+wkHm(lv.s)+'–'+wkHm(lv.e),style:pos(lv.s,lv.e),onPointerEnter:()=>setTip(x.key),onPointerLeave:()=>setTip(null),
+      onContextMenu:x.b?ev=>{ev.preventDefault();ev.stopPropagation();setCtx({x:ev.clientX,y:ev.clientY,id:x.b.id});}:undefined},
+      lv.e-lv.s>=30&&e('i',{className:'jg-rz'}));});
+    const txt=cur?['Ahora',cur.name]:nx?[wkHm(nx.s),nx.name]:['',evs.length?'Sin más por hoy':'Día libre'];
+    return e('div',{className:'jg-hor jg-mini'},e('div',{className:'jg-card',ref:card},
+      e('div',{className:'jg-row'},
+        e('span',{className:'jg-lb'},'Mi día'),
+        e('div',{ref:grid,className:'jg-tl'+(dz?' dz':''),onDragOver:ev=>{if([...ev.dataTransfer.types].includes('text/cronos')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';if(!dz)setDz(true);}},onDragLeave:()=>setDz(false),onDrop:dropAt,onPointerDown:onDown,onPointerMove:onMove,onPointerUp:onUp,onPointerCancel:onCancel},
+          segs,
+          gh&&e('div',{className:'jg-sg jg-gh',style:pos(gh.s,gh.e)}),
+          enc&&enc.s!=null&&!enc.done&&e('div',{className:'enc-sock',style:pos(enc.s,enc.s+enc.d)}),
+          isT&&nowM>=JG_H0*60&&nowM<=JG_H1*60&&e('div',{className:'jg-now',style:{left:pc(nowM)+'%'}}),
+          (tipL||gh)&&(()=>{const t=tipL||gh,p=tipL?tipP:pc((gh.s+gh.e)/2);return e('div',{className:'jg-tip',style:{left:p+'%',transform:'translateX(-'+p+'%)'}},(tipL?tipX.name+' · ':'')+wkHm(t.s)+'–'+wkHm(t.e));})()),
+        e('span',{className:'jg-sig',title:cur&&nx?'Sigue '+wkHm(nx.s)+' · '+nx.name:undefined},txt[0]&&e('b',null,txt[0]),txt[1]),
+        e('button',{className:'jg-plb',title:'Planificar mi día (Alt+P)','aria-label':'Planificar mi día',onClick:()=>window.dispatchEvent(new Event('cronos-plan'))},
+          e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M12 5v14M5 12h14'})))),
+      (fe||draft||openId)&&e('div',{className:'jg-pop'},feDlg,form,drawer),
+      ctx&&ReactDOM.createPortal(e('div',{className:'jg-cx',style:{left:Math.min(ctx.x,window.innerWidth-170),top:Math.min(ctx.y,window.innerHeight-90)},onPointerDown:ev=>ev.stopPropagation(),onClick:ev=>ev.stopPropagation(),onContextMenu:ev=>ev.preventDefault()},
+        e('button',{onClick:()=>{const b=blocks&&blocks[ctx.id];if(b)setDraft(editDraft(ctx.id,b));setCtx(null);}},'Editar bloque'),
+        e('button',{className:'dng',onClick:()=>{onSet(day,ctx.id,null);if(openId===ctx.id)setOpenId(null);setCtx(null);}},'Quitar bloque de tiempo')),document.body)));
+  }
+  return e('div',{className:'jg-hor'},e('div',{className:'jg-card'},
     e('div',{className:'jg-hh'},e('div',{className:'jg-ct'},vm==='lista'?'Mi día':'Horario de hoy',vm==='horas'&&e('small',{className:'jg-hint'},tmpH?(()=>{const P=(rows||[]).filter(x=>(x.type==='sub'||x.type==='hab'||x.type==='cal'||x.type==='rem')&&!x.done&&!x.skipped),pl=P.filter(x=>list.some(b=>(b.k||[]).includes(x.k))||(enc&&enc.done&&false)).length;return pl>=P.length&&P.length>0?'Día armado ✦':'Encajando · '+pl+' de '+P.length;})():'arrastra para elegir un bloque')),e('div',{className:'jg-vm'},e('button',{className:'jg-pl',title:'Planificar mi día (Alt+P)',onClick:()=>window.dispatchEvent(new Event('cronos-plan'))},'Planificar'),['lista','horas'].map(k=>e('button',{key:k,className:vm===k?'on':'',onClick:()=>setVm(k)},k==='lista'?'Lista':'Horas')))),
     vm==='lista'&&(()=>{const isT=day===dayKey();
       const evs=[...(fixed||[]).map(f=>({k:'f'+f.k,fk:f.k,s:f.s,e:f.e,name:f.name,pre:'Hábito · ',post:'',sub:'Hábito · '+wkDur(f.e-f.s),done:!!f.done})),...list.map(b=>{const pr=live.find(x=>x.id===b.p),br=blockRows(b),bd=br?br.filter(rok).length:0;return{k:'b'+b.id,id:b.id,s:b.s,e:b.e,name:b.n||(pr?pr.name:'Bloque'),pre:(pr&&b.n?pr.name+' · ':''),post:(br&&br.length?' · '+bd+'/'+br.length:''),sub:(pr&&b.n?pr.name+' · ':'')+wkDur(b.e-b.s)+(br&&br.length?' · '+bd+'/'+br.length:''),done:!!(br&&br.length&&bd>=br.length)};})].sort((a,b)=>a.s-b.s||a.e-b.e);
@@ -15412,15 +15443,15 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
       // mover la hora sin abrir el panel de horas: arrastrar la hora (sube/baja de 5 en 5 min) o tocarla para escribirla; la duración se conserva
       const commitT=(x,ns,nd)=>{const du=nd!=null?nd:x.e-x.s;ns=Math.max(0,Math.min(1440-du,Math.round(ns/5)*5));if(ns===x.s&&du===x.e-x.s){setTm(null);return;}
         if(x.id){apply(x,ns,ns+du);setTm(null);}else{setAsk({x,ns,ne:ns+du});setTm({k:x.k,s:ns,edit:false});}};
-      const tDown=(ev,x)=>{if(ev.button>0)return;ev.stopPropagation();try{ev.currentTarget.setPointerCapture(ev.pointerId);}catch(_){}tmDrag.current={k:x.k,y:hz?ev.clientX:ev.clientY,s0:x.s,moved:false};};
-      const tMove=(ev,x)=>{const d=tmDrag.current;if(!d||d.k!==x.k)return;const dy=(hz?ev.clientX:ev.clientY)-d.y;if(!d.moved&&Math.abs(dy)<4)return;d.moved=true;const du=x.e-x.s;const ns=Math.max(0,Math.min(1440-du,Math.round((d.s0+Math.round(dy/8)*5)/5)*5));setTm({k:x.k,s:ns,edit:false});};
+      const tDown=(ev,x)=>{if(ev.button>0)return;ev.stopPropagation();try{ev.currentTarget.setPointerCapture(ev.pointerId);}catch(_){}tmDrag.current={k:x.k,y:ev.clientY,s0:x.s,moved:false};};
+      const tMove=(ev,x)=>{const d=tmDrag.current;if(!d||d.k!==x.k)return;const dy=ev.clientY-d.y;if(!d.moved&&Math.abs(dy)<4)return;d.moved=true;const du=x.e-x.s;const ns=Math.max(0,Math.min(1440-du,Math.round((d.s0+Math.round(dy/8)*5)/5)*5));setTm({k:x.k,s:ns,edit:false});};
       const tUp=(ev,x)=>{const d=tmDrag.current;tmDrag.current=null;if(!d||d.k!==x.k)return;if(d.moved){const cur=tm&&tm.k===x.k?tm.s:x.s;commitT(x,cur);}else setTm(t=>t&&t.k===x.k&&t.edit?null:{k:x.k,s:x.s,edit:true});};
       const dDown=(ev,x)=>{if(ev.button>0)return;ev.stopPropagation();try{ev.currentTarget.setPointerCapture(ev.pointerId);}catch(_){}duDrag.current={k:x.k,x0:ev.clientX,d0:x.e-x.s,moved:false};};
       const dMove=(ev,x)=>{const d=duDrag.current;if(!d||d.k!==x.k)return;const dx=ev.clientX-d.x0;if(!d.moved&&Math.abs(dx)<4)return;d.moved=true;const nd=Math.max(5,Math.min(480,d.d0+Math.round(dx/8)*5));setTm({k:x.k,s:x.s,dd:nd,edit:false});};
       const dUp=(ev,x)=>{const d=duDrag.current;duDrag.current=null;if(!d||d.k!==x.k)return;if(d.moved){const nd=tm&&tm.k===x.k&&tm.dd?tm.dd:x.e-x.s;commitT(x,x.s,nd);}else setTm(t=>t&&t.k===x.k&&t.edit?null:{k:x.k,s:x.s,edit:true});};
       const nowEdge=isT?Math.ceil(nowM/5)*5:0;
       // soltar una tarea de «Misiones de hoy» sobre Mi día: busca el hueco libre más cercano y la acomoda con animación
-      const insIdx=ev=>{const els=[...ev.currentTarget.querySelectorAll('.jg-md')];let n=0;els.forEach(el=>{const r=el.getBoundingClientRect();if(hz?(ev.clientY>r.bottom||(ev.clientY>=r.top&&ev.clientX>r.left+r.width/2)):ev.clientY>r.top+r.height/2)n++;});return n;};
+      const insIdx=ev=>{const els=[...ev.currentTarget.querySelectorAll('.jg-md')];let n=0;els.forEach(el=>{const r=el.getBoundingClientRect();if(ev.clientY>r.top+r.height/2)n++;});return n;};
       const dropL=ev=>{let data=null;try{data=JSON.parse(ev.dataTransfer.getData('text/cronos'));}catch(_){}setDIdx(null);if(!data||!data.pid||!data.keys||!data.keys.length)return;ev.preventDefault();
         const du=Math.max(5,Number(data.dur)||30),idx=data.one?insIdx(ev):evs.length,prev=idx>0?evs[idx-1]:null;
         const busy=evs.filter(o=>!(o.id&&(blocks[o.id]&&(blocks[o.id].k||[]).some(k=>data.keys.includes(k)))));
@@ -15432,35 +15463,31 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
       const dz={onDragOver:ev=>{if([...ev.dataTransfer.types].includes('text/cronos')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';setDIdx(insIdx(ev));}},onDragLeave:ev=>{if(!ev.currentTarget.contains(ev.relatedTarget))setDIdx(null);},onDrop:dropL};
       if(!evs.length)return e('div',Object.assign({className:'jg-mls-e'+(dIdx!=null?' dz':'')},dz),'Aún no hay nada en tu día. Arrastra aquí una misión, o en «Horas» reservas tiempo para una cuenta o un hábito.');
       const out=[];let cursor=null;
-      // en horizontal, el tiempo libre se anota en la tarjeta anterior al hueco
-      const libre=[];if(hz){let c=null;evs.forEach((x,i)=>{if(c!=null){const g=x.s-Math.max(c,nowEdge);if(g>=20)libre[i-1]=g;}c=c==null?x.e:Math.max(c,x.e);});const t=22*60-Math.max(c||0,nowEdge);if(t>=30)libre[evs.length-1]=t;}
       evs.forEach((x,i)=>{
         const lx=tm&&tm.k===x.k?tm.s:x.s,dxx=tm&&tm.k===x.k&&tm.dd?tm.dd:(tm&&tm.k===x.k&&ask&&ask.x.k===x.k?ask.ne-ask.ns:x.e-x.s);
         const gs=cursor==null?null:Math.max(cursor,nowEdge);
-        if(!hz&&dIdx===i)out.push(e('div',{key:'ins'+i,className:'jg-ins'}));
-        if(!hz&&gs!=null&&x.s-gs>=20)out.push(e('div',{key:'g'+x.k,className:'jg-gap'},wkDur(x.s-gs)+' libres'));
+        if(dIdx===i)out.push(e('div',{key:'ins'+i,className:'jg-ins'}));
+        if(gs!=null&&x.s-gs>=20)out.push(e('div',{key:'g'+x.k,className:'jg-gap'},wkDur(x.s-gs)+' libres'));
         cursor=cursor==null?x.e:Math.max(cursor,x.e);
         const past=x.done||(isT&&x.e<=nowM),cur=i===nowI,ed=tm&&tm.k===x.k&&tm.edit,mv=tm&&tm.k===x.k&&!tm.edit;
-        const nx2=evs[i+1],fr=hz&&isT&&x.s<=nowM?(nx2&&nx2.s<=nowM?1:Math.max(0,Math.min(1,(nowM-x.s)/Math.max(1,(nx2?nx2.s:x.e)-x.s)))):0;
-        out.push(e('div',{key:x.k,style:hz?{'--p':fr}:undefined,className:'jg-md'+(cur?' now':past?' past':'')+(mv?' mv':'')+(fresh===x.k?' fresh':'')+(hz&&ed?' edt':'')+(hz&&dIdx===i?' dzb':'')+(hz&&dIdx>=evs.length&&i===evs.length-1?' dza':''),onClick:()=>{if(x.id&&!ed)setOpenId(openId===x.id?null:x.id);}},
+        out.push(e('div',{key:x.k,className:'jg-md'+(cur?' now':past?' past':'')+(mv?' mv':'')+(fresh===x.k?' fresh':''),onClick:()=>{if(x.id&&!ed)setOpenId(openId===x.id?null:x.id);}},
           e('time',{className:'jg-tm',title:'Arrastra hacia arriba o abajo para mover la hora, o toca para escribirla',onPointerDown:ev=>tDown(ev,x),onPointerMove:ev=>tMove(ev,x),onPointerUp:ev=>tUp(ev,x),onPointerCancel:()=>{tmDrag.current=null;setTm(null);},onClick:ev=>ev.stopPropagation()},wkHm(lx)),
           e('b',null,x.name),e('small',null,[mv?wkHm(lx)+' – '+wkHm(lx+dxx)+' · ':x.pre,e('span',{key:'d',className:'jg-dur',title:'Arrastra a la izquierda o derecha para cambiar el tiempo asignado, o toca para escribirlo',onPointerDown:ev=>dDown(ev,x),onPointerMove:ev=>dMove(ev,x),onPointerUp:ev=>dUp(ev,x),onPointerCancel:()=>{duDrag.current=null;setTm(null);},onClick:ev=>ev.stopPropagation()},wkDur(mv?dxx:x.e-x.s)),mv?'':x.post]),
-          libre[i]&&e('em',{className:'jg-fr'},wkDur(libre[i])+' libres'),
           ed&&e('div',{className:'jg-te',onClick:ev=>ev.stopPropagation()},
             e('button',{onMouseDown:ev=>ev.preventDefault(),onClick:()=>commitT(x,x.s-15),'aria-label':'15 minutos antes'},'−15'),
             e('input',{type:'time',step:300,defaultValue:wkHm(x.s),autoFocus:true,onKeyDown:ev=>{if(ev.key==='Enter')ev.currentTarget.blur();if(ev.key==='Escape')setTm(null);},onBlur:ev=>{const v=ev.target.value;if(v){const[hh,mm]=v.split(':').map(Number);commitT(x,hh*60+mm);}else setTm(null);}}),
             e('button',{onMouseDown:ev=>ev.preventDefault(),onClick:()=>commitT(x,x.s+15),'aria-label':'15 minutos después'},'+15'),
             e('span',{className:'jg-du'},e('button',{onMouseDown:ev=>ev.preventDefault(),onClick:()=>commitT(x,x.s,Math.max(5,x.e-x.s-15)),'aria-label':'Dura 15 minutos menos'},'−'),'dura '+wkDur(x.e-x.s),e('button',{onMouseDown:ev=>ev.preventDefault(),onClick:()=>commitT(x,x.s,x.e-x.s+15),'aria-label':'Dura 15 minutos más'},'+')))));
       });
-      if(!hz&&dIdx!=null&&dIdx>=evs.length)out.push(e('div',{key:'insE',className:'jg-ins'}));
+      if(dIdx!=null&&dIdx>=evs.length)out.push(e('div',{key:'insE',className:'jg-ins'}));
       const tail=22*60-Math.max(cursor||0,nowEdge);
-      if(!hz&&tail>=30)out.push(e('div',{key:'gt',className:'jg-gap'},wkDur(tail)+' libres'));
+      if(tail>=30)out.push(e('div',{key:'gt',className:'jg-gap'},wkDur(tail)+' libres'));
       evsRef.current={evs,nowM,isT};
       if(isT){const nx=evs.find(x=>x.s>nowM);
         const row=e('div',{key:'nw',className:'jg-nw'},e('time',null,wkHm(nowM)),e('span',null,nx?'Faltan '+wkDur(nx.s-nowM)+' para «'+nx.name+'»':'Sin más bloques por hoy'));
-        let at=hz?0:nx?out.findIndex(o=>o.key===nx.k||o.key==='g'+nx.k||o.key==='ins'+evs.indexOf(nx)):out.findIndex(o=>o.key==='gt');
+        let at=nx?out.findIndex(o=>o.key===nx.k||o.key==='g'+nx.k||o.key==='ins'+evs.indexOf(nx)):out.findIndex(o=>o.key==='gt');
         if(at<0)at=out.length;out.splice(at,0,row);}
-      return e('div',Object.assign({className:'jg-mls'+(dIdx!=null?' dz':''),ref:mlsRef},dz),!hz&&e('i',{className:'jg-fill'}),out,nfMsg&&e('div',{className:'jg-nf'},nfMsg));})(),
+      return e('div',Object.assign({className:'jg-mls'+(dIdx!=null?' dz':''),ref:mlsRef},dz),e('i',{className:'jg-fill'}),out,nfMsg&&e('div',{className:'jg-nf'},nfMsg));})(),
     ask&&ReactDOM.createPortal(e('div',{className:'jg-ask-bg',onClick:()=>{setAsk(null);setTm(null);}},e('div',{className:'jg-ask',onClick:ev=>ev.stopPropagation(),role:'dialog','aria-label':'¿Solo hoy o de ahora en adelante?'},
       e('b',null,ask.x.name),e('p',null,'Pasa a las '+wkHm(ask.ns)+(ask.ne-ask.ns!==ask.x.e-ask.x.s?' · dura '+wkDur(ask.ne-ask.ns):'')+'. Es un hábito fijo: ¿el cambio es solo para hoy o desde ahora en adelante?'),
       e('div',{className:'jg-ask-b'},e('button',{className:'jg-btn pri',onClick:()=>{apply(ask.x,ask.ns,ask.ne,'day');setAsk(null);setTm(null);}},'Solo hoy'),e('button',{className:'jg-btn',onClick:()=>{apply(ask.x,ask.ns,ask.ne,'future');setAsk(null);setTm(null);}},'De ahora en adelante'),e('button',{className:'jg-lk',onClick:()=>{setAsk(null);setTm(null);}},'Cancelar')))),document.body),
@@ -15468,10 +15495,10 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
     ctx&&e('div',{className:'jg-cx',style:{left:Math.min(ctx.x,window.innerWidth-170),top:Math.min(ctx.y,window.innerHeight-90)},onClick:ev=>ev.stopPropagation(),onContextMenu:ev=>ev.preventDefault()},
       e('button',{onClick:()=>{const b=blocks&&blocks[ctx.id];if(b)setDraft({id:ctx.id,s:b.s,e:b.e,p:b.p||'',k:(b.k||[]).slice()});setCtx(null);}},'Editar bloque'),
       e('button',{className:'dng',onClick:()=>{onSet(day,ctx.id,null);if(openId===ctx.id)setOpenId(null);setCtx(null);}},'Quitar bloque de tiempo')),
-    e('div',{className:hz?'jg-sx':undefined,ref:sx,style:{display:vm==='lista'?'none':undefined}},e('div',{ref:grid,className:'jg-tl'+(dz?' dz':'')+(tmpH?' enc':''),style:hz?{width:(JG_H1-JG_H0)*JG_HPX,height:RH+(nLanes+1)*LH}:{height:(JG_H1-JG_H0)*JG_HP},onDragOver:ev=>{if([...ev.dataTransfer.types].includes('text/cronos')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';if(!dz)setDz(true);}},onDragLeave:()=>setDz(false),onDrop:dropAt,onPointerDown:onDown,onPointerMove:onMove,onPointerUp:onUp,onPointerCancel:onCancel},
-      hours,(fixed||[]).filter(f=>f.e>JG_H0*60&&f.s<JG_H1*60).map(f=>{const lv=drag&&drag.moved&&drag.fid===f.k?drag:f;return e('div',{key:'fx'+f.k,'data-fid':String(f.k),className:'jg-fx'+(f.done?' cum':'')+(lv===drag?' mv':''),title:f.name+' · '+wkHm(lv.s)+'–'+wkHm(lv.e)+' · arrástralo para moverlo o toca para editar',style:hz?box(lv.s,lv.e,'f'+f.k):{top:(Math.max(lv.s,JG_H0*60)-JG_H0*60)/60*JG_HP,height:Math.max(16,(Math.min(lv.e,JG_H1*60)-Math.max(lv.s,JG_H0*60))/60*JG_HP-2),...(fxOv(lv)?{left:'60%'}:null)}},e('b',null,f.name),e('small',null,wkHm(lv.s)),e('i',{className:'jg-rz'}));}),bks,
-      enc&&enc.s!=null&&!enc.done&&e('div',{className:'enc-sock',style:hz?box(enc.s,enc.s+enc.d,null):{top:(enc.s-JG_H0*60)/60*JG_HP,height:Math.max(18,enc.d/60*JG_HP-2)}},e('span',null,wkHm(enc.s)+' – '+wkHm(enc.s+enc.d))),
-      day===dayKey()&&nowM>=JG_H0*60&&nowM<=JG_H1*60&&e('div',{className:'jg-now',style:hz?{left:(nowM-JG_H0*60)*KX}:{top:(nowM-JG_H0*60)/60*JG_HP}})))));
+    e('div',{className:'jg-tl',ref:grid,className:'jg-tl'+(dz?' dz':'')+(tmpH?' enc':''),style:{height:(JG_H1-JG_H0)*JG_HP,display:vm==='lista'?'none':undefined},onDragOver:ev=>{if([...ev.dataTransfer.types].includes('text/cronos')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';if(!dz)setDz(true);}},onDragLeave:()=>setDz(false),onDrop:dropAt,onPointerDown:onDown,onPointerMove:onMove,onPointerUp:onUp,onPointerCancel:onCancel},
+      hours,(fixed||[]).filter(f=>f.e>JG_H0*60&&f.s<JG_H1*60).map(f=>{const lv=drag&&drag.moved&&drag.fid===f.k?drag:f;return e('div',{key:'fx'+f.k,'data-fid':String(f.k),className:'jg-fx'+(f.done?' cum':'')+(lv===drag?' mv':''),title:f.name+' · '+wkHm(lv.s)+'–'+wkHm(lv.e)+' · arrástralo para moverlo o toca para editar',style:{top:(Math.max(lv.s,JG_H0*60)-JG_H0*60)/60*JG_HP,height:Math.max(16,(Math.min(lv.e,JG_H1*60)-Math.max(lv.s,JG_H0*60))/60*JG_HP-2),...(fxOv(lv)?{left:'60%'}:null)}},e('b',null,f.name),e('small',null,wkHm(lv.s)),e('i',{className:'jg-rz'}));}),bks,
+      enc&&enc.s!=null&&!enc.done&&e('div',{className:'enc-sock',style:{top:(enc.s-JG_H0*60)/60*JG_HP,height:Math.max(18,enc.d/60*JG_HP-2)}},e('span',null,wkHm(enc.s)+' – '+wkHm(enc.s+enc.d))),
+      day===dayKey()&&nowM>=JG_H0*60&&nowM<=JG_H1*60&&e('div',{className:'jg-now',style:{top:(nowM-JG_H0*60)/60*JG_HP}}))));
 }
 function JuegoView(props){
   const{projects,tasks,sessions,habits,reminders,juego,setJuego,onSubAct,onToggleSub,onToggleHabitLog,onStartProj,onStartHabit,onSetArea,dayBlocks,onSetDayBlock}=props;
@@ -18524,6 +18551,8 @@ function HomePanel(P){
     e(HomeKpis,{juego,day,sessions,dn,tot,secs}),
     e('div',{className:'bn-metas'},      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mpE==='proy'?'proyectos':'metas',tabs:{tab:mpE,setTab:setMp,noMis:true}}),
       selMeta&&e(HomeMetaView,{onPatchHabit,onDeleteHabit,refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount})),
+    e('div',{className:'bn-dia'},
+      e(JgHorario,{mini:true,day,blocks:{...((dayBlocks&&dayBlocks[day])||{}),...loteBlk},onSet:onSetBlk,onSaveLote,live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})})),
     e('div',{className:'bn-mis hm-card hp-mis'},
         e('div',{className:'hm-ct'},'Misiones de hoy',tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!')),
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
@@ -18539,8 +18568,6 @@ function HomePanel(P){
           cm.i.type==='sub'&&!cm.i.done&&onUpdateTaskSteps&&e('button',{onClick:()=>{const i=cm.i;setCm(null);const t=(tasks||[]).find(x=>x.id===i.t.id);if(!t)return;const r=cascadeSteps(t.steps||[],i.x.id,addDaysToDateKey(dayKey(),1),true);playUI('click');if(r.moved){onUpdateTaskSteps(t.id,r.steps);setShMsg('↷ '+r.moved+(r.moved===1?' tarea movida':' tareas movidas')+' en «'+t.name+'» · hasta el '+dateFromDayKey(r.last).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'UTC'}));clearTimeout(window.__shT);window.__shT=setTimeout(()=>setShMsg(null),4500);}}},'↷  Reprogramar sin fines de semana (y lo que sigue)'),
           cm.i.type==='sub'&&!cm.i.done&&onPostpone&&e('button',{onClick:()=>{const i=cm.i;setCm(null);later(i);}},'⏸  Dejar sin fecha (para después)'),
           canDel(cm.i)&&e('button',{className:'bad',onClick:()=>{const i=cm.i;setCm(null);delItem(i);}},'🗑  Quitar')),document.body)),
-    e('div',{className:'bn-dia'},
-      e(JgHorario,{wide:true,day,blocks:{...((dayBlocks&&dayBlocks[day])||{}),...loteBlk},onSet:onSetBlk,onSaveLote,live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})})),
     e('div',{className:'bn-act'},e(HomeActividad,{juego,day})),
     e('div',{className:'bn-cue'},e(HomeCuentas,{items,projects,onOpenProject})),
     e('div',{className:'bn-con'},e(HomeConstancia,{juego,day})));
