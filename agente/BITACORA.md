@@ -2,6 +2,15 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Tema «Cristal» y Analíticas nueva
+- La maqueta «cristal y cima» se descartó (solo gustó el vidrio). En su lugar: tema opcional «Cristal» en Ajustes → Apariencia, con las pantallas de siempre. No se activa solo.
+- Vidrio que dobla el fondo en los bordes (`CRISTAL`, filtro SVG por tarjeta; Chrome/Edge). En celular solo la barra inferior; en equipos lentos y otros navegadores queda esmerilado. Cápsula del menú que sigue al ratón (`CapsulaMenu`).
+- Jerarquía (solo Cristal): títulos sin mayúsculas, rótulos discretos, más aire, Misiones y Mi día antes de los números. Las barras crecen y los números corren.
+- Analíticas (todos los temas): semana/mes/año con comparación, gráfico de barras, reparto por cuenta y por área, constancia de 16 semanas.
+- Arreglado: al probar temas en Apariencia quedaban restos del anterior (`ponTema`).
+- Ojo: `backdrop-filter` en un contenedor atrapa sus ventanas `position:fixed`; por eso el vidrio de `.gsb` va en `::before`.
+- Probado con datos inventados: 440 clics (computador y celular) sin errores ni ventanas atrapadas, pruebas de notas/sincronización/hábitos, versión minificada. No probado: teléfono real ni fluidez en el equipo del usuario.
+
 ## 2027-01-01 · Maqueta «cristal y cima» (la app no cambia)
 - `agente/maquetas/cristal-y-cima.html`: paisaje de montaña propio con 3 luces, tarjetas de vidrio que refractan el fondo, menú con cápsula que sigue al ratón, gráficos que crecen y «La cima» con sendero por meta. Datos inventados. Vistas: Hoy, La cima, Progreso.
 - Probado en Chromium de 390 a 1700 px: marcar misiones y acciones, cambiar de meta y periodo, foco, toque en el menú; sin errores ni desborde.
