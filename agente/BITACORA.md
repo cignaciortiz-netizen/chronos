@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Inicio: «Mi día» como iconos conectados
+- El usuario eligió esta de 3 maquetas. Un círculo por actividad, repartidos parejo; lo pasado en ámbar, lo actual resaltado, y a la derecha su nombre. No se tocó «Misiones de hoy».
+- Icono según el nombre (`jgIcono` / `JG_IC`). La posición ya no es proporcional al tiempo: `x2t`/`t2x` convierten por tramos entre iconos (arrastrar, crear, soltar misiones).
+- La duración ya no se estira arrastrando: clic en el icono y se cambia en el panel flotante.
+
 ## 2027-01-01 · Inicio: «Mi día» es una sola línea sobre Misiones
 - El usuario no quería la versión horizontal alta: pide un apoyo pequeño, sin ruido y sin expandirse. Reemplaza a la entrada de abajo.
 - `JgHorario` con `mini`: línea de 40 px con un tramo por actividad, marca de «ahora», lo que sigue a la derecha y un «+» para planificar. Nombre y horas al pasar el mouse.
