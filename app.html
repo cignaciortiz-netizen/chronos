@@ -4201,11 +4201,13 @@ html.cristal .idle-pill-dot,html.cristal .rpg-xp i::after,html.cristal .hp-pb i:
 .jg-mini .jg-lb{font-size:12px;color:var(--text3);white-space:nowrap}
 .jg-mini .jg-tl{position:relative;flex:1;min-width:120px;height:40px;margin:0;border:0;cursor:crosshair;touch-action:pan-y}
 .jg-mini .jg-tl::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border2)}
-.jg-mini .jg-av{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--accent2));opacity:.75;pointer-events:none}
+.jg-mini .jg-av{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--text3));opacity:.6;pointer-events:none}
 .jg-mini .jg-tl .jg-nd{position:absolute;top:50%;bottom:auto;right:auto;width:min(28px,calc(100% / var(--n) - 3px));height:auto;aspect-ratio:1;min-height:0;margin:0;padding:0;transform:translate(-50%,-50%);display:grid;place-items:center;overflow:visible;box-sizing:border-box;border-radius:50%;border:1px solid var(--border3);background:var(--bg2);color:var(--text1);cursor:pointer;touch-action:none;pointer-events:auto;z-index:2;transition:box-shadow .15s,border-color .15s,left .15s}
 .jg-mini .jg-nd svg{width:52%;height:52%;pointer-events:none}
 .jg-mini .jg-tl .jg-nd:hover{border-color:var(--accent2);z-index:4}
-.jg-mini .jg-tl .jg-nd.past,.jg-mini .jg-tl .jg-nd.hecho{border-color:color-mix(in srgb,var(--accent2) 38%,transparent);background:color-mix(in srgb,var(--accent2) 12%,var(--bg2));color:color-mix(in srgb,var(--accent2) 75%,var(--text3))}
+.jg-mini .jg-tl .jg-nd.past{border:1px dashed var(--border3);color:var(--text3)}
+.jg-mini .jg-tl .jg-nd.hecho{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 22%,var(--bg2));color:var(--accent2)}
+.jg-mini .jg-nd em{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--accent2);color:#231603;font:700 8px/12px system-ui;text-align:center;font-style:normal;pointer-events:none}
 .jg-mini .jg-tl .jg-nd.sig{border-color:var(--accent2);color:var(--accent2)}
 .jg-mini .jg-tl .jg-nd.act{width:min(36px,calc(100% / var(--n) + 4px));border-color:#ffe4b8;background:var(--accent2);color:#231603;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent2) 16%,transparent),0 0 22px color-mix(in srgb,var(--accent2) 50%,transparent);z-index:3}
 .jg-mini .jg-tl .jg-nd.mv{border-color:var(--accent2);z-index:5;cursor:grabbing;transition:none}
@@ -15423,7 +15425,8 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
   if(mini){
     const isT=day===dayKey();
     const evs=[...(fixed||[]).map(f=>({key:'f'+f.k,f,s:f.s,e:f.e,name:f.name,done:!!f.done})),
-      ...list.map(b=>{const pr=live.find(x=>x.id===b.p),br=blockRows(b);return{key:'b'+b.id,b,s:b.s,e:b.e,name:b.n||(pr?pr.name:'Bloque'),done:!!(br&&br.length&&br.every(rok))};})
+      ...list.map(b=>{const pr=live.find(x=>x.id===b.p),br=blockRows(b);const hechas=br?br.filter(i=>i.done||(i.handled&&!i.skipped)).length:0;
+        return{key:'b'+b.id,b,s:b.s,e:b.e,name:b.n||(pr?pr.name:'Bloque'),done:!!(br&&br.length&&hechas===br.length),cuenta:br&&br.length>1?hechas+'/'+br.length:''};})
     ].sort((a,b)=>a.s-b.s||a.e-b.e);
     const n=evs.length,xi=i=>(i+.5)/n;
     ancla.current=[[0,JG_H0*60],...evs.map((x,i)=>[xi(i),Math.max(JG_H0*60,Math.min(JG_H1*60,x.s))]),[1,JG_H1*60]];
@@ -15433,10 +15436,10 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
     const drg=drag&&drag.moved?evs.find(x=>live1(x)===drag):null;
     const tipX=drg||evs.find(x=>x.key===tip)||(cur&&nx&&!(fe||draft||openId)?nx:null);
     const nodos=evs.map((x,i)=>{const lv=live1(x),mv=lv!==x;return e('div',{key:x.key,'data-id':x.b?x.b.id:undefined,'data-fid':x.f?String(x.f.k):undefined,
-      className:(x.f?'jg-fx':'jg-bk')+' jg-nd'+(x===foco?(cur?' act':' sig'):x.done||(isT&&x.e<=nowM)?' past':'')+(x.done?' hecho':'')+(mv?' mv':'')+(fresh===x.key?' fresh':''),
+      className:(x.f?'jg-fx':'jg-bk')+' jg-nd'+(x===foco&&!x.done?(cur?' act':' sig'):x.done?' hecho':day<dayKey()||(isT&&x.e<=nowM)?' past':'')+(mv?' mv':'')+(fresh===x.key?' fresh':''),
       'aria-label':x.name+' '+wkHm(lv.s)+'–'+wkHm(lv.e),style:{left:mv?en(lv.s):pct(xi(i))},onPointerEnter:()=>setTip(x.key),onPointerLeave:()=>setTip(null),
       onContextMenu:x.b?ev=>{ev.preventDefault();ev.stopPropagation();setCtx({x:ev.clientX,y:ev.clientY,id:x.b.id});}:undefined},
-      e('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:jgIcono(x.name)})));});
+      e('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:jgIcono(x.name)})),x.done&&e('em',null,'✓'));});
     const avance=!n?0:!isT?0:cur?xi(evs.indexOf(cur)):t2x(Math.max(JG_H0*60,Math.min(JG_H1*60,nowM)));
     const falta=nx&&isT?nx.s-nowM:0;
     const txt=cur?[cur.name,'ahora']:nx?[nx.name,isT?'en '+wkDur(falta):wkHm(nx.s)]:[n?'Sin más por hoy':'Día libre',''];
@@ -15448,7 +15451,7 @@ function JgHorario({day,blocks,onSet,onSaveLote,live,items,rows,onToggleRow,fixe
           nodos,
           gh&&e('div',{className:'jg-nd jg-gh',style:{left:en((gh.s+gh.e)/2)}}),
           enc&&enc.s!=null&&!enc.done&&e('div',{className:'enc-sock',style:{left:en(enc.s)}}),
-          (tipX||gh)&&(()=>{const t=tipX?live1(tipX):gh,p=tipX&&t===tipX?xi(evs.indexOf(tipX)):t2x(t.s);return e('div',{className:'jg-tip',style:{left:pct(p),transform:'translateX(-'+pct(p)+')'}},tipX&&tipX.name,e('span',null,tipX&&t===tipX&&tip!==tipX.key?wkHm(t.s):wkHm(t.s)+'–'+wkHm(t.e)));})()),
+          (tipX||gh)&&(()=>{const t=tipX?live1(tipX):gh,p=tipX&&t===tipX?xi(evs.indexOf(tipX)):t2x(t.s);return e('div',{className:'jg-tip',style:{left:pct(p),transform:'translateX(-'+pct(p)+')'}},tipX&&tipX.name,tipX&&(tipX.done||day<dayKey()||(isT&&tipX.e<=nowM))&&e('span',null,tipX.done?'cumplido':tipX.cuenta?tipX.cuenta+' hechas':'sin cumplir'),e('span',null,tipX&&t===tipX&&tip!==tipX.key?wkHm(t.s):wkHm(t.s)+'–'+wkHm(t.e)));})()),
         e('span',{className:'jg-sig'},e('b',null,txt[0]),txt[1]&&e('small',null,txt[1])),
         e('button',{className:'jg-plb',title:'Planificar mi día (Alt+P)','aria-label':'Planificar mi día',onClick:()=>window.dispatchEvent(new Event('cronos-plan'))},
           e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M12 5v14M5 12h14'})))),

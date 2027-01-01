@@ -2,6 +2,9 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · «Mi día»: que pase la hora no es cumplir
+- El usuario vio todo en ámbar sin haber trabajado. Ahora ámbar + ✓ = cumplido (marcado como hecho; omitido no cuenta); hora pasada sin cumplir = gris punteado; la línea de avance es gris.
+
 ## 2027-01-01 · Inicio: «Mi día» como iconos conectados
 - El usuario eligió esta de 3 maquetas. Un círculo por actividad, repartidos parejo; lo pasado en ámbar, lo actual resaltado, y a la derecha su nombre. No se tocó «Misiones de hoy».
 - Icono según el nombre (`jgIcono` / `JG_IC`). La posición ya no es proporcional al tiempo: `x2t`/`t2x` convierten por tramos entre iconos (arrastrar, crear, soltar misiones).
