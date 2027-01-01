@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Fluidez de Cristal y fuera el aviso «Te falta…»
+- El desenfoque y los filtros de refracción por tarjeta eran el freno. Se quitaron: las tarjetas y el menú lateral quedan con brillo y borde de vidrio; solo la cápsula del menú dobla la luz. Animaciones más cortas y sin bucles (brillos de las barras).
+- Medido sin tarjeta gráfica (1600×900): desplazamiento 125 → 40 ms por cuadro (igual que Brasa), menú 113 → 17 ms. No medido en el equipo del usuario.
+- Quitado el aviso de paquetes atrasados (`PackRescue`) en todos los temas, a pedido del usuario. La guía de paquetes (`PackGuide`) sigue.
+
 ## 2027-01-01 · Fondos del tema Cristal
 - El fondo anterior (imagen WebP) se veía pixelado al estirarse en pantallas densas. Ahora son 6 fondos dibujados por el navegador (`FONDOS`: Grafito por defecto, Negro puro, Ámbar, Medianoche, Trazos, Retícula), elegibles en Apariencia con vista previa; se guarda en `chr4_theme.fondo`.
 - Refracción más suave (escala 44) y mapas de lente a mayor resolución: las líneas finas formaban ondas en los bordes.
