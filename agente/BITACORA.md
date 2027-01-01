@@ -2,6 +2,12 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Inicio: «Mi día» en horizontal
+- En computador, «Mi día» va a todo el ancho bajo el nivel y el foco. Lista: línea de tiempo de izquierda a derecha (se reparte en filas). Horas: calendario horizontal con desplazamiento, parte cerca de «ahora».
+- Los ajustes siguen igual, en sentido horizontal: arrastrar la hora o la duración, mover y estirar bloques, crear arrastrando en vacío y soltar misiones.
+- Es `JgHorario` con `wide` (clases `.jg-h`). En celular (≤700 px) y en la vista de juego sigue vertical.
+- Probado con datos inventados a 1440, 900 y 375 px. No probado: arrastre con el dedo en tablet.
+
 ## 2027-01-01 · La Caja: pizarra creativa por proyecto, y fuera cuatro paneles
 - Pestaña «Caja» en cada proyecto (`CajaView`, clases `.tw-`): notas, fotos, videos, audios, PDF/archivos, enlaces con portada y reproductor, notas de la libreta y zonas, todo asociable con líneas (con nombre opcional). Reemplaza a `TaskBoardPanel`.
 - Datos: `task.caja={items,links,m}` (liviano, se sincroniza y se fusiona). Los archivos van como Blob a IndexedDB `cronos_caja`, **por equipo**; en otro equipo se ve una miniatura borrosa y «Está en otro equipo».
