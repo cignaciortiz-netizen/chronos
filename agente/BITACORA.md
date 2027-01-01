@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Maqueta «cristal y cima» (la app no cambia)
+- `agente/maquetas/cristal-y-cima.html`: paisaje de montaña propio con 3 luces, tarjetas de vidrio que refractan el fondo, menú con cápsula que sigue al ratón, gráficos que crecen y «La cima» con sendero por meta. Datos inventados. Vistas: Hoy, La cima, Progreso.
+- Probado en Chromium de 390 a 1700 px: marcar misiones y acciones, cambiar de meta y periodo, foco, toque en el menú; sin errores ni desborde.
+- No probado: Safari/Firefox (ahí el vidrio solo desenfoca, no dobla la luz), teléfono real ni fluidez en equipos lentos.
+
 ## 2026-12-06 · Tablas editables en el panel de meta (como Notion)
 - Proyectos y Hábitos se crean con una fila editable dentro de la tabla («Nuevo» o «+ Nuevo …» al pie): escribes el nombre, eliges entrega/estado/cuenta (proyecto) o repetición/cuenta (hábito); Enter o salir de la fila crea, Esc cancela sin cerrar el panel.
 - Filas existentes editables en su sitio: entrega (fecha), estado (Pendiente/En curso/Hecho) y cuenta. Nuevos props: `onPatchTask`, `onCreateTask(…,status)`. El formulario completo de hábito sigue en el menú ▾ de Hábitos.
