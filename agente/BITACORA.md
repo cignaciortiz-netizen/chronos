@@ -2,6 +2,9 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Inicio solo muestra metas con periodo
+- Una meta sin periodo asignado (o de otro periodo) no aparece en Inicio. Si no hay ninguna, queda el botón «Elegir metas para…». Las creadas con «+» entran al periodo actual.
+
 ## 2027-01-01 · Enfoque: qué metas tocan en cada periodo
 - `EnfoquePanel`: cada meta es una fila y cada periodo (mes, trimestre, cuatrimestre o semestre) una casilla. Inicio muestra solo las metas del periodo actual; sin nada elegido, muestra todas.
 - Se guarda por mes en `juego.enf.m[meta]['AAAA-MM']`: cambiar la duración no pierde la selección. No modifica las metas ni sus fechas `from`/`to`.

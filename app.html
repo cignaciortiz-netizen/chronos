@@ -17206,13 +17206,13 @@ function EnfoquePanel({juego,tasks,habits,onJuegoUpdate,onClose}){
 // Inicio: las metas en foco, entre «Mi día» y «Misiones de hoy»
 function HomeAnillos({juego,tasks,habits,onPick,onAddMeta,onOpen,onJuegoUpdate}){
   const[cfg,setCfg]=useState(false),AR=META_AR,todas=metaItems(juego,tasks,habits),E=enfDe(juego),hoy=enfHoy(E.div);
-  const hay=todas.some(x=>E.m[x.k]),its=hay?todas.filter(x=>(E.m[x.k]||{})[hoy.mes]):todas,per=enfNom(E.div,hoy.i);
+  const its=todas.filter(x=>(E.m[x.k]||{})[hoy.mes]),per=enfNom(E.div,hoy.i),vacio=todas.length>0&&!its.length; // sin periodo asignado no se muestra
   // tres columnas por área (las mismas de «Proyectos activos»); dentro, las metas van de a dos y siempre alineadas
   return e('div',{className:'hm-card hm-ani'},
-    onJuegoUpdate&&todas.length>0&&e('button',{className:'hm-enf',onClick:()=>setCfg(true)},e(Ic,{d:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',s:14,w:1.8}),
-      hay?e(React.Fragment,null,e('b',null,per),e('span',null,its.length+' de '+todas.length)):e('b',null,'Elegir mi enfoque')),
+    onJuegoUpdate&&its.length>0&&e('button',{className:'hm-enf',onClick:()=>setCfg(true)},e(Ic,{d:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',s:14,w:1.8}),
+      e('b',null,per),e('span',null,its.length+' de '+todas.length)),
     cfg&&e(EnfoquePanel,{juego,tasks,habits,onJuegoUpdate,onClose:()=>setCfg(false)}),
-    hay&&!its.length?e('button',{className:'hm-vac',onClick:()=>setCfg(true)},'Elegir metas para '+per):AR.map(([a,nom])=>{const l=its.filter(x=>x.a===a);
+    vacio?e('button',{className:'hm-vac',onClick:()=>setCfg(true)},'Elegir metas para '+per):AR.map(([a,nom])=>{const l=its.filter(x=>x.a===a);
     return e('div',{key:a,className:'hm-ag'},
       e('div',{className:'hm-ah'},e(Ic,{d:AIC[a],s:13,w:1.8}),e('span',null,nom),onAddMeta&&e('button',{title:'Nueva meta en '+nom,'aria-label':'Nueva meta en '+nom,onClick:()=>onAddMeta(a)},'+')),
       l.length>0&&e('div',{className:'hm-as'},l.map(x=>e('button',{key:x.k,className:'hm-a','data-meta':x.k,title:x.name||'Meta sin nombre',onClick:()=>x.hito?onOpen&&onOpen():onPick&&onPick(x.k)},
@@ -18690,7 +18690,7 @@ function HomePanel(P){
       selMeta&&e(HomeMetaView,{onPatchHabit,onDeleteHabit,refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount})),
     e('div',{className:'bn-dia'},
       e(JgHorario,{mini:true,day,blocks:{...((dayBlocks&&dayBlocks[day])||{}),...loteBlk},onSet:onSetBlk,onSaveLote,live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})})),
-    e('div',{className:'bn-mt'},e(HomeAnillos,{juego,tasks,habits,onJuegoUpdate,onOpen:onOpenMetas,onPick:setSelMeta,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});if(onJuegoUpdate&&Object.keys(enfDe(juego).m).length){const E=enfDe(juego),h=enfHoy(E.div);onJuegoUpdate(j=>enfPon(j,a+':'+id,enfMeses(h.y,E.div,h.i),true));}setSelMeta(a+':'+id);}})),
+    e('div',{className:'bn-mt'},e(HomeAnillos,{juego,tasks,habits,onJuegoUpdate,onOpen:onOpenMetas,onPick:setSelMeta,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});if(onJuegoUpdate){const E=enfDe(juego),h=enfHoy(E.div);onJuegoUpdate(j=>enfPon(j,a+':'+id,enfMeses(h.y,E.div,h.i),true));}setSelMeta(a+':'+id);}})),
     e('div',{className:'bn-mis hm-card hp-mis'},
         e('div',{className:'hm-ct'},'Misiones de hoy',tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!')),
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
