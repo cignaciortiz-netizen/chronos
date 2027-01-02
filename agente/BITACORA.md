@@ -2,6 +2,11 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Enfoque: qué metas tocan en cada periodo
+- `EnfoquePanel`: cada meta es una fila y cada periodo (mes, trimestre, cuatrimestre o semestre) una casilla. Inicio muestra solo las metas del periodo actual; sin nada elegido, muestra todas.
+- Se guarda por mes en `juego.enf.m[meta]['AAAA-MM']`: cambiar la duración no pierde la selección. No modifica las metas ni sus fechas `from`/`to`.
+- Una meta creada desde Inicio entra sola al periodo actual si ya hay un enfoque.
+
 ## 2027-01-01 · Metas alineadas por área
 - Con 10 metas la tira se desordenaba. Ahora son 3 columnas por área (como «Proyectos activos»), metas de a dos, % dentro del anillo y «+» por área. Probar siempre con 10 metas o más.
 - «Mi día»: los bloques mostraban el icono diminuto por un `align-content` heredado de `.jg-bk`; además el icono por defecto era un punto y ahora es un maletín.
