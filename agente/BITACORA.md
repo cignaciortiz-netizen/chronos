@@ -2,6 +2,13 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-02 · Corrida nocturna
+- Bug (reproducido): al cerrar la app con el cronómetro corriendo, la sesión se recuperaba al abrir y la bajada de la nube la reemplazaba. Ahora `applyRemote` conserva y sube las recuperadas (`recSesRef`).
+- Bug (reproducido): lo escrito en una nota de la Caja se perdía si la app se cerraba u ocultaba antes de la pausa de guardado (`TwTexto._cj`).
+- Celular: el nombre de la cuenta ya no queda bajo la fecha; Fases: meses sin encimarse; «Nuevo sistema» en una línea.
+- Menos texto en Hábitos, Sistemas, Calendario y Fases; «Elegir metas» sin doble recuadro. Brillos de barras 3 veces y no sin fin; botones con respuesta al presionar.
+- Probado con datos inventados: t100, t103, t105, t108, t113, t121, t125 y 440 clics sin errores. No probado: nube real ni teléfono real.
+
 ## 2027-01-01 · El nombre de la meta se edita en su ficha
 - Título editable arriba de la ficha. «Editar meta» abre la pestaña Ajustes de la misma ficha; se quitó el salto al panel de Metas (ahí el nombre quedaba aplastado).
 - Las metas en pausa se reactivan desde «Enfoque». Los datos no cambian.
