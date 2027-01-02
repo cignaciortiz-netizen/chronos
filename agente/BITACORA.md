@@ -2,6 +2,9 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Inicio: metas como tira de anillos entre «Mi día» y Misiones
+- `HomeAnillos`: anillo con % por meta (numéricas y por hitos), clic abre la meta, «+» elige área. La tarjeta de abajo quedó solo con «Proyectos activos» (sin pestañas).
+
 ## 2027-01-01 · La Caja: las notas se leen completas
 - La tarjeta de nota de libreta cortaba a 420 caracteres / 117 px. Ahora muestra todo, con párrafos y viñetas (`cjEntero`); la altura se ajusta sola y el ancho se cambia con la esquina.
 

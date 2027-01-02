@@ -4225,6 +4225,24 @@ html.cristal .idle-pill-dot,html.cristal .rpg-xp i::after,html.cristal .hp-pb i:
 .jg-mini .jg-durs button:disabled{opacity:.35;cursor:default}
 .jg-mini .jg-pop>*{margin:0}
 @media(max-width:700px){.jg-mini .jg-row{flex-wrap:wrap;gap:4px 10px}.jg-mini .jg-sig{order:5;width:100%;max-width:none;flex-direction:row;align-items:baseline;gap:8px;text-align:left}}
+/* Inicio: tira de metas con anillos */
+.hp.bn>.bn-mt{grid-column:1/-1;order:4;position:relative;z-index:20}
+@media(min-width:701px){html.cristal .hp.bn>.bn-mt{order:3}}
+@media(max-width:700px){.hp.bn>.bn-mt{order:3!important}}
+.hm-card.hm-ani{position:relative;display:flex;flex-direction:row;align-items:center;gap:22px;padding:10px 12px 10px 20px;overflow:visible}
+.hm-al{font-size:12px;color:var(--text3);white-space:nowrap}
+.hm-as{flex:1;display:flex;flex-wrap:wrap;gap:8px 14px;min-width:0}
+.hm-a{flex:1 1 150px;display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px 4px;border-radius:12px;color:var(--text0);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.hm-a:hover{background:var(--bg3)}
+.hm-an{position:relative;width:40px;height:40px;flex:none;color:var(--accent2)}.hm-an svg{display:block}
+.hm-an i{position:absolute;inset:0;display:grid;place-items:center}
+.hm-at{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.hm-at b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.hm-at small{font-size:11.5px;color:var(--text3);font-variant-numeric:tabular-nums}.hm-at em{font-style:normal;color:var(--accent2)}
+.hm-am2{border:0;background:none;color:var(--text3);font-size:18px;line-height:1;padding:6px 8px;border-radius:8px;cursor:pointer}.hm-am2:hover{color:var(--accent2);background:var(--bg3)}
+.hm-ap2{position:absolute;right:8px;top:calc(100% + 6px);display:flex;flex-direction:column;background:var(--bg1);border:1px solid var(--border3);border-radius:12px;padding:5px;box-shadow:0 20px 50px #000a;z-index:40}
+.hm-ap2 button{display:flex;align-items:center;gap:9px;border:0;background:none;color:var(--text1);font-size:12.5px;padding:7px 14px 7px 10px;border-radius:8px;cursor:pointer;text-align:left}.hm-ap2 button:hover{background:var(--bg3);color:var(--accent2)}
+@media(max-width:700px){.hm-card.hm-ani{gap:10px;padding:10px 8px 10px 12px}.hm-al{display:none}.hm-as{display:grid;grid-template-columns:1fr 1fr;gap:8px 6px}.hm-a{gap:8px;padding:2px 0;align-items:center}.hm-at b{font-size:12px}.hm-am2{align-self:flex-start}}
 </style>
 </head>
 <body>
@@ -17118,6 +17136,30 @@ function HomeMetas({juego,tasks,onOpen,only}){
         e('div',{className:'hm-bar'},e('i',{style:{width:Math.round(free.n/wkMax*100)+'%',background:'var(--text4)'}}))));
   return only==='metas'?cardM:only==='week'?cardW:e('div',{className:'hm-side'},cardM,cardW);
 }
+// Inicio: las metas como una tira delgada de anillos, entre «Mi día» y «Misiones de hoy»
+function HomeAnillos({juego,tasks,habits,onPick,onAddMeta,onOpen}){
+  const[add,setAdd]=useState(false),box=useRef(null);
+  useEffect(()=>{if(!add)return;const f=ev=>{if(box.current&&!box.current.contains(ev.target))setAdd(false);},k=ev=>{if(ev.key==='Escape')setAdd(false);};
+    document.addEventListener('pointerdown',f);window.addEventListener('keydown',k);return()=>{document.removeEventListener('pointerdown',f);window.removeEventListener('keydown',k);};},[add]);
+  const J=juego||{},AR=[['Musical','Música'],['Profesional','Profesional'],['Personal','Personal']];
+  const cp=v=>Number(v).toLocaleString('es-CL',{notation:'compact',maximumFractionDigits:1});
+  const its=[];AR.forEach(([a,nom])=>{
+    metList((J.metr||{})[a]).filter(m=>!m.off).sort((x,y)=>(y.main?1:0)-(x.main?1:0)).forEach(m=>{
+      const tg=parseFloat(m.target),cu=metEffCur(a,m,tasks,habits),s0=metS(metStart(m),cu,tg,metBase(m)),c0=isNaN(cu)?s0:cu,ok=!isNaN(tg)&&tg!==s0,pg=ok?Math.round(Math.min(100,Math.max(0,metPct(a,m,tasks,habits)))):null;
+      its.push({k:a+':'+m.id,a,nom,name:m.name,pct:pg,val:cp(c0),meta:ok?(tg>s0?' / ':' → ')+cp(tg):'',abre:()=>onPick&&onPick(a+':'+m.id)});});
+    (J.metas||[]).filter(m=>!m.done&&m.area===a).forEach(m=>{const hs=m.hitos||[],d=hs.filter(h=>h.done).length;
+      its.push({k:'h'+m.id,a,nom,name:m.name,pct:hs.length?Math.round(d/hs.length*100):null,val:hs.length?String(d):'',meta:hs.length?' / '+hs.length:'',abre:()=>onOpen&&onOpen()});});});
+  return e('div',{className:'hm-card hm-ani',ref:box},
+    e('span',{className:'hm-al'},'Metas'),
+    e('div',{className:'hm-as'},its.map(x=>e('button',{key:x.k,className:'hm-a','data-meta':x.k,title:x.nom+' · '+(x.name||'Meta sin nombre'),onClick:x.abre},
+      e('span',{className:'hm-an'},
+        e('svg',{width:40,height:40,viewBox:'0 0 40 40'},e('circle',{cx:20,cy:20,r:17.5,fill:'none',stroke:'var(--border2)',strokeWidth:3}),
+          x.pct>0&&e('circle',{cx:20,cy:20,r:17.5,fill:'none',stroke:'var(--accent2)',strokeWidth:3,strokeLinecap:'round',pathLength:100,strokeDasharray:x.pct+' 100',transform:'rotate(-90 20 20)'})),
+        e('i',null,e(Ic,{d:AIC[x.a],s:16,w:1.7}))),
+      e('span',{className:'hm-at'},e('b',null,x.name||'Meta sin nombre'),e('small',null,e('em',null,x.val),x.meta,x.pct!=null&&' · '+x.pct+'%'))))),
+    onAddMeta&&e('button',{className:'hm-am2',title:'Nueva meta','aria-label':'Nueva meta','aria-expanded':add,onClick:()=>setAdd(v=>!v)},'+'),
+    add&&e('div',{className:'hm-ap2'},AR.map(([a,nom])=>e('button',{key:a,onClick:()=>{setAdd(false);onAddMeta(a);}},e(Ic,{d:AIC[a],s:14,w:1.8}),nom))));
+}
 function HomeAreas({juego,tasks,projects,habits,onOpenProject,onOpen,onPick,onAddMeta,onSetCur,part,tabs}){
   const[open,setOpen]=useState({});
   const J=juego||{},today=dayKey();
@@ -18582,10 +18624,11 @@ function HomePanel(P){
     e('div',{className:'bn-hero'},e(HomeHud,{juego,day,closed:!!((juego||{}).closed||{})[day],onOpenDay:()=>setDsO('close'),onOpenBoveda:()=>setDsO('view'),onOpenMes:()=>setMsO(true),nInt:(tasks||[]).reduce((a,t)=>a+(t.status==='done'?(t.gains||[]).length:0),0)})),
     e(HomeFoco,null),
     e(HomeKpis,{juego,day,sessions,dn,tot,secs}),
-    e('div',{className:'bn-metas'},      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:mpE==='proy'?'proyectos':'metas',tabs:{tab:mpE,setTab:setMp,noMis:true}}),
+    e('div',{className:'bn-metas'},      e(HomeAreas,{juego,tasks,projects,onOpenProject,habits,onOpen:onOpenMetas,onPick:setSelMeta,onSetCur,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);},part:'proyectos'}),
       selMeta&&e(HomeMetaView,{onPatchHabit,onDeleteHabit,refK:selMeta,juego,tasks,projects,habits,items,day,onBack:closeMeta,onOpenMetas,onOpenProject,onToggleSub,onToggleHabitLog,onLinkTask,onLinkHabit,onSetCur,onCreateTask,onCreateHabit,onPatchTask,onPlayHabit,onPlayTask,onFinishTask,onUpdateTaskSteps,onUpdateTask,templates,onAddTemplate,onUpdateTemplate,onDeleteTemplate,activeSess,tState,onLinkAccount})),
     e('div',{className:'bn-dia'},
       e(JgHorario,{mini:true,day,blocks:{...((dayBlocks&&dayBlocks[day])||{}),...loteBlk},onSet:onSetBlk,onSaveLote,live,items:jgItems,rows:items,onToggleRow:toggle,onFixedSave:saveFixed,habits,onPatchHabit,onCreateHabit,fixed:(habits||[]).filter(h=>h.fixed&&h.time&&!(lotes||[]).some(l=>(l.habitIds||[]).includes(h.id))&&habitOccursOn(h,dateFromDayKey(day))&&live.some(x=>x.id===h.projectId)).map(h=>{const ov=(h.timeOv||{})[day],a=String((ov&&ov.time)||h.time).split(':').map(Number),st=(a[0]||0)*60+(a[1]||0);return{k:h.id,name:h.name,s:st,e:Math.min(1440,st+(Number((ov&&ov.durMin)||h.durMin)||30)),done:(h.log||[]).includes(day)};})})),
+    e('div',{className:'bn-mt'},e(HomeAnillos,{juego,tasks,habits,onOpen:onOpenMetas,onPick:setSelMeta,onAddMeta:a=>{const id=uid();onSetCur(a,null,{id});setSelMeta(a+':'+id);}})),
     e('div',{className:'bn-mis hm-card hp-mis'},
         e('div',{className:'hm-ct'},'Misiones de hoy',tot>0&&dn>=tot&&e('span',{className:'hp-all'},'¡Día completo!')),
         tot>0&&e('div',{className:'hp-pb'+(dn>=tot?' full':''),title:dn+' de '+tot+' misiones'},e('i',{style:{width:(dn/tot*100)+'%'}})),
