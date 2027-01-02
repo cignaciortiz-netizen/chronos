@@ -4246,6 +4246,9 @@ html.cristal .idle-pill-dot,html.cristal .rpg-xp i::after,html.cristal .hp-pb i:
 .hm-enf{grid-column:1/-1;justify-self:start;display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--accent2);font:inherit;font-size:12.5px;padding:3px 8px 3px 0;margin-bottom:8px;border-radius:8px;cursor:pointer}.hm-enf b{font-weight:600;color:var(--text0)}.hm-enf span{color:var(--text3);font-variant-numeric:tabular-nums}.hm-enf:hover b{color:var(--accent2)}
 .hm-vac{grid-column:1/-1;border:1px dashed var(--border3);background:none;border-radius:12px;color:var(--text1);font:inherit;font-size:13px;padding:12px;cursor:pointer}.hm-vac:hover{border-color:var(--accent2);color:var(--accent2)}
 .hm-enf+.hm-ag{padding-left:0}.hm-a:only-child{grid-column:1/-1}
+.cmb-ht{flex:1;min-width:0;width:100%;box-sizing:border-box;display:block;resize:none;overflow:hidden;background:transparent;border:0;border-radius:8px;color:var(--text0);font-family:inherit;padding:2px 6px;margin:0 0 0 -6px;cursor:text}.cmb-ht:hover{background:var(--bg3)}.cmb-ht:focus{outline:0;background:var(--bg2);box-shadow:0 0 0 1px var(--accent2)}
+.eqm-off{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto;min-width:0}.eqm .eqm-off button{border:1px solid var(--border2);background:none;color:var(--text3);font-size:12px;padding:5px 10px;border-radius:99px}.eqm .eqm-off button:hover{color:var(--accent2);border-color:var(--accent2)}
+@media(max-width:700px){.eqm-f{flex-direction:column;gap:8px}}
 /* Panel de enfoque */
 .eqm-bg{position:fixed;inset:0;z-index:9000;background:#000a;display:grid;place-items:center;padding:16px;animation:btIn .18s both}
 .eqm{width:min(820px,100%);max-height:min(760px,calc(100dvh - 32px));display:flex;flex-direction:column;box-sizing:border-box;background:var(--bg1);border:1px solid var(--border3);border-radius:22px;box-shadow:0 30px 90px #000c;outline:0;overflow:hidden}
@@ -17201,7 +17204,9 @@ function EnfoquePanel({juego,tasks,habits,onJuegoUpdate,onClose}){
             e('div',{className:'eqm-c',style:gr},cols.map(i=>{const q=est(x.k,i);
               return e('button',{key:i,className:'eqm-x'+(q===2?' on':q===1?' pt':'')+(act(i)?' now':'')+(pas(i)?' pas':''),'aria-pressed':q===1?'mixed':q===2,'aria-label':(x.name||'Meta sin nombre')+', '+enfNom(div,i)+' '+y,title:enfNom(div,i),
                 onClick:()=>onJuegoUpdate(j=>enfPon(j,x.k,enfMeses(y,div,i),q!==2))});})))));})),
-      e('div',{className:'eqm-f'},e('button',{className:'eqm-ok',onClick:onClose},'Listo')))),document.body);
+      e('div',{className:'eqm-f'},
+        e('div',{className:'eqm-off'},META_AR.flatMap(([a])=>metList((((juego||{}).metr)||{})[a]).filter(m=>m.off&&m.name).map(m=>e('button',{key:a+m.id,title:'Volver a activarla',onClick:()=>onJuegoUpdate(j=>({...j,metr:{...j.metr,[a]:metList(j.metr[a]).map(x=>x.id===m.id?{...x,off:false}:x)}}))},'En pausa · '+m.name+' ↺')))),
+        e('button',{className:'eqm-ok',onClick:onClose},'Listo')))),document.body);
 }
 // Inicio: las metas en foco, entre «Mi día» y «Misiones de hoy»
 function HomeAnillos({juego,tasks,habits,onPick,onAddMeta,onOpen,onJuegoUpdate}){
@@ -17677,7 +17682,10 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
   const mcStat=(b,l)=>e('div',{className:'cmb-st'},e('b',null,b),e('span',null,l));
   const mcHero=e('div',{className:'cmb-top'},
     e('div',{className:'cmb-k'},'Meta '+(ar==='Musical'?'musical':ar.toLowerCase())+' · hasta el '+fmtD(to)),
-    e('div',{className:'cmb-hd'},e('h2',{className:'cmb-h'},m.name||ar),e('span',{className:'cmb-pill'},e('i',null),verd)),
+    e('div',{className:'cmb-hd'},e('textarea',{className:'cmb-h cmb-ht',rows:1,key:'nm'+refK+':'+(m.name||''),defaultValue:m.name||'',placeholder:'Nombre de la meta','aria-label':'Nombre de la meta',autoFocus:!m.name,spellCheck:false,
+      ref:el=>{if(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}},onInput:ev=>{const el=ev.target;el.style.height='auto';el.style.height=el.scrollHeight+'px';},
+      onBlur:ev=>{const v=ev.target.value.replace(/\s+/g,' ').trim();if(v!==(m.name||''))pk({name:v});},
+      onKeyDown:ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.target.blur();}else if(ev.key==='Escape'){ev.preventDefault();ev.nativeEvent.stopPropagation();ev.target.value=m.name||'';ev.target.blur();}}}),e('span',{className:'cmb-pill'},e('i',null),verd)),
     e('div',{className:'cmb-hero'},e('div',{className:'cmb-pct',key:'pc'+Math.round(pg)},Math.round(pg),e('small',null,'%')),
       e('div',{className:'cmb-say'},done?'¡Meta completada!':fr<=0?'El plazo aún no empieza':diffP>=0?e(React.Fragment,null,e('b',null,diffP+' puntos'),' por delante del plan'):e(React.Fragment,null,e('b',null,(-diffP)+' puntos'),' por debajo del plan'))),
     e('div',{className:'cmb-chart',ref:cvR},cel&&e('div',{className:'cmb-cel',key:'cel'+cel},'🚩 ¡Banderín '+cel+' alcanzado!'),chart,e('div',{className:'cmb-leg'},e('span',null,e('i',null),'Lo que llevas'),e('span',null,e('i',{className:'p'}),'El plan'))),
@@ -17693,18 +17701,17 @@ function HomeMetaView({onPatchHabit,onDeleteHabit,refK,juego,tasks,projects,habi
   return shell(e(React.Fragment,null,
     e('div',{className:'pk-bar'},
       e('span',{className:'pk-bl'},
-        e('button',{className:'pk-ib',title:'Cerrar (Esc)',onClick:onBack},'»'),
-        e('button',{className:'pk-ib',title:'Abrir en Metas',onClick:onOpenMetas},'⤢')),
+        e('button',{className:'pk-ib',title:'Cerrar (Esc)',onClick:onBack},'»')),
       e('span',{className:'pk-bl',style:{position:'relative'}},
         e('button',{className:'pk-ib',title:'Más opciones',onClick:ev=>{ev.stopPropagation();setMenu(menu==='top'?null:'top');}},'···'),
         menu==='top'&&e('div',{className:'pk-dd',style:{right:0,top:34},onClick:ev=>ev.stopPropagation()},
-          e('button',{onClick:()=>{setMenu(null);onOpenMetas();}},'Editar meta'),
+          e('button',{onClick:()=>{setMenu(null);setTab('aj');}},'Editar meta'),
           e('button',{onClick:openNP},'Proyecto nuevo'),
           e('button',{onClick:openNH},'Hábito nuevo'),
           e('button',{onClick:()=>{setMenu(null);delMeta();}},'Eliminar meta'),
           e('button',{onClick:onBack},'Cerrar')))),
     mcHero,mcTabs,mcRes,
-    tab==='aj'&&e('div',{className:'cmb-pane'},hTop,hBig,hSet,e('div',{className:'cmb-hint'},'Aquí editas el nombre, el valor de meta, las fechas y cómo avanza. El plan y los banderines se redibujan solos.')),
+    tab==='aj'&&e('div',{className:'cmb-pane'},hBig,hSet),
     tab==='alim'&&e('div',null,secHead('Proyectos','p'),
       e('div',{className:'mp-l'},
         np&&e('div',{className:'pk-tr pk-pj pk-draft',onBlur:rowBlur(mkProj)},

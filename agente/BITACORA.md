@@ -2,6 +2,10 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · El nombre de la meta se edita en su ficha
+- Título editable arriba de la ficha. «Editar meta» abre la pestaña Ajustes de la misma ficha; se quitó el salto al panel de Metas (ahí el nombre quedaba aplastado).
+- Las metas en pausa se reactivan desde «Enfoque». Los datos no cambian.
+
 ## 2027-01-01 · Inicio solo muestra metas con periodo
 - Una meta sin periodo asignado (o de otro periodo) no aparece en Inicio. Si no hay ninguna, queda el botón «Elegir metas para…». Las creadas con «+» entran al periodo actual.
 
