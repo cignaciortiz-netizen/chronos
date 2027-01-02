@@ -2,6 +2,10 @@
 
 Una entrada por jornada (la más nueva arriba): fecha · rama/PR · qué se hizo · qué se probó · qué no se pudo probar.
 
+## 2027-01-01 · Metas alineadas por área
+- Con 10 metas la tira se desordenaba. Ahora son 3 columnas por área (como «Proyectos activos»), metas de a dos, % dentro del anillo y «+» por área. Probar siempre con 10 metas o más.
+- «Mi día»: los bloques mostraban el icono diminuto por un `align-content` heredado de `.jg-bk`; además el icono por defecto era un punto y ahora es un maletín.
+
 ## 2027-01-01 · Inicio: metas como tira de anillos entre «Mi día» y Misiones
 - `HomeAnillos`: anillo con % por meta (numéricas y por hitos), clic abre la meta, «+» elige área. La tarjeta de abajo quedó solo con «Proyectos activos» (sin pestañas).
 
